@@ -1,0 +1,102 @@
+{
+  "title": "Which product sold best?",
+  "description": "163 simulated orders · 1–21 Dec 2026 · AUD",
+  "locale": "en",
+  "blocks": [
+    {
+      "type": "bar",
+      "title": "Top five by revenue",
+      "labels": [
+        "Shirt",
+        "Tote",
+        "Pants",
+        "Skirt",
+        "Cargo"
+      ],
+      "values": [
+        3927.0,
+        3163.5,
+        3059.0,
+        1890.5,
+        1603.0
+      ],
+      "unit": " AUD"
+    },
+    {
+      "type": "table",
+      "title": "Click Orders twice to see the most orders first",
+      "columns": [
+        "Product",
+        "Orders",
+        "Revenue (AUD)"
+      ],
+      "rows": [
+        [
+          "Linen shirt",
+          "21",
+          "3927.00"
+        ],
+        [
+          "Canvas tote",
+          "41",
+          "3163.50"
+        ],
+        [
+          "Straight-leg pants",
+          "21",
+          "3059.00"
+        ],
+        [
+          "Pleated skirt",
+          "12",
+          "1890.50"
+        ],
+        [
+          "Cargo shorts",
+          "12",
+          "1603.00"
+        ],
+        [
+          "Cotton tee",
+          "17",
+          "1413.50"
+        ],
+        [
+          "Crossbody bag",
+          "15",
+          "1404.00"
+        ],
+        [
+          "Embroidered cap",
+          "18",
+          "976.50"
+        ],
+        [
+          "Light sweater",
+          "6",
+          "912.00"
+        ]
+      ]
+    },
+    {
+      "type": "form",
+      "title": "What would you check next?",
+      "fields": [
+        {
+          "type": "choice",
+          "label": "Compare by",
+          "options": [
+            "Sales channel",
+            "Discount",
+            "Day of the week"
+          ],
+          "required": true
+        },
+        {
+          "type": "text",
+          "label": "Notes"
+        }
+      ]
+    }
+  ]
+}

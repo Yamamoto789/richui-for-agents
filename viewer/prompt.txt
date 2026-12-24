@@ -1,0 +1,13 @@
+請把我接下來提供的資料整理成 RichUI。只輸出一份有效的 JSON 物件，不要加前言、程式或 HTML。資料不足請先詢問，不要編造數據。不要包含密碼、金鑰或其他機密。
+
+基本格式如下，請把示例換成我的資料
+{"title":"本週訂單","description":"示範資料","locale":"zh-Hant","blocks":[{"type":"line","labels":["週一","週二","週三"],"values":[12,17,14],"unit":" 筆"}]}
+
+選擇 1 至 8 個區塊，每個區塊皆可加 title。locale 可選 zh-Hant、zh-Hans 或 en。只用適用欄位。
+• bar 或 line 使用等長的 labels 字串陣列和 values 數字陣列，選填 unit，最多 60 筆。line 至少兩點。圖表已包含明細表。
+• table 使用 columns 字串陣列和 rows 二維字串陣列，每列與欄數一致。數值也用字串表示，單位寫在欄名。最多 16 欄、500 列。
+• cards 使用 items，每個項目有 title，可加字串 value、detail 和 HTTPS url。sources 使用相同結構，每項必須有 url。
+• map 使用 items，每個項目有 title、數字 lat 和 lon，可加 detail 或 HTTPS url。只使用確定的座標。
+• form 使用 fields，每項有 label 和 type。type 可用 text、number、checkbox、date 或 choice。只有 choice 要加 options 字串陣列，必填項目可加 required 布林值。
+• editor 使用 text 放入可編輯草稿。
+不要輸出圖片編碼或額外欄位。請保留資料的單位、時間和來源。

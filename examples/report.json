@@ -1,0 +1,42 @@
+{
+  "title": "春季系列退貨分析",
+  "description": "示範資料 · 本週共 30 件退貨，18 件因尺寸不合。",
+  "locale": "zh-Hant",
+  "blocks": [
+    {
+      "type": "bar",
+      "title": "因尺寸不合退貨的件數",
+      "labels": [
+        "亞麻襯衫",
+        "直筒褲",
+        "針織衫"
+      ],
+      "values": [
+        12,
+        4,
+        2
+      ],
+      "unit": " 件"
+    },
+    {
+      "type": "form",
+      "title": "下一步",
+      "fields": [
+        {
+          "type": "choice",
+          "label": "優先檢查的款式",
+          "options": [
+            "亞麻襯衫",
+            "直筒褲",
+            "針織衫"
+          ],
+          "required": true
+        },
+        {
+          "type": "text",
+          "label": "想補充的尺寸資訊"
+        }
+      ]
+    }
+  ]
+}

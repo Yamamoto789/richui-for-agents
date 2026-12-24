@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>RichUI for Agents</title>
+<template id="license"><!-- LICENSE --></template>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,CanvasText);--paper:var(--background,Canvas);--hair:var(--border,color-mix(in srgb,var(--ink) 16%,transparent));--hint:color-mix(in srgb,var(--ink) 70%,var(--paper));--fill:color-mix(in srgb,var(--ink) 4%,var(--paper));--focus:var(--ring,Highlight)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.6 var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC",sans-serif)}
+main{max-width:790px;margin:auto;padding:clamp(12px,3vw,32px)}
+header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2,p{margin:0}
+h1{font-size:23px;font-weight:650;letter-spacing:-.4px}
+.identity{display:flex;align-items:center;gap:12px}
+.brand{height:40px;width:40px;flex-shrink:0}
+#lang{border:0;text-decoration:underline;text-underline-offset:4px}
+#save{font-weight:600}
+#footer{margin:16px 0 6px;padding-top:14px;border-top:1px solid var(--hair);font-size:12px}
+@media(max-width:480px){header>.row{justify-content:space-between;width:100%}}
+p,.msg{color:var(--hint);font-size:13px}
+button,textarea{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--hair);border-radius:9px}
+button{padding:7px 12px;cursor:pointer;font-size:13px;font-weight:500}
+button:enabled:hover{background:var(--fill)}
+button.primary,button.primary:enabled:hover{color:var(--paper);background:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+textarea{width:100%;min-height:112px;display:block;font:13px/1.5 var(--font-mono,ui-monospace,monospace);padding:10px;resize:vertical}
+details{margin:18px 0 24px;background:var(--fill);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:550}
+.edit{display:grid;gap:10px;margin-top:10px}
+.row{justify-content:flex-start}
+.msg{overflow-wrap:anywhere}
+#issue{color:var(--destructive,light-dark(#aa2929,#ff9c9c));overflow-wrap:anywhere}
+[hidden],#issue:empty,.msg:empty{display:none}
+iframe{display:block;border:0;width:100%;height:640px}
+@media(pointer:coarse){button,summary{min-height:44px}summary{line-height:44px}textarea{font-size:16px}}
+</style>
+</head><body><main>
+<header>
+<div class="identity">
+<svg class="brand" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M0 11Q0 0 11 0H29Q40 0 40 11V24Q40 35 29 35H16L6 40V34Q0 32 0 24Z"/><path stroke="var(--paper)" stroke-width="4.2" stroke-linecap="round" d="M11 24v-8m9 8V10m9 14v-5"/></svg>
+<div><h1>RichUI for Agents</h1><p id="subtitle"></p></div>
+</div>
+<div class="row"><button id="lang" type="button">English</button><button id="save" class="primary" disabled></button></div>
+</header>
+<details id="panel"><summary id="editorTitle"></summary>
+<div class="edit">
+<p id="tip"></p>
+<div class="row"><button id="copy"></button><button id="sample"></button>
+<span class="msg" id="notice" role="status"></span></div>
+<textarea id="instructions" readonly hidden aria-label="Prompt"></textarea>
+<textarea id="input" spellcheck="false" autocomplete="off" aria-label="RichUI JSON"></textarea>
+<div class="row"><button class="primary" id="show"></button><span class="msg" id="state" role="status"></span></div>
+<div id="issue" role="alert"></div>
+</div></details>
+<iframe title="RichUI" id="view" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+<p id="footer"></p>
+<noscript>請啟用 JavaScript。 Enable JavaScript to try the demo.</noscript>
+</main><script type="module">/* VIEWER_MODULE */</script>
+</body></html>

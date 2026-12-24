@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- RichUI for Agents sales dashboard
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 RichUI for Agents contributors
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>RichUI · 銷售分析 · 示範資料</title>
+<style>
+:root {
+  --ru-ink:var(--foreground,var(--color-text-primary,light-dark(#212329,#f3f4f6)));
+  --ru-dim:color-mix(in srgb,var(--ru-ink) 68%,var(--ru-bg));
+  --ru-bg:var(--background,var(--color-background-primary,light-dark(#fff,#1b1c20)));
+  --ru-line:var(--border,var(--color-border-tertiary,color-mix(in srgb,var(--ru-ink) 16%,transparent)));
+  --ru-fill:color-mix(in srgb,var(--ru-ink) 5%,var(--ru-bg));
+  --ru-hue:var(--chart-1,var(--color-text-info,light-dark(#2b66ae,#8dbcf8)));
+  --ru-soft:color-mix(in srgb,var(--ru-hue) 13%,var(--ru-bg));
+  --ru-round:var(--radius,12px);
+}
+:root:not([data-embedded]){color-scheme:light dark}
+body{margin:0}
+
+:root{
+ --paper:var(--ru-bg);--ink:var(--ru-ink);--hint:var(--ru-dim);--line:var(--ru-line);
+ --tint:color-mix(in srgb,var(--ink) 4%,var(--paper));
+ --series:var(--chart-1,var(--viz-series-1,var(--ru-hue)));
+ --past:color-mix(in srgb,var(--ink) 48%,var(--paper));
+ --sel:color-mix(in srgb,var(--series) 7%,var(--paper));
+ --positive:color-mix(in srgb,var(--success,light-dark(#007655,#5ed4aa)) 46%,var(--ink));
+ --negative:color-mix(in srgb,var(--destructive,light-dark(#ad443a,#ff978e)) 60%,var(--ink));
+ --corner:var(--radius,12px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:14px/1.55 var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC",sans-serif);font-variant-numeric:tabular-nums}
+#sales{max-width:1080px;margin:auto;min-width:0}
+:root:not([data-embedded]) #sales{margin:28px auto;padding:0 clamp(12px,3vw,30px)}
+button,select,input{font:inherit;min-width:0;color:inherit;background:transparent;border:0;padding:0}
+button,select,summary{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ring,var(--series));outline-offset:2px}
+p,h1,h2{margin:0}
+h1{font-size:21px;font-weight:650;letter-spacing:-.5px}
+h2{font-weight:610;font-size:15px;letter-spacing:-.2px}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.sub,.muted,small,th,.legend{font-size:12px;color:var(--hint);font-weight:400}
+.badge{font-size:11px;line-height:1.55;padding:2px 7px;border-radius:5px;color:var(--hint);background:var(--tint)}
+#caption{font-size:13px}
+.icon{width:15px;height:15px;display:inline-block;flex:none;vertical-align:-3px}
+.filters{margin:15px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:center}
+select,.box,.soft{border:1px solid var(--line);border-radius:9px;background:var(--paper);min-height:36px;font-size:13px}
+select{width:100%;padding:6px 8px}
+.soft{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:5px 11px;white-space:nowrap}
+.soft:enabled:hover,.stat:hover,.rank:hover,.sort:hover{background:var(--tint)}
+.stats{display:grid;grid-template-columns:1.13fr 1fr 1fr;gap:10px}
+.stat{position:relative;min-width:0;display:flex;align-items:flex-start;flex-direction:column;gap:5px;padding:13px 15px;border:1px solid var(--line);border-radius:var(--corner);text-align:left}
+.stat[aria-pressed=true]{border-color:color-mix(in srgb,var(--series) 60%,var(--line));background:var(--sel)}
+.stat .name{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--hint)}
+.stat[aria-pressed=true] .name{color:var(--ink);font-weight:560}
+.stat[aria-pressed=true] .name:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--series)}
+.stat strong{font-size:clamp(21px,3.55vw,29px);font-weight:620;letter-spacing:-.7px;line-height:1.25;white-space:nowrap}
+.delta{font-size:12px;line-height:1.45;color:var(--hint)}
+.gain{color:var(--positive)}
+.loss{color:var(--negative)}
+#compare{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:var(--hint)}
+.charts{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(212px,1fr);gap:24px;align-items:start;margin:21px 0 12px}
+.charts>div{min-width:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend span:before{content:"";width:16px;border-top:2px solid var(--series)}
+.legend span+span:before{border-color:var(--past);border-top-style:dashed}
+#plot{height:195px;position:relative;margin-top:4px;touch-action:pan-y}
+#plot>svg{display:block;font-size:11px;color:var(--hint);overflow:visible}
+#plot svg text{fill:currentColor;font-variant-numeric:tabular-nums}
+#plot .plot-input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:crosshair;touch-action:pan-y}
+#plot:focus-within{outline:2px solid var(--ring,var(--series));border-radius:4px}
+#readout{min-height:24px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:12px;color:var(--hint)}
+#readout strong{font-size:13px;color:var(--ink);font-weight:600}
+#ranking{margin-top:9px;display:grid;gap:4px}
+.rank{display:grid;width:100%;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:13px;text-align:left;padding:5px 1px;border-radius:4px}
+.rank span+span{font-weight:520}
+.rank[aria-pressed=true]{background:var(--sel)}
+.rank[aria-pressed=true]>span:first-child::before{content:"✓ "}
+.track{grid-column:1/-1;display:block;height:6px;background:var(--tint);border-radius:6px}
+.fill{display:block;height:100%;border-radius:6px;background:color-mix(in srgb,var(--series) 74%,var(--paper))}
+.rank:first-child .fill{background:var(--series)}
+#details{border-top:1px solid var(--line);padding-top:16px}
+#detailToolbar{margin-bottom:9px}
+.search{display:flex;align-items:center;gap:7px;min-width:0;padding:0 9px;width:210px}
+.search input{width:100%;height:32px;font-size:13px;outline-offset:1px}
+.search input::placeholder{color:var(--hint)}
+#count{font-weight:420;font-size:12px;color:var(--hint)}
+#chip{border:1px solid var(--line);border-radius:7px;padding:4px 9px;background:var(--sel);font-size:12px}
+.scroll{max-width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line)}
+th{padding-block:7px}
+th:first-child,td:first-child{padding-left:2px}
+th:last-child,td:last-child{padding-right:2px}
+tr:hover td{background:var(--tint)}
+tr.expand td{background:var(--tint);padding:12px 10px;white-space:normal}
+td.money{font-weight:560}
+th.numeric,td.numeric{text-align:right}
+.tiny{display:none}
+#orders .order{font-weight:520;display:flex;align-items:center;gap:4px;border-radius:4px}
+.order .icon{color:var(--hint);height:13px;width:13px}
+.order[aria-expanded=true] .icon{transform:rotate(90deg)}
+.sort{font-size:12px;display:inline-flex;gap:4px;padding:1px 0;border-radius:4px}
+th[aria-sort=ascending],th[aria-sort=descending]{color:var(--ink)}
+#empty{padding:30px 0;text-align:center;color:var(--hint);font-size:13px}
+footer{padding-top:12px}
+.pager{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--hint)}
+.pager button{min-height:30px;width:32px;padding:3px;color:var(--ink)}
+#source{font-size:12px;color:var(--hint);margin-top:14px}
+#source summary{display:inline-block;list-style:none}
+#source summary::after{content:" ＋"}
+#source[open] summary::after{content:" －"}
+#source p{padding:6px 0;max-width:72ch}
+#exportText{font:12px/1.5 var(--font-mono,monospace);width:100%;height:92px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;margin-top:8px}
+@media(max-width:675px){
+ .charts{grid-template-columns:minmax(0,1fr);gap:16px}
+ #ranking{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px}
+ #ranking .rank:last-child:nth-child(odd){grid-column:1/2}
+ .stat{padding:10px 9px}
+ .wide{display:none}
+ .tiny{display:block;font-size:11.5px;line-height:1.6;color:var(--hint);font-weight:400}
+ .stat strong{font-size:clamp(17px,4.4vw,22px)}
+}
+@media(max-width:520px){
+ .filters{grid-template-columns:1fr 1fr}
+ .stats{gap:6px;grid-template-columns:1.2fr .86fr 1.12fr}
+ .stat{padding:10px 7px;gap:4px}
+ .stat .name,.delta{font-size:11.5px}
+ .stat .name{gap:4px}
+ .stat[aria-pressed=true] .name:before{display:none}
+ .stat[aria-pressed=true] .name{text-decoration:underline;text-decoration-color:var(--series);text-underline-offset:3px}
+ #compare{font-size:11.5px}
+ .actions{width:100%}
+ .search{width:auto;flex:1}
+ #ranking{grid-template-columns:1fr;gap:0}
+ #plot{height:184px}
+ #readout{gap:1px 6px}
+ th,td{padding:9px 5px}
+ #caption{width:100%;font-size:12.5px}
+ #heading{gap:3px}
+ #details{margin-top:14px}
+ .qty{display:none}
+ .order{font-size:12px}
+}
+@media(max-width:350px){
+ .stat strong{font-size:15px;letter-spacing:-.5px}
+ .stat{padding:9px 5px}
+ .stat .name,.delta{font-size:11px}
+ th,td{padding:8px 3px}
+}
+@media(pointer:coarse){select,.soft,.search,.rank,.pager button,.order,.sort,#source summary{min-height:44px}select,.search input{font-size:16px}.pager button{width:44px}.sort{min-width:44px}.sort,.order{margin-block:-6px}#chip{min-height:44px}}
+</style>
+</head>
+<body>
+<main id="sales">
+  <header class="row between" id="heading">
+    <div class="row"><h1>銷售分析</h1><span class="badge">示範資料</span></div>
+    <p id="caption" class="sub"></p>
+  </header>
+  <div class="filters" aria-label="報表篩選">
+    <select id="period" aria-label="分析期間"><option value="21">最近 21 天</option><option value="14">最近 14 天</option><option value="7">最近 7 天</option><option value="42">全部 42 天</option></select>
+    <select id="channel" aria-label="銷售通路"><option value="">全部通路</option></select>
+    <select id="category" aria-label="商品品類"><option value="">全部品類</option></select>
+    <button type="button" id="reset" class="soft"><svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>重設</button>
+  </div>
+  <div id="stats" class="stats" role="group" aria-label="切換分析指標"></div>
+  <p id="compare" aria-live="polite"></p>
+  <section class="charts" aria-label="趨勢與商品排行">
+    <div>
+      <div class="row between"><h2 id="measure">每日銷售額</h2><div class="legend" id="legend"><span>本期</span><span>前期</span></div></div>
+      <div id="plot"><svg aria-hidden="true" width="100%" height="100%"></svg><input class="plot-input" type="range" min="0" step="1" aria-label="逐日查看本期與前期數值"></div>
+      <div id="readout"></div>
+    </div>
+    <div>
+      <div class="row between"><h2 id="rankTitle">熱門商品</h2><small id="rankUnit"></small></div>
+      <div id="ranking"></div>
+    </div>
+  </section>
+  <section id="details" aria-label="訂單明細">
+    <div id="detailToolbar" class="row between">
+      <div class="row"><h2>訂單明細</h2><span id="count" role="status"></span><button class="soft" id="chip" hidden></button></div>
+      <div class="row actions">
+        <label class="box search">
+          <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 5 5"/></svg>
+          <input type="search" id="search" placeholder="搜尋訂單或商品" autocomplete="off" aria-label="搜尋明細中的訂單或商品">
+        </label>
+        <button type="button" id="export" class="soft"><svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>匯出 CSV</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <table aria-label="當期訂單，可點選訂單編號查看單價和折扣">
+        <thead><tr id="head"></tr></thead><tbody id="orders"></tbody>
+      </table>
+    </div>
+    <div id="empty" hidden>沒有符合條件的訂單</div>
+    <footer class="row between">
+      <span class="muted" id="subtotal"></span>
+      <div class="pager">
+        <button class="soft" id="prev" aria-label="上一頁">‹</button><span id="pages"></span><button class="soft" id="next" aria-label="下一頁">›</button>
+      </div>
+    </footer>
+    <div id="exportHint" hidden><p class="muted">若對話視窗未下載檔案，可複製下方資料，或開啟獨立報表匯出。</p><textarea id="exportText" readonly aria-label="篩選後的 CSV 內容"></textarea></div>
+  </section>
+  <details id="source"><summary>計算方式與操作</summary><p id="rules"></p></details>
+</main>
+<script type="application/json" id="rich-data">{"title":"銷售分析","description":"虛構示範資料 · 澳幣 · 2026/12/01 – 12/21，另含前 21 天供比較","locale":"zh-Hant","blocks":[{"type":"cards","items":[{"title":"銷售額","value":"A$18349.00"},{"title":"訂單數","value":"163 筆"},{"title":"平均客單價","value":"A$112.57"}]},{"type":"line","title":"每日銷售額","labels":["12/01","12/02","12/03","12/04","12/05","12/06","12/07","12/08","12/09","12/10","12/11","12/12","12/13","12/14","12/15","12/16","12/17","12/18","12/19","12/20","12/21"],"values":[490,491.5,645,1078,1225,865.5,902,630.5,420,564.5,740,1741.5,1243.5,551,525,1033.5,920,829.5,1567.5,1090.5,795],"unit":" AUD"},{"type":"table","title":"訂單明細（含前期）","columns":["訂單","日期","通路","品類","商品","件數","單價（AUD）","折扣（%）","銷售額（AUD）"],"rows":[["S1001","2026-11-10","實體門市","下身","工裝短褲","1","70","0","70.00"],["S1002","2026-11-10","品牌官網","配件","斜背小包","1","65","0","65.00"],["S1003","2026-11-10","實體門市","上衣","薄針織衫","1","80","0","80.00"],["S1004","2026-11-10","品牌官網","配件","斜背小包","1","65","0","65.00"],["S1005","2026-11-10","品牌官網","上衣","棉質短袖","3","55","0","165.00"],["S1006","2026-11-11","實體門市","配件","帆布提袋","2","45","0","90.00"],["S1007","2026-11-11","電商平台","上衣","亞麻襯衫","3","105","10","283.50"],["S1008","2026-11-11","品牌官網","下身","百褶長裙","2","95","0","190.00"],["S1009","2026-11-11","實體門市","下身","百褶長裙","1","95","0","95.00"],["S1010","2026-11-12","實體門市","配件","斜背小包","1","65","0","65.00"],["S1011","2026-11-12","實體門市","上衣","薄針織衫","3","80","0","240.00"],["S1012","2026-11-12","品牌官網","下身","工裝短褲","3","70","0","210.00"],["S1013","2026-11-12","品牌官網","配件","刺繡帽","1","35","10","31.50"],["S1014","2026-11-12","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1015","2026-11-12","實體門市","上衣","棉質短袖","1","55","0","55.00"],["S1016","2026-11-13","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1017","2026-11-13","品牌官網","上衣","棉質短袖","3","55","0","165.00"],["S1018","2026-11-13","實體門市","上衣","棉質短袖","1","55","0","55.00"],["S1019","2026-11-13","品牌官網","配件","刺繡帽","3","35","10","94.50"],["S1020","2026-11-13","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1021","2026-11-13","實體門市","配件","帆布提袋","3","45","0","135.00"],["S1022","2026-11-14","品牌官網","上衣","亞麻襯衫","3","105","0","315.00"],["S1023","2026-11-14","品牌官網","配件","斜背小包","3","65","0","195.00"],["S1024","2026-11-14","實體門市","上衣","棉質短袖","3","55","0","165.00"],["S1025","2026-11-14","品牌官網","下身","百褶長裙","2","95","0","190.00"],["S1026","2026-11-14","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1027","2026-11-14","品牌官網","下身","百褶長裙","1","95","0","95.00"],["S1028","2026-11-14","品牌官網","上衣","棉質短袖","3","55","0","165.00"],["S1029","2026-11-14","電商平台","配件","帆布提袋","1","45","0","45.00"],["S1030","2026-11-14","品牌官網","下身","百褶長裙","2","95","10","171.00"],["S1031","2026-11-14","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1032","2026-11-14","品牌官網","上衣","棉質短袖","1","55","0","55.00"],["S1033","2026-11-15","品牌官網","上衣","棉質短袖","3","55","10","148.50"],["S1034","2026-11-15","品牌官網","配件","刺繡帽","1","35","0","35.00"],["S1035","2026-11-15","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1036","2026-11-15","實體門市","上衣","棉質短袖","1","55","0","55.00"],["S1037","2026-11-15","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1038","2026-11-15","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1039","2026-11-15","品牌官網","上衣","棉質短袖","3","55","0","165.00"],["S1040","2026-11-15","電商平台","配件","帆布提袋","2","45","0","90.00"],["S1041","2026-11-15","實體門市","上衣","亞麻襯衫","1","105","0","105.00"],["S1042","2026-11-16","實體門市","上衣","薄針織衫","2","80","0","160.00"],["S1043","2026-11-16","電商平台","上衣","亞麻襯衫","3","105","0","315.00"],["S1044","2026-11-16","實體門市","配件","斜背小包","1","65","0","65.00"],["S1045","2026-11-16","品牌官網","上衣","薄針織衫","1","80","0","80.00"],["S1046","2026-11-16","品牌官網","上衣","亞麻襯衫","2","105","0","210.00"],["S1047","2026-11-17","品牌官網","配件","帆布提袋","1","45","10","40.50"],["S1048","2026-11-17","品牌官網","上衣","棉質短袖","1","55","0","55.00"],["S1049","2026-11-17","電商平台","上衣","薄針織衫","1","80","0","80.00"],["S1050","2026-11-17","電商平台","配件","刺繡帽","2","35","0","70.00"],["S1051","2026-11-17","實體門市","上衣","亞麻襯衫","3","105","0","315.00"],["S1052","2026-11-17","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1053","2026-11-18","品牌官網","下身","工裝短褲","3","70","0","210.00"],["S1054","2026-11-18","實體門市","下身","直筒長褲","3","115","0","345.00"],["S1055","2026-11-18","電商平台","下身","百褶長裙","1","95","0","95.00"],["S1056","2026-11-18","電商平台","配件","刺繡帽","3","35","10","94.50"],["S1057","2026-11-18","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1058","2026-11-18","實體門市","配件","斜背小包","1","65","0","65.00"],["S1059","2026-11-19","實體門市","下身","百褶長裙","1","95","0","95.00"],["S1060","2026-11-19","電商平台","下身","直筒長褲","3","115","0","345.00"],["S1061","2026-11-19","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1062","2026-11-19","品牌官網","下身","直筒長褲","3","115","0","345.00"],["S1063","2026-11-19","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1064","2026-11-19","品牌官網","上衣","棉質短袖","1","55","10","49.50"],["S1065","2026-11-19","實體門市","配件","刺繡帽","1","35","0","35.00"],["S1066","2026-11-20","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1067","2026-11-20","品牌官網","下身","工裝短褲","2","70","10","126.00"],["S1068","2026-11-20","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1069","2026-11-20","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1070","2026-11-20","實體門市","下身","工裝短褲","1","70","0","70.00"],["S1071","2026-11-20","電商平台","下身","直筒長褲","2","115","0","230.00"],["S1072","2026-11-21","實體門市","上衣","薄針織衫","1","80","0","80.00"],["S1073","2026-11-21","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1074","2026-11-21","實體門市","配件","刺繡帽","1","35","10","31.50"],["S1075","2026-11-21","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1076","2026-11-21","品牌官網","下身","工裝短褲","3","70","0","210.00"],["S1077","2026-11-21","品牌官網","上衣","棉質短袖","1","55","0","55.00"],["S1078","2026-11-21","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1079","2026-11-21","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1080","2026-11-21","品牌官網","上衣","棉質短袖","1","55","0","55.00"],["S1081","2026-11-21","品牌官網","上衣","亞麻襯衫","3","105","0","315.00"],["S1082","2026-11-22","品牌官網","下身","直筒長褲","1","115","10","103.50"],["S1083","2026-11-22","品牌官網","上衣","亞麻襯衫","2","105","0","210.00"],["S1084","2026-11-22","品牌官網","配件","斜背小包","1","65","0","65.00"],["S1085","2026-11-22","品牌官網","上衣","薄針織衫","3","80","0","240.00"],["S1086","2026-11-22","品牌官網","下身","直筒長褲","3","115","0","345.00"],["S1087","2026-11-22","品牌官網","配件","帆布提袋","3","45","0","135.00"],["S1088","2026-11-22","實體門市","上衣","亞麻襯衫","1","105","0","105.00"],["S1089","2026-11-22","實體門市","配件","斜背小包","1","65","0","65.00"],["S1090","2026-11-23","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1091","2026-11-23","品牌官網","下身","百褶長裙","1","95","0","95.00"],["S1092","2026-11-23","實體門市","下身","工裝短褲","1","70","0","70.00"],["S1093","2026-11-23","品牌官網","上衣","棉質短袖","2","55","10","99.00"],["S1094","2026-11-24","品牌官網","下身","工裝短褲","1","70","0","70.00"],["S1095","2026-11-24","品牌官網","下身","直筒長褲","3","115","0","345.00"],["S1096","2026-11-24","品牌官網","配件","帆布提袋","3","45","0","135.00"],["S1097","2026-11-24","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1098","2026-11-24","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1099","2026-11-24","實體門市","配件","帆布提袋","1","45","10","40.50"],["S1100","2026-11-25","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1101","2026-11-25","品牌官網","配件","斜背小包","1","65","0","65.00"],["S1102","2026-11-25","電商平台","下身","直筒長褲","1","115","0","115.00"],["S1103","2026-11-25","電商平台","下身","直筒長褲","1","115","0","115.00"],["S1104","2026-11-25","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1105","2026-11-26","實體門市","上衣","亞麻襯衫","1","105","0","105.00"],["S1106","2026-11-26","品牌官網","上衣","亞麻襯衫","3","105","0","315.00"],["S1107","2026-11-26","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1108","2026-11-26","品牌官網","下身","直筒長褲","3","115","0","345.00"],["S1109","2026-11-26","實體門市","上衣","棉質短袖","3","55","0","165.00"],["S1110","2026-11-26","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1111","2026-11-27","電商平台","配件","帆布提袋","1","45","0","45.00"],["S1112","2026-11-27","電商平台","上衣","亞麻襯衫","1","105","0","105.00"],["S1113","2026-11-27","實體門市","上衣","亞麻襯衫","3","105","0","315.00"],["S1114","2026-11-27","電商平台","下身","直筒長褲","3","115","0","345.00"],["S1115","2026-11-27","實體門市","上衣","亞麻襯衫","1","105","0","105.00"],["S1116","2026-11-27","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1117","2026-11-27","實體門市","上衣","亞麻襯衫","1","105","0","105.00"],["S1118","2026-11-27","品牌官網","上衣","棉質短袖","1","55","0","55.00"],["S1119","2026-11-28","實體門市","配件","刺繡帽","1","35","0","35.00"],["S1120","2026-11-28","實體門市","配件","斜背小包","1","65","0","65.00"],["S1121","2026-11-28","品牌官網","下身","百褶長裙","1","95","0","95.00"],["S1122","2026-11-28","品牌官網","配件","帆布提袋","2","45","0","90.00"],["S1123","2026-11-28","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1124","2026-11-28","實體門市","配件","帆布提袋","1","45","10","40.50"],["S1125","2026-11-28","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1126","2026-11-28","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1127","2026-11-28","實體門市","下身","工裝短褲","2","70","0","140.00"],["S1128","2026-11-28","品牌官網","配件","帆布提袋","3","45","0","135.00"],["S1129","2026-11-29","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1130","2026-11-29","實體門市","配件","刺繡帽","2","35","0","70.00"],["S1131","2026-11-29","品牌官網","下身","直筒長褲","2","115","0","230.00"],["S1132","2026-11-29","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1133","2026-11-29","實體門市","下身","直筒長褲","3","115","0","345.00"],["S1134","2026-11-29","電商平台","配件","刺繡帽","1","35","10","31.50"],["S1135","2026-11-29","品牌官網","下身","工裝短褲","1","70","0","70.00"],["S1136","2026-11-29","實體門市","下身","百褶長裙","1","95","10","85.50"],["S1137","2026-11-29","品牌官網","上衣","棉質短袖","1","55","0","55.00"],["S1138","2026-11-29","品牌官網","下身","百褶長裙","2","95","0","190.00"],["S1139","2026-11-30","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1140","2026-11-30","電商平台","配件","斜背小包","1","65","0","65.00"],["S1141","2026-11-30","實體門市","配件","刺繡帽","3","35","0","105.00"],["S1142","2026-11-30","品牌官網","下身","百褶長裙","2","95","0","190.00"],["S1143","2026-11-30","實體門市","上衣","棉質短袖","1","55","0","55.00"],["S1144","2026-11-30","電商平台","下身","百褶長裙","3","95","0","285.00"],["S1145","2026-12-01","品牌官網","配件","刺繡帽","1","35","0","35.00"],["S1146","2026-12-01","品牌官網","配件","斜背小包","1","65","0","65.00"],["S1147","2026-12-01","品牌官網","配件","帆布提袋","3","45","0","135.00"],["S1148","2026-12-01","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1149","2026-12-01","實體門市","下身","工裝短褲","1","70","0","70.00"],["S1150","2026-12-01","品牌官網","配件","刺繡帽","2","35","0","70.00"],["S1151","2026-12-02","實體門市","配件","斜背小包","2","65","0","130.00"],["S1152","2026-12-02","實體門市","配件","帆布提袋","3","45","0","135.00"],["S1153","2026-12-02","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1154","2026-12-02","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1155","2026-12-02","實體門市","配件","刺繡帽","1","35","10","31.50"],["S1156","2026-12-02","品牌官網","配件","刺繡帽","1","35","0","35.00"],["S1157","2026-12-03","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1158","2026-12-03","電商平台","上衣","亞麻襯衫","1","105","0","105.00"],["S1159","2026-12-03","電商平台","上衣","薄針織衫","1","80","0","80.00"],["S1160","2026-12-03","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1161","2026-12-03","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1162","2026-12-03","實體門市","配件","斜背小包","3","65","0","195.00"],["S1163","2026-12-04","實體門市","配件","帆布提袋","3","45","0","135.00"],["S1164","2026-12-04","實體門市","上衣","亞麻襯衫","2","105","0","210.00"],["S1165","2026-12-04","電商平台","配件","帆布提袋","3","45","0","135.00"],["S1166","2026-12-04","品牌官網","下身","百褶長裙","2","95","0","190.00"],["S1167","2026-12-04","電商平台","配件","刺繡帽","2","35","10","63.00"],["S1168","2026-12-04","電商平台","上衣","亞麻襯衫","2","105","0","210.00"],["S1169","2026-12-04","品牌官網","配件","帆布提袋","3","45","0","135.00"],["S1170","2026-12-05","實體門市","下身","工裝短褲","2","70","0","140.00"],["S1171","2026-12-05","實體門市","配件","斜背小包","1","65","0","65.00"],["S1172","2026-12-05","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1173","2026-12-05","品牌官網","上衣","棉質短袖","1","55","0","55.00"],["S1174","2026-12-05","實體門市","配件","刺繡帽","3","35","0","105.00"],["S1175","2026-12-05","品牌官網","配件","斜背小包","3","65","0","195.00"],["S1176","2026-12-05","品牌官網","上衣","棉質短袖","2","55","0","110.00"],["S1177","2026-12-05","實體門市","上衣","亞麻襯衫","3","105","0","315.00"],["S1178","2026-12-05","電商平台","配件","帆布提袋","1","45","0","45.00"],["S1179","2026-12-05","品牌官網","上衣","薄針織衫","1","80","0","80.00"],["S1180","2026-12-06","電商平台","上衣","棉質短袖","2","55","0","110.00"],["S1181","2026-12-06","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1182","2026-12-06","品牌官網","下身","工裝短褲","3","70","0","210.00"],["S1183","2026-12-06","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1184","2026-12-06","品牌官網","配件","斜背小包","1","65","0","65.00"],["S1185","2026-12-06","品牌官網","下身","百褶長裙","2","95","0","190.00"],["S1186","2026-12-06","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1187","2026-12-06","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1188","2026-12-06","品牌官網","配件","帆布提袋","1","45","10","40.50"],["S1189","2026-12-07","品牌官網","配件","帆布提袋","1","45","10","40.50"],["S1190","2026-12-07","品牌官網","下身","百褶長裙","3","95","0","285.00"],["S1191","2026-12-07","品牌官網","下身","直筒長褲","2","115","0","230.00"],["S1192","2026-12-07","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1193","2026-12-07","電商平台","配件","刺繡帽","1","35","10","31.50"],["S1194","2026-12-07","實體門市","配件","帆布提袋","2","45","0","90.00"],["S1195","2026-12-07","實體門市","上衣","棉質短袖","2","55","0","110.00"],["S1196","2026-12-08","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1197","2026-12-08","品牌官網","配件","帆布提袋","1","45","10","40.50"],["S1198","2026-12-08","實體門市","下身","百褶長裙","1","95","0","95.00"],["S1199","2026-12-08","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1200","2026-12-08","品牌官網","下身","直筒長褲","3","115","0","345.00"],["S1201","2026-12-09","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1202","2026-12-09","實體門市","下身","百褶長裙","1","95","0","95.00"],["S1203","2026-12-09","實體門市","上衣","棉質短袖","2","55","0","110.00"],["S1204","2026-12-09","實體門市","配件","帆布提袋","3","45","0","135.00"],["S1205","2026-12-09","實體門市","配件","刺繡帽","1","35","0","35.00"],["S1206","2026-12-10","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1207","2026-12-10","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1208","2026-12-10","品牌官網","上衣","亞麻襯衫","1","105","10","94.50"],["S1209","2026-12-10","實體門市","下身","工裝短褲","2","70","0","140.00"],["S1210","2026-12-10","品牌官網","配件","刺繡帽","2","35","0","70.00"],["S1211","2026-12-10","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1212","2026-12-10","品牌官網","配件","斜背小包","1","65","0","65.00"],["S1213","2026-12-11","實體門市","下身","工裝短褲","1","70","0","70.00"],["S1214","2026-12-11","電商平台","配件","帆布提袋","2","45","0","90.00"],["S1215","2026-12-11","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1216","2026-12-11","實體門市","下身","百褶長裙","1","95","0","95.00"],["S1217","2026-12-11","品牌官網","下身","工裝短褲","3","70","0","210.00"],["S1218","2026-12-11","品牌官網","下身","工裝短褲","1","70","0","70.00"],["S1219","2026-12-11","品牌官網","上衣","薄針織衫","2","80","0","160.00"],["S1220","2026-12-12","品牌官網","配件","帆布提袋","2","45","10","81.00"],["S1221","2026-12-12","實體門市","上衣","薄針織衫","3","80","10","216.00"],["S1222","2026-12-12","品牌官網","配件","斜背小包","1","65","10","58.50"],["S1223","2026-12-12","品牌官網","下身","直筒長褲","1","115","10","103.50"],["S1224","2026-12-12","品牌官網","配件","帆布提袋","1","45","10","40.50"],["S1225","2026-12-12","品牌官網","下身","工裝短褲","1","70","10","63.00"],["S1226","2026-12-12","實體門市","配件","帆布提袋","3","45","10","121.50"],["S1227","2026-12-12","實體門市","配件","帆布提袋","3","45","10","121.50"],["S1228","2026-12-12","電商平台","配件","帆布提袋","3","45","10","121.50"],["S1229","2026-12-12","品牌官網","上衣","亞麻襯衫","1","105","10","94.50"],["S1230","2026-12-12","實體門市","上衣","棉質短袖","3","55","10","148.50"],["S1231","2026-12-12","品牌官網","下身","直筒長褲","1","115","10","103.50"],["S1232","2026-12-12","實體門市","下身","百褶長裙","1","95","10","85.50"],["S1233","2026-12-12","實體門市","配件","斜背小包","1","65","10","58.50"],["S1234","2026-12-12","品牌官網","上衣","亞麻襯衫","3","105","10","283.50"],["S1235","2026-12-12","品牌官網","配件","帆布提袋","1","45","10","40.50"],["S1236","2026-12-13","實體門市","下身","直筒長褲","1","115","10","103.50"],["S1237","2026-12-13","品牌官網","下身","工裝短褲","3","70","0","210.00"],["S1238","2026-12-13","實體門市","上衣","棉質短袖","1","55","0","55.00"],["S1239","2026-12-13","品牌官網","上衣","棉質短袖","2","55","0","110.00"],["S1240","2026-12-13","實體門市","上衣","棉質短袖","1","55","0","55.00"],["S1241","2026-12-13","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1242","2026-12-13","實體門市","下身","工裝短褲","1","70","0","70.00"],["S1243","2026-12-13","品牌官網","上衣","薄針織衫","2","80","0","160.00"],["S1244","2026-12-13","實體門市","配件","帆布提袋","3","45","0","135.00"],["S1245","2026-12-13","品牌官網","下身","直筒長褲","2","115","0","230.00"],["S1246","2026-12-14","實體門市","上衣","亞麻襯衫","1","105","0","105.00"],["S1247","2026-12-14","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1248","2026-12-14","實體門市","配件","刺繡帽","1","35","0","35.00"],["S1249","2026-12-14","電商平台","下身","直筒長褲","1","115","0","115.00"],["S1250","2026-12-14","品牌官網","上衣","薄針織衫","3","80","10","216.00"],["S1251","2026-12-14","品牌官網","配件","刺繡帽","1","35","0","35.00"],["S1252","2026-12-15","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1253","2026-12-15","實體門市","上衣","亞麻襯衫","1","105","0","105.00"],["S1254","2026-12-15","電商平台","配件","斜背小包","1","65","0","65.00"],["S1255","2026-12-15","實體門市","配件","斜背小包","1","65","0","65.00"],["S1256","2026-12-15","品牌官網","配件","刺繡帽","1","35","0","35.00"],["S1257","2026-12-15","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1258","2026-12-15","品牌官網","下身","百褶長裙","1","95","0","95.00"],["S1259","2026-12-16","實體門市","上衣","棉質短袖","1","55","0","55.00"],["S1260","2026-12-16","品牌官網","下身","直筒長褲","1","115","10","103.50"],["S1261","2026-12-16","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1262","2026-12-16","品牌官網","下身","百褶長裙","3","95","0","285.00"],["S1263","2026-12-16","實體門市","上衣","亞麻襯衫","3","105","0","315.00"],["S1264","2026-12-16","電商平台","下身","直筒長褲","2","115","0","230.00"],["S1265","2026-12-17","品牌官網","上衣","亞麻襯衫","1","105","0","105.00"],["S1266","2026-12-17","實體門市","上衣","亞麻襯衫","3","105","0","315.00"],["S1267","2026-12-17","實體門市","上衣","棉質短袖","1","55","0","55.00"],["S1268","2026-12-17","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1269","2026-12-17","品牌官網","上衣","棉質短袖","1","55","0","55.00"],["S1270","2026-12-17","實體門市","下身","工裝短褲","2","70","0","140.00"],["S1271","2026-12-17","品牌官網","配件","帆布提袋","3","45","0","135.00"],["S1272","2026-12-18","品牌官網","配件","斜背小包","2","65","0","130.00"],["S1273","2026-12-18","電商平台","配件","帆布提袋","1","45","0","45.00"],["S1274","2026-12-18","品牌官網","配件","斜背小包","1","65","0","65.00"],["S1275","2026-12-18","實體門市","配件","刺繡帽","2","35","10","63.00"],["S1276","2026-12-18","品牌官網","配件","刺繡帽","2","35","0","70.00"],["S1277","2026-12-18","實體門市","上衣","亞麻襯衫","3","105","0","315.00"],["S1278","2026-12-18","品牌官網","上衣","棉質短袖","2","55","0","110.00"],["S1279","2026-12-18","品牌官網","配件","刺繡帽","1","35","10","31.50"],["S1280","2026-12-19","品牌官網","上衣","亞麻襯衫","3","105","0","315.00"],["S1281","2026-12-19","實體門市","配件","刺繡帽","3","35","0","105.00"],["S1282","2026-12-19","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1283","2026-12-19","品牌官網","上衣","亞麻襯衫","2","105","0","210.00"],["S1284","2026-12-19","實體門市","上衣","亞麻襯衫","1","105","0","105.00"],["S1285","2026-12-19","電商平台","配件","帆布提袋","1","45","10","40.50"],["S1286","2026-12-19","電商平台","配件","帆布提袋","3","45","0","135.00"],["S1287","2026-12-19","品牌官網","配件","帆布提袋","3","45","0","135.00"],["S1288","2026-12-19","電商平台","上衣","棉質短袖","1","55","0","55.00"],["S1289","2026-12-19","實體門市","配件","斜背小包","2","65","10","117.00"],["S1290","2026-12-19","實體門市","下身","百褶長裙","1","95","0","95.00"],["S1291","2026-12-19","品牌官網","下身","工裝短褲","3","70","0","210.00"],["S1292","2026-12-20","品牌官網","上衣","棉質短袖","1","55","0","55.00"],["S1293","2026-12-20","品牌官網","下身","直筒長褲","1","115","0","115.00"],["S1294","2026-12-20","品牌官網","配件","斜背小包","1","65","0","65.00"],["S1295","2026-12-20","品牌官網","上衣","亞麻襯衫","1","105","10","94.50"],["S1296","2026-12-20","品牌官網","配件","刺繡帽","3","35","10","94.50"],["S1297","2026-12-20","品牌官網","配件","刺繡帽","1","35","10","31.50"],["S1298","2026-12-20","品牌官網","配件","帆布提袋","3","45","0","135.00"],["S1299","2026-12-20","實體門市","下身","直筒長褲","2","115","0","230.00"],["S1300","2026-12-20","實體門市","上衣","棉質短袖","2","55","0","110.00"],["S1301","2026-12-20","實體門市","配件","帆布提袋","1","45","0","45.00"],["S1302","2026-12-20","實體門市","下身","直筒長褲","1","115","0","115.00"],["S1303","2026-12-21","實體門市","下身","百褶長裙","2","95","0","190.00"],["S1304","2026-12-21","品牌官網","下身","百褶長裙","2","95","0","190.00"],["S1305","2026-12-21","品牌官網","配件","帆布提袋","1","45","0","45.00"],["S1306","2026-12-21","實體門市","上衣","棉質短袖","1","55","0","55.00"],["S1307","2026-12-21","實體門市","上衣","亞麻襯衫","3","105","0","315.00"]]}]}</script>
+<script>
+(()=>{
+'use strict';
+const doc=document.documentElement;
+if(getComputedStyle(doc).getPropertyValue('--background').trim())doc.setAttribute('data-embedded','');
+const root=document.getElementById('sales'), el=id=>root.querySelector('#'+id);
+const txt=(tag,value,cls='')=>{
+  const node=document.createElement(tag);
+  if(value!==null)node.textContent=value;
+  if(cls)node.className=cls;
+  return node;
+};
+const view=JSON.parse(document.getElementById('rich-data').textContent);
+const raw=view.blocks.find(b=>b.type==='table');
+const data=raw.rows.map(r=>({id:r[0],date:r[1],channel:r[2],category:r[3],name:r[4],qty:+r[5],unit:+r[6],off:+r[7],amount:Math.round(+r[8]*100),raw:r}));
+const dates=Array.from(new Set(data.map(r=>r.date))).sort();
+const md=s=>s.slice(5).replace('-','/');
+const full=s=>s.replaceAll('-','/');
+const number=(n,min=0,max=2)=>n.toLocaleString('en-AU',{minimumFractionDigits:min,maximumFractionDigits:max});
+const cash=c=>number(c/100,2);
+const price=c=>number(c/100,c%100===0?0:2);
+const sum=rs=>rs.reduce((s,r)=>s+r.amount,0);
+const metrics=[{title:'銷售額',key:'sales',label:'AUD',calc:sum},
+  {title:'訂單數',key:'orders',label:'筆',calc:rows=>rows.length},
+  {title:'平均客單價',key:'aov',label:'AUD',calc:rows=>rows.length?sum(rows)/rows.length:null}];
+let metric=0,page=0,sort='date',dir=-1,product='',expanded='',curr=[],prev=[],detail=[],days=[],before=[],currentValues=[],previousValues=[],point=0;
+const size=6;
+const fmt=(v,i=metric)=>v===null?'—':i===1?number(v):i===2?cash(v):price(v);
+const byId=(a,b)=>a.id.localeCompare(b.id);
+const topButtons=metrics.map(({title},i)=>{
+  const b=txt('button',null,'stat');
+  b.type='button';
+  b.append(txt('span',title,'name'),txt('strong',''),txt('span','','delta'));
+  b.addEventListener('click',()=>{metric=i;chartUpdate();saveState()});
+  el('stats').append(b);return b;
+});
+for(const key of ['channel','category']){
+  for(const v of new Set(data.map(d=>d[key])))el(key).add(new Option(v,v));
+}
+function stats(){
+  metrics.forEach((m,i)=>{
+    const a=m.calc(curr),b=before.length?m.calc(prev):null;
+    const stat=topButtons[i],delta=stat.querySelector('.delta');
+    stat.setAttribute('aria-pressed',String(i===metric));
+    stat.querySelector('strong').textContent=fmt(a,i);
+    const ratio=b && a!==null ? (a/b-1)*100 : null;
+    delta.className='delta';
+    if(!before.length)delta.textContent=m.label;
+    else if(ratio===null)delta.textContent=b===0?'前期為 0':'無可比較數值';
+    else{
+      const gain=ratio>0.049,loss=ratio<-.049;
+      delta.textContent=(gain?'↑ ':loss?'↓ ':'')+number(Math.abs(ratio),1,1)+'%';
+      if(gain||loss)delta.classList.add(gain?'gain':'loss');
+    }
+    stat.setAttribute('aria-label','切換至'+m.title+'，本期 '+fmt(a,i)+' '+m.label+(before.length?'，前期 '+fmt(b,i)+' '+m.label:''));
+  });
+}
+function changeFilters(resetDetail=true){
+  const n=+el('period').value,category=el('category').value,channel=el('channel').value;
+  days=dates.slice(-n);before=dates.length>=2*n?dates.slice(-2*n,-n):[];
+  const selected=data.filter(r=>(!category||r.category===category)&&(!channel||r.channel===channel));
+  curr=selected.filter(r=>r.date>=days[0]);
+  prev=before.length?selected.filter(r=>r.date>=before[0]&&r.date<days[0]):[];
+  if(resetDetail){product='';el('search').value='';expanded='';page=0}
+  el('caption').textContent=full(days[0])+' – '+md(days.at(-1))+' · 澳幣 AUD';
+  el('compare').textContent=(before.length?'較前期 '+md(before[0])+' – '+md(before.at(-1)):'全期間，無前期資料')+' · 點選指標切換圖表';
+  el('legend').hidden=!before.length;
+  chartUpdate();tableUpdate();
+}
+function rank(){
+  const m=metrics[metric];
+  const groups=new Map();
+  for(const r of curr){
+    if(!groups.has(r.name))groups.set(r.name,[]);
+    groups.get(r.name).push(r);
+  }
+  const sorted=Array.from(groups,([name,rs])=>({name,value:m.calc(rs)})).sort((a,b)=>b.value-a.value).slice(0,5);
+  el('rankTitle').textContent=groups.size>5?'商品前五名':'商品排行';
+  el('rankUnit').textContent=m.title+' · '+m.label;
+  const host=el('ranking');host.replaceChildren();
+  if(!sorted.length)host.append(txt('p','沒有符合的商品','muted'));
+  for(const {name,value} of sorted){
+    const b=txt('button',null,'rank'),track=txt('span',null,'track'),fill=txt('span',null,'fill');
+    b.type='button';b.dataset.product=name;
+    b.setAttribute('aria-label',name+'，'+fmt(value)+' '+m.label+'，篩選下方明細');
+    b.setAttribute('aria-pressed',String(name===product));
+    fill.style.width=100*value/(sorted[0].value||1)+'%';
+    track.append(fill);
+    b.append(txt('span',name),txt('span',fmt(value)),track);
+    b.onclick=()=>{
+      product=product===name?'':name;
+      el('search').value='';page=0;expanded='';
+      tableUpdate();saveState();
+    };
+    host.append(b);
+  }
+}
+const svg=el('plot').querySelector('svg'),slider=el('plot').querySelector('input');
+let plotGeom=null;
+function shape(type,attrs={},value,where=svg){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',type);
+  for(const [key,val] of Object.entries(attrs))node.setAttribute(key,val);
+  if(value!==undefined)node.textContent=value;
+  where.append(node);return node;
+}
+function draw(){
+  const w=Math.floor(svg.getBoundingClientRect().width),h=Math.floor(svg.getBoundingClientRect().height);
+  if(w<80||h<80)return;
+  svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  const top=16,bottom=h-27,left=metric===1?24:43,right=w-17;
+  const ceiling=Math.max(...currentValues,...previousValues,1);
+  const base=metric===1?1:100;
+  const aim=ceiling/base/4;
+  const magnitude=10**Math.floor(Math.log10(Math.max(aim,1)));
+  const step=([1,1.5,2,2.5,3,4,5,6,8,10].map(n=>n*magnitude).find(n=>n>=aim&&(metric!==1||Number.isInteger(n)))||10*magnitude)*base;
+  const cap=step*4;
+  const x=i=>left+(right-left)*i/(days.length-1);
+  const y=v=>bottom-(v/cap)*(bottom-top);
+  plotGeom={w,left,right,x,y,top,bottom};
+  const defs=shape('defs'),grad=shape('linearGradient',{id:'area',x1:0,y1:0,x2:0,y2:1},undefined,defs);
+  shape('stop',{offset:'0%','stop-color':'var(--series)','stop-opacity':.18},undefined,grad);
+  shape('stop',{offset:'100%','stop-color':'var(--series)','stop-opacity':.005},undefined,grad);
+  for(let i=0;i<=4;i++){
+    const v=i*step;
+    shape('line',{x1:left,y1:y(v),x2:right,y2:y(v),stroke:'var(--line)','stroke-dasharray':i?'3 3':'none'});
+    shape('text',{x:left-7,y:y(v)+4,'text-anchor':'end'},number(v/base));
+  }
+  const labels=Math.min(days.length,Math.max(3,Math.floor((right-left)/52)+1));
+  for(let j=0;j<labels;j++){
+    const i=Math.round(j*(days.length-1)/(labels-1));
+    shape('text',{x:x(i),y:h-7,'text-anchor':'middle'},md(days[i]));
+  }
+  function stroke(vals,current){
+    let run=[];
+    function flush(){
+      if(!run.length)return;
+      const d=run.map((p,i)=>(i?'L':'M')+x(p[0])+','+y(p[1])).join(' ');
+      if(current)shape('path',{d:d+'L'+x(run.at(-1)[0])+','+bottom+'L'+x(run[0][0])+','+bottom+'Z',fill:'url(#area)'});
+      const color=current?'var(--series)':'var(--past)';
+      shape('path',{d,fill:'none',stroke:color,'stroke-width':current?2.4:1.65,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':current?'none':'4 4'});
+      if(run.length===1||current&&days.length<=14)for(const [i,v] of run)shape('circle',{cx:x(i),cy:y(v),r:2.4,fill:color});
+      run=[];
+    }
+    vals.forEach((v,i)=>v===null?flush():run.push([i,v]));flush();
+  }
+  stroke(previousValues,false);stroke(currentValues,true);
+  shape('g',{id:'focusPoint'});
+  inspect(point);
+}
+function inspect(i){
+  point=Math.min(days.length-1,Math.max(0,i));
+  slider.value=point;
+  const a=currentValues[point],b=previousValues[point]??null;
+  const primary=md(days[point])+'  '+fmt(a)+(a===null?'':' '+metrics[metric].label);
+  const secondary=before.length?'前期 '+md(before[point])+'  '+fmt(b):'';
+  const label=el('readout');
+  const peak=a!==null&&a>0&&a===Math.max(...currentValues);
+  label.replaceChildren(txt('strong',primary));
+  if(secondary)label.append(txt('span',secondary));
+  if(peak)label.append(txt('span','本期最高','badge'));
+  slider.setAttribute('aria-valuetext',primary+(secondary?'，'+secondary:''));
+  if(!plotGeom||!el('focusPoint'))return;
+  const {x,y,top,bottom}=plotGeom,layer=el('focusPoint');
+  layer.replaceChildren();
+  shape('line',{x1:x(point),x2:x(point),y1:top,y2:bottom,stroke:'var(--past)','stroke-dasharray':'2 3'},undefined,layer);
+  if(b!==null)shape('circle',{cx:x(point),cy:y(b),r:3.4,fill:'var(--paper)',stroke:'var(--past)','stroke-width':1.5},undefined,layer);
+  if(a!==null)shape('circle',{cx:x(point),cy:y(a),r:5,fill:'var(--series)',stroke:'var(--paper)','stroke-width':2},undefined,layer);
+}
+function chartUpdate(){
+  stats();rank();
+  const m=metrics[metric];
+  el('measure').textContent='每日'+m.title;
+  currentValues=days.map(dt=>m.calc(curr.filter(r=>r.date===dt)));
+  previousValues=before.map(dt=>m.calc(prev.filter(r=>r.date===dt)));
+  slider.max=days.length-1;
+  point=Math.max(0,currentValues.indexOf(Math.max(...currentValues)));
+  draw();inspect(point);updateReset();
+}
+function hover(e){
+  if(!plotGeom)return;
+  const {left,right}=plotGeom;
+  const x=e.clientX-svg.getBoundingClientRect().left;
+  inspect(Math.round((x-left)/(right-left)*(days.length-1)));
+}
+slider.addEventListener('input',()=>inspect(+slider.value));
+slider.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hover(e)});
+slider.addEventListener('click',e=>{if(e.detail)hover(e)});
+new ResizeObserver(draw).observe(el('plot'));
+const fields=[['id','訂單',''],['date','日期','wide'],['name','商品',''],['channel','通路','wide'],['qty','件數','qty numeric'],['amount','金額','numeric money']];
+const headers=fields.map(([key,title,cls])=>{
+  const cell=txt('th',null,cls),button=txt('button',title,'sort');
+  cell.scope='col';button.type='button';
+  button.onclick=()=>{dir=sort===key?-dir:(key==='amount'||key==='qty'||key==='date'?-1:1);sort=key;page=0;expanded='';tableUpdate();saveState()};
+  cell.append(button);el('head').append(cell);return {cell,key,title,button};
+});
+function updateReset(){
+  el('reset').disabled=el('period').value==='21'&&!el('channel').value&&!el('category').value&&!product&&!el('search').value&&metric===0&&sort==='date'&&dir===-1&&page===0&&!expanded;
+}
+function tableUpdate(){
+  const term=el('search').value.trim().toLowerCase();
+  detail=curr.filter(r=>(!product||r.name===product)&&(!term||(r.id+' '+r.name).toLowerCase().includes(term)));
+  const collator=new Intl.Collator('zh-Hant',{numeric:true});
+  detail.sort((a,b)=>{
+    const delta=typeof a[sort]==='number'?a[sort]-b[sort]:collator.compare(a[sort],b[sort]);
+    return delta?dir*delta:byId(b,a);
+  });
+  el('chip').hidden=!product;el('chip').textContent=product+' ×';
+  el('chip').setAttribute('aria-label','清除商品篩選 '+product);
+  for(const b of el('ranking').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.product===product));
+  const count=detail.length,maxPage=Math.max(Math.ceil(count/size),1);
+  page=Math.min(page,maxPage-1);page=Math.max(page,0);
+  el('empty').hidden=count>0;el('prev').disabled=page===0;el('next').disabled=page>=maxPage-1;
+  el('pages').textContent=(page+1)+' / '+maxPage;
+  el('count').textContent=count+' 筆';
+  el('subtotal').textContent='明細合計  A$'+cash(sum(detail));
+  el('export').disabled=!count;
+  el('exportHint').hidden=true;el('exportText').value='';
+  headers.forEach(({key,button,cell,title})=>{
+    const active=key===sort;
+    if(active)cell.setAttribute('aria-sort',dir>0?'ascending':'descending');else cell.removeAttribute('aria-sort');
+    button.textContent=title+(active?dir===1?' ↑':' ↓':' ↕︎');
+  });
+  const rows=el('orders');rows.replaceChildren();
+  for(const r of detail.slice(page*size,(page+1)*size)){
+    const tr=txt('tr',null);
+    tr.dataset.order=r.id;
+    const first=txt('td',null),b=txt('button',null,'order');
+    b.setAttribute('aria-label','查看訂單 '+r.id);
+    b.setAttribute('aria-expanded',String(expanded===r.id));
+    b.innerHTML='<svg class="icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>';
+    b.append(document.createTextNode(r.id));first.append(b,txt('span',md(r.date),'tiny'));
+    b.onclick=event=>{
+      expanded=expanded===r.id?'':r.id;
+      tableUpdate();
+      if(event.isTrusted)Array.from(rows.querySelectorAll('tr[data-order]')).find(t=>t.dataset.order===r.id)?.querySelector('button').focus({preventScroll:true});
+    };
+    const productCell=txt('td',r.name);
+    productCell.append(txt('span',r.channel,'tiny'));
+    const amount=txt('td',cash(r.amount),'money numeric');
+    amount.append(txt('span',r.qty+' 件','tiny mobile-qty'));
+    tr.append(first,txt('td',md(r.date),'wide'),productCell,txt('td',r.channel,'wide'),txt('td',r.qty,'numeric qty'),amount);
+    rows.append(tr);
+    if(expanded===r.id){
+      const extra=txt('tr',null,'expand'),cell=txt('td',null);
+      cell.colSpan=6;
+      cell.textContent=[full(r.date),r.channel,r.category,'A$'+cash(r.unit*100)+' × '+r.qty+' 件',r.off?'折扣 '+r.off+'%':'無折扣','實收 A$'+cash(r.amount)].join('  ·  ');
+      extra.append(cell);rows.append(extra);
+    }
+  }
+  updateReset();
+}
+el('search').oninput=()=>{page=0;expanded='';tableUpdate()};
+el('prev').onclick=()=>{if(page>0)page--;expanded='';tableUpdate()};
+el('next').onclick=()=>{if((page+1)*size<detail.length)page++;expanded='';tableUpdate()};
+el('chip').onclick=()=>{product='';page=0;expanded='';tableUpdate();saveState()};
+function formatCsv(){
+  const clean=v=>/^[\s]*[=+@-]/.test(v)?"'"+v:v;
+  return [raw.columns,...detail.map(r=>r.raw)].map(row=>row.map(v=>'"'+clean(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
+}
+el('export').onclick=()=>{
+  const content=formatCsv();
+  if(window.self!==window.top||doc.hasAttribute('data-embedded')){
+    el('exportHint').hidden=false;el('exportText').value=content;
+    el('exportText').select();
+  }
+  const a=txt('a',null);
+  a.download='sales-'+days[0]+'-'+days.at(-1)+'.csv';
+  a.href=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));
+  root.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),25000);
+};
+function saveState(){
+  const modelContent={period:el('period').value,channel:el('channel').value,category:el('category').value,metric,product};
+  const privateContent={sort,dir};
+  try{window.openai?.setWidgetState?.({modelContent,privateContent})?.catch?.(()=>{})}catch{}
+}
+function restore(s){
+  const saved=s?.modelContent,layout=s?.privateContent;
+  if(!saved||![0,1,2].includes(saved.metric))return false;
+  for(const key of ['period','category','channel']){
+    if(![...el(key).options].some(o=>o.value===saved[key]))return false;
+  }
+  for(const key of ['period','category','channel'])el(key).value=saved[key];
+  metric=saved.metric;product=data.some(r=>r.name===saved.product)?saved.product:'';
+  sort=fields.some(f=>f[0]===layout?.sort)?layout.sort:'date';dir=layout?.dir===1?1:-1;
+  page=0;expanded='';el('search').value='';changeFilters(false);return true;
+}
+window.addEventListener('openai:set_globals',e=>{
+  if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState);
+});
+for(const key of ['period','category','channel'])el(key).onchange=()=>{changeFilters();saveState()};
+el('reset').onclick=()=>{
+  el('period').value='21';el('channel').value='';el('category').value='';
+  metric=0;sort='date';dir=-1;changeFilters();saveState();
+};
+el('rules').textContent='這 '+data.length+' 筆虛構訂單涵蓋 '+full(dates[0])+' 至 '+full(dates.at(-1))+'。最近天數從資料末日往回計算，前期取緊接在前的相同天數。每筆訂單只有一項商品，銷售額按件數、單價和折扣計算，不含運費和退貨。客單價是銷售額除以訂單數，沒有訂單時顯示「—」。上方篩選套用至全表。點商品排行或搜尋只會篩選明細，點訂單編號可檢視折扣。匯出包含符合條件的所有頁面。';
+if(!restore(window.openai?.widgetState))changeFilters();
+})();
+
+</script>
+</body></html>

@@ -1,0 +1,67 @@
+{
+  "title": "每週訂單走勢",
+  "description": "示範資料 · 最近七天",
+  "locale": "zh-Hant",
+  "blocks": [
+    {
+      "type": "cards",
+      "items": [
+        {
+          "title": "本週訂單",
+          "value": "864 筆"
+        },
+        {
+          "title": "每日平均",
+          "value": "123.4 筆"
+        },
+        {
+          "title": "單日最高",
+          "value": "168 筆",
+          "detail": "週六"
+        }
+      ]
+    },
+    {
+      "type": "line",
+      "labels": [
+        "週一",
+        "週二",
+        "週三",
+        "週四",
+        "週五",
+        "週六",
+        "週日"
+      ],
+      "values": [
+        92,
+        114,
+        98,
+        120,
+        136,
+        168,
+        136
+      ],
+      "unit": " 筆"
+    },
+    {
+      "type": "form",
+      "title": "選擇想追查的項目",
+      "fields": [
+        {
+          "type": "choice",
+          "label": "分析方向",
+          "options": [
+            "週末與平日差異",
+            "尖峰時段人力需求",
+            "銷售渠道分布"
+          ],
+          "required": true
+        },
+        {
+          "type": "text",
+          "label": "補充條件"
+        }
+      ]
+    }
+  ]
+}

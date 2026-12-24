@@ -1,0 +1,64 @@
+/** Generate a self-contained MCP Apps test host. No access to an account or real chat. */
+import {spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+const server=process.argv[2]||fileURLToPath(new URL('../skills/rich-ui/scripts/server.mjs',import.meta.url));
+const input=JSON.parse(readFileSync(new URL('../examples/report.json',import.meta.url)));
+const requests=[
+  ['initialize',{protocolVersion:'2025-11-25'}],
+  ['resources/read',{uri:'ui://rich-ui/view-v1.html'}],
+  ['tools/call',{name:'rich_ui_render',arguments:input}]
+].map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n');
+const run=spawnSync(process.execPath,[server],{input:requests+'\n',encoding:'utf8'});
+if(run.status!==0) throw Error(run.stderr);
+const [,page,call]=run.stdout.trim().split('\n').map(line=>JSON.parse(line).result);
+const frame=page.contents[0].text;
+const esc=data=>JSON.stringify(data).replaceAll('<','\\u003c');
+console.log(`<!doctype html><html><head><meta charset="utf-8"></head><body>
+<div id="status">Waiting for handshake</div><iframe style="width:100%;border:0" id="app"></iframe>
+<script>
+const frame=document.querySelector('iframe'),statusMsg=document.getElementById('status');
+const result=${esc(call)};
+let state=0;
+const say=message=>{statusMsg.textContent=message;console.log(message)};
+const post=(payload)=>frame.contentWindow.postMessage({jsonrpc:'2.0',...payload},'*');
+addEventListener('message',e=>{
+  if(e.source!==frame.contentWindow)return;
+  const {id,method,params}=e.data;
+  if(method==='ui/initialize'&&state===0){
+    state=1;
+    post({id,result:{protocolVersion:params.protocolVersion,hostCapabilities:{message:{text:{}}},hostContext:{theme:'light'}}});
+  }else if(method==='ui/notifications/initialized'&&state===1){
+    state=2;
+    post({method:'ui/notifications/tool-input',params:{arguments:result.structuredContent.view}});
+    post({method:'ui/notifications/tool-result',params:result});
+  }else if(method==='ui/notifications/size-changed'&&state===2){
+    frame.height=String(params.height);
+    const dom=frame.contentDocument,form=dom.querySelector('form');
+    if(!form || !dom.querySelector('svg')||!dom.querySelector('h2').textContent.includes('退貨'))return say('FAIL render');
+    if(form.checkValidity())return say('FAIL required');
+    form.querySelector('select').selectedIndex=1;
+    form.querySelector('input').value='袖長';
+    form.requestSubmit();
+    const send=form.querySelector('button[type=button].primary');
+    if(send.hidden||!form.querySelector('output').textContent.includes('袖長'))return say('FAIL review');
+    form.querySelector('input').value='胸圍';
+    form.querySelector('input').dispatchEvent(new Event('input',{bubbles:true}));
+    if(form.querySelector('output').textContent)return say('FAIL data refresh');
+    form.requestSubmit();
+    state=3;
+    setTimeout(()=>{if(state===3){state=4;send.click();send.click()}},0);
+  }else if(method==='ui/message'){
+    const answer=params.content[0].text;
+    if(state!==4||params.role!=='user'||!answer.includes('亞麻襯衫')||!answer.includes('胸圍')||answer.includes('袖長')){
+      state=-1;return say('FAIL unexpected form event');
+    }
+    post({id,result:{}});state=5;
+    post({id:'close',method:'ui/resource-teardown',params:{}});
+  }else if(id==='close' && state===5){
+    state=6;
+    say(frame.contentDocument.querySelector('form')?'FAIL cleanup':'PASS MCP Apps handshake, rendering, validation, review, single confirmed reply, teardown');
+  }
+});
+frame.srcdoc=${esc(frame)};
+</script></body></html>`);
