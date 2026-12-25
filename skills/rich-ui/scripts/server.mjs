@@ -5,7 +5,7 @@ import {inputSchema, instructions, summary, validate} from './spec.mjs';
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'1.2.0'};
+const info={name:'rich-ui',title:'RichUI',version:'1.3.0'};
 const capabilities={tools:{},resources:{}};
 const uri='ui://rich-ui/view-v1.html';
 const tool={

@@ -91,3 +91,11 @@ body{margin:0}
 
 html[data-mode] {overflow-y:auto;scrollbar-gutter:stable}
 html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
+
+#rich-ui .equity .row{flex-wrap:wrap}
+#rich-ui .equity .deck{grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr))}
+#rich-ui .equity .tile strong{font-size:18px}
+#rich-ui .equity .row>button[aria-pressed=true]{background:var(--ru-soft);color:var(--ru-hue)}
+#rich-ui .gain{color:light-dark(#006847,#6ee7bf)}
+#rich-ui .loss{color:light-dark(#ac303e,#ffa0a7)}
+#rich-ui td.numeric{white-space:nowrap}

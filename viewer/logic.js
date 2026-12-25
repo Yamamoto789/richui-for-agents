@@ -5,7 +5,11 @@ const frame=byId('view'),save=byId('save'),instructionsBox=byId('instructions');
 const license=byId('license').content.textContent;
 let snapshot='', active=null;
 let lang=window.navigator?.language?.toLowerCase().startsWith('zh')?'zh-Hant':'en';
-if(['#en','#zh-Hant','#zh-Hans'].includes(window.location?.hash))lang=window.location.hash.slice(1);
+const route=window.location?.hash?.slice(1)||'';
+let financial=route.endsWith('-finance');
+const locale=route.replace(/-finance$/,'');
+if(['en','zh-Hant','zh-Hans'].includes(locale))lang=locale;
+const examples=()=>financial?assets.finance:assets.samples;
 const local=(zh,en,cn=zh)=>lang==='en'?en:lang==='zh-Hans'?cn:zh;
 function translate(){
   document.documentElement.lang=lang;
@@ -13,6 +17,7 @@ function translate(){
     lang:local('English','繁體中文'),
     hans:lang==='zh-Hans'?'繁體中文':'简体中文',
     subtitle:local('離線檢視器 · 資料在瀏覽器內處理','Offline viewer · Runs in your browser','离线查看器 · 数据在浏览器内处理'),
+    finance:financial?local('銷售範例','Sales demo','销售示例'):local('美元投資組合','USD portfolio','美元投资组合'),
     save:local('匯出互動 HTML','Export HTML','导出互动 HTML'),
     editorTitle:local('查看 JSON 或換成自己的資料','View JSON or use your own data','查看 JSON 或换成自己的数据'),
     copy:local('複製給模型的提示詞','Copy prompt for AI','复制给模型的提示词'),
@@ -60,7 +65,7 @@ function changed(){
 }
 input.addEventListener('input',changed);
 byId('sample').addEventListener('click',()=>{
-  input.value=JSON.stringify(assets.samples[lang],null,2);changed();
+  input.value=JSON.stringify(examples()[lang],null,2);changed();
 });
 byId('show').addEventListener('click',()=>{
   try{showPreview(parseAnswer(input.value));panel.open=false}
@@ -89,11 +94,11 @@ save.addEventListener('click',()=>{
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 });
 function showExample(){
-  input.value=JSON.stringify(assets.samples[lang],null,2);
-  showPreview(assets.samples[lang]);
+  input.value=JSON.stringify(examples()[lang],null,2);
+  showPreview(examples()[lang]);
 }
 function switchLanguage(next){
-  const example=active===assets.samples[lang] && !!snapshot;
+  const example=active===examples()[lang] && !!snapshot;
   lang=next;
   translate();
   // Do not discard an edited prompt or replace a user-provided document.
@@ -101,6 +106,10 @@ function switchLanguage(next){
   else if(snapshot)state.textContent=local('目前顯示「'+active.title+'」','Showing “'+active.title+'”','目前显示「'+active.title+'」');
   else if(!issue.textContent)changed();
 }
+byId('finance').addEventListener('click',()=>{
+  if((!snapshot || active!==examples()[lang]) && !window.confirm(local('取代目前資料？','Replace current data?','替换当前数据？')))return;
+  financial=!financial;translate();showExample();
+});
 byId('lang').addEventListener('click',()=>switchLanguage(lang==='en'?'zh-Hant':'en'));
 byId('hans').addEventListener('click',()=>switchLanguage(lang==='zh-Hans'?'zh-Hant':'zh-Hans'));
 translate();

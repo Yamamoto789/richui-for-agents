@@ -2,7 +2,7 @@
 
 **支援的 Agent** · T3 Code（互動 HTML）、Claude Code（MCP 連線）、Codex CLI（MCP）、Antigravity CLI（外掛安裝）。**桌面整合** · Claude Desktop 與 Antigravity App 已提供安裝包，對話內顯示待實測。Codex Desktop 僅驗證本機預覽。
 
-**[依 Agent 安裝](docs/agents.zh-Hant.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui-antigravity.zip) · [USD 線上試用](https://yamamoto789.github.io/richui-for-agents/#zh-Hant)
+**[依 Agent 安裝](docs/agents.zh-Hant.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.3.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.3.0/richui-antigravity.zip) · [USD 線上試用](https://yamamoto789.github.io/richui-for-agents/#zh-Hant)
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
@@ -13,6 +13,14 @@
 問 AI 哪款商品賣得最好，再自己從銷售額切換到訂單數，無須重新提問。RichUI 驗證不同模型提供的 JSON，再用九種內建元件呈現回答。你可以在相容的 IDE 或 Agent 裡操作、嵌入自己的應用程式，或分享單一 HTML 檔案。
 
 **[線上試用](https://yamamoto789.github.io/richui-for-agents/#zh-Hant)** · [下載離線檢視器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [範例 JSON](examples/products.zh-Hant.json) · [原始碼公開 · MITNC-1.0](LICENSE)
+
+## [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
+
+選取近 5 筆、20 筆或全部 25 筆，切換淨值和回撤。每個區間重新計算前高。持倉表固定顯示最後一天，點損益欄能按正負數值排序。
+
+美元折線圖使用沒有外部資金進出的正淨值序列。區間變動比較期末與期初，回撤是相對區間內歷史高點的跌幅。表格輸入純數字字串，負損益以括號表示。
+
+[JSON](examples/finance.zh-Hant.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
 ## 30 秒快速上手
 

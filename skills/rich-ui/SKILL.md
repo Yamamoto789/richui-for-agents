@@ -49,6 +49,8 @@ Use 1–8 blocks with an optional title each. Set locale to zh-Hant, zh-Hans or 
 - form uses fields with unique label, type (text, number, choice, date or checkbox), optional hint and required boolean. Only choice takes options, an array of strings.
 - editor uses text for a local draft.
 
+For a positive USD equity series, use a line with `"equity":true,"unit":" USD"`. Supply chronological observations without cash flows. For tables, optional `formats` has one entry per column (text, usd, changeUSD, changePct). Provide signed plain decimal strings. A value of "2.5" in changePct means +2.50%. Never infer currencies or convert balances into investment performance when there are deposits or withdrawals.
+
 Example of a form block
 
 ```json
