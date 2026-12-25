@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yamamoto789/richui-for-agents",
+  "title": "RichUI for Agents",
+  "description": "Interactive charts, sortable tables and forms for MCP Apps, with text fallback.",
+  "repository": {
+    "url": "https://github.com/Yamamoto789/richui-for-agents",
+    "source": "github"
+  },
+  "version": "1.4.0",
+  "websiteUrl": "https://yamamoto789.github.io/richui-for-agents/",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "richui-for-agents",
+      "version": "1.4.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

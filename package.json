@@ -1,7 +1,6 @@
 {
   "name": "richui-for-agents",
-  "version": "1.3.0",
-  "private": true,
+  "version": "1.4.0",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -33,6 +32,27 @@
     "integrations/antigravity",
     "dist/*.zip",
     "dist/*.mcpb",
-    "LICENSE"
+    "LICENSE",
+    "server.json",
+    "docs",
+    "viewer.html",
+    "examples/*.json",
+    "assets",
+    "CONTRIBUTING.md",
+    "provider-tools.mjs",
+    "install-skill.mjs"
+  ],
+  "mcpName": "io.github.yamamoto789/richui-for-agents",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "homepage": "https://yamamoto789.github.io/richui-for-agents/",
+  "keywords": [
+    "mcp",
+    "mcp-apps",
+    "interactive-charts",
+    "agent-skills",
+    "richui"
   ]
 }

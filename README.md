@@ -2,7 +2,7 @@
 
 **Supported agents** · T3 Code (interactive HTML), Claude Code (MCP connection), Codex CLI (MCP) and Antigravity CLI (plugin installation). **Desktop packages** · Claude Desktop and Antigravity App. Their in-chat UI still needs a live check. Codex Desktop was tested in local preview only.
 
-**[Install by agent](docs/agents.en.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.3.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.3.0/richui-antigravity.zip) · [USD playground](https://yamamoto789.github.io/richui-for-agents/#en)
+**[Install by agent](docs/agents.en.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-antigravity.zip) · [USD playground](https://yamamoto789.github.io/richui-for-agents/#en)
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
@@ -13,6 +13,15 @@
 Ask which product sold best, then switch from revenue to order count without another model call. RichUI turns validated JSON from different models into nine interactive components. Use them in a compatible IDE or agent, embed them in your app, or share a single HTML file.
 
 **[Open playground](https://yamamoto789.github.io/richui-for-agents/#en)** · [Download viewer](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [Sample JSON](examples/products.en.json) · [Source-available · MITNC-1.0](LICENSE)
+
+## MCP startup · Node.js 20+
+
+Start the stdio server with the first command. Use the second to detect installed clients. The GitHub release tarball also works as the package argument.
+
+```sh
+npx -y richui-for-agents@1.4.0
+npx -y richui-for-agents@1.4.0 detect
+```
 
 ## [Optional hourly prices · Binance / yfinance](docs/market.en.md)
 
@@ -198,7 +207,7 @@ npm test
 
 The build regenerates the viewer, the weekly example and the Skill’s license copy. Tests check rendering, validation, offline export, sales totals, MCP messages and four simulated tool-call formats. For optional SDK interop tests, use Node.js 22.12 or newer and run `npm ci --ignore-scripts` and `npm run interop`. Generate the browser checks with `node tests/interactions.mjs > controls.html` and `node tests/bridge.mjs > bridge.html`. Open each locally and inspect its console for a pass message. The bridge uses a simulated host.
 
-These checks do not certify every model or IDE. npm publishing is disabled.
+These checks do not certify every model or IDE.
 
 ## FAQ
 

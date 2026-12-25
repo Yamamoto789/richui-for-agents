@@ -2,7 +2,7 @@
 
 **支持的 Agent** · T3 Code（互动 HTML）、Claude Code（MCP 连线）、Codex CLI（MCP）、Antigravity CLI（插件安装）。**桌面整合** · Claude Desktop 与 Antigravity App 已提供安装包，对话内显示待实测。Codex Desktop 仅验证本机预览。
 
-**[依 Agent 安装](docs/agents.zh-Hans.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.3.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.3.0/richui-antigravity.zip) · [USD 线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)
+**[依 Agent 安装](docs/agents.zh-Hans.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-antigravity.zip) · [USD 线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
@@ -13,6 +13,15 @@
 问 AI 哪款商品卖得最好，再自己从销售额切换到订单数，无须重新提问。RichUI 验证不同模型提供的 JSON，再用九种内置组件呈现回答。你可以在兼容的 IDE 或 Agent 里操作、嵌入自己的应用程序，或分享单一 HTML 文件。
 
 **[线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)** · [下载离线查看器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [示例 JSON](examples/products.zh-Hans.json) · [源代码公开 · MITNC-1.0](LICENSE)
+
+## 启动 MCP · Node.js 20+
+
+第一行启动 stdio 服务，第二行检测本地客户端。也可将包名换成 GitHub Release 的 tgz 地址。
+
+```sh
+npx -y richui-for-agents@1.4.0
+npx -y richui-for-agents@1.4.0 detect
+```
 
 ## [可选小时行情 · Binance / yfinance](docs/market.zh-Hans.md)
 
@@ -198,7 +207,7 @@ npm test
 
 构建会重新产生查看器、周报示例及 Skill 内的授权副本。测试涵盖数据验证、画面产生、离线导出、销售数字、MCP 消息及四种模拟 API 工具调用格式。选用的 SDK 互通测试需要 Node.js 22.12 或更新版本，请执行 `npm ci --ignore-scripts` 再执行 `npm run interop`。用 `node tests/interactions.mjs > controls.html` 与 `node tests/bridge.mjs > bridge.html` 产生两个浏览器测试页，打开后可在主控台查看结果。后者使用模拟主机。
 
-尚未逐一验证所有模型或 IDE。软件包已停用 npm 发布。
+尚未逐一验证所有模型或 IDE。
 
 ## 常见问题
 
