@@ -32,7 +32,12 @@ export function figures(locale){
       {image:'lunar',title:t('A frame with no sky above','當地平線不在下方','当地平线不在下方'),detail:t('Follow the curve from top left, then look toward the small bright disc.','先沿著左上角的弧線往下看，再看右方的小亮點。','先沿着左上角的弧线往下看，再看右方的小亮点。'),
        points:[point(30,36,t('Foreground','前景'),t('Surface textures give the Moon visual weight.','月面紋理讓前景更有重量。','月面纹理让前景更有重量。')),point(73,26,t('Negative space','留白'),t('Darkness separates the two bodies.','深色空間分隔兩個天體。','深色空间分隔两个天体。')),point(75,59,t('Focal point','焦點','焦点'),t('The bright Earth stands out against black.','地球的亮面與黑色背景形成對比。','地球的亮面与黑色背景形成对比。'))]}
     ]),
-    network:lesson(t('Three views of one network','同一網路的三種視圖','同一网络的三种视图'),'layers',network.map(([title,detail],i)=>({image:data('net'+i+'.png'),title,detail,points:[point(34,50,t('Router','路由器'),network[i][1])]})),false),
+    network:lesson(t('Three views of one network','同一網路的三種視圖','同一网络的三种视图'),'layers',network.map(([title,detail],i)=>({image:data('net'+i+'.png'),title,
+      points:[point(...[
+        [34,50,t('Router','路由器')],
+        [64,32,t('Cache','快取','缓存')],
+        [64,68,t('Origin','來源伺服器','源服务器')]
+      ][i],detail)]})),false),
     roots:lesson(t('Where do the roots come from?','根從哪裡來？','根从哪里来？'),'steps',[
       {image:'roots',title:t('Grafting and air layering','嫁接與高壓繁殖','嫁接与高压繁殖'),detail:t('Compare the base on the left with the wrapped branch on the right.','比較左方樹幹底部與右方包覆處。','比较左方树干底部与右方包裹处。'),points:[
         point(23,57,t('Graft union','嫁接口'),t('The scion joins a rooted stock.','接穗與已有根系的砧木接合。','接穗与已有根系的砧木接合。')),

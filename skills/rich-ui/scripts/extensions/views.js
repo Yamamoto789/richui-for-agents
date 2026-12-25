@@ -92,6 +92,7 @@ function decision({criteria,options}){
       star.setAttribute('aria-label',tr('收藏 ','Save ')+o.title);star.setAttribute('aria-pressed',String(saved.has(o)));
       const main=box('row apart',el('strong','',(i+1)+'. '+o.title),box('row',el('b','',total?score.toFixed(1)+' / 100':'—'),star));
       const card=box('candidate',main,el('p','',criteria.map((c,j)=>c.label+' '+o.metrics[j].toLocaleString(lang,{maximumFractionDigits:8})).join('  ·  ')));
+      card.style.setProperty('--score',score+'%');
       if(o.source||o.detail)card.append(el('small','',[o.source,o.detail].filter(Boolean).join(' · ')));
       if(o.url)card.append(external(o.url,new URL(o.url).hostname));
       results.append(card);

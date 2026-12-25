@@ -240,7 +240,34 @@ function gallery(b,demo=false){
   };
   const pager=navigatorRow(d=>{pos+=d;draw()});
   notes.setAttribute('aria-live','polite');
-  const tabs=box('row');
+  const tabs=box('row viewModes');
+  const number=i=>String(i+1).padStart(2,'0');
+  function go(i){
+    if(i<0||i>=items.length)return;
+    pos=i;draw();
+    actions.children[i]?.focus({preventScroll:true});
+  }
+  function timeline(){
+    actions.classList.add('timeline');
+    actions.setAttribute('role','group');
+    actions.setAttribute('aria-label',names.steps);
+    items.forEach((a,i)=>{
+      const step=button('',()=>go(i),'milestone');
+      step.append(el('span','ordinal',number(i)),el('span','stepName',a.title));
+      step.title=a.title;
+      step.setAttribute('aria-label',names.steps+' '+(i+1)+' / '+items.length+' · '+a.title);
+      if(i===pos)step.setAttribute('aria-current','step');
+      step.tabIndex=i===pos?0:-1;
+      actions.append(step);
+    });
+    // Scroll only the strip, never the host conversation.
+    requestAnimationFrame(()=>{
+      const step=actions.children[pos];
+      if(step&&actions.classList.contains('timeline')){
+        actions.scrollLeft=step.offsetLeft+(step.offsetWidth-actions.clientWidth)/2;
+      }
+    });
+  }
   if(items.length>1)for(const [key,label] of Object.entries(names)){
     if(items.length!==2 && ['split','wipe'].includes(key))continue;
     const tab=button(label,()=>{mode=key;draw()});
@@ -264,19 +291,39 @@ function gallery(b,demo=false){
       viewport.scrollLeft=plane.offsetWidth*x-viewport.clientWidth/2;
       viewport.scrollTop=plane.offsetHeight*y-viewport.clientHeight/2;
     });
-    const labels=box('row'),pins=[];
+    const labels=box('row landmarks'),pins=[];
+    detail.classList.add('reading');
+    detail.id='point-note-'+(++uid);
+    const callout=el('span','callout');
+    callout.setAttribute('aria-hidden','true');
+    plane.append(callout);
     for(const [i,p] of (a.points||[]).entries()){
       const select=()=>{
-        focus=p.label;detail.textContent=p.label+' · '+p.detail;
+        focus=p.label;
+        detail.replaceChildren(el('span','index',number(i)),box('explanation',el('strong','',p.label),el('p','',p.detail)));
+        callout.textContent=p.label;
+        callout.style.top=pin.style.top;
+        callout.classList.toggle('below',p.y<50);
+        callout.style.left=pin.style.left;
+        callout.classList.toggle('west',p.x>50);
+        labels.scrollLeft=label.offsetLeft+(label.offsetWidth-labels.clientWidth)/2;
         for(const [j,pair] of pins.entries())for(const n of pair)n.setAttribute('aria-pressed',String(i===j));
         viewport.scrollLeft=plane.offsetWidth*p.x/100-viewport.clientWidth/2;
         viewport.scrollTop=plane.offsetHeight*p.y/100-viewport.clientHeight/2;
       };
-      const pin=button(i+1,select,'pin'),label=button((i+1)+' · '+p.label,select);
+      const pin=button(i+1,select,'pin'),label=button('',select);
+      label.append(el('span','ordinal',number(i)),el('span','stepName',p.label));
+      for(const control of [pin,label]){
+        control.setAttribute('aria-pressed','false');
+        control.setAttribute('aria-controls',detail.id);
+      }
       pin.setAttribute('aria-label',p.label);
       pin.style.left='clamp(15px,'+p.x+'%,100% - 15px)';pin.style.top='clamp(15px,'+p.y+'%,100% - 15px)';
+      pin.classList.toggle('below',p.y<50);
       pins.push([pin,label]);plane.append(pin);labels.append(label);
     }
+    if(pins.length)pins[0][0].click();
+    if(pins.length===1)labels.hidden=true;
     const ask=button(tr('針對此圖追問','Ask about figure','针对此图追问'),()=>{
       const subject=[b.title,a.title,focus].filter(Boolean).join(' · ');
       const text=tr('請進一步解釋「'+subject+'」。','Explain “'+subject+'” in more detail.','请进一步解释「'+subject+'」。');
@@ -288,7 +335,10 @@ function gallery(b,demo=false){
   function draw(){
     for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode));
     stage.replaceChildren();actions.replaceChildren();notes.replaceChildren();
+    actions.classList.remove('timeline');
+    actions.removeAttribute('role');actions.removeAttribute('aria-label');
     pager.node.hidden=items.length<2||mode!=='steps';
+    if(!pager.node.hidden)timeline();
     if(mode==='split'){
       stage.append(box('twins',...items.map(figure)));
     }else if(mode==='wipe'){
@@ -320,7 +370,22 @@ function gallery(b,demo=false){
     }
   }
   frame.addEventListener('keydown',e=>{
+    if(e.target.closest('.landmarks,.plane')){
+      const area=e.target.closest('.landmarks,.plane');
+      const list=[...area.querySelectorAll('button')],i=list.indexOf(e.target);
+      if(i>=0&&['ArrowRight','ArrowLeft'].includes(e.key)){
+        e.preventDefault();
+        const next=list[i+(e.key==='ArrowRight'?1:-1)];
+        if(next){next.focus({preventScroll:true});next.click()}
+      }
+      return;
+    }
     if(mode!=='steps'||e.target.matches('textarea,input,select'))return;
+    if(e.target.closest('.timeline')){
+      const target={ArrowRight:pos+1,ArrowLeft:pos-1,Home:0,End:items.length-1}[e.key];
+      if(Number.isInteger(target)){e.preventDefault();go(target)}
+      return;
+    }
     if(e.key==='ArrowRight'&&pos<items.length-1){pos++;draw()}
     if(e.key==='ArrowLeft'&&pos>0){pos--;draw()}
   });

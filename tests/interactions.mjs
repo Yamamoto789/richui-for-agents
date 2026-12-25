@@ -45,6 +45,11 @@ requestAnimationFrame(()=>{
     check(table.innerText.includes('No matches'),'zero results');
     map.querySelector('.pin:last-child').click();
     check(map.querySelector('select').value==='1' && map.querySelector('a').href.includes('mlat=0&mlon=2'),'map');
+    const steps=()=>gallery.querySelectorAll('.milestone');
+    check(steps().length===2 && steps()[0].getAttribute('aria-current')==='step','step timeline');
+    steps()[0].dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));
+    check(steps()[1].getAttribute('aria-current')==='step','keyboard step selection');
+    steps()[0].click();
     gallery.querySelector('.pager button:last-child').click();
     check(gallery.querySelector('img').alt==='Slide B','gallery');
     gallery.querySelector('[data-mode=split]').click();

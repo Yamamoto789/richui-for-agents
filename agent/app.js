@@ -62,9 +62,20 @@ function start(key,question){
  const reply=agent(intro),panel=el('div','panel'),heading=el('h3'),app=el('iframe');
  heading.append(icon(key),view.title);
  app.title=view.title;app.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox');
- panel.append(heading,app);reply.append(panel);
+ if(key==='network')view.blocks[0].mode='steps';
+ const report=brief(key,view);
+ let page=frame;
+ if(report){
+   panel.classList.add('report');
+   const winner={products:1,comparison:2,decision:3}[key];
+   const css=briefCSS+'#rich-ui{--exhibit:'+JSON.stringify(report.caption)+';--credit:'+JSON.stringify(report.source)+'}'+
+     (winner?'#rich-ui section>.deck .tile:nth-child('+winner+'){background:var(--ru-soft)}':'');
+   page=frame.replace('</style>',()=>css+'</style>');
+   panel.append(app);
+ }else panel.append(heading,app);
+ reply.append(panel);
  const next=el('div','next');next.append(action(follow,()=>answer(follow)),action(t('Show other examples','其他範例','其他示例'),()=>{choices(reply);next.remove();scroll()}));reply.append(next);
- frames.set(app,{view,key});app.srcdoc=frame;
+ frames.set(app,{view,key,page});app.srcdoc=page;
 }
 function answer(text,fromFigure=false){
  if(!text.trim())return;
@@ -128,9 +139,9 @@ function translate(){
  if(location.protocol!=='about:')location.hash=lang+(current?'-'+current:'');
 }
 $('export').onclick=()=>{
- const view=[...frames.values()][0]?.view;if(!view)return;
+ const {view,page}=[...frames.values()][0]||{};if(!view)return;
  const json=JSON.stringify(view).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
- const output=frame.replace('id="rich-data">null',()=> 'id="rich-data">'+json).replace('#rich-ui>.playground,#rich-ui>header{display:none}','');
+ const output=page.replace('id="rich-data">null',()=> 'id="rich-data">'+json).replace('#rich-ui>.playground,#rich-ui>header{display:none}','');
  const a=el('a');a.download='RichUI-'+current+'.html';a.href=URL.createObjectURL(new Blob([output],{type:'text/html'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 $('new').onclick=()=>start(null);
