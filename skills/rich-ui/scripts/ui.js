@@ -173,7 +173,10 @@ function graph(b){
       shape('text',{x:left-8,y:y(v)+4,'text-anchor':'end'},axisLabel(v));
     }
     // On small screens, keep a label for each short category that fits its own bar.
-    const chartLabels=labels.map(label=>Array.from(label).length>5?Array.from(label).slice(0,4).join('')+'…':label);
+    const chartLabels=labels.map(label=>{
+      if(/^\d{2}-\d{2} \d{2}:\d{2}$/.test(label))return label.slice(-5);
+      return Array.from(label).length>5?Array.from(label).slice(0,4).join('')+'…':label;
+    });
     const shortBars=mode==='bar' && chartLabels.every(label=>Array.from(label).reduce((n,c)=>n+(c.charCodeAt(0)>127?12:8),0)+5<=step);
     const maxLabels=shortBars?count:Math.max(2,Math.floor((right-left)/66));
     const slots=Math.min(count,maxLabels);

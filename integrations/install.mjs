@@ -28,10 +28,10 @@ if(!action||action==='detect'){
 }else if(target==='claude-code'){
   if(!cli)throw Error('Missing claude CLI');
   const version=JSON.parse(readFileSync(join(root,'package.json'))).version;
-  const dest=join(home,'.local','share','richui-for-agents',version);
+  const dest=join(home,'.local','share','richui-for-agents',version+'-market');
   const source=join(root,'skills/rich-ui');
   mkdirSync(dest,{recursive:true,mode:0o700});
-  for(const f of ['LICENSE','scripts/server.mjs','scripts/spec.mjs','scripts/ui.js','scripts/ui.css','scripts/render.mjs']){
+  for(const f of ['LICENSE','scripts/server.mjs','scripts/market.py','scripts/spec.mjs','scripts/ui.js','scripts/ui.css','scripts/render.mjs']){
     const file=join(dest,f),src=join(source,f);
     if(!existsSync(file))cpSync(src,file,{force:false,errorOnExist:true});
     if(!readFileSync(file).equals(readFileSync(src)))throw Error('Existing file differs: '+file);

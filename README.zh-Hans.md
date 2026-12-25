@@ -14,6 +14,10 @@
 
 **[线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)** · [下载离线查看器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [示例 JSON](examples/products.zh-Hans.json) · [源代码公开 · MITNC-1.0](LICENSE)
 
+## [可选小时行情 · Binance / yfinance](docs/market.zh-Hans.md)
+
+从本分支源码启动，显式添加 `--market` 可读取 Binance 现货和 yfinance 小时行情。已有 1.3 下载文件和离线查看器不会联网获取价格。
+
 ## [美元投资组合示例](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-finance)
 
 选择最近 5 笔、20 笔或全部 25 笔，切换净值和回撤。每个区间重新计算前高。持仓表固定显示最后一天，点击损益列可按正负数值排序。

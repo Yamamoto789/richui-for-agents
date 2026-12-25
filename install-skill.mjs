@@ -6,7 +6,7 @@ import {lstatSync,readFileSync,mkdirSync,realpathSync,writeFileSync,symlinkSync}
 // Share a single snapshot instead of executing a mutable project checkout in other projects.
 const source=fileURLToPath(new URL('./skills/rich-ui',import.meta.url));
 const target=join(homedir(),'.agents/skills/rich-ui');
-const files=['LICENSE','SKILL.md','agents/openai.yaml','scripts/render.mjs','scripts/ui.css','scripts/ui.js','scripts/spec.mjs','scripts/server.mjs'];
+const files=['LICENSE','SKILL.md','agents/openai.yaml','scripts/render.mjs','scripts/ui.css','scripts/ui.js','scripts/spec.mjs','scripts/server.mjs','scripts/market.py'];
 const aliases=['.codex','.claude'].map(p=>join(homedir(),p))
   .filter(p=>lstatSync(p,{throwIfNoEntry:false})?.isDirectory()).map(p=>join(p,'skills/rich-ui'));
 const exists=path=>lstatSync(path,{throwIfNoEntry:false});

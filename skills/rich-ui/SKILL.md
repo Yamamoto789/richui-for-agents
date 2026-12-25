@@ -14,6 +14,8 @@ When asked to try RichUI or explore its components, render the example below in 
 
 For fictional prices, sales or finance demos, use USD. Keep the currency of supplied data. On Antigravity use `rich_ui_render` inline, or `rich_ui_workspace` with `{"view":...}` for an explicitly requested side panel. The full-page menu opens a sample. Claude Code can use the local renderer when the terminal returns text only.
 
+If the user requests a market snapshot and `rich_ui_prices` is enabled, pass one ticker, source (binance or yfinance), and locale. Preserve quote currency and UTC bar start. The most recent hourly value may be incomplete or stale. Never present the adjacent-bar change as daily return. Do not publish provider data.
+
 ## Delivery
 
 1. When an MCP Apps host exposes `rich_ui_render` (possibly with a prefix), pass the view object as the tool arguments. A model may need to search the available tools for that name. Follow any host requirement to use its native renderer first. Do not display duplicate copies.

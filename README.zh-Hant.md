@@ -14,6 +14,10 @@
 
 **[線上試用](https://yamamoto789.github.io/richui-for-agents/#zh-Hant)** · [下載離線檢視器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [範例 JSON](examples/products.zh-Hant.json) · [原始碼公開 · MITNC-1.0](LICENSE)
 
+## [選用小時行情 · Binance / yfinance](docs/market.zh-Hant.md)
+
+從此分支原始碼啟動，明確加上 `--market` 可讀取 Binance 現貨和 yfinance 小時行情。既有 1.3 下載檔和離線檢視器不會連線取價。
+
 ## [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
 
 選取近 5 筆、20 筆或全部 25 筆，切換淨值和回撤。每個區間重新計算前高。持倉表固定顯示最後一天，點損益欄能按正負數值排序。

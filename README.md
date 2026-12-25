@@ -14,6 +14,10 @@ Ask which product sold best, then switch from revenue to order count without ano
 
 **[Open playground](https://yamamoto789.github.io/richui-for-agents/#en)** · [Download viewer](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [Sample JSON](examples/products.en.json) · [Source-available · MITNC-1.0](LICENSE)
 
+## [Optional hourly prices · Binance / yfinance](docs/market.en.md)
+
+The source checkout can fetch Binance Spot and Yahoo Finance via yfinance. Enable network access explicitly with `--market`. Existing 1.3 downloads and the offline viewer do not fetch prices.
+
 ## [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
 
 Choose the last 5 or 20 observations, or all 25. Switch between equity and drawdown. Each window resets its running peak. The positions table stays on the final day. Sort by P&L to compare signed numeric values.
