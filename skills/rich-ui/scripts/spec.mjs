@@ -5,6 +5,7 @@ const record = (properties, ...required) => ({type:'object', properties, require
 const choice = (...values) => ({type:'string', enum:values});
 const number = {type:'number'};
 const item = record({
+  emphasis:{type:'boolean',description:'Cards only. Highlight a key fact.'},
   title:string(160), value:string(80), detail:string(1500),
   url:string(2048, 'Public HTTPS link, opened on user click.'),
   image:string(500000, 'Embedded PNG, JPEG or WebP data URL. Use the local renderer for files.'),
@@ -40,7 +41,21 @@ const block = record({
   rows:list(list({type:'string',maxLength:600},16),500),
   mode:choice('steps','split','wipe','layers'),items:list(item,36), fields:list(field,16), text:string(16000)
 },'type');
+const themeHint='Select theme by user intent. Respect explicit preference. Use learning to explain concepts and steps, consulting for business findings and trade-offs, engineering for code, architectures and diagnostics, plain for simple tasks. Use auto when uncertain.';
+export function resolveTheme(view){
+  if(view.theme && view.theme!=='auto')return view.theme;
+  const blocks=view.blocks;
+  if(blocks.some(b=>b.type==='decision'||b.type==='comparison'||b.equity))return 'consulting';
+  if(blocks.some(b=>b.type==='gallery'&&b.mode==='layers'))return 'engineering';
+  if(blocks.some(b=>b.type==='gallery'))return 'learning';
+  if(blocks.some(b=>['bar','line'].includes(b.type)) ||
+     blocks.some(b=>b.type==='table')&&blocks.some(b=>b.type==='cards'))return 'consulting';
+  return 'plain';
+}
 const fullSchema=record({
+  theme:{...choice('auto','learning','consulting','engineering','plain'),description:themeHint},
+  eyebrow:string(100,'Optional short section or exhibit label.'),
+  footnote:string(500,'Optional scope, source or method note. Use sources for links.'),
   title:string(140), description:string(500), locale:choice('zh-Hant','zh-Hans','en'),
   blocks:list(block,8)
 },'title','blocks');
@@ -103,12 +118,13 @@ export function schemaFor({extended=false,components=extended?block.properties.t
     if(!allowed.has(key)||(!extended&&['equity','formats'].includes(key)))delete fields[key];
   }
   if(fields.items&&!components.includes('gallery'))delete fields.items.items.properties.points;
+  if(fields.items&&!components.includes('cards'))delete fields.items.items.properties.emphasis;
   return schema;
 }
 export const inputSchema=schemaFor();
 export function describe(schema){
   const kinds=schema.properties.blocks.items.properties.type.enum;
-  const hints=[];
+  const hints=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
   if(kinds.some(k=>k==='bar'||k==='line'))hints.push('Match labels to numeric values.');
   if(kinds.includes('table'))hints.push('Use strings for table cells.');
   if(kinds.includes('map'))hints.push('Include lat and lon for each location.');
@@ -215,6 +231,7 @@ export function validate(doc,schema=extendedSchema){
       const q=p+'.items['+j+']';
       if(a.url) check(publicLink(a.url),q+' requires HTTPS without credentials');
       if(a.image) check(raster(a.image),q+' requires an embedded PNG, JPEG or WebP');
+      if(a.emphasis!==undefined)check(b.type==='cards',q+' emphasis requires cards');
       if(a.points){
         check(b.type==='gallery' && a.points.every(p=>p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100),q+' needs gallery points in 0–100%');
       }
@@ -235,7 +252,7 @@ export function validate(doc,schema=extendedSchema){
 }
 export function summary(view){
   const en=view.locale==='en';
-  const lines=[view.title,view.description];
+  const lines=[view.eyebrow,view.title,view.description];
   for(const b of view.blocks){
     if(b.title) lines.push(b.title);
     if(b.quotes)for(const q of normalizeQuotes(b))lines.push([q.title,q.source,q.currency,q.total===null?'listed '+q.listed+' (fees unknown)':'total '+q.total,q.rating10===null?'':q.rating10+'/10',q.distance===null?'':q.distance+' km',q.policy,q.asOf,q.url].filter(Boolean).join(' | '));
@@ -249,6 +266,7 @@ export function summary(view){
     if(b.fields) for(const f of b.fields) lines.push(f.label+(f.required?' *':'')+(f.options?' ('+f.options.join(' / ')+')':''));
     if(b.text) lines.push(b.text);
   }
+  if(view.footnote)lines.push(view.footnote);
   const result=lines.filter(Boolean).join('\n');
   return result.length>6000?result.slice(0,5960)+(en?'\n… (summary truncated)':'\n…（摘要已截短）'):result;
 }
@@ -266,5 +284,5 @@ ${license}-->
 <title>RichUI</title><style>${css}</style></head>
 <body><main id="rich-ui"></main>
 <script type="application/json" id="rich-data">${json}</script>
-<script>${script}</script></body></html>`;
+<script>${resolveTheme.toString()}\n${script}</script></body></html>`;
 }

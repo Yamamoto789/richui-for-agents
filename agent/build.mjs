@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {render} from '../skills/rich-ui/scripts/render.mjs';
 import {figures} from '../examples/illustrations.mjs';
-import {validate} from '../skills/rich-ui/scripts/spec.mjs';
+import {validate,resolveTheme} from '../skills/rich-ui/scripts/spec.mjs';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 const docs={},media=[],index=new Map();
 for(const lang of ['en','zh-Hant','zh-Hans']){
@@ -15,6 +15,6 @@ for(const lang of ['en','zh-Hant','zh-Hans']){
     item.image=index.get(item.image);
   }
 }
-const frame=render(undefined,{extended:true}).replace('</style>','#rich-ui>.playground,#rich-ui>header{display:none}#rich-ui>section:first-of-type{margin-top:0}.wipe{max-width:480px}#rich-ui .viewport{max-height:520px}</style>');
-const code='const {docs,media,frame,briefCSS}='+JSON.stringify({docs,media,frame,briefCSS:read('brief.css')})+';\n'+read('brief.js')+'\n'+read('app.js');
+const frame=render(undefined,{extended:true}).replace('</style>','#rich-ui>.playground{display:none}#rich-ui>section:first-of-type{margin-top:0}.wipe{max-width:480px}#rich-ui .viewport{max-height:520px}</style>');
+const code='const {docs,media,frame}='+JSON.stringify({docs,media,frame})+';\n'+resolveTheme.toString()+'\n'+read('brief.js')+'\n'+read('app.js');
 writeFileSync(new URL('../agent.html',import.meta.url),read('template.html').replace('/* APP */',()=>code.replace(/<\/script/gi,'<\\/script')));

@@ -108,3 +108,4 @@ export async function prepareIllustrations(requests,{generate,search,review}){
   }
   return {images,missing};
 }
+export {resolveTheme} from './skills/rich-ui/scripts/spec.mjs';

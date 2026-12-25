@@ -19,6 +19,18 @@ For example, ask Codex to explain a failed test run. It can read the logs and co
 
 For v1 managed installs, run `node ~/.richui/launcher.mjs pin 2.0.0` then `node ~/.richui/launcher.mjs channel stable` for automatic 2.x updates. Add `--extended` for legacy comparison, decision and finance views. Restart the MCP host.
 
+## One answer, different goals
+
+The model chooses a style from the purpose of the question. For the same latency figures, it can teach percentiles, present a capacity recommendation or investigate slow requests. Select an image to try the style menu. The offline demo uses preselected examples.
+
+[![Present a finding](assets/consulting.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-products)
+
+| Explain a concept | Trace a system |
+| --- | --- |
+| [![Explain a concept](assets/learning.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-roots) | [![Trace a system](assets/engineering.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-network) |
+
+Choose the top-level `theme` for the user’s goal. Use `learning` for teaching, `consulting` for findings and trade-offs, `engineering` for debugging or architecture, and `plain` for a neutral view. Respect explicit requests. Omit it or use `auto` to fall back to the block mix. Optional `eyebrow` and `footnote` provide context. Set `emphasis: true` on a key card.
+
 ## Illustrated answers · 2.1
 
 Try the [agent demo](https://yamamoto789.github.io/richui-for-agents/#en-aral) or inspect the [example requests](examples/illustrations.mjs) and [image credits](assets/figures/README.md). Compare two NASA Aral Sea observations with a slider, explore an Earthrise photograph with numbered points, trace a request through a network, or inspect an AI illustration of plant propagation. Select a point to draft a follow-up. Review before sending in supported hosts, or copy the text. Images are never sent with that question.
@@ -81,9 +93,9 @@ Open a fresh session in a client that discovers Skills. To use MCP, register the
 
 ## Inside an agent
 
-In a rendered RichUI reply, open **Try 9 components** below the title. Each tile below shows a real control and its prompt. If copying is blocked, select the prompt manually. The gallery prompt needs two images. Demo forms stay local. For real forms, review the text before sending it to a supported host.
+Open **Try 9 components** in a core reply. Choose a component to see its controls and copy its prompt. Gallery prompts need two images. Demo forms stay local.
 
-[![Bar, line, table, cards, gallery, sources, locations, form and draft](assets/components.en.png)](https://yamamoto789.github.io/richui-for-agents/viewer.html#en)
+[![Bar, line, table, cards, gallery, sources, locations, form and draft](assets/components.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-roots)
 
 ## Try it without an account
 

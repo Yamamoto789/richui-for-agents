@@ -176,3 +176,52 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
  #rich-ui .twins .plane .pin{margin-top:0}
  #rich-ui .twins .plane .pin::before,#rich-ui .twins .plane .pin::after{display:none}
 }
+
+/* Presentation follows intent, independently of the host's light/dark scheme. */
+#rich-ui .eyebrow{display:block;font-size:12px;font-weight:650;letter-spacing:.06em;color:var(--ru-hue);margin-bottom:6px}
+#rich-ui .footnote{font-size:12px;color:var(--ru-dim);padding-top:12px;border-top:1px solid var(--ru-line)}
+#rich-ui[data-theme=learning]{--ru-hue:light-dark(#086b59,#78debf);--ru-soft:color-mix(in srgb,var(--ru-hue) 8%,var(--ru-bg));--ru-round:15px;line-height:1.7}
+#rich-ui[data-theme=learning] h2{font-size:22px;letter-spacing:-.035em}
+#rich-ui[data-theme=learning]>header{padding:14px 17px;background:var(--ru-soft);border-radius:14px}
+#rich-ui[data-theme=learning]>section{counter-increment:lesson}
+#rich-ui[data-theme=learning] section h3::before{content:counter(lesson,decimal-leading-zero);color:var(--ru-hue);font:600 13px ui-monospace,monospace;margin-right:10px}
+#rich-ui[data-theme=learning] .tile{background:var(--ru-soft)}
+#rich-ui[data-theme=engineering]{--ru-hue:light-dark(#4851b8,#afb7ff);--ru-round:5px;--ru-soft:color-mix(in srgb,var(--ru-hue) 10%,var(--ru-bg));--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+#rich-ui[data-theme=engineering] :is(h2,h3,.eyebrow,.data,td,th,textarea,.tile strong,.footnote){font-family:var(--mono);letter-spacing:0}
+#rich-ui[data-theme=engineering] h2::before{content:'>_ ';color:var(--ru-hue)}
+#rich-ui[data-theme=engineering]>header{border-bottom:1px solid var(--ru-line);padding-bottom:12px}
+#rich-ui[data-theme=engineering] .illustrations{--accent:var(--ru-hue)}
+#rich-ui[data-theme=engineering] .tile{border:1px solid var(--ru-line);border-top:2px solid var(--ru-hue);padding:12px}
+#rich-ui[data-theme=engineering] :is(td,th){font-size:12px;padding:7px 10px}
+#rich-ui[data-theme=engineering] :is(th,textarea){background:var(--ru-soft)}
+#rich-ui[data-theme=engineering] .chart{background:linear-gradient(90deg,var(--ru-fill) 1px,transparent 1px) 0 0/32px 100%}
+#rich-ui[data-theme=consulting]{--ru-hue:light-dark(#0458be,#71bbff);--navy:light-dark(#062e58,#dbebff);--ru-round:2px;--ru-line:light-dark(#cbd7e2,#3b5069);--ru-soft:light-dark(#edf6ff,#152c42);font-variant-numeric:tabular-nums}
+#rich-ui[data-theme=consulting]>header{border-top:4px solid var(--navy);padding:15px 0 4px}
+#rich-ui[data-theme=consulting]>header .eyebrow{text-transform:uppercase;letter-spacing:.09em;color:var(--ru-hue);font-size:12px;font-weight:700}
+#rich-ui[data-theme=consulting] h2{font-family:Georgia,"Songti TC","Songti SC",serif;line-height:1.24;font-weight:650;letter-spacing:-.025em;font-size:clamp(22px,4.4vw,32px);margin:9px 0;color:var(--navy)}
+#rich-ui[data-theme=consulting] header p{font-size:12px;margin:10px 0 13px}
+#rich-ui[data-theme=consulting] section+section{margin-top:24px}
+#rich-ui[data-theme=consulting] h3{border-top:1px solid var(--navy);padding:10px 0 3px;color:var(--navy);font-size:15px}
+#rich-ui[data-theme=consulting] .metrics>.deck,#rich-ui[data-theme=consulting] .equity .deck{display:grid;grid-template-columns:repeat(var(--columns,3),minmax(0,1fr));gap:0;border-block:1px solid var(--ru-line);margin-bottom:14px}
+#rich-ui[data-theme=consulting] .deck .tile{padding:11px 5%;gap:3px;background:transparent;line-height:1.3}
+#rich-ui[data-theme=consulting] .tile+.tile{border-left:1px solid var(--ru-line)}
+#rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck .tile strong{color:var(--navy);font:600 clamp(16px,4.1vw,29px)/1.24 Georgia,serif;letter-spacing:-.03em}
+#rich-ui[data-theme=consulting] .deck .tile span{font-size:clamp(11px,2.1vw,13px)}
+#rich-ui[data-theme=consulting] .equity .deck .tile strong.loss{color:light-dark(#af351a,#ffa593)}
+#rich-ui[data-theme=consulting] .candidate{border:none;border-top:1px solid var(--ru-line);padding:12px 10px;gap:5px}
+#rich-ui[data-theme=consulting] .candidate:first-child{border-left:3px solid var(--ru-hue)}
+#rich-ui[data-theme=consulting] .candidate b{font-size:17px}
+#rich-ui[data-theme=consulting] .decision .candidate::after{display:block;content:'';width:var(--score);background:var(--ru-hue);height:5px;margin-top:9px}
+#rich-ui[data-theme=consulting] :is(select,button,input,.group){border-radius:3px}
+#rich-ui[data-theme=consulting] .chart rect{rx:0}
+#rich-ui[data-theme=consulting] .chart polyline{stroke-width:3}
+#rich-ui[data-theme=consulting] th{background:var(--ru-soft);color:var(--navy)}
+#rich-ui[data-theme=consulting] tbody tr:nth-child(even){background:var(--ru-fill)}
+#rich-ui[data-theme=consulting] .footnote{display:block;margin:20px 0 0;padding:10px 0 4px;border-top:1px solid var(--navy);font-size:11px;color:var(--ru-dim)}
+@media(max-width:390px){#rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck .tile strong{font:650 14px/1.4 system-ui;letter-spacing:-.04em}}
+#rich-ui[data-theme=consulting] .deck .tile:last-child:nth-child(odd){grid-column:auto}
+#rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck .tile strong{font-variant-numeric:lining-nums tabular-nums}
+@media(max-width:330px){#rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck .tile strong{font-size:12px}}
+
+#rich-ui .deck .tile.emphasis{background:var(--ru-soft);box-shadow:inset 3px 0 var(--ru-hue)}
+#rich-ui[data-theme=consulting] .metrics .tile.emphasis{background:var(--ru-soft)}

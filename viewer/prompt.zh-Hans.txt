@@ -11,3 +11,5 @@
 • form 使用 fields，每项有 label 和 type。type 可用 text、number、checkbox、date 或 choice。只有 choice 要加 options 字符串数组，必填项目可加 required 布尔值。
 • editor 使用 text 放入可编辑草稿。
 不要输出图片编码或额外字段。请保留数据的单位、时间和来源。
+
+根据用户目的选择顶层 `theme`。教学讲解用 `learning`，商业分析与取舍用 `consulting`，架构与调试用 `engineering`，中性排版用 `plain`。优先采用用户指定的风格。省略或填 `auto` 时根据组件组合判断。可加 `eyebrow` 标题前缀与 `footnote` 脚注，重点卡片可加 `emphasis: true`。

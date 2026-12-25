@@ -24,7 +24,7 @@ function brief(key,view){
     view.blocks[1].title=t('Orders and revenue by product','各品項訂單與營收','各品项订单与营收');
   }
   if(key==='finance')view.blocks[0].title=t('Performance over the selected period','所選區間表現','所选区间表现');
-  if(metrics.length)view.blocks.unshift({type:'cards',items:metrics.map(([title,value])=>({title,value}))});
+  if(metrics.length)view.blocks.unshift({type:'cards',items:metrics.map(([title,value],i)=>({title,value,emphasis:i==={products:0,comparison:1,decision:2}[key]}))});
   const caption=t('Exhibit','圖表','图表')+' '+id+'    /    '+stories[key][0];
   return {caption,source:source+'   ·   '+basis};
 }

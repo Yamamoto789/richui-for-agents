@@ -59,23 +59,39 @@ function start(key,question){
  const view=structuredClone(docs[lang][key]);
  for(const b of view.blocks)for(const a of b.items||[])if(Number.isInteger(a.image))a.image=media[a.image];
  thread.append(el('div','mine',question||query));
- const reply=agent(intro),panel=el('div','panel'),heading=el('h3'),app=el('iframe');
- heading.append(icon(key),view.title);
+ const reply=agent(intro),panel=el('div','panel'),app=el('iframe');
+
  app.title=view.title;app.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox');
  if(key==='network')view.blocks[0].mode='steps';
  const report=brief(key,view);
- let page=frame;
  if(report){
+   view.eyebrow=report.caption;view.footnote=report.source;
    panel.classList.add('report');
-   const winner={products:1,comparison:2,decision:3}[key];
-   const css=briefCSS+'#rich-ui{--exhibit:'+JSON.stringify(report.caption)+';--credit:'+JSON.stringify(report.source)+'}'+
-     (winner?'#rich-ui section>.deck .tile:nth-child('+winner+'){background:var(--ru-soft)}':'');
-   page=frame.replace('</style>',()=>css+'</style>');
-   panel.append(app);
- }else panel.append(heading,app);
+ }
+ view.theme=key==='network'?'engineering':report?'consulting':'learning';
+ const page=frame;
+ const preview=page.replace(/<\/script>(?=<\/body>)/,()=>`
+ addEventListener('message',event=>{
+   if(event.source!==parent||event.data?.type!=='preview-theme')return;
+   const value=event.data.theme;
+   if(!['auto','learning','consulting','engineering','plain'].includes(value))return;
+   document.getElementById('rich-ui').dataset.theme=value==='auto'?${JSON.stringify(resolveTheme({...view,theme:'auto'}))}:value;
+ });
+ </script>`);
+ const picker=el('select');
+ picker.setAttribute('aria-label',t('Answer style','回答風格','回答风格'));
+ const choicesByStyle={auto:t('Automatic','自動','自动'),learning:t('Learning','教學圖解','教学图解'),consulting:t('Consulting','顧問簡報','顾问简报'),engineering:t('Engineering','工程工作台','工程工作台'),plain:t('Plain','原始樣式','原始样式')};
+ for(const [value,label] of Object.entries(choicesByStyle))picker.add(new Option(label,value));
+ picker.value=view.theme;
+ picker.onchange=()=>{
+   view.theme=picker.value;
+   app.contentWindow.postMessage({type:'preview-theme',theme:picker.value},'*');
+ };
+ const styleRow=el('label','styles',t('Answer style','回答風格','回答风格'));
+ styleRow.append(picker);panel.append(styleRow,app);
  reply.append(panel);
  const next=el('div','next');next.append(action(follow,()=>answer(follow)),action(t('Show other examples','其他範例','其他示例'),()=>{choices(reply);next.remove();scroll()}));reply.append(next);
- frames.set(app,{view,key,page});app.srcdoc=page;
+ frames.set(app,{view,key,page});app.srcdoc=preview;
 }
 function answer(text,fromFigure=false){
  if(!text.trim())return;
@@ -141,7 +157,7 @@ function translate(){
 $('export').onclick=()=>{
  const {view,page}=[...frames.values()][0]||{};if(!view)return;
  const json=JSON.stringify(view).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
- const output=page.replace('id="rich-data">null',()=> 'id="rich-data">'+json).replace('#rich-ui>.playground,#rich-ui>header{display:none}','');
+ const output=page.replace('id="rich-data">null',()=> 'id="rich-data">'+json).replace('#rich-ui>.playground{display:none}','');
  const a=el('a');a.download='RichUI-'+current+'.html';a.href=URL.createObjectURL(new Blob([output],{type:'text/html'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 $('new').onclick=()=>start(null);

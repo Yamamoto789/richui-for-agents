@@ -19,6 +19,18 @@
 
 v1 受管理安装请依次执行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `node ~/.richui/launcher.mjs channel stable` 开启 2.x 自动更新。旧版比价、决策与金融视图请加上 `--extended`，然后重启 MCP 宿主。
 
+## 让模型根据回答目的选择风格
+
+同一份延迟数据，解释百分位数时用教学图解，评估扩容时用顾问简报，追查慢请求时用工程工作台。点击图片进入离线演示，可用「回答风格」切换和比较。演示采用预先选定的风格。
+
+[![顾问简报](assets/consulting.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-products)
+
+| 教学图解 | 工程工作台 |
+| --- | --- |
+| [![教学图解](assets/learning.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-roots) | [![工程工作台](assets/engineering.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-network) |
+
+根据用户目的选择顶层 `theme`。教学讲解用 `learning`，商业分析与取舍用 `consulting`，架构与调试用 `engineering`，中性排版用 `plain`。优先采用用户指定的风格。省略或填 `auto` 时根据组件组合判断。可加 `eyebrow` 标题前缀与 `footnote` 脚注，重点卡片可加 `emphasis: true`。
+
 ## 图解回答 · 2.1
 
 打开 [Agent 对话演示](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-aral)，或查看[示例数据](examples/illustrations.mjs)与[图片出处](assets/figures/README.md)。滑动比较 NASA 的两期咸海卫星影像、点选《地出》的构图标注、逐步追踪网络请求，或探索植物繁殖的 AI 示意图。选择标注后可编辑追问。支持的宿主可在预览确认后发送，其他环境可复制文字。追问不会上传图片。
@@ -81,9 +93,9 @@ node install-skill.mjs --install
 
 ## 在 Agent 里操作
 
-在 RichUI 的互动回复标题下展开 **试用 9 种组件**。下图每格都展示实际组件和对应提示词。若无法自动复制，可手动选取。轮播提示词需搭配两张图片。示范表单只在本机预览，正式表单可在支持的客户端确认文字后送回对话。
+在核心版回答中展开 **试用 9 种组件**。点击组件即可操作并复制提示词。轮播提示词需搭配两张图片。演示表单只在本地预览。
 
-[![条形图、折线图、表格、信息卡、图片轮播、来源、位置图、表单与草稿](assets/components.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hans)
+[![条形图、折线图、表格、信息卡、图片轮播、来源、位置图、表单与草稿](assets/components.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-roots)
 
 ## 先试一个问题
 

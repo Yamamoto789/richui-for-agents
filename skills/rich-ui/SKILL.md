@@ -8,6 +8,17 @@ description: "Present answers in chat as interactive charts, sortable tables, ca
 
 Use a small view in the user's language when it makes the answer easier to inspect. Choose the simplest block that fits. Keep an explicit request for a static table, a file, or a different tool. Check current facts with the appropriate source tools before rendering. Keep units, dates and source references. Mark illustrative data and avoid sending secrets to the view.
 
+## Choose a theme for each answer
+
+Set the top-level `theme` from the user's purpose. Honor explicit style requests. Select independently of language, topic and the host's light or dark mode. Never ask the user to pick unless the style is essential and unclear.
+
+- `learning` for understanding a concept, identifying parts or following a procedure. Start with an intuitive title, order the steps and use a gallery or short explanatory sections.
+- `consulting` for evaluating results, trade-offs or business priorities. Put a supported finding in title, scope and units in description, then evidence. Prefer up to three metric cards with one emphasis:true when justified. Use eyebrow for an exhibit label and footnote for the source or method. Identify baseline findings that filters could change.
+- `engineering` for debugging, architecture, implementation details and logs. Start with the observed behavior, separate evidence from hypotheses, and preserve exact identifiers in tables or drafts.
+- `plain` for a simple form, draft or neutral display. Use `auto` if purpose is unclear. Component hints are only a fallback.
+
+For the same latency data, explaining percentiles calls for learning, recommending capacity changes for consulting, and tracing a slow endpoint for engineering. Do not add irrelevant blocks just to trigger a layout. Only use these fields if advertised by the current schema.
+
 ## Model and host responsibilities
 
 The model chooses the content and composes the answer. Use the host's existing tools and permissions to gather and verify missing facts. Ask for missing inputs when needed. RichUI only presents supplied data. Never require a domain-specific connector, network call or custom app to show an answer.

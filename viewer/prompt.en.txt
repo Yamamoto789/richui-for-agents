@@ -11,3 +11,5 @@ Choose 1 to 8 blocks. Each may have a title. Set locale to en, zh-Hant or zh-Han
 • form takes fields with distinct label and type. Use text, number, checkbox, date or choice. Supply an options array of strings only for choice. Set required to true if needed.
 • editor takes a text string for an editable draft.
 Keep units, time ranges, and sources. Do not generate image data or extra fields.
+
+Choose the top-level `theme` for the user’s goal. Use `learning` for teaching, `consulting` for findings and trade-offs, `engineering` for debugging or architecture, and `plain` for a neutral view. Respect explicit requests. Omit it or use `auto` to fall back to the block mix. Optional `eyebrow` and `footnote` provide context. Set `emphasis: true` on a key card.

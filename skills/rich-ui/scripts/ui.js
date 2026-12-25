@@ -216,6 +216,7 @@ function photo(item){
 }
 function caption(item,source=false){
   const card=box(source?'stack':'tile');
+  if(item.emphasis)card.classList.add('emphasis');
   if(item.image && !source)card.append(photo(item));
   card.append(el('span',item.value?'hint':'',item.title));
   if(item.value)card.append(el('strong','',item.value));
@@ -543,16 +544,24 @@ function show(view){
   try{
     lang=view.locale||'zh-Hant';
     doc.lang=lang;
+    root.dataset.theme=resolveTheme(view);
     const top=el('header');
+    if(view.eyebrow)top.append(el('small','eyebrow',view.eyebrow));
     top.append(el('h2','',view.title));
     if(view.description)top.append(el('p','hint',view.description));
     root.append(top,playground());
     for(const b of view.blocks){
       const part=el('section');
+      part.dataset.kind=b.type;
+      if(b.type==='cards'&&b.items.length<=3&&b.items.every(a=>a.value&&!a.image)){
+        part.classList.add('metrics');
+        part.style.setProperty('--columns',b.items.length);
+      }
       if(b.title)part.append(el('h3','',b.title));
       if(!Object.hasOwn(kinds,b.type))throw Error();
       part.append(renderSpecial(b)??kinds[b.type](b));root.append(part);
     }
+    if(view.footnote)root.append(el('footer','footnote',view.footnote));
     if(!embedded){
       let last=-1;
       const observer=new ResizeObserver(()=>{
