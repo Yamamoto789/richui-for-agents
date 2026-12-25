@@ -35,6 +35,42 @@ function navigatorRow(change){
     left.disabled=i===0;right.disabled=i>=n-1;
   }};
 }
+const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const percent=v=>(v>0?'+':'')+v.toFixed(2)+'%';
+function equity(b){
+  const controls=box('row'),summary=box('deck'),plot=box('stack'),notes=el('p','hint');
+  const node=box('stack equity',controls,summary,plot,notes);
+  const n=b.values.length;
+  let length=n,loss=false,observer;
+  const periods=[...new Set([5,20,n].filter(x=>x<=n))];
+  const options=periods.map(x=>{
+    const btn=button(x===n?tr('全部','All'):tr('近 '+x+' 筆','Last '+x,'近 '+x+' 笔'),()=>{length=x;draw()});
+    controls.append(btn);return btn;
+  });
+  const tabs=box('group');
+  const modes=[tr('淨值','Equity','净值'),tr('回撤','Drawdown')].map((name,i)=>{
+    const btn=button(name,()=>{loss=!!i;draw()});
+    tabs.append(btn);return btn;
+  });
+  controls.append(tabs);
+  function draw(){
+    const values=b.values.slice(-length),labels=b.labels.slice(-length);
+    let peak=values[0];
+    const dd=values.map(v=>{peak=Math.max(peak,v);return Number(((v-peak)/peak*100).toFixed(4))});
+    const change=100*(values.at(-1)-values[0])/values[0];
+    const tile=(label,value,style='')=>box('tile',el('span','hint',label),el('strong',style,value));
+    summary.replaceChildren(tile(tr('期末淨值','Ending equity','期末净值'),dollars.format(values.at(-1))),
+      tile(tr('區間變動','Change','区间变动'),percent(change),change>0?'gain':change<0?'loss':''),
+      tile(tr('最大回撤','Max drawdown'),percent(Math.min(...dd)),Math.min(...dd)<0?'loss':''));
+    notes.textContent=labels[0]+' → '+labels.at(-1)+' · '+tr('回撤以所選區間內的前高計算。','Drawdown uses the running peak within this window.','回撤以所选区间内的前高计算。');
+    options.forEach((x,i)=>x.setAttribute('aria-pressed',String(periods[i]===length)));
+    modes.forEach((x,i)=>x.setAttribute('aria-pressed',String(!!i===loss)));
+    if(observer){observer.disconnect();observers.splice(observers.indexOf(observer),1)}
+    plot.replaceChildren(graph({type:'line',values:loss?dd:values,labels,unit:loss?'%':' USD',finance:true}));
+    observer=observers.at(-1);
+  }
+  draw();return node;
+}
 function paintTable(b){
   const node=box('stack'),wrap=box('scroll'),table=el('table'),header=el('tr'),body=el('tbody');
   const input=el('input'),report=status(),limit=8;
@@ -66,7 +102,15 @@ function paintTable(b){
     body.replaceChildren();
     for(const row of rows.slice(start,start+limit)){
       const tr=el('tr');
-      row.forEach((value,i)=>tr.append(el('td',numeric[i]?'numeric':'',value)));
+      row.forEach((value,i)=>{
+        const format=b.formats?.[i],v=Number(value);
+        const delta=format==='changeUSD'||format==='changePct';
+        const sign=delta&&v!==0?(v>0?' gain':' loss'):'';
+        const display=format==='changePct'?percent(v):format==='changeUSD'?
+          (v<0?'('+dollars.format(-v)+')':(v>0?'+':'')+dollars.format(v)):
+          format==='usd'?dollars.format(v):value;
+        tr.append(el('td',(numeric[i]?'numeric':'')+sign,display));
+      });
       body.append(tr);
     }
     report.textContent=rows.length? (start+1)+'–'+Math.min(rows.length,start+limit)+' / '+rows.length :tr('找不到符合的資料','No matches','没有匹配结果');
@@ -162,7 +206,7 @@ function graph(b){
   }
   function select(i){
     selected=i;slider.value=String(i);
-    const value=fmt(values[i])+(b.unit||'');
+    const value=b.finance?(b.unit==='%'?percent(values[i]):dollars.format(values[i])):fmt(values[i])+(b.unit||'');
     slider.setAttribute('aria-valuetext',labels[i]+' '+value);
     data.replaceChildren(el('span','',labels[i]),el('strong','',value));
     cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);
@@ -391,7 +435,7 @@ function show(view){
       const part=el('section');
       if(b.title)part.append(el('h3','',b.title));
       if(!Object.hasOwn(kinds,b.type))throw Error();
-      part.append(kinds[b.type](b));root.append(part);
+      part.append(b.equity?equity(b):kinds[b.type](b));root.append(part);
     }
     if(!embedded){
       let last=-1;
@@ -452,7 +496,7 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.2.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.3.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
     doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

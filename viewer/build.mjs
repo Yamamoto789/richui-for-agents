@@ -9,6 +9,9 @@ export function buildViewer(){
   const data={
     css:read(scripts+'ui.css'), script:read(scripts+'ui.js'),
     prompts:{'zh-Hans':read('prompt.zh-Hans.txt').trim(),'zh-Hant':read('prompt.txt').trim(),en:read('prompt.en.txt').trim()},
+    finance:Object.fromEntries(['zh-Hant','zh-Hans','en'].map(lang=>[
+      lang,validate(JSON.parse(read('../examples/finance.'+lang+'.json')))
+    ])),
     samples:Object.fromEntries(['zh-Hant','zh-Hans','en'].map(lang=>[
       lang,validate(JSON.parse(read('../examples/products.'+lang+'.json')))
     ]))

@@ -2,7 +2,7 @@
 
 **Supported agents** · T3 Code (interactive HTML), Claude Code (MCP connection), Codex CLI (MCP) and Antigravity CLI (plugin installation). **Desktop packages** · Claude Desktop and Antigravity App. Their in-chat UI still needs a live check. Codex Desktop was tested in local preview only.
 
-**[Install by agent](docs/agents.en.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui-antigravity.zip) · [USD playground](https://yamamoto789.github.io/richui-for-agents/#en)
+**[Install by agent](docs/agents.en.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.3.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.3.0/richui-antigravity.zip) · [USD playground](https://yamamoto789.github.io/richui-for-agents/#en)
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
@@ -13,6 +13,14 @@
 Ask which product sold best, then switch from revenue to order count without another model call. RichUI turns validated JSON from different models into nine interactive components. Use them in a compatible IDE or agent, embed them in your app, or share a single HTML file.
 
 **[Open playground](https://yamamoto789.github.io/richui-for-agents/#en)** · [Download viewer](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [Sample JSON](examples/products.en.json) · [Source-available · MITNC-1.0](LICENSE)
+
+## [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
+
+Choose the last 5 or 20 observations, or all 25. Switch between equity and drawdown. Each window resets its running peak. The positions table stays on the final day. Sort by P&L to compare signed numeric values.
+
+USD line charts accept positive balances with no external cash flows. Change compares the last and first values. Drawdown is the percentage below the running high. Table formats use plain decimal strings. A negative USD change appears in parentheses.
+
+[JSON](examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
 ## 30-second quick start
 
