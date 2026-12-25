@@ -1,5 +1,9 @@
 # RichUI for Agents
 
+**支援的 Agent** · T3 Code（互動 HTML）、Claude Code（MCP 連線）、Codex CLI（MCP）、Antigravity CLI（外掛安裝）。**桌面整合** · Claude Desktop 與 Antigravity App 已提供安裝包，對話內顯示待實測。Codex Desktop 僅驗證本機預覽。
+
+**[依 Agent 安裝](docs/agents.zh-Hant.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui-antigravity.zip) · [USD 線上試用](https://yamamoto789.github.io/richui-for-agents/#zh-Hant)
+
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
@@ -37,7 +41,7 @@ node install-skill.mjs --install
 
 下載 [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html)，或從本機專案開啟[同名檔案](viewer.html)。使用支援 JavaScript 的瀏覽器，即可在頁首切換繁中、簡中或英文，不需要安裝套件、啟動伺服器或輸入 API 金鑰。
 
-1. **哪款商品賣得最好？** 範例彙整了 163 筆虛構訂單。看銷售額，亞麻襯衫以 A$3,927 排第一。
+1. **哪款商品賣得最好？** 範例彙整了 163 筆虛構訂單。看銷售額，亞麻襯衫以 US$3,927 排第一。
 2. 在下方表格按兩次 **訂單數**。帆布提袋以 41 筆排到第一。搜尋「提袋」就只會留下這一列。切換檢視、搜尋與排序都在本機完成，不必再問模型。
 3. 展開 **查看 JSON 或換成自己的資料**。直接修改範例，或複製提示詞給模型，再貼回模型產生的 JSON。按 **套用資料**，就能 **匯出互動 HTML**。
 
@@ -54,8 +58,10 @@ node install-skill.mjs --install
 | T3 Code | Skill 與原生 HTML 預覽 | 能操作 HTML，MCP 也曾回傳結構化資料 |
 | Codex Desktop | Skill 與本機預覽 | 本機預覽通過，對話內顯示待測 |
 | Codex CLI | MCP 與獨立 HTML | 本機工具呼叫與資源讀取 |
+| Claude Desktop | MCPB | 格式驗證通過，未簽章，畫面待測 |
+| Antigravity App / CLI | 內嵌、側欄與全頁外掛 | CLI 嚴格驗證及隔離安裝通過，畫面待測 |
 | Claude Code | MCP 或 Skill | 僅確認服務連線 |
-| Claude Desktop、Cursor、VS Code Copilot | 若環境提供本機 stdio 和 MCP Apps，可嘗試內嵌 | 各平台皆待完整實測 |
+| Cursor、VS Code Copilot | 若環境提供本機 stdio 和 MCP Apps，可嘗試內嵌 | 各平台皆待完整實測 |
 | Gemini CLI、Windsurf、OpenCode | 先確認本機 MCP 支援，或開啟獨立 HTML | 各平台皆待完整實測 |
 | 自建 Agent | API 轉接與隔離 iframe | 模擬呼叫及本機 HTML |
 

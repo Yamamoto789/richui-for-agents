@@ -182,6 +182,9 @@ body{margin:0}
 #rich-ui .choices [aria-pressed=true]{color:var(--ru-hue);border-color:currentColor;background:var(--ru-soft)}
 #rich-ui .stage{padding-block:12px;border-block:1px solid var(--ru-line);min-width:0}
 #rich-ui .playground textarea[readonly]{background:var(--ru-fill);font-size:13px}
+
+html[data-mode] {overflow-y:auto;scrollbar-gutter:stable}
+html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 </style></head>
 <body><main id="rich-ui"></main>
 <script type="application/json" id="rich-data">{"title":"每週訂單走勢","description":"示範資料 · 最近七天","locale":"zh-Hant","blocks":[{"type":"cards","items":[{"title":"本週訂單","value":"864 筆"},{"title":"每日平均","value":"123.4 筆"},{"title":"單日最高","value":"168 筆","detail":"週六"}]},{"type":"line","labels":["週一","週二","週三","週四","週五","週六","週日"],"values":[92,114,98,120,136,168,136],"unit":" 筆"},{"type":"form","title":"選擇想追查的項目","fields":[{"type":"choice","label":"分析方向","options":["週末與平日差異","尖峰時段人力需求","銷售渠道分布"],"required":true},{"type":"text","label":"補充條件"}]}]}</script>
@@ -583,7 +586,8 @@ function show(view){
     if(!embedded){
       let last=-1;
       const observer=new ResizeObserver(()=>{
-        const height=Math.ceil(root.getBoundingClientRect().height)+2;
+        const cap=doc.dataset.mode==='inline'?Math.min(780,maxHeight):maxHeight;
+        const height=Math.min(cap,Math.ceil(root.getBoundingClientRect().height)+2);
         if(last!==height){last=height;notify('ui/notifications/size-changed',{height})}
       });
       observer.observe(root);observers.push(observer);
@@ -607,7 +611,11 @@ function call(method,params){
     post({id,method,params});
   });
 }
+let maxHeight=Infinity;
 function theme(ctx){
+  const limit=ctx?.containerDimensions?.maxHeight;
+  if(Number.isFinite(limit)&&limit>0)maxHeight=limit;
+  if(ctx?.displayMode)doc.dataset.mode=ctx.displayMode;
   if(['light','dark'].includes(ctx?.theme))doc.style.colorScheme=ctx.theme;
   for(const [name,value] of Object.entries(ctx?.styles?.variables||{})){
     if(/^--color-(background-primary|text-(primary|info)|border-tertiary)$/.test(name)&&CSS.supports('color',value))doc.style.setProperty(name,value);
@@ -634,8 +642,8 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.1.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
-    capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.2.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));
   }

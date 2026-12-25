@@ -12,6 +12,8 @@ Use a small view in the user's language when it makes the answer easier to inspe
 
 When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 9 components** / **試用 9 種元件** / **试用 9 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
 
+For fictional prices, sales or finance demos, use USD. Keep the currency of supplied data. On Antigravity use `rich_ui_render` inline, or `rich_ui_workspace` with `{"view":...}` for an explicitly requested side panel. The full-page menu opens a sample. Claude Code can use the local renderer when the terminal returns text only.
+
 ## Delivery
 
 1. When an MCP Apps host exposes `rich_ui_render` (possibly with a prefix), pass the view object as the tool arguments. A model may need to search the available tools for that name. Follow any host requirement to use its native renderer first. Do not display duplicate copies.

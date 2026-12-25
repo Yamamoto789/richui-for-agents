@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rich-ui": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/skills/rich-ui/scripts/server.mjs", "--antigravity"]
+    }
+  }
+}

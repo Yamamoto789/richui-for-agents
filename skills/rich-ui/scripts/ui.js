@@ -396,7 +396,8 @@ function show(view){
     if(!embedded){
       let last=-1;
       const observer=new ResizeObserver(()=>{
-        const height=Math.ceil(root.getBoundingClientRect().height)+2;
+        const cap=doc.dataset.mode==='inline'?Math.min(780,maxHeight):maxHeight;
+        const height=Math.min(cap,Math.ceil(root.getBoundingClientRect().height)+2);
         if(last!==height){last=height;notify('ui/notifications/size-changed',{height})}
       });
       observer.observe(root);observers.push(observer);
@@ -420,7 +421,11 @@ function call(method,params){
     post({id,method,params});
   });
 }
+let maxHeight=Infinity;
 function theme(ctx){
+  const limit=ctx?.containerDimensions?.maxHeight;
+  if(Number.isFinite(limit)&&limit>0)maxHeight=limit;
+  if(ctx?.displayMode)doc.dataset.mode=ctx.displayMode;
   if(['light','dark'].includes(ctx?.theme))doc.style.colorScheme=ctx.theme;
   for(const [name,value] of Object.entries(ctx?.styles?.variables||{})){
     if(/^--color-(background-primary|text-(primary|info)|border-tertiary)$/.test(name)&&CSS.supports('color',value))doc.style.setProperty(name,value);
@@ -447,8 +452,8 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.1.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
-    capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.2.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));
   }

@@ -1,0 +1,15 @@
+{
+  "manifest_version": "0.3",
+  "name": "rich-ui",
+  "display_name": "RichUI for Agents",
+  "version": "1.2.0",
+  "description": "Turn structured data into interactive charts, tables and forms locally.",
+  "author": {"name":"Yamamoto789"},
+  "server": {
+    "type": "node",
+    "entry_point": "server/scripts/server.mjs",
+    "mcp_config": {"command":"node","args":["${__dirname}/server/scripts/server.mjs"]}
+  },
+  "tools": [{"name":"rich_ui_render","description":"Render a RichUI view or return a text summary."}],
+  "license": "LicenseRef-MITNC-1.0"
+}

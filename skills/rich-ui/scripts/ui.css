@@ -88,3 +88,6 @@ body{margin:0}
 #rich-ui .choices [aria-pressed=true]{color:var(--ru-hue);border-color:currentColor;background:var(--ru-soft)}
 #rich-ui .stage{padding-block:12px;border-block:1px solid var(--ru-line);min-width:0}
 #rich-ui .playground textarea[readonly]{background:var(--ru-fill);font-size:13px}
+
+html[data-mode] {overflow-y:auto;scrollbar-gutter:stable}
+html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}

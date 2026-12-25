@@ -5,7 +5,7 @@ import {inputSchema, instructions, summary, validate} from './spec.mjs';
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'1.1.0'};
+const info={name:'rich-ui',title:'RichUI',version:'1.2.0'};
 const capabilities={tools:{},resources:{}};
 const uri='ui://rich-ui/view-v1.html';
 const tool={
@@ -13,6 +13,19 @@ const tool={
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   _meta:{ui:{resourceUri:uri,visibility:['model']},'ui/resourceUri':uri}
 };
+const workspace={
+  ...tool,name:'rich_ui_workspace',title:'RichUI Workspace',
+  description:'Open a side panel with a RichUI view. Pass {view: {title, locale, blocks}} or {} for the USD sample.',
+  inputSchema:{type:'object',properties:{view:inputSchema},additionalProperties:false},
+  _meta:{...tool._meta,'com.google.antigravity/ui':{entrypoints:[
+    {type:'aux_pane',title:'RichUI'},{type:'global',title:'RichUI Workspace'}
+  ]}}
+};
+const tools=process.argv.includes('--antigravity')?[tool,workspace]:[tool];
+const sample={title:'RichUI · USD',description:'Illustrative data · 示範資料',locale:'en',blocks:[
+  {type:'line',title:'Revenue',labels:['Jan','Feb','Mar'],values:[1250,980,1440],unit:' USD'},
+  {type:'table',columns:['Month','Revenue (USD)'],rows:[['Jan','1250'],['Feb','980'],['Mar','1440']]}
+]};
 const resource={
   name:'rich-ui-view',uri,mimeType:'text/html;profile=mcp-app',
   _meta:{ui:{prefersBorder:false,csp:{connectDomains:[],resourceDomains:[]}}}
@@ -46,16 +59,19 @@ function handle(line){
     case 'server/discover':
       return done({supportedVersions:[modern,...legacy],capabilities,instructions});
     case 'ping':return done({});
-    case 'tools/list': return done({tools:[tool]});
+    case 'tools/list': return done({tools});
     case 'resources/list':return done({resources:[resource]});
     case 'resources/templates/list':return done({resourceTemplates:[]});
     case 'resources/read':
       if(params.uri!==uri)return problem(id,current?-32602:-32002,'Unknown RichUI resource');
       return done({contents:[{uri,mimeType:resource.mimeType,text:html,_meta:resource._meta}]});
     case 'tools/call':{
-      if(params.name!==tool.name)return problem(id,-32602,'Unknown tool');
+      if(!tools.some(t=>t.name===params.name))return problem(id,-32602,'Unknown tool');
       try{
-        const view=validate(params.arguments);
+        const args=params.arguments===undefined?{}:params.arguments;
+        const panel=params.name===workspace.name;
+        if(panel && (!record(args)||Object.keys(args).some(k=>k!=='view')))throw Error('Expected {view} or {}');
+        const view=validate(panel?(Object.hasOwn(args,'view')?args.view:sample):args);
         return done({content:[{type:'text',text:summary(view)}],structuredContent:{view}});
       }catch(err){
         return done({isError:true,content:[{type:'text',text:'Check the RichUI input. '+err.message}]});

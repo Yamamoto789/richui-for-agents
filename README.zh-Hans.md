@@ -1,5 +1,9 @@
 # RichUI for Agents
 
+**支持的 Agent** · T3 Code（互动 HTML）、Claude Code（MCP 连线）、Codex CLI（MCP）、Antigravity CLI（插件安装）。**桌面整合** · Claude Desktop 与 Antigravity App 已提供安装包，对话内显示待实测。Codex Desktop 仅验证本机预览。
+
+**[依 Agent 安装](docs/agents.zh-Hans.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui-antigravity.zip) · [USD 线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)
+
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
@@ -37,11 +41,11 @@ node install-skill.mjs --install
 
 下载 [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html)，或从本机项目打开[同名文件](viewer.html)。使用支持 JavaScript 的浏览器，即可在页首切换繁中、简中或英文，不需要安装软件包、启动服务器或输入 API 密钥。
 
-1. **哪款商品卖得最好？** 示例汇整了 163 笔虚构订单。看销售额，亚麻衬衫以 A$3,927 排第一。
+1. **哪款商品卖得最好？** 示例汇整了 163 笔虚构订单。看销售额，亚麻衬衫以 US$3,927 排第一。
 2. 在下方表格点击两次 **订单数**。帆布提袋以 41 笔排到第一。搜索「提袋」就只会留下这一列。切换查看、搜索与排序都在本机完成，不必再问模型。
 3. 展开 **查看 JSON 或换成自己的数据**。直接修改示例，或复制提示词给模型，再贴回模型产生的 JSON。按 **应用数据**，就能 **导出互动 HTML**。
 
-![示例先显示销售额最高的衬衫，点击两次订单数后提袋排到第一，接着搜索提袋。](assets/demo.zh-Hant.gif)
+![示例先显示销售额最高的衬衫，点击两次订单数后提袋排到第一，接着搜索提袋。](assets/demo.zh-Hans.gif)
 
 另可下载[进阶销售报表](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/sales.html)，收录 42 天共 [307 笔虚构订单](examples/sales-sample.csv)，默认显示相同的 21 天。这份[客制示例](examples/sales.html)另写了跨区块筛选、前期比较、点商品看订单及导出 CSV 的程序。离线查看器示范的是通用组件。
 
@@ -54,8 +58,10 @@ node install-skill.mjs --install
 | T3 Code | Skill 与原生 HTML 预览 | 能操作 HTML，MCP 也曾返回结构化数据 |
 | Codex Desktop | Skill 与本机预览 | 本机预览通过，对话内显示待测 |
 | Codex CLI | MCP 与独立 HTML | 本机工具调用与资源读取 |
+| Claude Desktop | MCPB | 格式验证通过，未签名，画面待测 |
+| Antigravity App / CLI | 内嵌、侧栏与全页插件 | CLI 严格验证及隔离安装通过，画面待测 |
 | Claude Code | MCP 或 Skill | 仅确认服务连接 |
-| Claude Desktop、Cursor、VS Code Copilot | 若环境提供本机 stdio 和 MCP Apps，可尝试内嵌 | 各平台皆待完整实测 |
+| Cursor、VS Code Copilot | 若环境提供本机 stdio 和 MCP Apps，可尝试内嵌 | 各平台皆待完整实测 |
 | Gemini CLI、Windsurf、OpenCode | 先确认本机 MCP 支持，或打开独立 HTML | 各平台皆待完整实测 |
 | 自建 Agent | API 转接与隔离 iframe | 模拟调用及本机 HTML |
 
