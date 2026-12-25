@@ -42,7 +42,7 @@
     "provider-tools.mjs",
     "install-skill.mjs"
   ],
-  "mcpName": "io.github.yamamoto789/richui-for-agents",
+  "mcpName": "io.github.Yamamoto789/richui-for-agents",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"

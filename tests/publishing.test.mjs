@@ -7,6 +7,7 @@ const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)));
 const pkg=read('package.json'),registry=read('server.json');
 test('registry metadata matches npm package and installers',()=>{
   assert.equal(pkg.mcpName,registry.name);
+  assert.equal(registry.name, "io.github."+new URL(registry.repository.url).pathname.slice(1));
   assert.equal(pkg.name,registry.packages[0].identifier);
   assert.equal(registry.packages[0].transport.type,'stdio');
   for(const entry of [registry,registry.packages[0],read('integrations/claude/manifest.json'),read('integrations/antigravity/plugin.json')]){
