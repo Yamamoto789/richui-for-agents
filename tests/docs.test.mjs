@@ -11,7 +11,10 @@ for(const [file,lang] of [['README.md','en'],['README.zh-Hant.md','zh-Hant'],['R
     assert.ok(body.includes('](https://www.npmjs.com/package/'+name+')'));
     assert.ok(body.includes('](https://registry.modelcontextprotocol.io/v0.1/servers/'+encodeURIComponent(mcpName)+'/versions/latest)'));
     assert.ok(body.includes('](#clients)') && body.includes('<a id="clients"></a>'));
-    const spec=name+'@'+version;
+    // Preview builds can lead the public installation instructions.
+    const published='2.0.0';
+    if(version!==published)assert.ok(body.includes(version) && body.includes(published));
+    const spec=name+'@'+published;
     for(const action of ['detect','install claude-code','install claude-desktop','install antigravity']){
       const command='npx -y '+spec+' '+action;
       assert.ok(body.includes(command) && guide.includes(command),command);
