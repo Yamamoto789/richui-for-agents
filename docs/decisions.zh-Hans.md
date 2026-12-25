@@ -1,5 +1,7 @@
 # 决策比较与版本管理
 
+**[将既有安装切换至自动更新](migrate.zh-Hans.md)**
+
 ## 如何比较
 
 可开启[五种互动示范](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-decision)，或离线汇入[范例 JSON](../examples/decision.zh-Hans.json)。每个决策区块支援 1 至 6 项数值指标和最多 60 个方案。标签需含单位，价格与距离用 min，评分与面积用 max。数值顺序须与指标一致。筛选包含边界值。点星号收藏至少两个方案后可展开比较表，收藏只保留在当前画面。座标显示相对位置，来源连结由使用者点选开启。

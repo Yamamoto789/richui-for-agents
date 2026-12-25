@@ -13,6 +13,8 @@
 
 Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@1.5.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
 
+**[Migrate an existing installation to automatic updates](docs/migrate.en.md)**
+
 ## One-command setup · Node.js 20+
 
 Choose one row. Detection only reports local candidates. A running stdio server waits for an MCP client and does not print a welcome message.

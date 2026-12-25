@@ -1,5 +1,7 @@
 # RichUI 各平台安裝指南
 
+**[將既有安裝切換至自動更新](migrate.zh-Hant.md)**
+
 [English](agents.en.md) · [繁體中文](agents.zh-Hant.md) · [简体中文](agents.zh-Hans.md)
 
 [受管理更新、決策比較與報價來源](decisions.zh-Hant.md)

@@ -1,5 +1,7 @@
 # 決策比較與版本管理
 
+**[將既有安裝切換至自動更新](migrate.zh-Hant.md)**
+
 ## 如何比較
 
 可開啟[五種互動示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-decision)，或離線匯入[範例 JSON](../examples/decision.zh-Hant.json)。每個決策區塊支援 1 至 6 項數值指標和最多 60 個方案。標籤需含單位，價格與距離用 min，評分與面積用 max。數值順序須與指標一致。篩選包含邊界值。點星號收藏至少兩個方案後可展開比較表，收藏只保留在當前畫面。座標顯示相對位置，來源連結由使用者點選開啟。

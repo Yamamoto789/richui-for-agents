@@ -1,5 +1,7 @@
 # RichUI by agent
 
+**[Migrate an existing installation to automatic updates](migrate.en.md)**
+
 [English](agents.en.md) · [繁體中文](agents.zh-Hant.md) · [简体中文](agents.zh-Hans.md)
 
 [Managed updates, decisions and offer providers](decisions.en.md)

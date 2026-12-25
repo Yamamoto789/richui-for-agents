@@ -1,5 +1,7 @@
 # Decisions and managed updates
 
+**[Migrate an existing installation to automatic updates](migrate.en.md)**
+
 ## Comparing options
 
 Open [five interactive examples](https://yamamoto789.github.io/richui-for-agents/#en-decision) or import [the sample JSON](../examples/decision.en.json) offline. Each decision block uses 1–6 numeric criteria and up to 60 options. Put units in the label. Use min for cost or distance and max for rating or area. Metrics must follow criterion order. The limits are inclusive. Save two results with ★ to open their comparison table. Saved choices last for this view only. Coordinates show relative positions. Source links open on demand.
