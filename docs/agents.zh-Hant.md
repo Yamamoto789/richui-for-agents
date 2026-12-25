@@ -5,20 +5,28 @@
 使用 Node.js 20 以上版本。偵測會檢查 PATH 和 macOS 應用程式目錄，只列出候選項目。下列指令每次只安裝一個指定目標。
 
 ```sh
-npx --package=https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-for-agents-1.4.0.tgz richui-for-agents detect
+npx -y richui-for-agents@1.4.0 detect
 ```
 
-可把最後一個單字換成下方的 install 動作，或在已安裝 zip 的 macOS/Linux 原始碼目錄執行以下指令。安裝檔來自 GitHub Release。
+T3 Code 可分別填入命令和參數。支援 `mcpServers` 的客戶端可用以下 JSON。
 
-```sh
-npm run bundle
-node integrations/install.mjs detect
+```json
+{
+  "mcpServers": {
+    "rich-ui": {
+      "command": "npx",
+      "args": ["-y", "richui-for-agents@1.4.0"]
+    }
+  }
+}
 ```
+
+連線後確認有 `rich_ui_render`。若無法使用 npm Registry，可將套件名稱改成 [GitHub tgz 網址](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-for-agents-1.4.0.tgz)。
 
 ## Claude Code
 
 ```sh
-node integrations/install.mjs install claude-code
+npx -y richui-for-agents@1.4.0 install claude-code
 claude mcp get rich-ui
 ```
 
@@ -31,7 +39,7 @@ claude mcp get rich-ui
 用 Claude Desktop 開啟 MCPB，或從 Extensions 匯入。確認來源與權限後再安裝。下方指令可在 macOS 開啟安裝介面。若組織限制未簽章套件，請使用離線檢視器。可在桌面設定移除擴充功能。
 
 ```sh
-node integrations/install.mjs install claude-desktop
+npx -y richui-for-agents@1.4.0 install claude-desktop
 ```
 
 ## Google Antigravity
@@ -41,7 +49,7 @@ node integrations/install.mjs install claude-desktop
 請先安裝 agy 並讓 PATH 找得到 node。可選用第一行安裝，或將 ZIP 解壓到新目錄後使用下方兩行手動安裝。
 
 ```sh
-node integrations/install.mjs install antigravity
+npx -y richui-for-agents@1.4.0 install antigravity
 
 # Manual / 手動 / 手动
 agy plugin validate ./richui-antigravity --strict

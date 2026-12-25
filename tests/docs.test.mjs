@@ -3,6 +3,22 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {validate} from '../skills/rich-ui/scripts/spec.mjs';
 for(const [file,lang] of [['README.md','en'],['README.zh-Hant.md','zh-Hant'],['README.zh-Hans.md','zh-Hans']]){
+  test(file+' registry links and agent setup',()=>{
+    const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+    const {name,version,mcpName}=JSON.parse(read('package.json'));
+    const body=read(file);
+    const guide=read('docs/agents.'+lang+'.md');
+    assert.ok(body.includes('](https://www.npmjs.com/package/'+name+')'));
+    assert.ok(body.includes('](https://registry.modelcontextprotocol.io/v0.1/servers/'+encodeURIComponent(mcpName)+'/versions/latest)'));
+    assert.ok(body.includes('](#clients)') && body.includes('<a id="clients"></a>'));
+    const spec=name+'@'+version;
+    for(const action of ['detect','install claude-code','install claude-desktop','install antigravity']){
+      const command='npx -y '+spec+' '+action;
+      assert.ok(body.includes(command) && guide.includes(command),command);
+    }
+    const config=JSON.parse(guide.match(/```json\n([\s\S]*?)\n```/)[1]);
+    assert.deepEqual(config.mcpServers['rich-ui'],{command:'npx',args:['-y',spec]});
+  });
   test(file+' links and JSON examples',()=>{
     const body=readFileSync(new URL('../'+file,import.meta.url),'utf8');
     for(const [,target] of body.matchAll(/\]\(([^)]+)\)/g)){

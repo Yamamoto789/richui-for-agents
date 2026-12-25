@@ -5,20 +5,28 @@
 Use Node.js 20+. The installer checks PATH and macOS Applications. Detection only lists candidates. It never installs every client. The commands below target one client at a time.
 
 ```sh
-npx --package=https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-for-agents-1.4.0.tgz richui-for-agents detect
+npx -y richui-for-agents@1.4.0 detect
 ```
 
-Replace the last word with an install action below, or run the following from a source checkout on macOS/Linux with zip installed. The tarball comes from this GitHub release.
+For T3 Code, set command and arguments separately. Clients that accept `mcpServers` can use this JSON.
 
-```sh
-npm run bundle
-node integrations/install.mjs detect
+```json
+{
+  "mcpServers": {
+    "rich-ui": {
+      "command": "npx",
+      "args": ["-y", "richui-for-agents@1.4.0"]
+    }
+  }
+}
 ```
+
+Check for `rich_ui_render` after connecting. If npm is unavailable, substitute the [GitHub tarball URL](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-for-agents-1.4.0.tgz) for the package name.
 
 ## Claude Code
 
 ```sh
-node integrations/install.mjs install claude-code
+npx -y richui-for-agents@1.4.0 install claude-code
 claude mcp get rich-ui
 ```
 
@@ -31,7 +39,7 @@ Registers the stdio server at user scope using the Claude CLI. The local snapsho
 Open the MCPB with Claude Desktop or import it through Extensions. Review the source and permissions before confirming. On macOS the following command opens the installer. If organizational rules block unsigned packages, use the offline viewer. Remove the extension from Claude Desktop settings.
 
 ```sh
-node integrations/install.mjs install claude-desktop
+npx -y richui-for-agents@1.4.0 install claude-desktop
 ```
 
 ## Google Antigravity
@@ -41,7 +49,7 @@ node integrations/install.mjs install claude-desktop
 Install agy and put node on PATH. Choose the installer below or extract the ZIP into a new folder and run the two manual commands instead.
 
 ```sh
-node integrations/install.mjs install antigravity
+npx -y richui-for-agents@1.4.0 install antigravity
 
 # Manual / 手動 / 手动
 agy plugin validate ./richui-antigravity --strict

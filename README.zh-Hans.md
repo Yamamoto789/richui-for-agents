@@ -2,30 +2,36 @@
 
 **支持的 Agent** · T3 Code（互动 HTML）、Claude Code（MCP 连线）、Codex CLI（MCP）、Antigravity CLI（插件安装）。**桌面整合** · Claude Desktop 与 Antigravity App 已提供安装包，对话内显示待实测。Codex Desktop 仅验证本机预览。
 
-**[依 Agent 安装](docs/agents.zh-Hans.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-antigravity.zip) · [USD 线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)
-
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
-
+[![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
-**让你的 AI Agent 拥有可操作的互动界面。**
+[English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)** · [各平台安装指南](docs/agents.zh-Hans.md) · [完整相容性表](#clients)
 
-问 AI 哪款商品卖得最好，再自己从销售额切换到订单数，无须重新提问。RichUI 验证不同模型提供的 JSON，再用九种内置组件呈现回答。你可以在兼容的 IDE 或 Agent 里操作、嵌入自己的应用程序，或分享单一 HTML 文件。
+RichUI 把 JSON 回覆变成九种互动元件。你可以切换图表、按订单数排序或编辑草稿，不必再问一次模型。
 
-**[线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)** · [下载离线查看器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [示例 JSON](examples/products.zh-Hans.json) · [源代码公开 · MITNC-1.0](LICENSE)
+## 一行指令安装 · Node.js 20+
 
-## 启动 MCP · Node.js 20+
+依用途选一行即可。检测只会列出本机候选程序。直接启动的 stdio 服务会等待客户端传入讯息，终端没有欢迎文字是正常的。
 
-第一行启动 stdio 服务，第二行检测本地客户端。也可将包名换成 GitHub Release 的 tgz 地址。
+| 用途 | 指令 |
+| --- | --- |
+| 检测客户端 | `npx -y richui-for-agents@1.4.0 detect` |
+| Claude Code | `npx -y richui-for-agents@1.4.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui.mcpb) | `npx -y richui-for-agents@1.4.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-antigravity.zip) | `npx -y richui-for-agents@1.4.0 install antigravity` |
+| 启动 MCP 服务 | `npx -y richui-for-agents@1.4.0` |
 
-```sh
-npx -y richui-for-agents@1.4.0
-npx -y richui-for-agents@1.4.0 detect
-```
+Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 指令在 macOS 开启未签名的 MCPB，需手动确认。其他系统可点表格中的下载链接。Antigravity 需要 agy CLI。
+
+**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@1.4.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
+
+[npm 软件包](https://www.npmjs.com/package/richui-for-agents) 可启动服务。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收录 MCPB 安装包，识别名称为 `io.github.Yamamoto789/richui-for-agents`.
+
+[下载离线查看器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [示例 JSON](examples/products.zh-Hans.json) · [源代码公开 · MITNC-1.0](LICENSE)
 
 ## [可选小时行情 · Binance / yfinance](docs/market.zh-Hans.md)
 
-从本分支源码启动，显式添加 `--market` 可读取 Binance 现货和 yfinance 小时行情。已有 1.3 下载文件和离线查看器不会联网获取价格。
+用 `npx -y richui-for-agents@1.4.0 --market` 启用小时行情。需安装 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。离线查看器不会自行取价。
 
 ## [美元投资组合示例](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-finance)
 
@@ -54,7 +60,7 @@ node install-skill.mjs --install
 
 ## 在 Agent 里操作
 
-在 RichUI 1.1 的互动回复标题下展开 **试用 9 种组件**。下图每格都展示实际组件和对应提示词。若无法自动复制，可手动选取。轮播提示词需搭配两张图片。示范表单只在本机预览，正式表单可在支持的客户端确认文字后送回对话。
+在 RichUI 的互动回复标题下展开 **试用 9 种组件**。下图每格都展示实际组件和对应提示词。若无法自动复制，可手动选取。轮播提示词需搭配两张图片。示范表单只在本机预览，正式表单可在支持的客户端确认文字后送回对话。
 
 [![条形图、折线图、表格、信息卡、图片轮播、来源、位置图、表单与草稿](assets/components.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)
 
@@ -70,21 +76,56 @@ node install-skill.mjs --install
 
 另可下载[进阶销售报表](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/sales.html)，收录 42 天共 [307 笔虚构订单](examples/sales-sample.csv)，默认显示相同的 21 天。这份[客制示例](examples/sales.html)另写了跨区块筛选、前期比较、点商品看订单及导出 CSV 的程序。离线查看器示范的是通用组件。
 
-## 兼容性与验证进度
+<a id="clients"></a>
 
-下表列出本项目的接入方式与测试范围。客户端记录来自先前版本，1.1 测试涵盖本机渲染及模拟 MCP Apps 主机。请在自己的版本和帐号确认能否内嵌。
+## Agent 与客户端相容性
 
-| 客户端 | 建议接入方式 | 已验证范围 |
+平台链接指向各家文件。最后一栏记录 RichUI 实测结果，包含先前版本。工具可用、对话内显示、表单回传需分别验证。纯文字客户端可改用独立 HTML。
+
+### Agent 开发环境（ADE）
+
+| 客户端 | 接入方式 | RichUI 验证进度 |
 | --- | --- | --- |
-| T3 Code | Skill 与原生 HTML 预览 | 能操作 HTML，MCP 也曾返回结构化数据 |
-| Codex Desktop | Skill 与本机预览 | 本机预览通过，对话内显示待测 |
-| Codex CLI | MCP 与独立 HTML | 本机工具调用与资源读取 |
-| Claude Desktop | MCPB | 格式验证通过，未签名，画面待测 |
-| Antigravity App / CLI | 内嵌、侧栏与全页插件 | CLI 严格验证及隔离安装通过，画面待测 |
-| Claude Code | MCP 或 Skill | 仅确认服务连接 |
-| Cursor、VS Code Copilot | 若环境提供本机 stdio 和 MCP Apps，可尝试内嵌 | 各平台皆待完整实测 |
-| Gemini CLI、Windsurf、OpenCode | 先确认本机 MCP 支持，或打开独立 HTML | 各平台皆待完整实测 |
-| 自建 Agent | API 转接与隔离 iframe | 模拟调用及本机 HTML |
+| T3 Code | Skill + MCP + HTML | 互动 HTML 与 MCP 结构化数据通过 |
+| Codex Desktop | Skill + MCP | 本机预览通过，内嵌待测 |
+| [Antigravity App](https://antigravity.google/docs/mcp-apps/) | 插件提供内嵌、侧栏及全页入口 | 安装包验证通过，桌面画面待测 |
+| [Conductor](https://www.conductor.build/docs/reference/mcp) | 依所选 Agent 的 MCP 设置接入 | 待实测 |
+| [OpenCode Desktop](https://opencode.ai/docs/mcp-servers/) | 本地 MCP 命令数组 | 待实测 |
+
+### IDE 与编辑器
+
+| 客户端 | 接入方式 | RichUI 验证进度 |
+| --- | --- | --- |
+| [VS Code Copilot](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers) | mcp.json · stdio | 待实测 |
+| [Cursor](https://cursor.com/docs/context/mcp) / Windsurf | 先确认目前版本的本机 MCP 支持 | 待实测 |
+| [Zed](https://zed.dev/docs/ai/mcp) | `context_servers` · stdio | 待实测 |
+| [Kiro IDE](https://kiro.dev/docs/mcp/) | 本机 stdio | 待实测 |
+| [Cline](https://docs.cline.bot/mcp/mcp-overview) / [Continue](https://docs.continue.dev/customize/deep-dives/mcp) | 本机 stdio | 待实测 |
+
+**历史平台** · [Roo Code](https://github.com/RooCodeInc/Roo-Code-Docs/blob/main/docs/sunset.md) 公告于 2026 年 5 月 15 日终止服务，已排除于现行支持目标。
+
+### CLI 与程序开发 Agent
+
+| 客户端 | 接入方式 | RichUI 验证进度 |
+| --- | --- | --- |
+| Claude Code | MCP / Skill | 服务连接通过 |
+| Codex CLI | MCP + HTML | 工具调用与资源读取通过 |
+| Antigravity CLI | agy plugin | 严格验证与隔离安装通过 |
+| [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) / [OpenCode CLI](https://opencode.ai/docs/mcp-servers/) | 本机 stdio | 待实测 |
+| [Goose](https://goose-docs.ai/docs/tutorials/custom-extensions/) | MCP 扩充功能 | 待实测 |
+
+### 聊天客户端与自架应用
+
+| 客户端 | 接入方式 | RichUI 验证进度 |
+| --- | --- | --- |
+| Claude Desktop | MCPB / stdio | 未签名软件包的格式验证通过，内嵌待测 |
+| [Cherry Studio](https://github.com/CherryHQ/cherry-studio-docs/blob/main/i18n/english/advanced-basic/mcp/config.md) | 本机 stdio | 待实测 |
+| [Chatbox](https://releases.chatboxai.app/en/guide/work-mode/configuration) | 桌面版 Work Mode · stdio | 待实测 |
+| [LibreChat](https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/mcp_servers) | 在服务器或容器内运行 npx | 待实测 |
+| [Open WebUI](https://docs.openwebui.com/features/tools/mcp/) | 需另设 Streamable HTTP 转接服务 | 待实测 |
+| 自建 Agent | API + iframe | 模拟调用及本机 HTML 通过 |
+
+### 模型 API 格式
 
 | 模型系列 | 格式 | 验证进度 |
 | --- | --- | --- |

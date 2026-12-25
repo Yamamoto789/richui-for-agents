@@ -2,30 +2,36 @@
 
 **Supported agents** · T3 Code (interactive HTML), Claude Code (MCP connection), Codex CLI (MCP) and Antigravity CLI (plugin installation). **Desktop packages** · Claude Desktop and Antigravity App. Their in-chat UI still needs a live check. Codex Desktop was tested in local preview only.
 
-**[Install by agent](docs/agents.en.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-antigravity.zip) · [USD playground](https://yamamoto789.github.io/richui-for-agents/#en)
-
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
-
+[![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
-**Give your AI agent an interactive interface.**
+[English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[Try it online](https://yamamoto789.github.io/richui-for-agents/#en)** · [Agent setup](docs/agents.en.md) · [All clients](#clients)
 
-Ask which product sold best, then switch from revenue to order count without another model call. RichUI turns validated JSON from different models into nine interactive components. Use them in a compatible IDE or agent, embed them in your app, or share a single HTML file.
+Turn a JSON reply into nine interactive components. Compare revenue, sort by orders or edit a draft without another model call.
 
-**[Open playground](https://yamamoto789.github.io/richui-for-agents/#en)** · [Download viewer](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [Sample JSON](examples/products.en.json) · [Source-available · MITNC-1.0](LICENSE)
+## One-command setup · Node.js 20+
 
-## MCP startup · Node.js 20+
+Choose one row. Detection only reports local candidates. A running stdio server waits for an MCP client and does not print a welcome message.
 
-Start the stdio server with the first command. Use the second to detect installed clients. The GitHub release tarball also works as the package argument.
+| Target | Command |
+| --- | --- |
+| Detect clients | `npx -y richui-for-agents@1.4.0 detect` |
+| Claude Code | `npx -y richui-for-agents@1.4.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui.mcpb) | `npx -y richui-for-agents@1.4.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-antigravity.zip) | `npx -y richui-for-agents@1.4.0 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@1.4.0` |
 
-```sh
-npx -y richui-for-agents@1.4.0
-npx -y richui-for-agents@1.4.0 detect
-```
+Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
+
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@1.4.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
+
+The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
+
+[Download viewer](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [Sample JSON](examples/products.en.json) · [Source-available · MITNC-1.0](LICENSE)
 
 ## [Optional hourly prices · Binance / yfinance](docs/market.en.md)
 
-The source checkout can fetch Binance Spot and Yahoo Finance via yfinance. Enable network access explicitly with `--market`. Existing 1.3 downloads and the offline viewer do not fetch prices.
+Run `npx -y richui-for-agents@1.4.0 --market` to enable hourly snapshots. Python 3.10+ is required, plus yfinance for Yahoo Finance. The offline viewer does not fetch quotes.
 
 ## [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
 
@@ -54,7 +60,7 @@ Open a fresh session in a client that discovers Skills. To use MCP, register the
 
 ## Inside an agent
 
-In a rendered RichUI 1.1 reply, open **Try 9 components** below the title. Each tile below shows a real control and its prompt. If copying is blocked, select the prompt manually. The gallery prompt needs two images. Demo forms stay local. For real forms, review the text before sending it to a supported host.
+In a rendered RichUI reply, open **Try 9 components** below the title. Each tile below shows a real control and its prompt. If copying is blocked, select the prompt manually. The gallery prompt needs two images. Demo forms stay local. For real forms, review the text before sending it to a supported host.
 
 [![Bar, line, table, cards, gallery, sources, locations, form and draft](assets/components.en.png)](https://yamamoto789.github.io/richui-for-agents/#en)
 
@@ -70,21 +76,56 @@ Download [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases
 
 The [advanced dashboard](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/sales.html) is a separate [custom example](examples/sales.html) in Traditional Chinese. It contains [307 simulated orders](examples/sales-sample.csv) over 42 days and starts with the same 21-day period. Linked filters, product drill-down, comparisons with the previous period and CSV export come from that example’s own code. The offline viewer uses the standard blocks.
 
-## Compatibility and evidence
+<a id="clients"></a>
 
-These are the integration paths and checks performed on this project. Host checks cover earlier builds. The 1.1 tests exercise the local renderer and a simulated MCP Apps host. Check your own client version and account before relying on inline display.
+## Agent and client compatibility
 
-| Client | Route to try | What we verified |
+The links describe host capabilities. Only the last column records RichUI tests, including earlier builds. Tool discovery, an interactive view and form replies require separate checks. For text-only hosts, open a standalone HTML export.
+
+### Agentic development environments (ADEs)
+
+| Client | Integration | RichUI evidence |
 | --- | --- | --- |
-| T3 Code | Skill + native HTML preview | Interactive HTML displayed. MCP also returned structured data |
-| Codex Desktop | Skill + local preview | Local preview only. In-chat display unverified |
-| Codex CLI | MCP + HTML file | Local tool and resource access |
-| Claude Desktop | MCPB | Manifest validated, unsigned. UI unverified |
-| Antigravity App / CLI | Plugin with inline, side and full-page routes | Strict CLI validation and isolated install passed. UI unverified |
-| Claude Code | MCP or Skill | Server connection only |
-| Cursor, VS Code Copilot | Try local stdio and MCP Apps if available | Each client awaits an end-to-end test |
-| Gemini CLI, Windsurf, OpenCode | Check local MCP support or open the HTML file | Each client awaits an end-to-end test |
-| Custom agents | API adapter + sandboxed iframe | Simulated calls and local HTML |
+| T3 Code | Skill + MCP + HTML | Interactive HTML and structured MCP data |
+| Codex Desktop | Skill + MCP | Local preview only, inline UI unverified |
+| [Antigravity App](https://antigravity.google/docs/mcp-apps/) | Plugin with inline, side and full-page routes | Package validated, desktop UI unverified |
+| [Conductor](https://www.conductor.build/docs/reference/mcp) | Configure MCP in the selected agent host | Untested |
+| [OpenCode Desktop](https://opencode.ai/docs/mcp-servers/) | Local MCP command array | Untested |
+
+### IDEs and editors
+
+| Client | Integration | RichUI evidence |
+| --- | --- | --- |
+| [VS Code Copilot](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers) | mcp.json · stdio | Untested |
+| [Cursor](https://cursor.com/docs/context/mcp) / Windsurf | Check local MCP in your build | Untested |
+| [Zed](https://zed.dev/docs/ai/mcp) | `context_servers` · stdio | Untested |
+| [Kiro IDE](https://kiro.dev/docs/mcp/) | Local stdio | Untested |
+| [Cline](https://docs.cline.bot/mcp/mcp-overview) / [Continue](https://docs.continue.dev/customize/deep-dives/mcp) | Local stdio | Untested |
+
+**Legacy** · [Roo Code](https://github.com/RooCodeInc/Roo-Code-Docs/blob/main/docs/sunset.md) announced shutdown on May 15, 2026. Excluded from current targets.
+
+### CLI and coding agents
+
+| Client | Integration | RichUI evidence |
+| --- | --- | --- |
+| Claude Code | MCP / Skill | Server connection verified |
+| Codex CLI | MCP + HTML | Tool calls and resource reads |
+| Antigravity CLI | agy plugin | Strict validation and isolated install |
+| [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) / [OpenCode CLI](https://opencode.ai/docs/mcp-servers/) | Local stdio | Untested |
+| [Goose](https://goose-docs.ai/docs/tutorials/custom-extensions/) | MCP extension | Untested |
+
+### Chat clients and self-hosted apps
+
+| Client | Integration | RichUI evidence |
+| --- | --- | --- |
+| Claude Desktop | MCPB / stdio | Unsigned manifest validated, inline UI unverified |
+| [Cherry Studio](https://github.com/CherryHQ/cherry-studio-docs/blob/main/i18n/english/advanced-basic/mcp/config.md) | Local stdio | Untested |
+| [Chatbox](https://releases.chatboxai.app/en/guide/work-mode/configuration) | Desktop Work Mode · stdio | Untested |
+| [LibreChat](https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/mcp_servers) | Run npx on the server or inside its container | Untested |
+| [Open WebUI](https://docs.openwebui.com/features/tools/mcp/) | Requires a separate Streamable HTTP bridge | Untested |
+| Custom agents | API + iframe | Simulated calls and local HTML |
+
+### Model API formats
 
 | Model family | Adapter | Evidence |
 | --- | --- | --- |
