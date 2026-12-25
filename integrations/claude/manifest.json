@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "rich-ui",
   "display_name": "RichUI for Agents",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "Turn structured data into interactive charts, tables and forms locally.",
   "author": {"name":"Yamamoto789"},
   "server": {

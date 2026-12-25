@@ -7,13 +7,13 @@
     "url": "https://github.com/Yamamoto789/richui-for-agents",
     "source": "github"
   },
-  "version": "1.6.0",
+  "version": "2.0.0",
   "websiteUrl": "https://yamamoto789.github.io/richui-for-agents/",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "richui-for-agents",
-      "version": "1.6.0",
+      "version": "2.0.0",
       "transport": {
         "type": "stdio"
       }

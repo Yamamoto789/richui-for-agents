@@ -26,7 +26,7 @@ These searches are separate and limited. No booking, payment or order. Other sou
 Node 20+ and npm must be on PATH. Run setup once. Configure a stdio client with command `node` and the absolute launcher path printed by setup followed by `serve` as two arguments. Optional flags follow serve. Restart the client. Use the same launcher in each managed host. Existing fixed commands, imported MCPB files, plugins and Skill copies are independent and will not migrate automatically. Windows clients can continue to use fixed npx versions.
 
 ```sh
-npx -y richui-for-agents@1.6.0 setup
+npx -y richui-for-agents@2.0.0 setup
 node ~/.richui/launcher.mjs status
 node ~/.richui/launcher.mjs doctor
 node ~/.richui/launcher.mjs check-update
@@ -39,7 +39,7 @@ node ~/.richui/launcher.mjs check-update
 Use the commands below after `node ~/.richui/launcher.mjs`.
 
 - `channel stable` is the managed default. Starting serve checks npm at most once per 24 hours in the background and stages same-major upgrades for the next start. Update checks send package metadata requests. The launcher keeps serving the installed version offline.
-- `channel notify` checks and reports on stderr without installing. `channel pinned` stops automatic checks. `pin 1.6.0` selects an exact published version.
+- `channel notify` checks and reports on stderr without installing. `channel pinned` stops automatic checks. `pin 2.0.0` selects an exact published version.
 - `update --all` or `update` updates the shared installation only. No host configuration is rewritten. npm verifies integrity with lifecycle scripts disabled. A failed MCP test prevents activation. `rollback` switches to the previous installed version and pins it. Keep backups locally.
 - `link-skill` creates a shared Skill link under ~/.agents/skills when the destination is free. Existing copies remain untouched. A managed Skill follows the active server. Restart clients that cache skills.
 - `status` reports the managed version and best-effort local registrations for Claude Code, Claude Desktop on macOS and Codex. `doctor` tests the managed server. `uninstall` detaches the launcher and managed Skill link, keeping backups and configuration. Remove client entries separately.

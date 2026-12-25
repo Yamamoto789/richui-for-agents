@@ -13,7 +13,9 @@
 
 例如，請 Codex 說明測試為什麼失敗。它可以讀取日誌，用圖表顯示失敗分布、用可搜尋的表格列出測試名稱，再附上一份可編輯的問題回報。同一組元件也能呈現銷售報表，兩者都不需要另寫應用程式或資料連接器。
 
-**GitHub main** · 在專案根目錄用 Node.js 20+ 執行 `node skills/rich-ui/scripts/server.mjs`，預設只有一個 MCP 工具 `rich_ui_render` 和九種通用元件。渲染不需要 API 金鑰或網路。下方固定版本的 npm 指令安裝的是已發布的 1.6.0，仍使用先前的工具規格。
+**RichUI 2.0** · 在專案根目錄用 Node.js 20+ 執行 `node skills/rich-ui/scripts/server.mjs`，預設只有一個 MCP 工具 `rich_ui_render` 和九種通用元件。渲染不需要 API 金鑰或網路。
+
+v1 受管理安裝請依序執行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `node ~/.richui/launcher.mjs channel stable` 開啟 2.x 自動更新。舊版比價、決策與金融視圖請加上 `--extended`，然後重新啟動 MCP 宿主。
 
 ## 一行指令安裝 · Node.js 20+
 
@@ -21,15 +23,15 @@
 
 | 用途 | 指令 |
 | --- | --- |
-| 偵測客戶端 | `npx -y richui-for-agents@1.6.0 detect` |
-| Claude Code | `npx -y richui-for-agents@1.6.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.6.0/richui.mcpb) | `npx -y richui-for-agents@1.6.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.6.0/richui-antigravity.zip) | `npx -y richui-for-agents@1.6.0 install antigravity` |
-| 啟動 MCP 服務 | `npx -y richui-for-agents@1.6.0` |
+| 偵測客戶端 | `npx -y richui-for-agents@2.0.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.0.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui.mcpb) | `npx -y richui-for-agents@2.0.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.0.0 install antigravity` |
+| 啟動 MCP 服務 | `npx -y richui-for-agents@2.0.0` |
 
 Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 指令在 macOS 開啟未簽章的 MCPB，需手動確認。其他系統可點表格中的下載連結。Antigravity 需要 agy CLI。
 
-**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@1.6.0` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
+**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@2.0.0` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
 
 [npm 套件](https://www.npmjs.com/package/richui-for-agents) 可啟動服務。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收錄 MCPB 安裝包，識別名稱為 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -258,7 +260,7 @@ const { html, reply } = renderCall('responses', call)
 
 ### [選用小時行情 · Binance / yfinance](docs/market.zh-Hant.md)
 
-用 `npx -y richui-for-agents@1.6.0 --market` 啟用小時行情。需安裝 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。離線檢視器不會自行取價。
+用 `npx -y richui-for-agents@2.0.0 --market` 啟用小時行情。需安裝 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。離線檢視器不會自行取價。
 
 ### [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
 
@@ -268,7 +270,7 @@ const { html, reply } = renderCall('responses', call)
 
 [JSON](examples/finance.zh-Hant.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
-macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@1.6.0 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
+macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@2.0.0 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
 
 **[將既有安裝切換至自動更新](docs/migrate.zh-Hant.md)**
 
