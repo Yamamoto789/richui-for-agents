@@ -7,15 +7,38 @@
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[Try it online](https://yamamoto789.github.io/richui-for-agents/#en)** · [Agent setup](docs/agents.en.md) · [All clients](#clients)
+**[Open local agent demo](agent.html)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[Try it online](https://yamamoto789.github.io/richui-for-agents/#en)** · [Agent setup](docs/agents.en.md) · [All clients](#clients)
 
 **RichUI helps models present answers as interactive interfaces.** The model chooses what to show. The agent runtime (harness) supplies tools, permissions and verified data. RichUI validates the model’s JSON and renders it. The host decides where it appears.
 
 For example, ask Codex to explain a failed test run. It can read the logs and compose a chart of failures, a searchable table of test names and an editable bug report. The same components work for a sales report. Neither task needs a new app or data connector.
 
-**RichUI 2.0** · With Node.js 20+, run `node skills/rich-ui/scripts/server.mjs` from this checkout for one MCP tool, `rich_ui_render`, and nine general components. It works without API keys or network access.
+**RichUI 2.1** · With Node.js 20+, run `node skills/rich-ui/scripts/server.mjs` from this checkout for one MCP tool, `rich_ui_render`, and nine general components. It works without API keys or network access.
 
-For v1 managed installs, run `node ~/.richui/launcher.mjs pin 2.0.0` then `node ~/.richui/launcher.mjs channel stable` for automatic 2.x updates. Add `--extended` for legacy comparison, decision and finance views. Restart the MCP host.
+For v1 managed installs, run `node ~/.richui/launcher.mjs pin 2.1.0` then `node ~/.richui/launcher.mjs channel stable` for automatic 2.x updates. Add `--extended` for legacy comparison, decision and finance views. Restart the MCP host.
+
+## Illustrated answers · 2.1
+
+Try the [agent demo](agent.html) or inspect the [example requests](examples/illustrations.mjs) and [image credits](assets/figures/README.md). Compare two NASA Aral Sea observations with a slider, explore an Earthrise photograph with numbered points, trace a request through a network, or inspect an AI illustration of plant propagation. Select a point to draft a follow-up. Review before sending in supported hosts, or copy the text. Images are never sent with that question.
+
+Gallery `mode` supports `steps`, `layers`, `split` and `wipe`. The last two need exactly two images. Align the pair before using the slider. Each item can have up to 12 `points` with x/y as percentages from the top left. Keep the entire view under 640,000 bytes. The optional JS helper accepts your own tools and approval callback. Missing or rejected images are returned in `missing`. Use a source link or text instead.
+
+```js
+import { prepareIllustrations, createAdapter } from './provider-tools.mjs'
+async function answer({ generate, search, review }) {
+  const { images, missing } = await prepareIllustrations([
+    { id: 'coast', kind: 'web', prompt: 'NASA Aral Sea, August 2014' },
+    { id: 'sketch', kind: 'generated', prompt: 'Illustrate a watershed' }
+  ], { generate, search, review })
+  if (missing.length) return { missing }
+  return createAdapter({ images }).present({
+    title: 'Water', locale: 'en', blocks: [{ type: 'gallery', mode: 'steps', items: [
+      { image: 'coast', title: 'Observation', points: [{ x: 22, y: 52, label: 'West', detail: 'Water remains here.' }] },
+      { image: 'sketch', title: 'Concept' }
+    ] }]
+  })
+}
+```
 
 ## One-command setup · Node.js 20+
 
@@ -23,15 +46,15 @@ Choose one row. Detection only reports local candidates. A running stdio server 
 
 | Target | Command |
 | --- | --- |
-| Detect clients | `npx -y richui-for-agents@2.0.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.0.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui.mcpb) | `npx -y richui-for-agents@2.0.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.0.0 install antigravity` |
-| Start MCP over stdio | `npx -y richui-for-agents@2.0.0` |
+| Detect clients | `npx -y richui-for-agents@2.1.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.1.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.1.0/richui.mcpb) | `npx -y richui-for-agents@2.1.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.1.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.1.0 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@2.1.0` |
 
 Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
 
-**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.0.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.1.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
 
 The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
 
@@ -215,6 +238,18 @@ const { view } = ui.present({
 })
 ```
 
+For illustrated answers, the host can supply a per-answer image map. The model selects IDs in gallery or cards. RichUI embeds the supplied images and preserves the host’s attribution. Use generated diagrams for concepts and verified photographs for real appearance. Check rights before embedding. This feature belongs to the JS adapter. Standard MCP still takes embedded images.
+
+```js
+function illustrate(diagramDataURL, photoDataURL, credit, sourcePage) {
+  return createAdapter({images:{
+    diagram:{kind:'generated', data:diagramDataURL},
+    photo:{kind:'web', data:photoDataURL, credit, url:sourcePage}
+  }})
+}
+// gallery item: {title:'Root formation', image:'diagram', detail:'…'}
+```
+
 [provider-tools.mjs](provider-tools.mjs) exports `tools` and `renderCall`. This example uses a complete sample call so it can run offline from the project root.
 
 ```js
@@ -260,7 +295,7 @@ Use the agent’s existing sources first. Legacy flags `--market`, `--compare`, 
 
 ### [Optional hourly prices · Binance / yfinance](docs/market.en.md)
 
-Run `npx -y richui-for-agents@2.0.0 --market` to enable hourly snapshots. Python 3.10+ is required, plus yfinance for Yahoo Finance. The offline viewer does not fetch quotes.
+Run `npx -y richui-for-agents@2.1.0 --market` to enable hourly snapshots. Python 3.10+ is required, plus yfinance for Yahoo Finance. The offline viewer does not fetch quotes.
 
 ### [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
 
@@ -270,7 +305,7 @@ USD line charts accept positive balances with no external cash flows. Change com
 
 [JSON](examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
-Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.0.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
+Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.1.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
 
 **[Migrate an existing installation to automatic updates](docs/migrate.en.md)**
 

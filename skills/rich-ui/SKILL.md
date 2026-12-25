@@ -1,7 +1,7 @@
 ---
 name: rich-ui
 license: MITNC-1.0 (see LICENSE)
-description: "Present answers in chat as interactive charts, sortable tables, cards, image galleries, location plots, source lists, forms, or editable drafts. Use for RichUI, Rich UI, 互動圖表、資料比較、卡片、輪播、篩選、填表 or when interaction helps a user choose or explore. Skip simple questions, plain text requests and unrelated coding."
+description: "Present answers in chat as interactive charts, sortable tables, cards, image galleries, location plots, source lists, forms, or editable drafts. Use for RichUI, Rich UI, 互動圖表、資料比較、卡片、輪播、篩選、填表 圖解、示意圖、illustrated explanations, or when interaction helps a user choose or explore. Skip simple questions, plain text requests and unrelated coding."
 ---
 
 # RichUI
@@ -13,6 +13,14 @@ Use a small view in the user's language when it makes the answer easier to inspe
 The model chooses the content and composes the answer. Use the host's existing tools and permissions to gather and verify missing facts. Ask for missing inputs when needed. RichUI only presents supplied data. Never require a domain-specific connector, network call or custom app to show an answer.
 
 Use the active tool schema as the capability list. Reuse the same blocks across topics. For example, present a test run as a bar chart of outcomes, a searchable table of failures and an editable follow-up. Omit any block the host lacks. Preserve a useful text answer if there is no interactive surface.
+
+## Illustrated explanations
+
+When a spatial relationship, mechanism or visible difference is hard to explain in words, put a relevant illustration beside that explanation. Skip decorative images and respect text-only requests.
+
+- For a conceptual cutaway or side-by-side explanation, use the host's image generator if available. Inspect the result for incorrect labels, anatomy or arrows. Label it as an AI illustration in the user's language. Cite factual sources separately.
+- For real appearance or evidence, use host image search. Inspect the original page and image, check reuse rights, preserve creator and license, and link the source page. If embedding is unavailable or rights are unclear, link the original instead. Never substitute synthetic evidence.
+- Use gallery for figures or cards for comparisons. Write a descriptive title and explain what to notice in detail. Use only image IDs when advertised by the host. Otherwise use host-inserted embedded bytes or the local --images route. Never invent base64. If tools are missing, explain in text.
 
 ## Agent interface
 
@@ -62,3 +70,11 @@ Example of a form block
 ```
 
 Forms and drafts preview locally. Users explicitly send reviewed text back only when supported. Otherwise they can select and paste it. Do not assume a reply, silently execute submitted content, collect passwords or replace the host's permission prompts.
+
+## Figure interactions
+
+For a gallery, choose mode "steps" for ordered frames, "layers" for alternative views of the same subject, "split" for two images side by side, or "wipe" for two aligned images of the same extent. Use 1–12 optional points per image, each with label, detail and x/y percentages from the top left. Confirm locations visually before adding them. Example item with a host-provided ID:
+
+    {"image":"photo","title":"Moon and Earth","points":[{"x":75,"y":59,"label":"Earth","detail":"Contrast draws the eye here."}]}
+
+The host may use prepareIllustrations with its own generate, search and review callbacks and pass approved images to createAdapter. For standard MCP use embedded image data, never file paths or unregistered IDs. For web images include value (credit) and url (original page). For synthetic figures set value to a localized AI illustration label. A figure follow-up is editable text, not an automatic image upload. Only explicitly reviewed text can be sent to a capable host.

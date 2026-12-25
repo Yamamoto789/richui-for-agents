@@ -8,6 +8,7 @@ const item = record({
   title:string(160), value:string(80), detail:string(1500),
   url:string(2048, 'Public HTTPS link, opened on user click.'),
   image:string(500000, 'Embedded PNG, JPEG or WebP data URL. Use the local renderer for files.'),
+  points:list(record({x:number,y:number,label:string(72),detail:string(600)},'x','y','label','detail'),12),
   lat:number, lon:number
 }, 'title');
 const field = record({
@@ -37,7 +38,7 @@ const block = record({
   title:string(120), unit:string(24), labels:list(string(100),60), values:list(number,60),
   columns:list(string(100),16),
   rows:list(list({type:'string',maxLength:600},16),500),
-  items:list(item,36), fields:list(field,16), text:string(16000)
+  mode:choice('steps','split','wipe','layers'),items:list(item,36), fields:list(field,16), text:string(16000)
 },'type');
 const fullSchema=record({
   title:string(140), description:string(500), locale:choice('zh-Hant','zh-Hans','en'),
@@ -86,7 +87,7 @@ export function raster(src){
 }
 const properties={
   comparison:['kind','origin','quotes'],decision:['criteria','options'],bar:['labels','values','unit'],line:['labels','values','unit','equity'],table:['columns','rows','formats'],
-  cards:['items'],gallery:['items'],sources:['items'],map:['items'],form:['fields'],editor:['text']
+  cards:['items'],gallery:['items','mode'],sources:['items'],map:['items'],form:['fields'],editor:['text']
 };
 // Share one capability contract between tool discovery and runtime validation.
 export const coreComponents=Object.freeze(['bar','line','table','cards','gallery','sources','map','form','editor']);
@@ -101,6 +102,7 @@ export function schemaFor({extended=false,components=extended?block.properties.t
   for(const key of Object.keys(fields)){
     if(!allowed.has(key)||(!extended&&['equity','formats'].includes(key)))delete fields[key];
   }
+  if(fields.items&&!components.includes('gallery'))delete fields.items.items.properties.points;
   return schema;
 }
 export const inputSchema=schemaFor();
@@ -110,7 +112,7 @@ export function describe(schema){
   if(kinds.some(k=>k==='bar'||k==='line'))hints.push('Match labels to numeric values.');
   if(kinds.includes('table'))hints.push('Use strings for table cells.');
   if(kinds.includes('map'))hints.push('Include lat and lon for each location.');
-  if(kinds.includes('gallery'))hints.push('Use embedded images.');
+  if(kinds.includes('gallery'))hints.push('Use embedded images. Gallery: use host illustration tools for concepts or verified photos with credit and source links. Mark AI illustrations. Use steps, layers, split or wipe (last two require two images). Optional points: x,y percentages from top left, label, detail.');
   return 'Present supplied data as an interactive answer. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Choose from '+
     kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).join(', ')+')').join(', ')+
     '. '+hints.join(' ');
@@ -165,7 +167,7 @@ export function validate(doc,schema=extendedSchema){
     for(const key of Object.keys(b)){
       check(['type','title',...allowed].includes(key),p+'.'+key+' does not apply to '+b.type);
     }
-    for(const k of allowed) if(!['unit','equity','formats','origin'].includes(k)) check(Object.hasOwn(b,k),p+'.'+k+' is required');
+    for(const k of allowed) if(!['mode','unit','equity','formats','origin'].includes(k)) check(Object.hasOwn(b,k),p+'.'+k+' is required');
     if(b.quotes){
       if(b.origin)check(validPoint(b.origin),p+' invalid origin');
       for(const q of b.quotes){
@@ -208,10 +210,14 @@ export function validate(doc,schema=extendedSchema){
       if(b.type==='line') check(b.values.length>1,p+' needs at least 2 points for a line');
     }
     if(b.columns) b.rows.forEach((row,j)=>check(row.length===b.columns.length,p+'.rows['+j+'] must match the columns'));
+    if(['split','wipe'].includes(b.mode))check(b.items.length===2,'Use two images for split or wipe');
     b.items?.forEach((a,j)=>{
       const q=p+'.items['+j+']';
       if(a.url) check(publicLink(a.url),q+' requires HTTPS without credentials');
       if(a.image) check(raster(a.image),q+' requires an embedded PNG, JPEG or WebP');
+      if(a.points){
+        check(b.type==='gallery' && a.points.every(p=>p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100),q+' needs gallery points in 0–100%');
+      }
       if(b.type==='gallery') check(a.image,q+' needs image');
       if(b.type==='sources') check(a.url,q+' needs url');
       if(b.type==='map') check(Math.abs(a.lat)<=90 && Math.abs(a.lon)<=180,q+' needs valid lat and lon');
@@ -239,7 +245,7 @@ export function summary(view){
       lines.push(b.columns.join(' | '),...b.rows.slice(0,12).map(row=>row.join(' | ')));
       if(b.rows.length>12) lines.push(en?'First 12 of '+b.rows.length+' rows':'顯示前 12 列，共 '+b.rows.length+' 列');
     }
-    if(b.items) for(const a of b.items) lines.push([a.title,a.value,a.detail,a.lat!==undefined?[a.lat,a.lon].join(', '):'',a.url].filter(Boolean).join(' · '));
+    if(b.items) for(const a of b.items) lines.push([a.title,a.value,a.detail,...(a.points||[]).map(p=>p.label+' · '+p.detail),a.lat!==undefined?[a.lat,a.lon].join(', '):'',a.url].filter(Boolean).join(' · '));
     if(b.fields) for(const f of b.fields) lines.push(f.label+(f.required?' *':'')+(f.options?' ('+f.options.join(' / ')+')':''));
     if(b.text) lines.push(b.text);
   }

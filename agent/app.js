@@ -1,0 +1,146 @@
+// This is a local example host. It only routes to the bundled conversations.
+const $=id=>document.getElementById(id);
+const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
+const paths={
+ logo:'M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5',
+ aral:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15',
+ photo:'M3 5h18v14H3z M3 16l5-5 4 4 4-6 5 7 M8 8h.1',
+ roots:'M4 20L16 8 M8 16Q1 6 21 3Q19 23 8 16Z',
+ network:'M8 2h8v6H8z M12 8v5 M5 16v-3h14v3 M2 16h6v5H2z M16 16h6v5h-6z',
+ products:'M4 20V9h3v11z M11 20V3h3v17z M18 20V6h3v14z',
+ finance:'M2 17l7-7 4 4 9-9 M15 5h7v7',
+ decision:'M4 6l2 2 4-5 M13 6h8 M4 16l2 2 4-5 M13 16h8',
+ comparison:'M4 7h16l-4-4 M20 17H4l4 4',new:'M12 5v14 M5 12h14',
+ export:'M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5',send:'M12 20V4m-7 7 7-7 7 7',
+ lab:'M7 6l-5 6 5 6 M17 6l5 6-5 6 M14 3l-4 18',prompts:'M3 3h18v14H9l-6 4z M8 8h8 M8 12h5'
+};
+function icon(key){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('stroke-linecap','round');
+ path.setAttribute('d',paths[key]);svg.append(path);return svg;
+}
+const route=location.hash.slice(1).match(/^(zh-Hant|zh-Hans|en)(?:-([a-z]+))?$/);
+let lang=route?.[1]||(navigator.language.startsWith('zh')?'zh-Hant':'en'),current=null,stories;
+const t=(en,tw,cn=tw)=>lang==='en'?en:lang==='zh-Hans'?cn:tw;
+const thread=$('thread'),prompt=$('prompt'),frames=new Map();
+function storybook(){
+ return {
+ aral:[t('The vanishing lake','消失的湖泊'),t('How much of the Aral Sea disappeared? Show me the same place years apart.','鹹海到底縮小了多少？可以給我看同一個地方不同年份的照片嗎？','咸海到底缩小了多少？可以给我看同一个地方不同年份的照片吗？'),t('Watch the water east of the long island. Drag the divider between 2000 and 2014. The dry basin is visible, but measuring area would require calibrated maps.','請看長島東側。拖動分隔線，比較 2000 和 2014 年的衛星影像。可以看出湖盆乾涸的範圍，但要算出面積，還需要校準過的地圖。','请看长岛东侧。拖动分隔线，比较 2000 和 2014 年的卫星影像。可以看出湖盆干涸的范围，但要算出面积，还需要校准过的地图。'),t('Why did it shrink?','為什麼會萎縮？','为什么会萎缩？'),t('Diversion of river water for irrigation reduced inflow. NASA also describes reduced snow and rainfall before the 2014 observation. The two images alone cannot establish the causes.','灌溉引水減少了入湖水量。NASA 也提到 2014 年觀測前，上游降雪與降雨減少。單看這兩張照片無法判定原因。','灌溉引水减少了入湖水量。NASA 也提到 2014 年观测前，上游降雪与降雨减少。单看这两张照片无法判定原因。'),/aral|湖|鹹海|咸海|衛星|卫星/i],
+ network:[t('Request paths','網路請求路徑','网络请求路径'),t('Can you draw what happens when a request hits the cache?','可以畫給我看，快取命中時請求會走哪條路嗎？','可以画给我看，缓存命中时请求会走哪条路吗？'),t('Switch between the network, the green cached path and the blue bypass path. This simplified diagram shows outbound traffic.','先看實體連線，再切換綠色的快取命中與藍色的略過快取。這張簡圖只畫請求的去程。','先看物理连接，再切换绿色的缓存命中与蓝色的绕过缓存。这张简图只画请求的去程。'),t('What work does a hit save?','命中時省掉了什麼？','命中时省掉了什么？'),t('Here the cache returns the result directly. The request skips the origin and database.','這個例子中快取直接提供結果，省去來源伺服器和資料庫的查詢。','这个例子中缓存直接提供结果，省去源服务器和数据库的查询。'),/network|cache|router|網路|网络|快取|缓存|路由/i],
+ photo:[t('Earthrise composition','《地出》的構圖','《地出》的构图'),t('Why is the Earth so noticeable in this photo?','這張照片裡的地球很小，為什麼那麼醒目？','这张照片里的地球很小，为什么那么醒目？'),t('Select the numbered points to study foreground, negative space and contrast.','點選三個標註，依序觀察前景、留白和明暗對比。','点选三个标注，依次观察前景、留白和明暗对比。'),t('What if we crop the dark space?','裁掉留白會怎樣？','裁掉留白会怎样？'),t('Earth would fill more of the frame, but the sense of distance between the two bodies would diminish.','地球在畫面中的比例會變大，兩個天體之間的距離感也會減弱。','地球在画面中的比例会变大，两个天体之间的距离感也会减弱。'),/earthrise|photo|composition|地出|地球|攝影|摄影|構圖|构图/i],
+ roots:[t('Grafting vs. air layering','嫁接與高壓繁殖','嫁接与高压繁殖'),t('Where do the roots come from in each technique?','嫁接跟高壓繁殖，根分別是從哪裡來的？','嫁接和高压繁殖，根分别是从哪里来的？'),t('Compare the union on the left with the roots inside the bundle on the right. This is an AI illustration.','看左邊的接合處，再看右邊水苔裡的白根。這是 AI 生成的原理示意圖。','看左边的接合处，再看右边水苔里的白根。这是 AI 生成的原理示意图。'),t('When does the branch separate?','枝條何時離開母樹？','枝条何时离开母树？'),t('For air layering the branch stays attached until it develops its own roots.','高壓繁殖時，枝條先連在母樹上，等自身根系發育後才分離。','高压繁殖时，枝条先连在母树上，等自身根系发育后才分离。'),/graft|layering|root|植物|嫁接|高壓|高压|繁殖/i],
+ products:[t('Sales performance','銷售表現','销售表现'),t('What sold best in this sample?','這批訂單哪一款賣得最好？','这批订单哪一款卖得最好？'),t('The shirt leads on revenue. Sort the table by orders for a different winner.','以營收來看，襯衫第一。試試依訂單數排序，看看冠軍有沒有變。','以营收来看，衬衫第一。试试按订单数排序，看看冠军有没有变。'),t('Who leads by order count?','訂單數最多的是？','订单数最多的是？'),t('The canvas tote leads with 41 orders.','帆布袋以 41 筆訂單居首。','帆布袋以 41 笔订单居首。'),/sales|orders|product|訂單|订单|銷售|销售/i],
+ finance:[t('Portfolio review','投資組合','投资组合'),t('Show drawdowns in my sample portfolio.','看看這個模擬投資組合的回撤。','看看这个模拟投资组合的回撤。'),t('Switch between equity and drawdown, then change the time window.','切換淨值和回撤，再調整觀測區間。','切换净值和回撤，再调整观测区间。'),t('Why does the peak change?','高點為什麼會變？','高点为什么会变？'),t('The running peak starts at the first observation of each selected window.','每個區間都從第一筆觀測重新計算歷史高點。','每个区间都从第一笔观测重新计算历史高点。'),/drawdown|portfolio|finance|投資|投资|回撤/i],
+ comparison:[t('Compare offers','跨平台比價','跨平台比价'),t('Compare these sample offers by total price.','幫我比較這些模擬報價的實付總額。','帮我比较这些模拟报价的实付总额。'),t('Try a budget filter or sort stays by distance.','試著設定預算，或依距離排列住宿。','试着设置预算，或按距离排列住宿。'),t('What about unknown fees?','費用不完整怎麼辦？','费用不完整怎么办？'),t('Offers with unknown totals cannot reliably meet a budget. They are omitted when you filter by budget.','總額未知的報價無法確認是否符合預算，因此設定上限後會排除。','总额未知的报价无法确认是否符合预算，因此设置上限后会排除。'),/offer|hotel|price|比價|比价|酒店|飯店|饭店/i],
+ decision:[t('Weighted choices','方案評估','方案评估'),t('Help me weigh these options.','幫我比較這幾個方案。','帮我比较这几个方案。'),t('Change a weight to see the ranking update.','調整條件權重，觀察排名變化。','调整条件权重，观察排名变化。'),t('How should I choose weights?','怎麼設定權重？','怎么设置权重？'),t('Start with equal weights, raise one priority and check if the winner changes.','先把權重設成相同，再提高最重要的一項，觀察第一名是否改變。','先把权重设成相同，再提高最重要的一项，观察第一名是否改变。'),/options|choice|decision|weight|方案|決策|决策|權重|权重/i]
+ };
+}
+function agent(text){
+ const wrap=el('article'),id=el('div','identity'),mark=el('span','mark'),reply=el('div','reply');
+ mark.append(icon('logo'));id.append(mark,'RichUI',el('small','',t('Demo agent','示範助理','演示助手')));
+ reply.append(el('p','',text));wrap.append(id,reply);thread.append(wrap);return reply;
+}
+function action(label,fn){const n=el('button','',label);n.onclick=fn;return n}
+function scroll(){requestAnimationFrame(()=>$('stream').scrollTo(0,thread.scrollHeight))}
+function choices(target){
+ const row=el('div','next');
+ for(const [key,[name]] of Object.entries(stories))row.append(action(name,()=>start(key)));
+ target.append(row);
+}
+function reset(){
+ frames.clear();thread.replaceChildren();prompt.value='';prompt.oninput();document.body.classList.remove('open');
+}
+function start(key,question){
+ reset();current=key;translate();$('stream').scrollTo(0,0);
+ if(!key){
+   thread.append(el('h2','',t('What would you like to explore?','想探索什麼？','想探索什么？')));choices(thread);prompt.focus();return;
+ }
+ const [,query,intro,follow]=stories[key];
+ const view=structuredClone(docs[lang][key]);
+ for(const b of view.blocks)for(const a of b.items||[])if(Number.isInteger(a.image))a.image=media[a.image];
+ thread.append(el('div','mine',question||query));
+ const reply=agent(intro),panel=el('div','panel'),heading=el('h3'),app=el('iframe');
+ heading.append(icon(key),view.title);
+ app.title=view.title;app.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox');
+ panel.append(heading,app);reply.append(panel);
+ const next=el('div','next');next.append(action(follow,()=>answer(follow)),action(t('Show other examples','其他範例','其他示例'),()=>{choices(reply);next.remove();scroll()}));reply.append(next);
+ frames.set(app,{view,key});app.srcdoc=frame;
+}
+function answer(text,fromFigure=false){
+ if(!text.trim())return;
+ const match=Object.keys(stories).find(k=>stories[k][5].test(text));
+ const view=[...frames.values()][0]?.view;
+ const point=view?.blocks.flatMap(b=>b.items?.flatMap(a=>a.points||[])||[]).find(p=>text.includes(p.label));
+ const known=current&&stories[current];
+ if(!fromFigure&&!point&&match&&match!==current){start(match,text);return}
+ thread.append(el('div','mine',text));
+ const show=known&&text===known[3];
+ if(point)agent(point.detail);
+ else if(show)agent(known[4]);
+ else if(fromFigure&&view)agent(view.blocks.flatMap(b=>b.items||[]).find(i=>text.includes(i.title))?.detail||known[2]);
+ else if(match)agent(stories[match][2]);
+ else choices(agent(t('This offline demo can replay the examples below. Copy your question into a connected agent for a live answer.','離線示範可以重播下列對話。若要即時回答，請將問題交給已連線的 Agent。','离线演示可以重播以下对话。要获取实时回答，请将问题交给已连接的 Agent。')));
+ scroll();
+}
+window.addEventListener('message',event=>{
+ const pair=[...frames].find(([f])=>event.source===f.contentWindow);
+ if(!pair||event.data?.jsonrpc!=='2.0')return;
+ const [app,{view}]=pair,{method,id,params}=event.data;
+ const post=m=>app.contentWindow.postMessage({jsonrpc:'2.0',...m},'*');
+ if(method==='ui/initialize')post({id,result:{protocolVersion:params.protocolVersion,hostCapabilities:{message:{text:{}},openLinks:{}},hostContext:{displayMode:'fullscreen',theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}}});
+ else if(method==='ui/notifications/initialized')post({method:'ui/notifications/tool-result',params:{structuredContent:{view}}});
+ else if(method==='ui/notifications/size-changed'&&Number.isFinite(params.height))app.style.height=Math.max(80,Math.min(20000,params.height+4))+'px';
+ else if(method==='ui/open-link'){
+   const url=params?.url;
+   const allowed=view.blocks.some(b=>b.items?.some(a=>a.url&&new URL(a.url).href===url));
+   if(allowed){
+     const link=el('a','',new URL(url).hostname+' ↗');
+     link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+     app.parentNode.querySelector('.sourceLink')?.remove();link.className='sourceLink';
+     app.after(link);link.focus();
+   }
+   post({id,result:{isError:!allowed}});
+ }
+ else if(method==='ui/message'){
+   const text=params.content?.[0]?.text;
+   if(typeof text==='string'&&text.trim())answer(text,true);
+   post({id,result:{}});
+ }else if(id!==undefined)post({id,error:{code:-32601,message:'Unavailable'}});
+});
+function translate(){
+ stories=storybook();document.documentElement.lang=lang;$('locale').value=lang;
+ const nav=document.querySelector('nav');nav.replaceChildren();
+ for(const [key,[name]] of Object.entries(stories)){
+   if(key==='aral'||key==='products')nav.append(el('small','',key==='aral'?t('VISUAL EXPLANATIONS','圖解對話','图解对话'):t('DATA & DECISIONS','資料與決策','数据与决策')));
+   const tab=action(name,()=>start(key));tab.dataset.key=key;tab.prepend(icon(key));tab.setAttribute('aria-current',String(key===current));nav.append(tab);
+ }
+ $('topic').textContent=stories[current]?.[0]||'RichUI';
+ const labels={new:t('New chat','新對話','新对话'),lab:t('JSON playground','JSON 編輯器','JSON 编辑器'),export:t('Save answer','儲存回答','保存回答'),prompts:t('Examples','範例','示例')};
+ for(const [key,name] of Object.entries(labels))$(key).replaceChildren(icon(key),el('span','',name));
+ $('export').hidden=!current;$('export').style.display=current?'':'none';
+ $('export').setAttribute('aria-label',labels.export);
+ $('badge').textContent=t('Local demo','本機示範','本地演示');
+ $('note').textContent=t('Scripted examples · No live model · Messages stay on this device','範例對話 · 未連接即時模型 · 文字留在本機','示例对话 · 未连接实时模型 · 文字留在本机');
+ prompt.placeholder=t('Try “network” or choose an example…','試著輸入「網路」或選擇範例…','试着输入「网络」或选择示例…');
+ prompt.setAttribute('aria-label',prompt.placeholder);
+ $('send').setAttribute('aria-label',t('Send','送出','发送'));$('menu').setAttribute('aria-label',t('Open menu','選單','菜单'));
+ $('lab').href='viewer.html#'+lang;
+ if(location.protocol!=='about:')location.hash=lang+(current?'-'+current:'');
+}
+$('export').onclick=()=>{
+ const view=[...frames.values()][0]?.view;if(!view)return;
+ const json=JSON.stringify(view).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
+ const output=frame.replace('id="rich-data">null',()=> 'id="rich-data">'+json).replace('#rich-ui>.playground,#rich-ui>header{display:none}','');
+ const a=el('a');a.download='RichUI-'+current+'.html';a.href=URL.createObjectURL(new Blob([output],{type:'text/html'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('new').onclick=()=>start(null);
+$('prompts').onclick=()=>{choices(thread);scroll()};
+$('locale').onchange=e=>{lang=e.target.value;stories=storybook();start(current)};
+$('menu').onclick=()=>document.body.classList.add('open');
+$('shade').onclick=$('close').onclick=()=>document.body.classList.remove('open');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('close').click()});
+prompt.oninput=()=>{$('send').disabled=!prompt.value.trim();prompt.style.height='auto';prompt.style.height=prompt.scrollHeight+'px'};
+prompt.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();prompt.form.requestSubmit()}};
+prompt.form.onsubmit=e=>{e.preventDefault();const text=prompt.value.trim();prompt.value='';prompt.oninput();answer(text)};
+$('send').append(icon('send'));document.querySelector('.brand .mark').append(icon('logo'));
+stories=storybook();start(Object.hasOwn(stories,route?.[2])?route[2]:'aral');

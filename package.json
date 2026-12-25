@@ -1,6 +1,6 @@
 {
   "name": "richui-for-agents",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -11,7 +11,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node viewer/build.mjs && node skills/rich-ui/scripts/render.mjs < examples/weekly.json > examples/weekly.html",
+    "build": "node viewer/build.mjs && node agent/build.mjs && node skills/rich-ui/scripts/render.mjs < examples/weekly.json > examples/weekly.html",
     "test": "node --test tests/*.test.mjs",
     "interop": "node tests/interop.mjs",
     "start": "node skills/rich-ui/scripts/server.mjs",
@@ -36,7 +36,9 @@
     "server.json",
     "docs",
     "viewer.html",
+    "agent.html",
     "examples/*.json",
+    "examples/illustrations.mjs",
     "assets",
     "CONTRIBUTING.md",
     "provider-tools.mjs",

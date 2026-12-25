@@ -45,8 +45,16 @@ requestAnimationFrame(()=>{
     check(table.innerText.includes('No matches'),'zero results');
     map.querySelector('.pin:last-child').click();
     check(map.querySelector('select').value==='1' && map.querySelector('a').href.includes('mlat=0&mlon=2'),'map');
-    gallery.querySelector('button:last-child').click();
+    gallery.querySelector('.pager button:last-child').click();
     check(gallery.querySelector('img').alt==='Slide B','gallery');
+    gallery.querySelector('[data-mode=split]').click();
+    check(gallery.querySelectorAll('.twins img').length===2,'split view');
+    gallery.querySelector('[data-mode=wipe]').click();
+    change(gallery.querySelector('input[type=range]'),'28');
+    check(gallery.querySelector('.divider').style.left==='28%','swipe divider');
+    gallery.querySelector('[data-mode=layers]').click();
+    gallery.querySelector('.illustrations>.row:nth-child(2) button').click();
+    check(gallery.querySelector('img').alt==='Slide A','layer change');
     check(sources.querySelector('a').rel.includes('noreferrer'),'source');
     check(editor.querySelector('textarea').value.endsWith('<b>literal</b>'),'text');
     change(editor.querySelector('textarea'),'New text');

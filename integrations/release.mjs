@@ -13,10 +13,10 @@ assert.match(pkg.version,/^\d+\.\d+\.\d+$/);
 const tag='v'+pkg.version;
 run('npm',['run','bundle'],{stdio:'inherit'});
 run('npm',['test'],{stdio:'inherit'});
-run('git',['diff','--exit-code','--','viewer.html','examples/weekly.html']);
+run('git',['diff','--exit-code','--','viewer.html','agent.html','examples/weekly.html']);
 const [tar]=JSON.parse(run('npm',['pack','--ignore-scripts','--json','--pack-destination','dist']));
 const paths=tar.files.map(f=>f.path);
-for(const file of ['dist/richui.mcpb','dist/richui-antigravity.zip','integrations/manage.mjs','skills/rich-ui/scripts/extensions/index.mjs','skills/rich-ui/scripts/extensions/views.js','skills/rich-ui/scripts/extensions/market.py','skills/rich-ui/scripts/extensions/offers.mjs','skills/rich-ui/scripts/extensions/compare.mjs','skills/rich-ui/scripts/extensions/search.mjs'])assert(paths.includes(file));
+for(const file of ['agent.html','examples/illustrations.mjs','assets/figures/earth.jpg','dist/richui.mcpb','dist/richui-antigravity.zip','integrations/manage.mjs','skills/rich-ui/scripts/extensions/index.mjs','skills/rich-ui/scripts/extensions/views.js','skills/rich-ui/scripts/extensions/market.py','skills/rich-ui/scripts/extensions/offers.mjs','skills/rich-ui/scripts/extensions/compare.mjs','skills/rich-ui/scripts/extensions/search.mjs'])assert(paths.includes(file));
 assert(!paths.some(p=>/\.env|\.npmrc|\.DS_Store|node_modules|\.bak$/.test(p)));
 const tmp=mkdtempSync(join(tmpdir(),'richui-release-'));
 try{

@@ -7,15 +7,38 @@
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)** · [各平台安装指南](docs/agents.zh-Hans.md) · [完整相容性表](#clients)
+**[打开本地 Agent 对话演示](agent.html)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)** · [各平台安装指南](docs/agents.zh-Hans.md) · [完整相容性表](#clients)
 
 **让模型把回答呈现成互动界面。** 模型决定要说什么、用哪种组件。Agent 的执行环境（harness）提供工具与权限，让模型取得并核对数据。RichUI 验证模型输出的 JSON，将它呈现为互动界面。宿主决定在哪里显示。
 
 例如，请 Codex 说明测试为什么失败。它可以读取日志，用图表显示失败分布、用可搜索的表格列出测试名称，再附上一份可编辑的问题回报。同一组组件也能呈现销售报表，两者都不需要另写应用程序或数据连接器。
 
-**RichUI 2.0** · 在专案根目录用 Node.js 20+ 执行 `node skills/rich-ui/scripts/server.mjs`，默认只有一个 MCP 工具 `rich_ui_render` 和九种通用组件。渲染不需要 API 密钥或网络。
+**RichUI 2.1** · 在专案根目录用 Node.js 20+ 执行 `node skills/rich-ui/scripts/server.mjs`，默认只有一个 MCP 工具 `rich_ui_render` 和九种通用组件。渲染不需要 API 密钥或网络。
 
-v1 受管理安装请依次执行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `node ~/.richui/launcher.mjs channel stable` 开启 2.x 自动更新。旧版比价、决策与金融视图请加上 `--extended`，然后重启 MCP 宿主。
+v1 受管理安装请依次执行 `node ~/.richui/launcher.mjs pin 2.1.0` 和 `node ~/.richui/launcher.mjs channel stable` 开启 2.x 自动更新。旧版比价、决策与金融视图请加上 `--extended`，然后重启 MCP 宿主。
+
+## 图解回答 · 2.1
+
+打开 [Agent 对话演示](agent.html)，或查看[示例数据](examples/illustrations.mjs)与[图片出处](assets/figures/README.md)。滑动比较 NASA 的两期咸海卫星影像、点选《地出》的构图标注、逐步追踪网络请求，或探索植物繁殖的 AI 示意图。选择标注后可编辑追问。支持的宿主可在预览确认后发送，其他环境可复制文字。追问不会上传图片。
+
+轮播的 `mode` 支持步骤 `steps`、切换图层 `layers`、并排 `split`、滑动比较 `wipe`。后两者限两张图片，滑动比较前请对齐画面。每张图最多 12 个 `points`，x、y 为从左上角算起的百分比。完整文档上限 640,000 字节。JS 辅助函数使用宿主提供的工具和审核回调。若 `missing` 列出未取得或未通过审核的图片，请改用来源链接或文字。
+
+```js
+import { prepareIllustrations, createAdapter } from './provider-tools.mjs'
+async function answer({ generate, search, review }) {
+  const { images, missing } = await prepareIllustrations([
+    { id: 'coast', kind: 'web', prompt: 'NASA Aral Sea, August 2014' },
+    { id: 'sketch', kind: 'generated', prompt: 'Illustrate a watershed' }
+  ], { generate, search, review })
+  if (missing.length) return { missing }
+  return createAdapter({ images }).present({
+    title: 'Water', locale: 'en', blocks: [{ type: 'gallery', mode: 'steps', items: [
+      { image: 'coast', title: 'Observation', points: [{ x: 22, y: 52, label: 'West', detail: 'Water remains here.' }] },
+      { image: 'sketch', title: 'Concept' }
+    ] }]
+  })
+}
+```
 
 ## 一行指令安装 · Node.js 20+
 
@@ -23,15 +46,15 @@ v1 受管理安装请依次执行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `n
 
 | 用途 | 指令 |
 | --- | --- |
-| 检测客户端 | `npx -y richui-for-agents@2.0.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.0.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui.mcpb) | `npx -y richui-for-agents@2.0.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.0.0 install antigravity` |
-| 启动 MCP 服务 | `npx -y richui-for-agents@2.0.0` |
+| 检测客户端 | `npx -y richui-for-agents@2.1.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.1.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.1.0/richui.mcpb) | `npx -y richui-for-agents@2.1.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.1.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.1.0 install antigravity` |
+| 启动 MCP 服务 | `npx -y richui-for-agents@2.1.0` |
 
 Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 指令在 macOS 开启未签名的 MCPB，需手动确认。其他系统可点表格中的下载链接。Antigravity 需要 agy CLI。
 
-**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.0.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
+**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.1.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
 
 [npm 软件包](https://www.npmjs.com/package/richui-for-agents) 可启动服务。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收录 MCPB 安装包，识别名称为 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -215,6 +238,18 @@ const { view } = ui.present({
 })
 ```
 
+图解回答可由宿主为每次回答提供一组图片，模型在轮播或卡片中指定图片代号。RichUI 嵌入图片并保留宿主标记的出处。原理可用生成图，实物外观请用已核实的照片，嵌入前先确认授权。此功能适用于 JS 适配器，标准 MCP 仍使用内嵌图片。
+
+```js
+function illustrate(diagramDataURL, photoDataURL, credit, sourcePage) {
+  return createAdapter({images:{
+    diagram:{kind:'generated', data:diagramDataURL},
+    photo:{kind:'web', data:photoDataURL, credit, url:sourcePage}
+  }})
+}
+// gallery item: {title:'Root formation', image:'diagram', detail:'…'}
+```
+
 [provider-tools.mjs](provider-tools.mjs) 导出 `tools` 与 `renderCall`。以下示范使用完整的模拟调用，能在项目根目录离线执行。
 
 ```js
@@ -260,7 +295,7 @@ const { html, reply } = renderCall('responses', call)
 
 ### [可选小时行情 · Binance / yfinance](docs/market.zh-Hans.md)
 
-用 `npx -y richui-for-agents@2.0.0 --market` 启用小时行情。需安装 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。离线查看器不会自行取价。
+用 `npx -y richui-for-agents@2.1.0 --market` 启用小时行情。需安装 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。离线查看器不会自行取价。
 
 ### [美元投资组合示例](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-finance)
 
@@ -270,7 +305,7 @@ const { html, reply } = renderCall('responses', call)
 
 [JSON](examples/finance.zh-Hans.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
-macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@2.0.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
+macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@2.1.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
 
 **[将既有安装切换至自动更新](docs/migrate.zh-Hans.md)**
 

@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>RichUI · Agent Studio</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#202423;--dim:#606b69;--edge:#e3e7e5;--side:#f6f8f7;--soft:#e2f1ec;--green:#116854;--tint:#edf4f2}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#181b1b;--side:#121514;--ink:#e7eeeb;--dim:#a7b5b1;--edge:#333b38;--soft:#1c3932;--green:#80dbc0;--tint:#26312e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,textarea,a{color:inherit;font:inherit}button,select,a{border:0;background:none;cursor:pointer;text-decoration:none;border-radius:9px;padding:7px 10px;display:inline-flex;align-items:center;gap:8px}button:hover,a:hover,select:hover{background:var(--tint)}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--green)}
+svg{width:18px;height:18px;flex:none;vertical-align:middle}aside{width:250px;background:var(--side);position:fixed;inset:0 auto 0 0;border-right:1px solid var(--edge);padding:18px 14px;display:flex;flex-direction:column;overflow:auto;z-index:4}
+.brand,header,.identity,.tools,.foot{display:flex;align-items:center;gap:10px}.brand{font-weight:700;font-size:19px;letter-spacing:-.5px;margin:3px 8px 20px}.mark{display:grid;place-items:center;background:#116854;color:white;border-radius:10px;width:31px;height:31px;flex:none}.mark svg{width:21px;height:21px}
+#new{background:var(--bg);border:1px solid var(--edge);box-shadow:0 1px 2px #00000008;font-weight:550}aside button,aside a{width:100%;text-align:left}aside small{display:block;color:var(--dim);font-weight:550;letter-spacing:.6px;margin:22px 10px 6px;font-size:12px}nav button{padding:10px 11px;gap:11px;margin:1px 0}nav button[aria-current=true]{background:var(--soft);color:var(--green);font-weight:600}
+.bottom{margin-top:auto;padding-top:30px}.bottom a{font-size:13px;color:var(--dim)}main{margin-left:250px}
+header{border-bottom:1px solid var(--edge);height:60px;padding:0 24px;position:sticky;top:0;background:var(--bg);z-index:2}header strong{font-weight:580;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tools{margin-left:auto;gap:3px;white-space:nowrap;font-size:13px;color:var(--dim)}
+#thread,.dock>div{max-width:830px;margin:auto;padding:0 28px}
+#thread{min-height:calc(100dvh - 228px);padding-top:30px;padding-bottom:24px}
+.mine{width:fit-content;max-width:90%;margin:0 0 24px auto;background:var(--tint);padding:12px 17px;border-radius:18px 18px 4px 18px}
+article{margin-bottom:25px}.identity{font-weight:650}.identity small{color:var(--dim);font-weight:400}.reply{padding-left:41px}.reply p,.mine{font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.reply p{margin:6px 0 13px}
+.panel{border:1px solid var(--edge);border-radius:15px;padding:14px 16px;box-shadow:0 3px 10px #132e2005}
+.panel h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:15px}.panel h3 svg{color:var(--green)}
+iframe{width:100%;border:0;display:block;height:320px}.next{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.next button{font-size:13px;padding:6px 11px;border-radius:18px;border:1px solid var(--edge);color:var(--green);text-align:left}
+.dock{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 15%);padding:20px 0 10px;z-index:1}
+form{border-radius:19px;background:var(--bg);border:1px solid var(--edge);box-shadow:0 3px 18px #0000000d;padding:13px 14px 10px}
+form:focus-within{border-color:var(--green)}textarea{width:100%;background:none;border:none;resize:none;outline:none;display:block;max-height:112px;font-size:15px;padding:0 2px;line-height:1.5}
+.foot{margin-top:8px;color:var(--dim);font-size:12px}.foot button:last-child{margin-left:auto;background:var(--green);color:var(--bg);border-radius:50%;padding:8px}.foot button:disabled{opacity:.45;cursor:default}
+#note{color:var(--dim);text-align:center;font-size:11px;margin-top:7px}#menu,#shade{display:none}#shade{position:fixed;inset:0;background:#0005;z-index:3}#close{margin-left:auto;width:auto;display:none}select{max-width:130px}option{background:var(--bg)}#intro{margin:65px 0 18px;font-size:24px}
+@media(max-width:800px){main{margin:0}aside{display:none}body.open aside,body.open #shade{display:flex}#menu,#close{display:inline-flex}header{padding:0 9px;gap:3px}.tools{gap:0}.tools button span{display:none}#thread,.dock>div{padding-inline:14px}.reply{padding-left:0}.panel{padding:11px}.mine{max-width:95%}#thread{padding-top:18px}.reply p{margin:10px 0}textarea{font-size:16px}}
+main{height:100dvh;display:flex;flex-direction:column}
+header,.dock{flex:none;position:static}
+#stream{flex:1;overflow:auto;min-height:0;scroll-padding-block:14px}
+#thread{min-height:0}
+.dock{padding-top:9px}
+</style></head><body>
+<div id="shade"></div><aside><div class="brand"><span class="mark"></span>RichUI<button id="close">×</button></div><button id="new"></button><nav></nav>
+<div class="bottom"><a href="viewer.html" id="lab"></a><a href="https://github.com/Yamamoto789/richui-for-agents" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></aside>
+<main><header><button id="menu">☰</button><strong id="topic"></strong><div class="tools"><select id="locale" aria-label="Language"><option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option></select><button id="export"></button></div></header>
+<div id="stream"><div id="thread"></div></div>
+<div class="dock"><div><form><textarea id="prompt" rows="1" maxlength="1800"></textarea><div class="foot"><button type="button" id="prompts"></button><span id="badge"></span><button id="send" disabled></button></div></form><div id="note"></div></div></div></main>
+<script type="module">/* APP */</script></body></html>

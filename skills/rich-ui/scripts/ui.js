@@ -229,24 +229,103 @@ function cards(b){
 function sources(b){
   return box('',...b.items.map((it,i)=>box('source',el('span','badge',i+1),caption(it,true))));
 }
-function gallery(b){
-  const frame=box('stack'),note=box('stack');
-  let pos=0;
+// All coordinates refer to the original image, including while zoomed.
+function gallery(b,demo=false){
+  const frame=box('stack illustrations'),stage=box('stack'),actions=box('row'),notes=box('stack');
+  const items=b.items;
+  let mode=b.mode||'steps',pos=0,cut=50;
+  const names={
+    steps:tr('步驟','Steps','步骤'),split:tr('並排','Side by side','并排'),
+    wipe:tr('滑動對照','Swipe','滑动对照'),layers:tr('圖層','Layers','图层')
+  };
   const pager=navigatorRow(d=>{pos+=d;draw()});
-  const slide=box('');
-  note.setAttribute('aria-live','polite');
-  pager.node.hidden=b.items.length===1;
+  notes.setAttribute('aria-live','polite');
+  const tabs=box('row');
+  if(items.length>1)for(const [key,label] of Object.entries(names)){
+    if(items.length!==2 && ['split','wipe'].includes(key))continue;
+    const tab=button(label,()=>{mode=key;draw()});
+    tab.dataset.mode=key;tabs.append(tab);
+  }
+  function figure(a){
+    const img=photo(a),plane=box('plane',img),viewport=box('viewport',plane);
+    const detail=status(),follow=box('stack');
+    let focus='',scale=1;
+    img.addEventListener('load',()=>{viewport.style.maxWidth=Math.round(510*img.naturalWidth/img.naturalHeight)+'px'});
+    const zoom=button('',()=>resize(scale===1?2:1));
+    function resize(factor){
+      scale=factor;plane.style.width=(scale*100)+'%';
+      zoom.textContent=scale===1?tr('放大','Zoom','放大'):tr('還原','Reset','还原');
+      zoom.setAttribute('aria-pressed',String(scale>1));
+    }
+    resize(1);
+    img.addEventListener('click',e=>{
+      const r=img.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      zoom.click();
+      viewport.scrollLeft=plane.offsetWidth*x-viewport.clientWidth/2;
+      viewport.scrollTop=plane.offsetHeight*y-viewport.clientHeight/2;
+    });
+    const labels=box('row'),pins=[];
+    for(const [i,p] of (a.points||[]).entries()){
+      const select=()=>{
+        focus=p.label;detail.textContent=p.label+' · '+p.detail;
+        for(const [j,pair] of pins.entries())for(const n of pair)n.setAttribute('aria-pressed',String(i===j));
+        viewport.scrollLeft=plane.offsetWidth*p.x/100-viewport.clientWidth/2;
+        viewport.scrollTop=plane.offsetHeight*p.y/100-viewport.clientHeight/2;
+      };
+      const pin=button(i+1,select,'pin'),label=button((i+1)+' · '+p.label,select);
+      pin.setAttribute('aria-label',p.label);
+      pin.style.left='clamp(15px,'+p.x+'%,100% - 15px)';pin.style.top='clamp(15px,'+p.y+'%,100% - 15px)';
+      pins.push([pin,label]);plane.append(pin);labels.append(label);
+    }
+    const ask=button(tr('針對此圖追問','Ask about figure','针对此图追问'),()=>{
+      const subject=[b.title,a.title,focus].filter(Boolean).join(' · ');
+      const text=tr('請進一步解釋「'+subject+'」。','Explain “'+subject+'” in more detail.','请进一步解释「'+subject+'」。');
+      follow.replaceChildren(response({type:'editor',text},demo));
+      follow.querySelector('textarea').focus();
+    });
+    return box('stack',viewport,labels,detail,caption(a,true),box('row',zoom,ask),follow);
+  }
   function draw(){
-    const a=b.items[pos];
-    slide.replaceChildren(photo(a));note.replaceChildren(caption(a,true));
-    pager.update(pos,b.items.length);
+    for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode));
+    stage.replaceChildren();actions.replaceChildren();notes.replaceChildren();
+    pager.node.hidden=items.length<2||mode!=='steps';
+    if(mode==='split'){
+      stage.append(box('twins',...items.map(figure)));
+    }else if(mode==='wipe'){
+      const before=photo(items[0]),after=photo(items[1]),line=box('divider');
+      const plane=box('plane wipe',after,before,line),slider=el('input');
+      slider.type='range';slider.min=0;slider.max=100;slider.value=cut;
+      slider.setAttribute('aria-label',names.wipe);
+      function move(){
+        cut=Number(slider.value);
+        before.style.clipPath='inset(0 '+(100-cut)+'% 0 0)';
+        line.style.left=cut+'%';
+        slider.setAttribute('aria-valuetext',items[0].title+' '+cut+'%');
+      }
+      slider.oninput=move;move();
+      const drag=e=>{
+        const rect=plane.getBoundingClientRect();
+        slider.value=Math.round((e.clientX-rect.left)*100/rect.width);move();
+      };
+      plane.onpointerdown=e=>{plane.setPointerCapture(e.pointerId);drag(e)};
+      plane.onpointermove=e=>{if(plane.hasPointerCapture(e.pointerId))drag(e)};
+      stage.append(box('row apart',...items.map(a=>el('strong','',a.title))),plane,slider);
+      notes.append(...items.map(a=>caption(a,true)));
+    }else{
+      if(mode==='layers')items.forEach((a,i)=>{
+        const pick=button(a.title,()=>{pos=i;draw();actions.children[i].focus()});
+        pick.setAttribute('aria-pressed',String(i===pos));actions.append(pick);
+      });
+      pager.update(pos,items.length);stage.append(figure(items[pos]));
+    }
   }
   frame.addEventListener('keydown',e=>{
-    if(e.key==='ArrowRight' && pos<b.items.length-1){pos++;draw()}
-    if(e.key==='ArrowLeft' && pos>0){pos--;draw()}
+    if(mode!=='steps'||e.target.matches('textarea,input,select'))return;
+    if(e.key==='ArrowRight'&&pos<items.length-1){pos++;draw()}
+    if(e.key==='ArrowLeft'&&pos>0){pos--;draw()}
   });
   draw();
-  return append(frame,slide,box('row apart',note,pager.node));
+  return append(frame,tabs,actions,stage,notes,pager.node);
 }
 function coordinates(b){
   const boxMap=box('geo'),select=el('select'),note=box('stack');
@@ -468,7 +547,7 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.0.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.1.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
     doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));
