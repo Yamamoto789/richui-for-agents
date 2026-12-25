@@ -1,5 +1,5 @@
 import {agent} from './compare.mjs';
-import {validate,isoDay} from './spec.mjs';
+import {validate,isoDay} from '../spec.mjs';
 import {offers} from './offers.mjs';
 
 const money=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;

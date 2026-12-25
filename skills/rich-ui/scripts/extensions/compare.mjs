@@ -2,7 +2,7 @@ import {join} from 'node:path';
 import {homedir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 import * as fs from 'node:fs';
-import {point,quoteFields,validate,normalizeQuotes,kmBetween,validPoint} from './spec.mjs';
+import {point,quoteFields,validate,normalizeQuotes,kmBetween,validPoint} from '../spec.mjs';
 
 const text={type:'string',minLength:1,maxLength:100};
 const choice=(...values)=>({type:'string',enum:values});

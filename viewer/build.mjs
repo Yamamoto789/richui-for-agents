@@ -1,5 +1,6 @@
 import {copyFileSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {runtime} from '../skills/rich-ui/scripts/render.mjs';
 import {validate} from '../skills/rich-ui/scripts/spec.mjs';
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const scripts='../skills/rich-ui/scripts/';
@@ -7,7 +8,7 @@ const scripts='../skills/rich-ui/scripts/';
 // Bundle all inputs into a single file that works offline, even on file://.
 export function buildViewer(){
   const data={
-    css:read(scripts+'ui.css'), script:read(scripts+'ui.js'),
+    css:read(scripts+'ui.css'), script:runtime(true),
     prompts:{'zh-Hans':read('prompt.zh-Hans.txt').trim(),'zh-Hant':read('prompt.txt').trim(),en:read('prompt.en.txt').trim()},
     comparison:Object.fromEntries(['zh-Hant','zh-Hans','en'].map(lang=>[
       lang,validate(JSON.parse(read('../examples/comparison.'+lang+'.json')))

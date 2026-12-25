@@ -31,7 +31,7 @@ for bars in [[],[(0,1)],[(2,1),(1,2)],[(1,1),(2,float('nan'))]]:
     try: market.view('binance','BTCUSDT','en','USDT',bars,18000)
     except ValueError: continue
     raise AssertionError('bad series')
-`],{cwd:scripts,encoding:'utf8'});
+`],{cwd:scripts+'extensions',encoding:'utf8'});
   assert.equal(run.status,0,run.stderr);
   const docs=run.stdout.trim().split('\n').map(line=>validate(JSON.parse(line)));
   assert.equal(docs.length,2);

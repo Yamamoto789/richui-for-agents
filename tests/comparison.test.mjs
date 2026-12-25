@@ -6,8 +6,8 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {kmBetween,validate,normalizeQuotes,summary} from '../skills/rich-ui/scripts/spec.mjs';
-import {games,serp,search} from '../skills/rich-ui/scripts/search.mjs';
-import {comparisonTools,dispatch} from '../skills/rich-ui/scripts/compare.mjs';
+import {games,serp,search} from '../skills/rich-ui/scripts/extensions/search.mjs';
+import {comparisonTools,dispatch} from '../skills/rich-ui/scripts/extensions/compare.mjs';
 const example=(lang='en')=>JSON.parse(readFileSync(new URL('../examples/comparison.'+lang+'.json',import.meta.url)));
 const bin=fileURLToPath(new URL('../integrations/install.mjs',import.meta.url));
 test('quotes in all three locales distinguish final totals from unknown charges',()=>{

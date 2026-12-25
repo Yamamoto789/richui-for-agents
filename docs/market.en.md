@@ -23,7 +23,7 @@ For an MCP client add `--market` after the absolute server path in args. Set RIC
 For a single local HTML snapshot use the following instead of running the MCP server.
 
 ```sh
-printf '%s' '{"source":"binance","symbol":"BTCUSDT","locale":"en"}' | .venv/bin/python -I skills/rich-ui/scripts/market.py | node skills/rich-ui/scripts/render.mjs > prices.html
+printf '%s' '{"source":"binance","symbol":"BTCUSDT","locale":"en"}' | .venv/bin/python -I skills/rich-ui/scripts/extensions/market.py | node skills/rich-ui/scripts/render.mjs > prices.html
 ```
 
 One request sends one symbol to the chosen provider. Up to 48 hourly observations, labeled by UTC bar start. The latest close may still change. The delta compares adjacent observations, including across session gaps. Yahoo uses five trading days of regular hours without automatic adjustment. No FX conversion, polling, credentials or orders. Check data rights before sharing. Yahoo data is intended for personal use.

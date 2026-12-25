@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validate,summary} from '../skills/rich-ui/scripts/spec.mjs';
-import {convert,offers} from '../skills/rich-ui/scripts/offers.mjs';
+import {convert,offers} from '../skills/rich-ui/scripts/extensions/offers.mjs';
 import {render} from '../skills/rich-ui/scripts/render.mjs';
 const example=lang=>JSON.parse(readFileSync(new URL('../examples/decision.'+lang+'.json',import.meta.url)));
 test('all five decision domains render and preserve numeric data in text',()=>{

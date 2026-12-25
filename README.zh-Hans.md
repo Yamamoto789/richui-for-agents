@@ -1,5 +1,7 @@
 # RichUI for Agents
 
+**让 AI Agent 的每一次回答，都可以拥有丰富的互动界面。**
+
 **支持的 Agent** · T3 Code（互动 HTML）、Claude Code（MCP 连线）、Codex CLI（MCP）、Antigravity CLI（插件安装）。**桌面整合** · Claude Desktop 与 Antigravity App 已提供安装包，对话内显示待实测。Codex Desktop 仅验证本机预览。
 
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
@@ -7,15 +9,11 @@
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[线上试用](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)** · [各平台安装指南](docs/agents.zh-Hans.md) · [完整相容性表](#clients)
 
-**AI Agent 的互动式决策介面。** 比较商品、旅宿、餐厅、住宅与投资组合。直接调整条件和权重、收藏方案与查阅来源，不必重新询问模型。
+**让模型把回答呈现成互动界面。** 模型决定要说什么、用哪种组件。Agent 的执行环境（harness）提供工具与权限，让模型取得并核对数据。RichUI 验证模型输出的 JSON，将它呈现为互动界面。宿主决定在哪里显示。
 
-**[多来源商品与旅宿比价](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-comparison)** · [查询与汇入报价](docs/comparison.zh-Hans.md) · 美元示范 · 含税总价、距离最近、评分最高
+例如，请 Codex 说明测试为什么失败。它可以读取日志，用图表显示失败分布、用可搜索的表格列出测试名称，再附上一份可编辑的问题回报。同一组组件也能呈现销售报表，两者都不需要另写应用程序或数据连接器。
 
-**[试用五种决策情境](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-decision)** · [版本更新与数据来源](docs/decisions.zh-Hans.md) · [美元比价原型](examples/compare.html)
-
-macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@1.6.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
-
-**[将既有安装切换至自动更新](docs/migrate.zh-Hans.md)**
+**GitHub main** · 在专案根目录用 Node.js 20+ 执行 `node skills/rich-ui/scripts/server.mjs`，默认只有一个 MCP 工具 `rich_ui_render` 和九种通用组件。渲染不需要 API 密钥或网络。下方固定版本的 npm 指令安装的是已发布的 1.6.0，仍使用先前的工具规格。
 
 ## 一行指令安装 · Node.js 20+
 
@@ -37,18 +35,6 @@ Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 
 
 [下载离线查看器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [示例 JSON](examples/products.zh-Hans.json) · [源代码公开 · MITNC-1.0](LICENSE)
 
-## [可选小时行情 · Binance / yfinance](docs/market.zh-Hans.md)
-
-用 `npx -y richui-for-agents@1.6.0 --market` 启用小时行情。需安装 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。离线查看器不会自行取价。
-
-## [美元投资组合示例](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-finance)
-
-选择最近 5 笔、20 笔或全部 25 笔，切换净值和回撤。每个区间重新计算前高。持仓表固定显示最后一天，点击损益列可按正负数值排序。
-
-美元折线图使用没有外部资金进出的正净值序列。区间变化比较期末与期初，回撤是相对区间内历史高点的跌幅。表格输入纯数字字符串，负损益用括号表示。
-
-[JSON](examples/finance.zh-Hans.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
-
 ## 30 秒快速上手
 
 打开线上体验页，展开 **试用 11 种组件**。选「表单」，挑一天并预览，再选「表格」按订单排序。按「复制提示词」就能贴到 Agent 里试用。示范使用本机示例，不会改动原回答。
@@ -68,7 +54,7 @@ node install-skill.mjs --install
 
 ## 在 Agent 里操作
 
-在 RichUI 的互动回复标题下展开 **试用 11 种组件**。下图每格都展示实际组件和对应提示词。若无法自动复制，可手动选取。轮播提示词需搭配两张图片。示范表单只在本机预览，正式表单可在支持的客户端确认文字后送回对话。
+在 RichUI 的互动回复标题下展开 **试用 9 种组件**。下图每格都展示实际组件和对应提示词。若无法自动复制，可手动选取。轮播提示词需搭配两张图片。示范表单只在本机预览，正式表单可在支持的客户端确认文字后送回对话。
 
 [![条形图、折线图、表格、信息卡、图片轮播、来源、位置图、表单与草稿](assets/components.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)
 
@@ -215,6 +201,18 @@ node skills/rich-ui/scripts/render.mjs --schema
 
 ### 由应用程序处理 API 工具调用
 
+在 main 可依宿主能力调整模型看到的工具规格。工具宣告与执行验证共用同一份组件清单。沙箱框架用 `html`，原生界面用 `structured`，终端摘要用 `text`。不支持工具呼叫的模型也能输出 JSON，解析后直接交给 `present`。
+
+```js
+import { createAdapter } from './provider-tools.mjs'
+const ui = createAdapter({ components: ['bar', 'table'], delivery: 'structured' })
+const declarations = ui.tools.claude
+const { view } = ui.present({
+  title: 'Tests', locale: 'en',
+  blocks: [{ type: 'bar', labels: ['Passed', 'Failed'], values: [42, 2] }]
+})
+```
+
 [provider-tools.mjs](provider-tools.mjs) 导出 `tools` 与 `renderCall`。以下示范使用完整的模拟调用，能在项目根目录离线执行。
 
 ```js
@@ -241,12 +239,38 @@ const { html, reply } = renderCall('responses', call)
 
 ## 功能与数据范围
 
-- 十一种区块为比价、决策比较、条形图、折线图、表格、信息卡、图片轮播、来源清单、相对位置图、表单和草稿编辑器。每张图显示一组数列。位置示意不含底图。组件标签支持繁中、简中及英文。查看器操作界面提供繁中、简中与英文。
+- 九种核心组件为条形图、折线图、表格、信息卡、图片轮播、来源清单、相对位置图、表单和草稿编辑器。每张图显示一组数列。位置示意不含底图。组件标签支持繁中、简中及英文。查看器操作界面提供繁中、简中与英文。
 - 一份文件最多 8 个区块，序列化后的 JSON 最多 640,000 字节。每张图最多 60 点，每张表最多 500 行、16 列。详细格式请见[验证程序](skills/rich-ui/scripts/spec.mjs)。
 - 画面使用内置程序，模型给的文字会当作数据处理。查看器不会自行调用模型、下载数据或在背景连接。点选外部链接或把数据交给模型时，内容可能离开查看器。
 - MCP 工具可接收已嵌入的 PNG、JPEG 或 WebP 图片。只有命令列工具可用 `--images DIRECTORY` 读取指定数据夹内的缩图。
 - 表单与草稿先在本机预览。客户端支持 `ui/message` 时，可按 **送回这段对话** 传送预览文字。其他环境可选取后手动复制。请勿输入密码或密钥。
 - **导出的文件包含应用的完整数据和图片**，搜索时隐藏的列也在其中。筛选状态、排序及尚未送出的编辑内容不会存入文件。
+
+## 选用模组与示例
+
+在 main 的服务器指令后加上 `--extended`，即可用现有数据呈现 `comparison`、`decision` 与金融格式，无须开启任何数据工具。使用这些栏位的旧 MCP 设定请加上此参数。离线查看器与本机 HTML 指令仍可直接读取旧文件。完整体验页包含 11 种组件。
+
+优先使用 Agent 既有的数据来源。旧参数 `--market`、`--compare`、`--offers`、`--routes` 与 `--library` 也会载入扩充视图。请按需启用。查询外部供应商可能送出输入内容，收藏功能会写入本机文件。`--management` 可另行开启版本查询与更新检查。
+
+**[多来源商品与旅宿比价](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-comparison)** · [查询与汇入报价](docs/comparison.zh-Hans.md) · 美元示范 · 含税总价、距离最近、评分最高
+
+**[试用五种决策情境](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-decision)** · [版本更新与数据来源](docs/decisions.zh-Hans.md) · [美元比价原型](examples/compare.html)
+
+### [可选小时行情 · Binance / yfinance](docs/market.zh-Hans.md)
+
+用 `npx -y richui-for-agents@1.6.0 --market` 启用小时行情。需安装 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。离线查看器不会自行取价。
+
+### [美元投资组合示例](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-finance)
+
+选择最近 5 笔、20 笔或全部 25 笔，切换净值和回撤。每个区间重新计算前高。持仓表固定显示最后一天，点击损益列可按正负数值排序。
+
+美元折线图使用没有外部资金进出的正净值序列。区间变化比较期末与期初，回撤是相对区间内历史高点的跌幅。表格输入纯数字字符串，负损益用括号表示。
+
+[JSON](examples/finance.zh-Hans.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
+
+macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@1.6.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
+
+**[将既有安装切换至自动更新](docs/migrate.zh-Hans.md)**
 
 ## 本机验证
 
@@ -263,7 +287,7 @@ npm test
 
 **为什么只看到文字？** 请先确认客户端列出 `rich_ui_render` 且能载入 MCP Apps 资源。也可以直接打开 HTML。安装 Skill 后仍须另外注册 MCP。
 
-**可以离线使用吗？** 先下载查看器。示例操作、验证 JSON 和导出都在本机进行。调用远端模型或打开外部链接需要网路。
+**可以离线使用吗？** 先下载查看器。示例操作、验证 JSON 和导出都在本机进行。调用远端模型或打开外部链接需要网络。
 
 **如何升级？** 安装程序会保留不同内容的文件。先将现有 Skill 备份到技能搜索目录外，比对个人修改，再安装至空目录。重新启动 MCP 服务并开新对话。
 

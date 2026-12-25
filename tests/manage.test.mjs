@@ -21,7 +21,7 @@ test('isolated managed launcher, Skill, MCP discovery, failed switch and safe de
   const input=JSON.stringify({id:1,jsonrpc:'2.0',method:'tools/call',params:{name:'rich_ui_status',arguments:{}}});
   const info=JSON.parse(execFileSync(process.execPath,[launcher,'serve','--management'],{...opts,input})).result.structuredContent;
   assert.equal(info.version,installed);
-  assert.ok(info.components.includes('decision'));
+  assert.ok(info.components.includes('form') && !info.components.includes('decision'));
   const cfg=join(home,'.richui/config.json');
   const c=JSON.parse(readFileSync(cfg));
   writeFileSync(cfg,JSON.stringify({...c,previous:'0.0.1'}));

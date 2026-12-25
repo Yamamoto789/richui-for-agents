@@ -1,4 +1,4 @@
 interface:
   display_name: "RichUI for Agents"
-  short_description: "Try 11 interactive components · 試用圖表、表格、表單等十一種元件"
-  default_prompt: "Use $rich-ui to show a sample chart and sortable table in my language. Show me how to try all eleven components."
+  short_description: "Try 9 interactive components · 試用圖表、表格、表單等九種元件"
+  default_prompt: "Use $rich-ui to show a sample chart and sortable table in my language. Show me how to try all nine components."

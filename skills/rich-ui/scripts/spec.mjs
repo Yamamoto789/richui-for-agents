@@ -6,7 +6,7 @@ const choice = (...values) => ({type:'string', enum:values});
 const number = {type:'number'};
 const item = record({
   title:string(160), value:string(80), detail:string(1500),
-  url:string(2048, 'Public HTTPS source or product link, opened on user click.'),
+  url:string(2048, 'Public HTTPS link, opened on user click.'),
   image:string(500000, 'Embedded PNG, JPEG or WebP data URL. Use the local renderer for files.'),
   lat:number, lon:number
 }, 'title');
@@ -39,11 +39,10 @@ const block = record({
   rows:list(list({type:'string',maxLength:600},16),500),
   items:list(item,36), fields:list(field,16), text:string(16000)
 },'type');
-export const inputSchema=record({
+const fullSchema=record({
   title:string(140), description:string(500), locale:choice('zh-Hant','zh-Hans','en'),
   blocks:list(block,8)
 },'title','blocks');
-export const instructions = 'Render an interactive answer in chat. For a RichUI tour, render the example below and invite the user to expand Try 11 components. For offers use comparison, kind product or hotel, quotes [{title,source,currency,price}]. Use inclusive:true only for verified final totals. For decisions use decision with criteria [{label,direction:min|max,weight:0..100}] and options [{title,metrics:[numbers in criteria order],source,detail,url,lat,lon}]. Include units and compare like with like. Choose bar/line with labels and numeric values (+ unit), table with columns and rows of strings, cards/gallery/sources/map with items (title plus value/detail/url, embedded image for gallery, lat/lon for map), form with fields, or editor with text. For positive USD equity lines use equity:true and unit USD. Optional table formats per column: text, usd, changeUSD, changePct (percentage points), with plain decimal strings. Set locale to match the user. Use real data or clearly mark examples. No code, secrets or external actions. Example: {"title":"Orders","locale":"en","blocks":[{"type":"bar","labels":["Mar","Apr"],"values":[12,19]}]}.';
 export const maxDocumentBytes=640000;
 function check(ok,msg){if(!ok) throw new Error(msg)}
 function inspect(value,schema,path){
@@ -89,6 +88,35 @@ const properties={
   comparison:['kind','origin','quotes'],decision:['criteria','options'],bar:['labels','values','unit'],line:['labels','values','unit','equity'],table:['columns','rows','formats'],
   cards:['items'],gallery:['items'],sources:['items'],map:['items'],form:['fields'],editor:['text']
 };
+// Share one capability contract between tool discovery and runtime validation.
+export const coreComponents=Object.freeze(['bar','line','table','cards','gallery','sources','map','form','editor']);
+export function schemaFor({extended=false,components=extended?block.properties.type.enum:coreComponents}={}){
+  const supported=extended?block.properties.type.enum:coreComponents;
+  if(!Array.isArray(components)||!components.length||new Set(components).size!==components.length||
+     components.some(c=>!supported.includes(c)))throw Error('Invalid RichUI components');
+  const schema=structuredClone(fullSchema);
+  const fields=schema.properties.blocks.items.properties;
+  fields.type.enum=[...components];
+  const allowed=new Set(['type','title',...components.flatMap(c=>properties[c])]);
+  for(const key of Object.keys(fields)){
+    if(!allowed.has(key)||(!extended&&['equity','formats'].includes(key)))delete fields[key];
+  }
+  return schema;
+}
+export const inputSchema=schemaFor();
+export function describe(schema){
+  const kinds=schema.properties.blocks.items.properties.type.enum;
+  const hints=[];
+  if(kinds.some(k=>k==='bar'||k==='line'))hints.push('Match labels to numeric values.');
+  if(kinds.includes('table'))hints.push('Use strings for table cells.');
+  if(kinds.includes('map'))hints.push('Include lat and lon for each location.');
+  if(kinds.includes('gallery'))hints.push('Use embedded images.');
+  return 'Present supplied data as an interactive answer. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Choose from '+
+    kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).join(', ')+')').join(', ')+
+    '. '+hints.join(' ');
+}
+export const instructions=describe(inputSchema);
+export const extendedSchema=schemaFor({extended:true});
 // Pure functions shared by the MCP server, the offline viewer and the host UI.
 export function kmBetween(a,b){
   const rad=Math.PI/180;
@@ -128,8 +156,8 @@ export function validPoint(q){
 export function isoDay(s){
   return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().startsWith(s);
 }
-export function validate(doc){
-  inspect(doc,inputSchema,'view');
+export function validate(doc,schema=extendedSchema){
+  inspect(doc,schema,'view');
   check(new TextEncoder().encode(JSON.stringify(doc)).length<=maxDocumentBytes,'View exceeds 640 KB. Reduce rows, resize images or split the view.');
   doc.blocks.forEach((b,i)=>{
     const p='blocks['+i+']';
@@ -232,5 +260,5 @@ ${license}-->
 <title>RichUI</title><style>${css}</style></head>
 <body><main id="rich-ui"></main>
 <script type="application/json" id="rich-data">${json}</script>
-<script>${kmBetween.toString()}\n${normalizeQuotes.toString()}\n${script}</script></body></html>`;
+<script>${script}</script></body></html>`;
 }

@@ -1,11 +1,20 @@
 import {readFileSync,realpathSync,statSync} from 'node:fs';
 import {basename,dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {viewHtml, inputSchema} from './spec.mjs';
+import {viewHtml, inputSchema, kmBetween, normalizeQuotes} from './spec.mjs';
 
 const asset=file=>readFileSync(new URL(file,import.meta.url),'utf8');
 const css=asset('ui.css'), script=asset('ui.js'), license=asset('../LICENSE');
-export function render(view){return viewHtml(view,css,script,license)}
+export function runtime(extended){
+  if(!extended)return script;
+  const views=[kmBetween.toString(),normalizeQuotes.toString(),asset('extensions/views.js')].join('\n');
+  return script.replace('/* OPTIONAL_VIEWS */',()=>views);
+}
+// Standalone files can explicitly request legacy views through their data.
+export function render(view,{extended=view?.blocks?.some?.(b=>b&&
+  (['comparison','decision'].includes(b.type)||b.equity||b.formats))}={}){
+  return viewHtml(view,css,runtime(extended),license);
+}
 
 // Local CLI only. MCP requests can never select files or pass a directory.
 function attach(doc,dir){

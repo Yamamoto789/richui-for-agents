@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {renderCall,tools} from '../provider-tools.mjs';
+import {renderCall,tools,createAdapter} from '../provider-tools.mjs';
 import {render} from '../skills/rich-ui/scripts/render.mjs';
 import {inputSchema,summary} from '../skills/rich-ui/scripts/spec.mjs';
 const view={title:'示範',blocks:[{type:'bar',labels:['一','二'],values:[3,4]}]};
@@ -23,4 +23,24 @@ test('unrelated function calls and malformed arguments are not rendered',()=>{
   assert.throws(()=>renderCall('chat',{id,function:{name:'other'}}),/Not a RichUI/);
   assert.throws(()=>renderCall('responses',{name,call_id:id,arguments:'{'}),/Invalid/);
   assert.throws(()=>renderCall('claude',{name,id,input:{}}),/title/);
+});
+
+test('model declarations and validation respect the same host capabilities',()=>{
+  const adapter=createAdapter({components:['bar'],delivery:'structured'});
+  for(const schema of [adapter.tools.responses[0].parameters,adapter.tools.chat[0].function.parameters,
+    adapter.tools.claude[0].input_schema,adapter.tools.gemini[0].functionDeclarations[0].parametersJsonSchema]){
+    const fields=schema.properties.blocks.items.properties;
+    assert.deepEqual(fields.type.enum,['bar']);
+    assert.deepEqual(Object.keys(fields),['type','title','unit','labels','values']);
+  }
+  for(const [provider,,call] of calls){
+    const result=adapter.renderCall(provider,call);
+    assert.deepEqual(result.view,view);
+    assert.ok(result.reply && !('html' in result));
+  }
+  assert.throws(()=>adapter.present({...view,blocks:[{type:'editor',text:'hello'}]}));
+  assert.deepEqual(createAdapter({delivery:'text'}).present(view),{text:summary(view)});
+  assert.throws(()=>createAdapter({components:['bar','bar']}));
+  assert.throws(()=>createAdapter({components:['decision']}));
+  assert.throws(()=>createAdapter({delivery:'script'}));
 });

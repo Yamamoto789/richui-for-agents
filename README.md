@@ -1,5 +1,7 @@
 # RichUI for Agents
 
+**Give every AI agent response a rich, interactive interface.**
+
 **Supported agents** · T3 Code (interactive HTML), Claude Code (MCP connection), Codex CLI (MCP) and Antigravity CLI (plugin installation). **Desktop packages** · Claude Desktop and Antigravity App. Their in-chat UI still needs a live check. Codex Desktop was tested in local preview only.
 
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
@@ -7,15 +9,11 @@
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[Try it online](https://yamamoto789.github.io/richui-for-agents/#en)** · [Agent setup](docs/agents.en.md) · [All clients](#clients)
 
-**An interactive decision interface for AI agents.** Compare products, stays, restaurants, housing and portfolios. Adjust limits and weights, shortlist options and check sources without another model call.
+**RichUI helps models present answers as interactive interfaces.** The model chooses what to show. The agent runtime (harness) supplies tools, permissions and verified data. RichUI validates the model’s JSON and renders it. The host decides where it appears.
 
-**[Multi-source price comparison](https://yamamoto789.github.io/richui-for-agents/#en-comparison)** · [Compare live or supplied offers](docs/comparison.en.md) · USD samples · total cost, nearest, top rated
+For example, ask Codex to explain a failed test run. It can read the logs and compose a chart of failures, a searchable table of test names and an editable bug report. The same components work for a sales report. Neither task needs a new app or data connector.
 
-**[Try five decisions](https://yamamoto789.github.io/richui-for-agents/#en-decision)** · [Updates and data providers](docs/decisions.en.md) · [USD comparison prototype](examples/compare.html)
-
-Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@1.6.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
-
-**[Migrate an existing installation to automatic updates](docs/migrate.en.md)**
+**GitHub main** · With Node.js 20+, run `node skills/rich-ui/scripts/server.mjs` from this checkout for one MCP tool, `rich_ui_render`, and nine general components. It works without API keys or network access. The pinned npm commands below install the published 1.6.0 release, which still exposes the previous schema.
 
 ## One-command setup · Node.js 20+
 
@@ -37,18 +35,6 @@ The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the se
 
 [Download viewer](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [Sample JSON](examples/products.en.json) · [Source-available · MITNC-1.0](LICENSE)
 
-## [Optional hourly prices · Binance / yfinance](docs/market.en.md)
-
-Run `npx -y richui-for-agents@1.6.0 --market` to enable hourly snapshots. Python 3.10+ is required, plus yfinance for Yahoo Finance. The offline viewer does not fetch quotes.
-
-## [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
-
-Choose the last 5 or 20 observations, or all 25. Switch between equity and drawdown. Each window resets its running peak. The positions table stays on the final day. Sort by P&L to compare signed numeric values.
-
-USD line charts accept positive balances with no external cash flows. Change compares the last and first values. Drawdown is the percentage below the running high. Table formats use plain decimal strings. A negative USD change appears in parentheses.
-
-[JSON](examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
-
 ## 30-second quick start
 
 Open the playground and expand **Try 11 components**. Pick **Form**, choose a day and preview your answer. Switch to **Table** and sort by orders. Copy a prompt to reuse it in your agent. The tour uses local samples and keeps your original reply intact.
@@ -68,7 +54,7 @@ Open a fresh session in a client that discovers Skills. To use MCP, register the
 
 ## Inside an agent
 
-In a rendered RichUI reply, open **Try 11 components** below the title. Each tile below shows a real control and its prompt. If copying is blocked, select the prompt manually. The gallery prompt needs two images. Demo forms stay local. For real forms, review the text before sending it to a supported host.
+In a rendered RichUI reply, open **Try 9 components** below the title. Each tile below shows a real control and its prompt. If copying is blocked, select the prompt manually. The gallery prompt needs two images. Demo forms stay local. For real forms, review the text before sending it to a supported host.
 
 [![Bar, line, table, cards, gallery, sources, locations, form and draft](assets/components.en.png)](https://yamamoto789.github.io/richui-for-agents/#en)
 
@@ -215,6 +201,18 @@ For clients that load agent skills, see [SKILL.md](skills/rich-ui/SKILL.md). Run
 
 ### Handle model API calls
 
+On main, match the model’s tool schema to the host. Both discovery and validation use the same component list. Choose `html` for a sandboxed frame, `structured` for a native UI, or `text` for a terminal summary. A model without tool calling can return JSON directly to `present`.
+
+```js
+import { createAdapter } from './provider-tools.mjs'
+const ui = createAdapter({ components: ['bar', 'table'], delivery: 'structured' })
+const declarations = ui.tools.claude
+const { view } = ui.present({
+  title: 'Tests', locale: 'en',
+  blocks: [{ type: 'bar', labels: ['Passed', 'Failed'], values: [42, 2] }]
+})
+```
+
 [provider-tools.mjs](provider-tools.mjs) exports `tools` and `renderCall`. This example uses a complete sample call so it can run offline from the project root.
 
 ```js
@@ -241,12 +239,38 @@ Include `declarations` in your model request. Pass only a completed `rich_ui_ren
 
 ## Capabilities and limits
 
-- Eleven blocks cover `comparison`, `decision`, `bar`, `line`, `table`, `cards`, `gallery`, `sources`, `map`, `form` and `editor`. Charts show one series. Locations show relative positions without a basemap. Interface labels support English and Traditional and Simplified Chinese. Viewer controls support the same three languages.
+- Nine core blocks cover `bar`, `line`, `table`, `cards`, `gallery`, `sources`, `map`, `form` and `editor`. Charts show one series. Locations show relative positions without a basemap. Interface labels support English and Traditional and Simplified Chinese. Viewer controls support the same three languages.
 - A document can have up to 8 blocks and 640,000 bytes of serialized JSON. A chart has up to 60 points. A table has up to 500 rows and 16 columns. For a full field reference, see [the validator](skills/rich-ui/scripts/spec.mjs).
 - The renderer uses its own scripts. Model-supplied text stays data. The offline viewer does not query a model, download datasets or make background requests. Following external links and sending content to a model can share data outside the viewer.
 - The MCP tool accepts embedded PNG, JPEG and WebP images. Only the CLI has an optional `--images DIRECTORY` mode that reads local thumbnails by filename.
 - Review forms and drafts locally. In a host supporting `ui/message`, an explicit **Send to chat** action can return reviewed text. Otherwise, copy the text yourself. Keep secrets out.
 - **An exported page includes all applied data and images**, including rows hidden by search. The export excludes current filters, sort order and unsent edits.
+
+## Optional extensions and examples
+
+On main, add `--extended` to the server command to render supplied `comparison`, `decision` and financial data without enabling any data tools. The offline viewer and local HTML CLI still accept older documents. Existing MCP integrations using these fields should add this flag. The full playground includes 11 components.
+
+Use the agent’s existing sources first. Legacy flags `--market`, `--compare`, `--offers`, `--routes` and `--library` also load extended views. Enable only the features you need. Provider queries can send inputs off-device and the library writes local files. `--management` adds status and update checks separately.
+
+**[Multi-source price comparison](https://yamamoto789.github.io/richui-for-agents/#en-comparison)** · [Compare live or supplied offers](docs/comparison.en.md) · USD samples · total cost, nearest, top rated
+
+**[Try five decisions](https://yamamoto789.github.io/richui-for-agents/#en-decision)** · [Updates and data providers](docs/decisions.en.md) · [USD comparison prototype](examples/compare.html)
+
+### [Optional hourly prices · Binance / yfinance](docs/market.en.md)
+
+Run `npx -y richui-for-agents@1.6.0 --market` to enable hourly snapshots. Python 3.10+ is required, plus yfinance for Yahoo Finance. The offline viewer does not fetch quotes.
+
+### [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
+
+Choose the last 5 or 20 observations, or all 25. Switch between equity and drawdown. Each window resets its running peak. The positions table stays on the final day. Sort by P&L to compare signed numeric values.
+
+USD line charts accept positive balances with no external cash flows. Change compares the last and first values. Drawdown is the percentage below the running high. Table formats use plain decimal strings. A negative USD change appears in parentheses.
+
+[JSON](examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
+
+Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@1.6.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
+
+**[Migrate an existing installation to automatic updates](docs/migrate.en.md)**
 
 ## Verify locally
 
