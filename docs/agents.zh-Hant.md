@@ -1,0 +1,69 @@
+# RichUI 各平台安裝指南
+
+[English](agents.en.md) · [繁體中文](agents.zh-Hant.md) · [简体中文](agents.zh-Hans.md)
+
+使用 Node.js 20 以上版本。偵測會檢查 PATH 和 macOS 應用程式目錄，只列出候選項目。下列指令每次只安裝一個指定目標。
+
+```sh
+npx --package=https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui-for-agents-1.2.0.tgz richui-for-agents detect
+```
+
+可把最後一個單字換成下方的 install 動作，或在已安裝 zip 的 macOS/Linux 原始碼目錄執行以下指令。安裝檔來自 GitHub Release。
+
+```sh
+npm run bundle
+node integrations/install.mjs detect
+```
+
+## Claude Code
+
+```sh
+node integrations/install.mjs install claude-code
+claude mcp get rich-ui
+```
+
+透過 Claude CLI 在使用者範圍註冊 stdio，程式副本存於 ~/.local/share/richui-for-agents/1.2.0。若同名服務已存在，先檢查再決定是否更換。移除註冊請執行 `claude mcp remove --scope user rich-ui`. 終端機可顯示文字摘要，互動內容請開啟本機 HTML。若要選裝 Skill，使用 `node install-skill.mjs --install`.
+
+## Claude Desktop
+
+[下載未簽章的桌面安裝包](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui.mcpb)
+
+用 Claude Desktop 開啟 MCPB，或從 Extensions 匯入。確認來源與權限後再安裝。下方指令可在 macOS 開啟安裝介面。若組織限制未簽章套件，請使用離線檢視器。可在桌面設定移除擴充功能。
+
+```sh
+node integrations/install.mjs install claude-desktop
+```
+
+## Google Antigravity
+
+[下載外掛 ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
+
+請先安裝 agy 並讓 PATH 找得到 node。可選用第一行安裝，或將 ZIP 解壓到新目錄後使用下方兩行手動安裝。
+
+```sh
+node integrations/install.mjs install antigravity
+
+# Manual / 手動 / 手动
+agy plugin validate ./richui-antigravity --strict
+agy plugin install ./richui-antigravity
+```
+
+- **Inline** · `rich_ui_render` — 在對話顯示，依主機上限要求高度，內嵌最高 780 px。較長內容可捲動。
+- **Side panel** · `rich_ui_workspace` — 請 Agent 在側欄開啟自訂資料。以下是工具參數範例。
+- **Full page** · 從 Plugins → RichUI Workspace 開啟。手動開啟會顯示預設美元範例。CLI 僅回傳文字。可從 Plugins 移除外掛。
+
+```json
+{"view":{"title":"USD demo","locale":"zh-Hant","blocks":[{"type":"bar","labels":["A","B"],"values":[120,95],"unit":" USD"}]}}
+```
+
+## T3 Code · Codex · 其他客戶端
+
+依首頁 MCP 設定填入絕對路徑。T3 可用原生 HTML。終端機可用下方指令匯出獨立檔案。Claude Web 無法直接連到本機 stdio 套件，本專案未提供公開的遠端 MCP 或帳號。
+
+```sh
+node skills/rich-ui/scripts/render.mjs < examples/products.zh-Hant.json > demo.html
+```
+
+> 用 RichUI 將 120 美元和 95 美元兩筆虛構銷售做成圖表及可排序表格。
+
+虛構金額範例預設使用美元。實際資料保留原幣別，沒有套用匯率。

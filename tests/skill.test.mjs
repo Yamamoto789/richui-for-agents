@@ -97,3 +97,17 @@ test('sessionless clients get discovery hints and per-request validation',()=>{
   assert.equal(replies[5].result.ttlMs,undefined);
   assert.deepEqual(replies.slice(6).map(r=>r.error.code),[-32602,-32602,-32602]);
 });
+test('Antigravity plugin advertises distinct inline and workspace routes, including manual launch',()=>{
+  const requests=[['tools/list',{}],...[{}, {view:sample}, {view:null}, {unknown:true}].map(args=>['tools/call',{name:'rich_ui_workspace',arguments:args}])];
+  const input=requests.map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n';
+  const run=spawnSync(process.execPath,[path('server.mjs'),'--antigravity'],{input,encoding:'utf8'});
+  assert.equal(run.status,0);
+  const [list,manual,custom,invalid,other]=run.stdout.trim().split('\n').map(line=>JSON.parse(line).result);
+  const [inline,panel]=list.tools;
+  assert.equal(inline._meta['com.google.antigravity/ui'],undefined);
+  assert.deepEqual(panel._meta['com.google.antigravity/ui'].entrypoints.map(x=>x.type),['aux_pane','global']);
+  assert.equal(panel._meta.ui.resourceUri,inline._meta.ui.resourceUri);
+  assert.match(manual.content[0].text,/USD/);
+  assert.deepEqual(custom.structuredContent.view,sample);
+  assert.ok(invalid.isError&&other.isError);
+});

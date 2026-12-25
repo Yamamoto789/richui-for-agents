@@ -1,6 +1,6 @@
 {
   "title": "Which product sold best?",
-  "description": "163 simulated orders · 1–21 Dec 2026 · AUD",
+  "description": "163 simulated orders · 1–21 Dec 2026 · USD",
   "locale": "en",
   "blocks": [
     {
@@ -20,7 +20,7 @@
         1890.5,
         1603.0
       ],
-      "unit": " AUD"
+      "unit": " USD"
     },
     {
       "type": "table",
@@ -28,7 +28,7 @@
       "columns": [
         "Product",
         "Orders",
-        "Revenue (AUD)"
+        "Revenue (USD)"
       ],
       "rows": [
         [

@@ -1,5 +1,9 @@
 # RichUI for Agents
 
+**Supported agents** · T3 Code (interactive HTML), Claude Code (MCP connection), Codex CLI (MCP) and Antigravity CLI (plugin installation). **Desktop packages** · Claude Desktop and Antigravity App. Their in-chat UI still needs a live check. Codex Desktop was tested in local preview only.
+
+**[Install by agent](docs/agents.en.md)** · [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui.mcpb) · [Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.2.0/richui-antigravity.zip) · [USD playground](https://yamamoto789.github.io/richui-for-agents/#en)
+
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
@@ -37,7 +41,7 @@ In a rendered RichUI 1.1 reply, open **Try 9 components** below the title. Each 
 
 Download [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) or open the [copy in this repository](viewer.html) locally in a browser with JavaScript enabled. It opens with 163 simulated orders already summarized. No server, API key or Node.js installation is needed.
 
-1. Which product sold best? The revenue chart puts the linen shirt first at A$3,927.
+1. Which product sold best? The revenue chart puts the linen shirt first at US$3,927.
 2. Click **Orders** twice in the table. The canvas tote moves to first place with 41 orders. Search for **tote** to isolate the row.
 3. Expand **View JSON or use your own data**. Edit the example or copy the prompt for your model. Paste a valid response, press **Apply JSON**, then **Export HTML**. Sorting and searching work locally without another model call.
 
@@ -54,8 +58,10 @@ These are the integration paths and checks performed on this project. Host check
 | T3 Code | Skill + native HTML preview | Interactive HTML displayed. MCP also returned structured data |
 | Codex Desktop | Skill + local preview | Local preview only. In-chat display unverified |
 | Codex CLI | MCP + HTML file | Local tool and resource access |
+| Claude Desktop | MCPB | Manifest validated, unsigned. UI unverified |
+| Antigravity App / CLI | Plugin with inline, side and full-page routes | Strict CLI validation and isolated install passed. UI unverified |
 | Claude Code | MCP or Skill | Server connection only |
-| Claude Desktop, Cursor, VS Code Copilot | Try local stdio and MCP Apps if available | Each client awaits an end-to-end test |
+| Cursor, VS Code Copilot | Try local stdio and MCP Apps if available | Each client awaits an end-to-end test |
 | Gemini CLI, Windsurf, OpenCode | Check local MCP support or open the HTML file | Each client awaits an end-to-end test |
 | Custom agents | API adapter + sandboxed iframe | Simulated calls and local HTML |
 
