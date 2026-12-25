@@ -23,7 +23,7 @@ test('the advanced example and CSV agree on all order IDs, line amounts and date
   assert.doesNotMatch(html,/<script src=|<link rel=|\bfetch\(/);
 });
 
-test('both public samples match the 21-day orders and use the built-in blocks',()=>{
+test('all three public samples match the 21-day orders and use the built-in blocks',()=>{
   const zh=validate(JSON.parse(read('products.zh-Hant.json')));
   const en=validate(JSON.parse(read('products.en.json')));
   const chinese=zh.blocks[1].rows;
@@ -34,7 +34,7 @@ test('both public samples match the 21-day orders and use the built-in blocks',(
     assert.equal(sum(items),Math.round(100*Number(amount)));
   }
   assert.deepEqual(en.blocks[1].rows.map(row=>row.slice(1)),chinese.map(row=>row.slice(1)));
-  for(const sample of [en,zh]){
+  for(const sample of [en,zh,validate(JSON.parse(read('products.zh-Hans.json')))]){
     assert.deepEqual(sample.blocks.map(block=>block.type),['bar','table','form']);
     assert.deepEqual(sample.blocks[0].values,chinese.slice(0,5).map(row=>Number(row[2])));
     assert.ok(render(sample).includes(sample.title));

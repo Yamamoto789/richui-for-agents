@@ -1,12 +1,41 @@
 # RichUI for Agents
 
-[English](README.md) · [下載離線檢視器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [範例 JSON](examples/products.zh-Hant.json) · [原始碼公開 · MITNC-1.0](LICENSE)
+[English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md)
 
-**讓 AI 的回答變成能查數值的圖表、可排序的表格，或填完能先預覽的表單。** 模型提供結構化資料，RichUI 驗證內容後，用內建元件畫出介面。
+[![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
+
+**讓你的 AI Agent 擁有可操作的互動介面。**
+
+問 AI 哪款商品賣得最好，再自己從銷售額切換到訂單數，無須重新提問。RichUI 驗證不同模型提供的 JSON，再用九種內建元件呈現回答。你可以在相容的 IDE 或 Agent 裡操作、嵌入自己的應用程式，或分享單一 HTML 檔案。
+
+**[線上試用](https://yamamoto789.github.io/richui-for-agents/#zh-Hant)** · [下載離線檢視器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) · [範例 JSON](examples/products.zh-Hant.json) · [原始碼公開 · MITNC-1.0](LICENSE)
+
+## 30 秒快速上手
+
+開啟線上體驗頁，展開 **試用 9 種元件**。選「表單」，挑一天並預覽，再選「表格」按訂單排序。按「複製提示詞」就能貼到 Agent 裡試用。示範使用本機範例，不會改動原回答。
+
+如要安裝本機 Skill，請先準備 Git、Node.js 20+ 和支援符號連結的環境。最後一行會安裝，執行前先核對列出的路徑。渲染時無須額外安裝 npm 套件。
+
+```sh
+git clone https://github.com/Yamamoto789/richui-for-agents.git
+cd richui-for-agents
+node install-skill.mjs
+node install-skill.mjs --install
+```
+
+在能載入 Skill 的客戶端開新對話。要使用 MCP，請另外依下方範例註冊服務。
+
+> 用 $rich-ui 把週一到週三的 12、17、14 筆示範訂單做成圖表和可排序表格，並告訴我怎麼試用其他元件。
+
+## 在 Agent 裡操作
+
+在 RichUI 1.1 的互動回覆標題下展開 **試用 9 種元件**。下圖每格都展示實際元件和對應提示詞。若無法自動複製，可手動選取。輪播提示詞需搭配兩張圖片。示範表單只在本機預覽，正式表單可在支援的客戶端確認文字後送回對話。
+
+[![長條圖、折線圖、表格、資訊卡、圖片輪播、來源、位置圖、表單與草稿](assets/components.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant)
 
 ## 先試一個問題
 
-下載 [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html)，或從本機專案開啟[同名檔案](viewer.html)。使用支援 JavaScript 的瀏覽器，即可在頁首切換繁體中文或英文，不需要安裝套件、啟動伺服器或輸入 API 金鑰。
+下載 [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html)，或從本機專案開啟[同名檔案](viewer.html)。使用支援 JavaScript 的瀏覽器，即可在頁首切換繁中、簡中或英文，不需要安裝套件、啟動伺服器或輸入 API 金鑰。
 
 1. **哪款商品賣得最好？** 範例彙整了 163 筆虛構訂單。看銷售額，亞麻襯衫以 A$3,927 排第一。
 2. 在下方表格按兩次 **訂單數**。帆布提袋以 41 筆排到第一。搜尋「提袋」就只會留下這一列。切換檢視、搜尋與排序都在本機完成，不必再問模型。
@@ -15,6 +44,48 @@
 ![範例先顯示銷售額最高的襯衫，按兩次訂單數後提袋排到第一，接著搜尋提袋。](assets/demo.zh-Hant.gif)
 
 另可下載[進階銷售報表](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/sales.html)，收錄 42 天共 [307 筆虛構訂單](examples/sales-sample.csv)，預設顯示相同的 21 天。這份[客製範例](examples/sales.html)另寫了跨區塊篩選、前期比較、點商品看訂單及匯出 CSV 的程式。離線檢視器示範的是通用元件。
+
+## 相容性與驗證進度
+
+下表列出本專案的接入方式與測試範圍。客戶端紀錄來自先前版本，1.1 測試涵蓋本機渲染及模擬 MCP Apps 主機。請在自己的版本和帳號確認能否內嵌。
+
+| 客戶端 | 建議接入方式 | 已驗證範圍 |
+| --- | --- | --- |
+| T3 Code | Skill 與原生 HTML 預覽 | 能操作 HTML，MCP 也曾回傳結構化資料 |
+| Codex Desktop | Skill 與本機預覽 | 本機預覽通過，對話內顯示待測 |
+| Codex CLI | MCP 與獨立 HTML | 本機工具呼叫與資源讀取 |
+| Claude Code | MCP 或 Skill | 僅確認服務連線 |
+| Claude Desktop、Cursor、VS Code Copilot | 若環境提供本機 stdio 和 MCP Apps，可嘗試內嵌 | 各平台皆待完整實測 |
+| Gemini CLI、Windsurf、OpenCode | 先確認本機 MCP 支援，或開啟獨立 HTML | 各平台皆待完整實測 |
+| 自建 Agent | API 轉接與隔離 iframe | 模擬呼叫及本機 HTML |
+
+| 模型系列 | 格式 | 驗證進度 |
+| --- | --- | --- |
+| GPT 與相容端點 | Responses 或 Chat Completions | 兩種格式皆已模擬，另有一次 T3 中的 GPT-6.3 Astra 真實工具呼叫 |
+| Claude | Messages | 模擬工具區塊 |
+| Gemini | Function calling | 模擬 Part |
+| 其他文字模型 | 把 JSON 貼進檢視器 | 需符合格式 |
+
+### 如何選擇顯示方式
+
+| 方式 | 適用場景 | 限制 |
+| --- | --- | --- |
+| Markdown | 簡短靜態回答 | 無本機篩選 |
+| RichUI | 跨客戶端重用互動回答 | 元件格式固定 |
+| 客製 HTML | 連動篩選或特殊視覺設計 | 需自行維護程式與隔離環境 |
+
+### 資料流程
+
+```mermaid
+flowchart LR
+  A["Model / Agent"] --> B["MCP · API · JSON"]
+  B --> C["驗證 JSON"]
+  C --> D["RichUI"]
+  D --> E["MCP Apps"]
+  D --> F["HTML / Viewer"]
+  C --> G["MCP 文字摘要"]
+```
+
 
 ## 選擇接入方式
 
@@ -93,7 +164,7 @@ const { html, reply } = renderCall('responses', call)
 
 ## 功能與資料範圍
 
-- 九種區塊為長條圖、折線圖、表格、資訊卡、圖片輪播、來源清單、相對位置圖、表單和草稿編輯器。每張圖顯示一組數列。位置示意不含底圖。元件標籤支援繁中、簡中及英文。檢視器操作介面提供繁中與英文。
+- 九種區塊為長條圖、折線圖、表格、資訊卡、圖片輪播、來源清單、相對位置圖、表單和草稿編輯器。每張圖顯示一組數列。位置示意不含底圖。元件標籤支援繁中、簡中及英文。檢視器操作介面提供繁中、簡中與英文。
 - 一份文件最多 8 個區塊，序列化後的 JSON 最多 640,000 位元組。每張圖最多 60 點，每張表最多 500 列、16 欄。詳細格式請見[驗證程式](skills/rich-ui/scripts/spec.mjs)。
 - 畫面使用內建程式，模型給的文字會當作資料處理。檢視器不會自行呼叫模型、下載資料或在背景連線。點選外部連結或把資料交給模型時，內容可能離開檢視器。
 - MCP 工具可接收已嵌入的 PNG、JPEG 或 WebP 圖片。只有命令列工具可用 `--images DIRECTORY` 讀取指定資料夾內的縮圖。
@@ -110,6 +181,18 @@ npm test
 建置會重新產生檢視器、週報範例及 Skill 內的授權副本。測試涵蓋資料驗證、畫面產生、離線匯出、銷售數字、MCP 訊息及四種模擬 API 工具呼叫格式。選用的 SDK 互通測試需要 Node.js 22.12 或更新版本，請執行 `npm ci --ignore-scripts` 再執行 `npm run interop`。用 `node tests/interactions.mjs > controls.html` 與 `node tests/bridge.mjs > bridge.html` 產生兩個瀏覽器測試頁，開啟後可在主控台查看結果。後者使用模擬主機。
 
 尚未逐一驗證所有模型或 IDE。套件已停用 npm 發布。
+
+## 常見問題
+
+**為什麼只看到文字？** 請先確認客戶端列出 `rich_ui_render` 且能載入 MCP Apps 資源。也可以直接開啟 HTML。安裝 Skill 後仍須另外註冊 MCP。
+
+**可以離線使用嗎？** 先下載檢視器。範例操作、驗證 JSON 和匯出都在本機進行。呼叫遠端模型或開啟外部連結需要網路。
+
+**如何升級？** 安裝程式會保留不同內容的檔案。先將現有 Skill 備份到技能搜尋目錄外，比對個人修改，再安裝至空目錄。重新啟動 MCP 服務並開新對話。
+
+## 開發計畫與參與方式
+
+候選項目包含按版本記錄客戶端測試、多數列圖表、通用元件連動篩選。尚未排定交付日期。歡迎依[貢獻指南](CONTRIBUTING.md)提供可重現的範例。
 
 ## 授權
 

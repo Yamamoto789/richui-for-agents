@@ -174,6 +174,14 @@ body{margin:0}
 @media (max-width:400px){#rich-ui .deck{grid-template-columns:repeat(2,minmax(0,1fr))}#rich-ui .tile:last-child:nth-child(odd){grid-column:1/-1}}
 @media (pointer:coarse){#rich-ui button,#rich-ui .group button,#rich-ui .pager button{min-height:44px;min-width:44px}#rich-ui :is(input,select,textarea){font-size:16px}}
 @media (prefers-reduced-motion:reduce){#rich-ui button{transition:none}}
+
+#rich-ui .playground{border:1px solid var(--ru-line);border-radius:var(--ru-round);padding:10px 14px}
+#rich-ui .playground summary{font-size:13px;font-weight:600;color:var(--ru-hue);cursor:pointer}
+#rich-ui .playground>.stack{margin-top:10px}
+#rich-ui .choices{display:flex;gap:6px;flex-wrap:wrap}
+#rich-ui .choices [aria-pressed=true]{color:var(--ru-hue);border-color:currentColor;background:var(--ru-soft)}
+#rich-ui .stage{padding-block:12px;border-block:1px solid var(--ru-line);min-width:0}
+#rich-ui .playground textarea[readonly]{background:var(--ru-fill);font-size:13px}
 </style></head>
 <body><main id="rich-ui"></main>
 <script type="application/json" id="rich-data">{"title":"每週訂單走勢","description":"示範資料 · 最近七天","locale":"zh-Hant","blocks":[{"type":"cards","items":[{"title":"本週訂單","value":"864 筆"},{"title":"每日平均","value":"123.4 筆"},{"title":"單日最高","value":"168 筆","detail":"週六"}]},{"type":"line","labels":["週一","週二","週三","週四","週五","週六","週日"],"values":[92,114,98,120,136,168,136],"unit":" 筆"},{"type":"form","title":"選擇想追查的項目","fields":[{"type":"choice","label":"分析方向","options":["週末與平日差異","尖峰時段人力需求","銷售渠道分布"],"required":true},{"type":"text","label":"補充條件"}]}]}</script>
@@ -441,7 +449,7 @@ function coordinates(b){
   return box('stack',el('p','hint',tr('相對位置示意，非等比例地圖','Relative positions, not to scale','相对位置示意，非等比例地图')),boxMap,select,note);
 }
 
-function response(b){
+function response(b,demo=false){
   const form=el('form','stack'),out=el('output'),report=status();
   form.autocomplete='off';
   const fields=box('fields');
@@ -491,7 +499,7 @@ function response(b){
       if(out.textContent===text)report.textContent=tr('無法確認傳送結果，請先查看對話。','Check the conversation before retrying.','无法确认发送结果，请先查看对话。');
     }
   },'primary');
-  const canSend=()=>!embedded && !!capabilities.message?.text;
+  const canSend=()=>!demo && !embedded && !!capabilities.message?.text;
   const preview=box('stack',out,box('row',select,send),report);
   preview.hidden=true;
   form.addEventListener('input',()=>{preview.hidden=true;out.textContent='';report.textContent=''});
@@ -510,6 +518,51 @@ function response(b){
   return append(form,fields,box('row',review,el('small','hint',tr('請勿填入密碼或金鑰','Keep passwords and keys out','请勿填写密码或密钥'))),preview);
 }
 const kinds={bar:graph,line:graph,table:paintTable,cards,gallery,form:response,editor:response,sources,map:coordinates};
+// Keep the user's answer intact while they try a separate, local example.
+function playground(){
+  const panel=el('details','playground');
+  const menu=box('choices'),stage=box('stage'),hint=status();
+  const prompt=el('textarea'),copy=button(tr('複製提示詞','Copy prompt','复制提示词'),async()=>{
+    const value=prompt.value;
+    try{
+      await navigator.clipboard.writeText(value);
+      if(prompt.value===value)hint.textContent=tr('已複製','Copied','已复制');
+    }catch{
+      prompt.focus();prompt.select();
+      hint.textContent=tr('請手動複製','Copy the selected text','请手动复制');
+    }
+  });
+  prompt.readOnly=true;prompt.rows=3;
+  prompt.setAttribute('aria-label',tr('給 Agent 的提示詞','Agent prompt','给 Agent 的提示词'));
+  const labels=[tr('週一','Mon','周一'),tr('週二','Tue','周二'),tr('週三','Wed','周三')];
+  const values=[12,17,14],orders=tr('訂單','Orders','订单');
+  const images=['MINT','DUSK'].map((title,i)=>({title,image:'data:image/png;base64,'+['iVBORw0KGgoAAAANSUhEUgAAAGAAAAA2CAIAAAC3LQuFAAAA7ElEQVR42u3WywkCQRBF0crC1EzArAzJpUEYgruZAUFBevrfTVX1hfsSOKsn99eTIgkEAAEEEEAAAQQQQAQQQAABBFBl2/tx1upAEZoJTOJDZ5yRuNEZZCSedLobXW5XcabTxehw+QZQ2EU1UKNOqVHQBaCEy7pAmS4rApXSrAJU5+IfqNHFLVAvF29A3V2cAI1zsf2kJ7hYBZpJoxroz2i+iwGg9gvjFkiDi0YgVS6KgHS6/ICO4ZIA+gRNAmi0lC2XGFBfKaMuWUAtUtZdyoDypdy4VAKdSflzaQVaJ4AAAggggAACCCCAKNgO7kY+V7jjP9YAAAAASUVORK5CYII=','iVBORw0KGgoAAAANSUhEUgAAAGAAAAA2CAIAAAC3LQuFAAAA6klEQVR42u3W3QkCMRBF4SnLQmzAkrYc3y1oO3AXBEXI5j9hZnLg3Aa+pyvv50aRBAKAAAIIIIAAAgggAggggAACqLb9ddnqQBGa8UziRGeYkfjRGWMkrnR6G91vD/Gm08PodPkGUNhFN1CjTqFR0AWghMu6QJkuKwKV0qwCVOfiH6jRxS1QLxdvQN1dnACNc7H9pCe4WAWaSaMb6N9ovosFoOYL4xZIg4tGIFUuioB0uvyAzuGSAPoETQJotJQtlxhQXymjLllALVLWXcqA8qXcuFQCXUn5c2kFWieAAAIIIIAAAggggCjYAYfoQ6HBfeAEAAAAAElFTkSuQmCC'][i]}));
+  const samples=[
+    [tr('長條圖','Bar chart','条形图'),{type:'bar',labels,values},tr('用長條圖比較週一至週三的訂單數 12、17、14。','Compare Mon–Wed orders (12, 17, 14) in a bar chart.','用条形图比较周一至周三的订单数 12、17、14。')],
+    [tr('折線圖','Line chart','折线图'),{type:'line',labels,values},tr('用折線圖顯示三天的訂單趨勢 12、17、14。','Plot the three-day order trend (12, 17, 14) as a line.','用折线图显示三天的订单趋势 12、17、14。')],
+    [tr('表格','Table','表格'),{type:'table',columns:[tr('日期','Day'),orders],rows:labels.map((day,i)=>[day,String(values[i])])},tr('將週一至週三的訂單數 12、17、14 做成可排序表格。','Make a sortable table of Mon–Wed orders (12, 17, 14).','将周一至周三的订单数 12、17、14 做成可排序表格。')],
+    [tr('資訊卡','Cards','信息卡'),{type:'cards',items:labels.map((title,i)=>({title,value:String(values[i]),detail:orders}))},tr('用三張卡片顯示週一至週三的訂單數 12、17、14。','Show Mon–Wed orders (12, 17, 14) on three cards.','用三张卡片显示周一至周三的订单数 12、17、14。')],
+    [tr('圖片輪播','Gallery','图片轮播'),{type:'gallery',items:images},tr('把我附上的兩張產品圖片做成輪播。','Build a gallery from my two attached product images.','把我附上的两张产品图片做成轮播。')],
+    [tr('來源','Sources','来源'),{type:'sources',items:[{title:'RichUI',url:'https://github.com/Yamamoto789/richui-for-agents'},{title:'MCP',url:'https://modelcontextprotocol.io'}]},tr('用來源清單列出 RichUI 專案和 MCP 官網。','List the RichUI repository and MCP website as sources.','用来源清单列出 RichUI 项目和 MCP 官网。')],
+    [tr('位置圖','Locations','位置图'),{type:'map',items:[{title:'A',lat:-33.86,lon:151.21},{title:'B',lat:-33.88,lon:151.23}]},tr('標出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相對位置。','Plot A (-33.86,151.21) and B (-33.88,151.23).','标出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相对位置。')],
+    [tr('表單','Form','表单'),{type:'form',fields:[{type:'choice',label:tr('交貨日','Delivery day','交货日'),options:labels,required:true},{type:'text',label:tr('備註','Notes','备注')}]},tr('做一個交貨表單，可選週一至週三並填寫備註。','Make a delivery form with Mon–Wed choices and notes.','做一个交货表单，可选周一至周三并填写备注。')],
+    [tr('草稿','Draft'),{type:'editor',text:tr('週二有 17 筆訂單，是這三天最多的一天。','Tuesday led the three days with 17 orders.','周二有 17 笔订单，是这三天最多的一天。')},tr('把「週二有 17 筆訂單」放入可編輯草稿。','Create an editable draft saying Tuesday had 17 orders.','把「周二有 17 笔订单」放入可编辑草稿。')]
+  ];
+  const cache=new Map();
+  function select(i){
+    const [title,block,request]=samples[i];
+    for(const [j,node] of [...menu.children].entries())node.setAttribute('aria-pressed',String(i===j));
+    if(!cache.has(i))cache.set(i,kinds[block.type](block,true));
+    stage.replaceChildren(cache.get(i));
+    prompt.value='RichUI · '+request;
+    hint.textContent='';
+  }
+  samples.forEach(([name],i)=>menu.append(button(name,()=>select(i))));
+  panel.addEventListener('toggle',()=>{if(panel.open&&!cache.size)select(0)});
+  return append(panel,el('summary','',tr('試用 9 種元件','Try 9 components','试用 9 种组件')),
+    box('stack',el('p','hint',tr('示範資料 · 不會修改原回答。可複製提示詞給 Agent。','Sample data · Your answer stays intact. Copy a prompt to try with your agent.','示例数据 · 不会修改原回答。可复制提示词给 Agent。')),
+      menu,stage,prompt,box('row',copy,hint)));
+}
 function reset(){observers.splice(0).forEach(o=>o.disconnect());root.replaceChildren()}
 function show(view){
   if(disposed)return;
@@ -520,7 +573,7 @@ function show(view){
     const top=el('header');
     top.append(el('h2','',view.title));
     if(view.description)top.append(el('p','hint',view.description));
-    root.append(top);
+    root.append(top,playground());
     for(const b of view.blocks){
       const part=el('section');
       if(b.title)part.append(el('h3','',b.title));
@@ -581,7 +634,7 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.0.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.1.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
     capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

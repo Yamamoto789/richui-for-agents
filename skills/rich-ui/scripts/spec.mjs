@@ -25,7 +25,7 @@ export const inputSchema=record({
   title:string(140), description:string(500), locale:choice('zh-Hant','zh-Hans','en'),
   blocks:list(block,8)
 },'title','blocks');
-export const instructions = 'Render an interactive answer in chat. Choose bar/line with labels and numeric values (+ unit), table with columns and rows of strings, cards/gallery/sources/map with items (title plus value/detail/url, embedded image for gallery, lat/lon for map), form with fields, or editor with text. Set locale to match the user. Use real data or clearly mark examples. No code, secrets or external actions. Example: {"title":"Orders","locale":"en","blocks":[{"type":"bar","labels":["Mar","Apr"],"values":[12,19]}]}.';
+export const instructions = 'Render an interactive answer in chat. For a RichUI tour, render the example below and invite the user to expand Try 9 components. Choose bar/line with labels and numeric values (+ unit), table with columns and rows of strings, cards/gallery/sources/map with items (title plus value/detail/url, embedded image for gallery, lat/lon for map), form with fields, or editor with text. Set locale to match the user. Use real data or clearly mark examples. No code, secrets or external actions. Example: {"title":"Orders","locale":"en","blocks":[{"type":"bar","labels":["Mar","Apr"],"values":[12,19]}]}.';
 export const maxDocumentBytes=640000;
 function check(ok,msg){if(!ok) throw new Error(msg)}
 function inspect(value,schema,path){

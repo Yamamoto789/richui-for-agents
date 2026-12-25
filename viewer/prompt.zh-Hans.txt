@@ -1,0 +1,13 @@
+请把我接下来提供的数据整理成 RichUI。只输出一份有效的 JSON 对象，不要加前言、程序或 HTML。数据不足请先询问，不要编造数据。不要包含密码、密钥或其他机密。
+
+基本格式如下，请把示例换成我的数据
+{"title":"本周订单","description":"示范数据","locale":"zh-Hans","blocks":[{"type":"line","labels":["周一","周二","周三"],"values":[12,17,14],"unit":" 笔"}]}
+
+选择 1 至 8 个区块，每个区块皆可加 title。locale 可选 zh-Hant、zh-Hans 或 en。只用适用字段。
+• bar 或 line 使用等长的 labels 字符串数组和 values 数字数组，选填 unit，最多 60 笔。line 至少两点。图表已包含明细表。
+• table 使用 columns 字符串数组和 rows 二维字符串数组，每行长度与列数一致。数值也用字符串表示，单位写在列名。最多 16 列、500 行。
+• cards 使用 items，每个项目有 title，可加字符串 value、detail 和 HTTPS url。sources 使用相同结构，每项必须有 url。
+• map 使用 items，每个项目有 title、数字 lat 和 lon，可加 detail 或 HTTPS url。只使用确定的坐标。
+• form 使用 fields，每项有 label 和 type。type 可用 text、number、checkbox、date 或 choice。只有 choice 要加 options 字符串数组，必填项目可加 required 布尔值。
+• editor 使用 text 放入可编辑草稿。
+不要输出图片编码或额外字段。请保留数据的单位、时间和来源。

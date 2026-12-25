@@ -5,22 +5,24 @@ const frame=byId('view'),save=byId('save'),instructionsBox=byId('instructions');
 const license=byId('license').content.textContent;
 let snapshot='', active=null;
 let lang=window.navigator?.language?.toLowerCase().startsWith('zh')?'zh-Hant':'en';
-const local=(zh,en)=>lang==='en'?en:zh;
+if(['#en','#zh-Hant','#zh-Hans'].includes(window.location?.hash))lang=window.location.hash.slice(1);
+const local=(zh,en,cn=zh)=>lang==='en'?en:lang==='zh-Hans'?cn:zh;
 function translate(){
   document.documentElement.lang=lang;
   const labels={
     lang:local('English','繁體中文'),
-    subtitle:local('離線檢視器 · 資料在瀏覽器內處理','Offline viewer · Runs in your browser'),
-    save:local('匯出互動 HTML','Export HTML'),
-    editorTitle:local('查看 JSON 或換成自己的資料','View JSON or use your own data'),
-    copy:local('複製給模型的提示詞','Copy prompt for AI'),
-    sample:local('載入範例','Load example'),
-    tip:local('複製提示詞，連同可分享的資料交給模型，再貼上它回覆的 JSON。請勿提供密碼或金鑰。','Copy the prompt and give it to a model with data you can share. Paste the JSON reply here. Leave out passwords and keys.'),
-    show:local('套用資料','Apply JSON'),
-    footer:local('匯出時會包含套用的完整資料。搜尋、排序與表單輸入不會存入檔案。','Exports contain the full applied dataset. Searches, sorting and form entries stay out of the file.')
+    hans:lang==='zh-Hans'?'繁體中文':'简体中文',
+    subtitle:local('離線檢視器 · 資料在瀏覽器內處理','Offline viewer · Runs in your browser','离线查看器 · 数据在浏览器内处理'),
+    save:local('匯出互動 HTML','Export HTML','导出互动 HTML'),
+    editorTitle:local('查看 JSON 或換成自己的資料','View JSON or use your own data','查看 JSON 或换成自己的数据'),
+    copy:local('複製給模型的提示詞','Copy prompt for AI','复制给模型的提示词'),
+    sample:local('載入範例','Load example','载入示例'),
+    tip:local('複製提示詞，連同可分享的資料交給模型，再貼上它回覆的 JSON。請勿提供密碼或金鑰。','Copy the prompt and give it to a model with data you can share. Paste the JSON reply here. Leave out passwords and keys.','复制提示词，连同可分享的数据交给模型，再粘贴它回复的 JSON。请勿提供密码或密钥。'),
+    show:local('套用資料','Apply JSON','应用数据'),
+    footer:local('匯出時會包含套用的完整資料。搜尋、排序與表單輸入不會存入檔案。','Exports contain the full applied dataset. Searches, sorting and form entries stay out of the file.','导出时会包含应用的完整数据。搜索、排序与表单输入不会存入文件。')
   };
   for (const [id,text] of Object.entries(labels)) byId(id).textContent=text;
-  input.placeholder=local('在此貼上 JSON','Paste JSON here');
+  input.placeholder=local('在此貼上 JSON','Paste JSON here','在此粘贴 JSON');
   instructionsBox.hidden=true;
   byId('notice').textContent='';
 }
@@ -35,12 +37,12 @@ window.addEventListener('message',event=>{
 });
 
 function parseAnswer(text){
-  if(text.length>2000000)throw Error(local('輸入過長，請將資料分批處理。','Input too long. Split it into smaller views.'));
+  if(text.length>2000000)throw Error(local('輸入過長，請將資料分批處理。','Input too long. Split it into smaller views.','输入过长，请将数据分批处理。'));
   const raw=text.trim();
-  if(!raw)throw Error(local('請先貼上 JSON，或選擇「載入範例」。','Paste JSON or load an example first.'));
+  if(!raw)throw Error(local('請先貼上 JSON，或選擇「載入範例」。','Paste JSON or load an example first.','请先粘贴 JSON，或选择「载入示例」。'));
   const fenced=/^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(raw);
   try{return JSON.parse(fenced?fenced[1]:raw)}
-  catch{throw Error(local('無法解析 JSON。請檢查引號、逗號和多餘的文字。','Invalid JSON. Check quotes and commas, and remove surrounding text.'))}
+  catch{throw Error(local('無法解析 JSON。請檢查引號、逗號和多餘的文字。','Invalid JSON. Check quotes and commas, and remove surrounding text.','无法解析 JSON。请检查引号、逗号和多余的文字。'))}
 }
 function showPreview(data){
   // Export exactly the validated offline document, excluding the editing tools and resize bridge.
@@ -49,12 +51,12 @@ function showPreview(data){
   frame.hidden=false;
   issue.textContent='';
   active=data;
-  state.textContent=local('目前顯示「'+data.title+'」','Showing “'+data.title+'”');
+  state.textContent=local('目前顯示「'+data.title+'」','Showing “'+data.title+'”','目前显示「'+data.title+'」');
   save.disabled=false;
 }
 function changed(){
   snapshot='';save.disabled=true;issue.textContent='';
-  state.textContent=local('資料已變更，套用後可匯出。','Apply changes before exporting.');
+  state.textContent=local('資料已變更，套用後可匯出。','Apply changes before exporting.','数据已变更，应用后可导出。');
 }
 input.addEventListener('input',changed);
 byId('sample').addEventListener('click',()=>{
@@ -71,11 +73,11 @@ byId('copy').addEventListener('click',async()=>{
   const message=byId('notice');
   try{
     await navigator.clipboard.writeText(assets.prompts[lang]);
-    instructionsBox.hidden=true;message.textContent=local('已複製提示詞。','Prompt copied.');
+    instructionsBox.hidden=true;message.textContent=local('已複製提示詞。','Prompt copied.','已复制提示词。');
   }catch{
     instructionsBox.value=assets.prompts[lang];
     instructionsBox.hidden=false;instructionsBox.focus();instructionsBox.select();
-    message.textContent=local('已選取提示詞，請手動複製。','Prompt selected. Copy it manually.');
+    message.textContent=local('已選取提示詞，請手動複製。','Prompt selected. Copy it manually.','已选取提示词，请手动复制。');
   }
 });
 save.addEventListener('click',()=>{
@@ -90,14 +92,16 @@ function showExample(){
   input.value=JSON.stringify(assets.samples[lang],null,2);
   showPreview(assets.samples[lang]);
 }
-byId('lang').addEventListener('click',()=>{
+function switchLanguage(next){
   const example=active===assets.samples[lang] && !!snapshot;
-  lang=lang==='en'?'zh-Hant':'en';
+  lang=next;
   translate();
   // Do not discard an edited prompt or replace a user-provided document.
   if(example)showExample();
-  else if(snapshot)state.textContent=local('目前顯示「'+active.title+'」','Showing “'+active.title+'”');
+  else if(snapshot)state.textContent=local('目前顯示「'+active.title+'」','Showing “'+active.title+'”','目前显示「'+active.title+'」');
   else if(!issue.textContent)changed();
-});
+}
+byId('lang').addEventListener('click',()=>switchLanguage(lang==='en'?'zh-Hant':'en'));
+byId('hans').addEventListener('click',()=>switchLanguage(lang==='zh-Hans'?'zh-Hant':'zh-Hans'));
 translate();
 showExample();

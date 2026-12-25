@@ -1,0 +1,34 @@
+# Contributing to RichUI
+
+## English
+
+Open an issue with a minimal, synthetic JSON example, expected and observed behavior, client and version, operating system and display route (MCP Apps, text, native HTML or viewer). Indicate separately whether the tool was discovered, invoked, displayed and able to return a reviewed form. Remove tokens, private URLs, real orders and personal details.
+
+For a change, branch from main and run the checks below from the repository root. Include a regression test and update all three READMEs for user-facing behavior. Commit regenerated files. For UI changes, test the browser pages on a narrow screen and desktop in both themes. Include screenshots and the exact steps. Keep runtime dependencies at zero. Read [MITNC-1.0](LICENSE) before submitting and include only material you can share under these terms.
+
+## 繁體中文
+
+請在 Issue 提供最小的虛構 JSON 範例、預期與實際行為、客戶端版本、作業系統及顯示方式。請分開記錄能否找到工具、呼叫、顯示介面和送回預覽過的表單。移除金鑰、私人網址、真實訂單和個人資料。
+
+從 main 建立分支，在專案根目錄執行下方檢查。請加入回歸測試，使用者可見的變動要同步三份 README 與重新產生的檔案。介面修改請測試窄螢幕與桌面、深淺色模式，附上截圖和操作步驟。維持執行時無額外依賴。提交前請閱讀 [MITNC-1.0](LICENSE)，僅提供有權依此條款分享的內容。
+
+## 简体中文
+
+请在 Issue 中提供最小的模拟 JSON 示例、预期与实际行为、客户端版本、操作系统和显示方式。请分别说明能否发现工具、调用、显示界面和发回预览过的表单。删除密钥、私有网址、真实订单和个人信息。
+
+从 main 创建分支，在项目根目录执行以下检查。请添加回归测试，用户可见的改动需要同步三份 README 和重新生成的文件。界面改动请测试窄屏和桌面、深浅色模式，附上截图和操作步骤。保持运行时零额外依赖。提交前请阅读 [MITNC-1.0](LICENSE)，只提交有权按这些条款分享的内容。
+
+## Checks · 檢查 · 检查
+
+```sh
+# Node.js 20+
+npm run build
+npm test
+git diff --check
+
+# Optional SDK / Node.js 22.12+
+npm ci --ignore-scripts
+npm run interop
+```
+
+[Browser tests](README.md#verify-locally) · [瀏覽器測試](README.zh-Hant.md#本機驗證) · [浏览器测试](README.zh-Hans.md#本机验证)

@@ -80,3 +80,11 @@ body{margin:0}
 @media (max-width:400px){#rich-ui .deck{grid-template-columns:repeat(2,minmax(0,1fr))}#rich-ui .tile:last-child:nth-child(odd){grid-column:1/-1}}
 @media (pointer:coarse){#rich-ui button,#rich-ui .group button,#rich-ui .pager button{min-height:44px;min-width:44px}#rich-ui :is(input,select,textarea){font-size:16px}}
 @media (prefers-reduced-motion:reduce){#rich-ui button{transition:none}}
+
+#rich-ui .playground{border:1px solid var(--ru-line);border-radius:var(--ru-round);padding:10px 14px}
+#rich-ui .playground summary{font-size:13px;font-weight:600;color:var(--ru-hue);cursor:pointer}
+#rich-ui .playground>.stack{margin-top:10px}
+#rich-ui .choices{display:flex;gap:6px;flex-wrap:wrap}
+#rich-ui .choices [aria-pressed=true]{color:var(--ru-hue);border-color:currentColor;background:var(--ru-soft)}
+#rich-ui .stage{padding-block:12px;border-block:1px solid var(--ru-line);min-width:0}
+#rich-ui .playground textarea[readonly]{background:var(--ru-fill);font-size:13px}

@@ -8,8 +8,8 @@ const scripts='../skills/rich-ui/scripts/';
 export function buildViewer(){
   const data={
     css:read(scripts+'ui.css'), script:read(scripts+'ui.js'),
-    prompts:{'zh-Hant':read('prompt.txt').trim(),en:read('prompt.en.txt').trim()},
-    samples:Object.fromEntries(['zh-Hant','en'].map(lang=>[
+    prompts:{'zh-Hans':read('prompt.zh-Hans.txt').trim(),'zh-Hant':read('prompt.txt').trim(),en:read('prompt.en.txt').trim()},
+    samples:Object.fromEntries(['zh-Hant','zh-Hans','en'].map(lang=>[
       lang,validate(JSON.parse(read('../examples/products.'+lang+'.json')))
     ]))
   };

@@ -8,6 +8,10 @@ description: "Present answers in chat as interactive charts, sortable tables, ca
 
 Use a small view in the user's language when it makes the answer easier to inspect. Choose the simplest block that fits. Keep an explicit request for a static table, a file, or a different tool. Check current facts with the appropriate source tools before rendering. Keep units, dates and source references. Mark illustrative data and avoid sending secrets to the view.
 
+## Agent interface
+
+When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 9 components** / **試用 9 種元件** / **试用 9 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
+
 ## Delivery
 
 1. When an MCP Apps host exposes `rich_ui_render` (possibly with a prefix), pass the view object as the tool arguments. A model may need to search the available tools for that name. Follow any host requirement to use its native renderer first. Do not display duplicate copies.
