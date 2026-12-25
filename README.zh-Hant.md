@@ -7,7 +7,11 @@
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[線上試用](https://yamamoto789.github.io/richui-for-agents/#zh-Hant)** · [各平台安裝指南](docs/agents.zh-Hant.md) · [完整相容性表](#clients)
 
-RichUI 把 JSON 回覆變成九種互動元件。你可以切換圖表、按訂單數排序或編輯草稿，不必再問一次模型。
+**AI Agent 的互動式決策介面。** 比較商品、旅宿、餐廳、住宅與投資組合。直接調整條件和權重、收藏方案與查閱來源，不必重新詢問模型。
+
+**[試用五種決策情境](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-decision)** · [版本更新與資料來源](docs/decisions.zh-Hant.md) · [美元比價原型](examples/compare.html)
+
+macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@1.5.0 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
 
 ## 一行指令安裝 · Node.js 20+
 
@@ -15,15 +19,15 @@ RichUI 把 JSON 回覆變成九種互動元件。你可以切換圖表、按訂�
 
 | 用途 | 指令 |
 | --- | --- |
-| 偵測客戶端 | `npx -y richui-for-agents@1.4.0 detect` |
-| Claude Code | `npx -y richui-for-agents@1.4.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui.mcpb) | `npx -y richui-for-agents@1.4.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-antigravity.zip) | `npx -y richui-for-agents@1.4.0 install antigravity` |
-| 啟動 MCP 服務 | `npx -y richui-for-agents@1.4.0` |
+| 偵測客戶端 | `npx -y richui-for-agents@1.5.0 detect` |
+| Claude Code | `npx -y richui-for-agents@1.5.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.5.0/richui.mcpb) | `npx -y richui-for-agents@1.5.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.5.0/richui-antigravity.zip) | `npx -y richui-for-agents@1.5.0 install antigravity` |
+| 啟動 MCP 服務 | `npx -y richui-for-agents@1.5.0` |
 
 Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 指令在 macOS 開啟未簽章的 MCPB，需手動確認。其他系統可點表格中的下載連結。Antigravity 需要 agy CLI。
 
-**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@1.4.0` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
+**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@1.5.0` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
 
 [npm 套件](https://www.npmjs.com/package/richui-for-agents) 可啟動服務。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收錄 MCPB 安裝包，識別名稱為 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -31,7 +35,7 @@ Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 
 
 ## [選用小時行情 · Binance / yfinance](docs/market.zh-Hant.md)
 
-用 `npx -y richui-for-agents@1.4.0 --market` 啟用小時行情。需安裝 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。離線檢視器不會自行取價。
+用 `npx -y richui-for-agents@1.5.0 --market` 啟用小時行情。需安裝 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。離線檢視器不會自行取價。
 
 ## [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
 
@@ -43,7 +47,7 @@ Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 
 
 ## 30 秒快速上手
 
-開啟線上體驗頁，展開 **試用 9 種元件**。選「表單」，挑一天並預覽，再選「表格」按訂單排序。按「複製提示詞」就能貼到 Agent 裡試用。示範使用本機範例，不會改動原回答。
+開啟線上體驗頁，展開 **試用 10 種元件**。選「表單」，挑一天並預覽，再選「表格」按訂單排序。按「複製提示詞」就能貼到 Agent 裡試用。示範使用本機範例，不會改動原回答。
 
 如要安裝本機 Skill，請先準備 Git、Node.js 20+ 和支援符號連結的環境。最後一行會安裝，執行前先核對列出的路徑。渲染時無須額外安裝 npm 套件。
 
@@ -60,7 +64,7 @@ node install-skill.mjs --install
 
 ## 在 Agent 裡操作
 
-在 RichUI 的互動回覆標題下展開 **試用 9 種元件**。下圖每格都展示實際元件和對應提示詞。若無法自動複製，可手動選取。輪播提示詞需搭配兩張圖片。示範表單只在本機預覽，正式表單可在支援的客戶端確認文字後送回對話。
+在 RichUI 的互動回覆標題下展開 **試用 10 種元件**。下圖每格都展示實際元件和對應提示詞。若無法自動複製，可手動選取。輪播提示詞需搭配兩張圖片。示範表單只在本機預覽，正式表單可在支援的客戶端確認文字後送回對話。
 
 [![長條圖、折線圖、表格、資訊卡、圖片輪播、來源、位置圖、表單與草稿](assets/components.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant)
 
@@ -96,7 +100,7 @@ node install-skill.mjs --install
 
 | 客戶端 | 接入方式 | RichUI 驗證進度 |
 | --- | --- | --- |
-| [VS Code Copilot](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers) | mcp.json · stdio | 待實測 |
+| [VS Code Copilot](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers) | mcp.json · stdio | 僅驗證註冊及 SDK 重放 |
 | [Cursor](https://cursor.com/docs/context/mcp) / Windsurf | 先確認目前版本的本機 MCP 支援 | 待實測 |
 | [Zed](https://zed.dev/docs/ai/mcp) | `context_servers` · stdio | 待實測 |
 | [Kiro IDE](https://kiro.dev/docs/mcp/) | 本機 stdio | 待實測 |
@@ -111,8 +115,9 @@ node install-skill.mjs --install
 | Claude Code | MCP / Skill | 服務連線通過 |
 | Codex CLI | MCP + HTML | 工具呼叫與資源讀取通過 |
 | Antigravity CLI | agy plugin | 嚴格驗證與隔離安裝通過 |
-| [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) / [OpenCode CLI](https://opencode.ai/docs/mcp-servers/) | 本機 stdio | 待實測 |
-| [Goose](https://goose-docs.ai/docs/tutorials/custom-extensions/) | MCP 擴充功能 | 待實測 |
+| Cline CLI / Continue CLI | stdio | 已驗證工具探索，IDE 擴充另計 |
+| [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) / [OpenCode CLI](https://opencode.ai/docs/mcp-servers/) | 本機 stdio | 已驗證工具探索，內嵌介面待測 |
+| [Goose](https://goose-docs.ai/docs/tutorials/custom-extensions/) | MCP 擴充功能 | 已驗證工具探索，內嵌介面待測 |
 
 ### 聊天客戶端與自架應用
 
@@ -232,7 +237,7 @@ const { html, reply } = renderCall('responses', call)
 
 ## 功能與資料範圍
 
-- 九種區塊為長條圖、折線圖、表格、資訊卡、圖片輪播、來源清單、相對位置圖、表單和草稿編輯器。每張圖顯示一組數列。位置示意不含底圖。元件標籤支援繁中、簡中及英文。檢視器操作介面提供繁中、簡中與英文。
+- 十種區塊為決策比較、長條圖、折線圖、表格、資訊卡、圖片輪播、來源清單、相對位置圖、表單和草稿編輯器。每張圖顯示一組數列。位置示意不含底圖。元件標籤支援繁中、簡中及英文。檢視器操作介面提供繁中、簡中與英文。
 - 一份文件最多 8 個區塊，序列化後的 JSON 最多 640,000 位元組。每張圖最多 60 點，每張表最多 500 列、16 欄。詳細格式請見[驗證程式](skills/rich-ui/scripts/spec.mjs)。
 - 畫面使用內建程式，模型給的文字會當作資料處理。檢視器不會自行呼叫模型、下載資料或在背景連線。點選外部連結或把資料交給模型時，內容可能離開檢視器。
 - MCP 工具可接收已嵌入的 PNG、JPEG 或 WebP 圖片。只有命令列工具可用 `--images DIRECTORY` 讀取指定資料夾內的縮圖。

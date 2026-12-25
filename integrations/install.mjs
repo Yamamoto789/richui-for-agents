@@ -7,8 +7,13 @@ import {execFileSync} from 'node:child_process';
 const root=fileURLToPath(new URL('../',import.meta.url));
 // npx with no arguments must start MCP without printing installer output on stdout.
 const args=process.argv.slice(2);
-if(!args.length || (args.every(a=>['--market','--antigravity'].includes(a)))){
+if(!args.length || (args.every(a=>['--market','--offers','--antigravity','--management'].includes(a)))){
   await import('../skills/rich-ui/scripts/server.mjs');
+}else if(args[0]==='--version'){
+  console.log(JSON.parse(readFileSync(join(root,'package.json'))).version);
+}else if(['setup','serve','link-skill','channel','status','doctor','check-update','update','pin','rollback','uninstall'].includes(args[0])){
+  const {manage}=await import('./manage.mjs');
+  await manage(args);
 }else{
   install(args);
 }
@@ -40,7 +45,7 @@ function install(args){
     const dest=join(home,'.local','share','richui-for-agents',version);
     const source=join(root,'skills/rich-ui');
     mkdirSync(dest,{recursive:true,mode:0o700});
-    for(const f of ['LICENSE','scripts/server.mjs','scripts/market.py','scripts/spec.mjs','scripts/ui.js','scripts/ui.css','scripts/render.mjs']){
+    for(const f of ['LICENSE','scripts/server.mjs','scripts/market.py','scripts/offers.mjs','scripts/spec.mjs','scripts/ui.js','scripts/ui.css','scripts/render.mjs']){
       const file=join(dest,f),src=join(source,f);
       if(!existsSync(file))cpSync(src,file,{force:false,errorOnExist:true});
       if(!readFileSync(file).equals(readFileSync(src)))throw Error('Existing file differs: '+file);

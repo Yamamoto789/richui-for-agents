@@ -1,0 +1,43 @@
+name: Publish verified MCP bundle
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  registry:
+    if: github.repository == 'Yamamoto789/richui-for-agents' && (github.event_name == 'release' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Verify official publisher and release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          curl -fsSL --retry 2 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.42/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo 'f4d61a0bff64fb829bb9be5baaa09e9d1fa3f63ada3f25d2017ce3a4109ba694  publisher.tar.gz' | sha256sum -c -
+          tar -xzf publisher.tar.gz mcp-publisher
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          curl -fsSL --retry 3 "$base/registry-bundle.json" -o registry-bundle.json
+          curl -fsSL --retry 3 "$base/richui.mcpb" -o richui.mcpb
+          sha=$(sha256sum richui.mcpb | cut -d' ' -f1)
+          jq -e --arg sha "$sha" --arg v "${TAG#v}" --arg url "$base/richui.mcpb" '
+            .name=="io.github.Yamamoto789/richui-for-agents" and .version==$v and
+            .repository.url=="https://github.com/Yamamoto789/richui-for-agents" and
+            (.packages|length)==1 and .packages[0].registryType=="mcpb" and
+            .packages[0].identifier==$url and .packages[0].fileSha256==$sha and
+            ((.remotes // [])|length)==0' registry-bundle.json
+          ./mcp-publisher validate registry-bundle.json
+      - name: Publish through GitHub OIDC
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish --retry-timeout 1m registry-bundle.json

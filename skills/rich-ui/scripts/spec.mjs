@@ -15,7 +15,9 @@ const field = record({
   options:list(string(120),24), required:{type:'boolean'}, hint:string(200)
 },'label','type');
 const block = record({
-  type:choice('bar','line','table','cards','gallery','sources','form','map','editor'),
+  criteria:list(record({label:string(70),direction:choice('min','max'),weight:number},'label','direction'),6),
+  options:list(record({title:string(140),metrics:list(number,6),source:string(100),detail:string(400),url:string(2048),lat:number,lon:number},'title','metrics'),60),
+  type:choice('decision','bar','line','table','cards','gallery','sources','form','map','editor'),
   equity:{type:'boolean',description:'Line only. Positive USD equity observations, oldest first. Adds change and drawdown.'},
   formats:list(choice('text','usd','changeUSD','changePct'),16),
   title:string(120), unit:string(24), labels:list(string(100),60), values:list(number,60),
@@ -27,7 +29,7 @@ export const inputSchema=record({
   title:string(140), description:string(500), locale:choice('zh-Hant','zh-Hans','en'),
   blocks:list(block,8)
 },'title','blocks');
-export const instructions = 'Render an interactive answer in chat. For a RichUI tour, render the example below and invite the user to expand Try 9 components. Choose bar/line with labels and numeric values (+ unit), table with columns and rows of strings, cards/gallery/sources/map with items (title plus value/detail/url, embedded image for gallery, lat/lon for map), form with fields, or editor with text. For positive USD equity lines use equity:true and unit USD. Optional table formats per column: text, usd, changeUSD, changePct (percentage points), with plain decimal strings. Set locale to match the user. Use real data or clearly mark examples. No code, secrets or external actions. Example: {"title":"Orders","locale":"en","blocks":[{"type":"bar","labels":["Mar","Apr"],"values":[12,19]}]}.';
+export const instructions = 'Render an interactive answer in chat. For a RichUI tour, render the example below and invite the user to expand Try 10 components. For decisions use decision with criteria [{label,direction:min|max,weight:0..100}] and options [{title,metrics:[numbers in criteria order],source,detail,url,lat,lon}]. Include units and compare like with like. Choose bar/line with labels and numeric values (+ unit), table with columns and rows of strings, cards/gallery/sources/map with items (title plus value/detail/url, embedded image for gallery, lat/lon for map), form with fields, or editor with text. For positive USD equity lines use equity:true and unit USD. Optional table formats per column: text, usd, changeUSD, changePct (percentage points), with plain decimal strings. Set locale to match the user. Use real data or clearly mark examples. No code, secrets or external actions. Example: {"title":"Orders","locale":"en","blocks":[{"type":"bar","labels":["Mar","Apr"],"values":[12,19]}]}.';
 export const maxDocumentBytes=640000;
 function check(ok,msg){if(!ok) throw new Error(msg)}
 function inspect(value,schema,path){
@@ -70,7 +72,7 @@ export function raster(src){
     : type==='webp' && bytes.startsWith('RIFF') && bytes.slice(8,12)==='WEBP';
 }
 const properties={
-  bar:['labels','values','unit'],line:['labels','values','unit','equity'],table:['columns','rows','formats'],
+  decision:['criteria','options'],bar:['labels','values','unit'],line:['labels','values','unit','equity'],table:['columns','rows','formats'],
   cards:['items'],gallery:['items'],sources:['items'],map:['items'],form:['fields'],editor:['text']
 };
 export function validate(doc){
@@ -83,6 +85,16 @@ export function validate(doc){
       check(['type','title',...allowed].includes(key),p+'.'+key+' does not apply to '+b.type);
     }
     for(const k of allowed) if(!['unit','equity','formats'].includes(k)) check(Object.hasOwn(b,k),p+'.'+k+' is required');
+    if(b.criteria){
+      check(new Set(b.criteria.map(c=>c.label.trim())).size===b.criteria.length,p+' needs unique criteria');
+      for(const c of b.criteria)check(c.weight===undefined||Number.isInteger(c.weight)&&c.weight>=0&&c.weight<=100,p+' weight must be 0..100');
+      check(b.criteria.some(c=>c.weight!==0),p+' needs a positive weight');
+      for(const o of b.options){
+        check(o.metrics.length===b.criteria.length,p+' needs a value per criterion');
+        if(o.url)check(publicLink(o.url),p+' requires HTTPS without credentials');
+        if(o.lat!==undefined||o.lon!==undefined)check(Math.abs(o.lat)<=90&&Math.abs(o.lon)<=180,p+' invalid coordinates');
+      }
+    }
     if(b.equity)check(b.unit?.trim()==='USD' && b.values.every(x=>x>=0.01),p+' requires positive USD equity of at least one cent');
     if(b.formats){
       check(b.formats.length===b.columns.length,p+' needs one format per column');
@@ -119,6 +131,7 @@ export function summary(view){
   const lines=[view.title,view.description];
   for(const b of view.blocks){
     if(b.title) lines.push(b.title);
+    if(b.criteria)lines.push(b.criteria.map(c=>c.label).join(' | '),...b.options.map(o=>[o.title,...o.metrics,o.source,o.detail,o.url].filter(x=>x!==undefined).join(' | ')));
     if(b.values) lines.push(...b.labels.map((l,i)=>l+' · '+b.values[i]+(b.unit||'')));
     if(b.rows){
       lines.push(b.columns.join(' | '),...b.rows.slice(0,12).map(row=>row.join(' | ')));

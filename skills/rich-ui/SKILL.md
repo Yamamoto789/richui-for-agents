@@ -10,7 +10,7 @@ Use a small view in the user's language when it makes the answer easier to inspe
 
 ## Agent interface
 
-When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 9 components** / **試用 9 種元件** / **试用 9 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
+When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 10 components** / **試用 10 種元件** / **试用 10 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
 
 For fictional prices, sales or finance demos, use USD. Keep the currency of supplied data. On Antigravity use `rich_ui_render` inline, or `rich_ui_workspace` with `{"view":...}` for an explicitly requested side panel. The full-page menu opens a sample. Claude Code can use the local renderer when the terminal returns text only.
 
@@ -60,3 +60,11 @@ Example of a form block
 ```
 
 Forms and drafts preview locally. Users explicitly send reviewed text back only when supported. Otherwise they can select and paste it. Do not assume a reply, silently execute submitted content, collect passwords or replace the host's permission prompts.
+
+## Decisions
+
+For shopping, hotels, restaurants, property or financial comparisons, use a decision block with 1–6 criteria and up to 60 options. Each criterion has a unique label with unit, direction min or max and optional integer weight 0–100 (default 50). Supply each option with title and numeric metrics in exactly that order. Optional source, detail, HTTPS url and paired lat/lon add provenance and relative locations. Example block:
+
+    {"type":"decision","criteria":[{"label":"USD","direction":"min"},{"label":"km","direction":"min"}],"options":[{"title":"A","metrics":[280,1.8]},{"title":"B","metrics":[326,0.2]}]}
+
+Compare matching dates, quantities, units, conditions and fees. State source coverage and timestamps. Never replace unknown costs with zero. Separate incomparable quotes. Scores are relative to this sample and the selected weights. Do not describe any limited search as a market-wide minimum. Use tables for older hosts. The optional rich_ui_offers tool sends a query to eBay US or hotel IDs and dates to Amadeus. Use only when requested, never ask for tokens in chat. No purchases, bookings or trades.

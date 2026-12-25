@@ -1,0 +1,269 @@
+{
+  "title": "比较候选方案",
+  "locale": "zh-Hans",
+  "description": "美元模拟案例 · 可调整条件与权重。回撤以正数表示损失幅度。",
+  "blocks": [
+    {
+      "type": "decision",
+      "title": "旅宿 · 两晚",
+      "criteria": [
+        {
+          "label": "USD",
+          "direction": "min",
+          "weight": 40
+        },
+        {
+          "label": "km",
+          "direction": "min",
+          "weight": 30
+        },
+        {
+          "label": "★ / 10",
+          "direction": "max",
+          "weight": 30
+        }
+      ],
+      "options": [
+        {
+          "title": "Harbour",
+          "metrics": [
+            280,
+            1.8,
+            8.7
+          ],
+          "source": "Demo A"
+        },
+        {
+          "title": "Central",
+          "metrics": [
+            326,
+            0.2,
+            8.9
+          ],
+          "source": "Demo B"
+        },
+        {
+          "title": "Garden",
+          "metrics": [
+            304,
+            0.7,
+            9.2
+          ],
+          "source": "Demo A"
+        }
+      ]
+    },
+    {
+      "type": "decision",
+      "title": "购物 · 耳机",
+      "criteria": [
+        {
+          "label": "USD",
+          "direction": "min",
+          "weight": 40
+        },
+        {
+          "label": "到货天数",
+          "direction": "min",
+          "weight": 30
+        },
+        {
+          "label": "★ / 5",
+          "direction": "max",
+          "weight": 30
+        }
+      ],
+      "options": [
+        {
+          "title": "Mist",
+          "metrics": [
+            189,
+            4,
+            4.6
+          ],
+          "source": "Demo A"
+        },
+        {
+          "title": "Blue",
+          "metrics": [
+            199,
+            1,
+            4.8
+          ],
+          "source": "Demo B"
+        },
+        {
+          "title": "Pearl",
+          "metrics": [
+            216,
+            2,
+            4.9
+          ],
+          "source": "Demo A"
+        }
+      ]
+    },
+    {
+      "type": "decision",
+      "title": "餐厅 · 每人",
+      "criteria": [
+        {
+          "label": "USD",
+          "direction": "min",
+          "weight": 40
+        },
+        {
+          "label": "km",
+          "direction": "min",
+          "weight": 30
+        },
+        {
+          "label": "★ / 5",
+          "direction": "max",
+          "weight": 30
+        }
+      ],
+      "options": [
+        {
+          "title": "Olive",
+          "metrics": [
+            32,
+            1.6,
+            4.8
+          ],
+          "source": "Demo A",
+          "lat": -33.87,
+          "lon": 151.2
+        },
+        {
+          "title": "Basil",
+          "metrics": [
+            45,
+            0.3,
+            4.6
+          ],
+          "source": "Demo B",
+          "lat": -33.88,
+          "lon": 151.21
+        },
+        {
+          "title": "Fig",
+          "metrics": [
+            29,
+            1.2,
+            4.4
+          ],
+          "source": "Demo A",
+          "lat": -33.86,
+          "lon": 151.205
+        }
+      ]
+    },
+    {
+      "type": "decision",
+      "title": "住宅 · 月租",
+      "criteria": [
+        {
+          "label": "USD",
+          "direction": "min",
+          "weight": 40
+        },
+        {
+          "label": "通勤分钟",
+          "direction": "min",
+          "weight": 30
+        },
+        {
+          "label": "m²",
+          "direction": "max",
+          "weight": 30
+        }
+      ],
+      "options": [
+        {
+          "title": "Oak",
+          "metrics": [
+            2100,
+            26,
+            50
+          ],
+          "source": "Demo A",
+          "lat": -33.87,
+          "lon": 151.2
+        },
+        {
+          "title": "River",
+          "metrics": [
+            2650,
+            14,
+            62
+          ],
+          "source": "Demo B",
+          "lat": -33.88,
+          "lon": 151.21
+        },
+        {
+          "title": "Park",
+          "metrics": [
+            2370,
+            17,
+            45
+          ],
+          "source": "Demo A",
+          "lat": -33.86,
+          "lon": 151.205
+        }
+      ]
+    },
+    {
+      "type": "decision",
+      "title": "金融 · 模拟组合",
+      "criteria": [
+        {
+          "label": "费用 %",
+          "direction": "min",
+          "weight": 40
+        },
+        {
+          "label": "回撤 %",
+          "direction": "min",
+          "weight": 30
+        },
+        {
+          "label": "报酬 %",
+          "direction": "max",
+          "weight": 30
+        }
+      ],
+      "options": [
+        {
+          "title": "A",
+          "metrics": [
+            0.15,
+            14,
+            8
+          ],
+          "source": "Demo A"
+        },
+        {
+          "title": "B",
+          "metrics": [
+            0.3,
+            8,
+            5
+          ],
+          "source": "Demo B"
+        },
+        {
+          "title": "C",
+          "metrics": [
+            0.5,
+            20,
+            9
+          ],
+          "source": "Demo A"
+        }
+      ]
+    }
+  ]
+}

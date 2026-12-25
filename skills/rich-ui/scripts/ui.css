@@ -99,3 +99,13 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .gain{color:light-dark(#006847,#6ee7bf)}
 #rich-ui .loss{color:light-dark(#ac303e,#ffa0a7)}
 #rich-ui td.numeric{white-space:nowrap}
+#rich-ui .sorters select{flex:1 1 130px}
+#rich-ui .criterion{display:grid;grid-template-columns:1fr 1fr 1fr 3ch;gap:8px;align-items:center;margin:9px 0;font-size:13px}
+#rich-ui .criterion input[type=range]{padding:0;margin:0;accent-color:var(--ru-hue)}
+#rich-ui .candidate{padding:12px;border:1px solid var(--ru-line);border-radius:var(--ru-round)}
+#rich-ui .candidate:first-child{background:var(--ru-soft)}
+#rich-ui .candidate b,#rich-ui .candidate button[aria-pressed=true]{color:var(--ru-hue)}
+#rich-ui .candidate a{display:block}
+#rich-ui .decision summary{cursor:pointer}
+#rich-ui .criterion output{padding:0;background:none;text-align:right;font-variant-numeric:tabular-nums}
+#rich-ui .decision .check{flex-direction:row;align-items:center}

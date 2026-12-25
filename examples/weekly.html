@@ -193,6 +193,16 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .gain{color:light-dark(#006847,#6ee7bf)}
 #rich-ui .loss{color:light-dark(#ac303e,#ffa0a7)}
 #rich-ui td.numeric{white-space:nowrap}
+#rich-ui .sorters select{flex:1 1 130px}
+#rich-ui .criterion{display:grid;grid-template-columns:1fr 1fr 1fr 3ch;gap:8px;align-items:center;margin:9px 0;font-size:13px}
+#rich-ui .criterion input[type=range]{padding:0;margin:0;accent-color:var(--ru-hue)}
+#rich-ui .candidate{padding:12px;border:1px solid var(--ru-line);border-radius:var(--ru-round)}
+#rich-ui .candidate:first-child{background:var(--ru-soft)}
+#rich-ui .candidate b,#rich-ui .candidate button[aria-pressed=true]{color:var(--ru-hue)}
+#rich-ui .candidate a{display:block}
+#rich-ui .decision summary{cursor:pointer}
+#rich-ui .criterion output{padding:0;background:none;text-align:right;font-variant-numeric:tabular-nums}
+#rich-ui .decision .check{flex-direction:row;align-items:center}
 </style></head>
 <body><main id="rich-ui"></main>
 <script type="application/json" id="rich-data">{"title":"每週訂單走勢","description":"示範資料 · 最近七天","locale":"zh-Hant","blocks":[{"type":"cards","items":[{"title":"本週訂單","value":"864 筆"},{"title":"每日平均","value":"123.4 筆"},{"title":"單日最高","value":"168 筆","detail":"週六"}]},{"type":"line","labels":["週一","週二","週三","週四","週五","週六","週日"],"values":[92,114,98,120,136,168,136],"unit":" 筆"},{"type":"form","title":"選擇想追查的項目","fields":[{"type":"choice","label":"分析方向","options":["週末與平日差異","尖峰時段人力需求","銷售渠道分布"],"required":true},{"type":"text","label":"補充條件"}]}]}</script>
@@ -575,7 +585,87 @@ function response(b,demo=false){
   });
   return append(form,fields,box('row',review,el('small','hint',tr('請勿填入密碼或金鑰','Keep passwords and keys out','请勿填写密码或密钥'))),preview);
 }
-const kinds={bar:graph,line:graph,table:paintTable,cards,gallery,form:response,editor:response,sources,map:coordinates};
+function decision({criteria,options}){
+  const weights=criteria.map(c=>c.weight??50),saved=new Set();
+  const sort=el('select'),source=el('select'),panel=el('details'),results=box('stack'),notice=status();
+  const scoreLabel=tr('綜合分數','Weighted score','综合分数');
+  sort.setAttribute('aria-label',tr('排序','Sort'));
+  source.setAttribute('aria-label',tr('來源','Source','来源'));
+  sort.append(el('option','',scoreLabel));
+  source.append(el('option','',tr('全部來源','All sources','全部来源')));
+  for(const s of new Set(options.map(o=>o.source).filter(Boolean)))source.append(el('option','',s));
+  panel.append(el('summary','',tr('條件與權重','Limits and weights','条件与权重')));
+  const controls=criteria.map(({label,direction},i)=>{
+    const values=options.map(o=>o.metrics[i]),min=Math.min(...values),max=Math.max(...values);
+    const low=direction==='min',caption=label+(low?' ↓':' ↑');
+    sort.append(el('option','',caption));
+    const bound=el('input'),weight=el('input'),out=el('output');
+    bound.type='number';bound.step='any';bound.placeholder=low?'≤ '+max:'≥ '+min;
+    weight.type='range';weight.value=weights[i];
+    const limitLabel=label+(low?' ≤':' ≥');
+    bound.setAttribute('aria-label',limitLabel);
+    weight.setAttribute('aria-label',tr('權重','Weight','权重')+' '+label);
+    panel.append(box('criterion',el('span','',limitLabel),bound,weight,out));
+    weight.oninput=bound.oninput=()=>draw();
+    return {min,max,low,bound,weight,out};
+  });
+  panel.append(el('p','hint',tr('分數以全部候選的最小與最大值換算，忽略無差異欄位。權重為相對值。','Scores use the full candidate range. Constant metrics are omitted. Weights are relative.','分数以全部候选的最小与最大值换算，忽略无差异列。权重为相对值。')));
+  const only=el('input');only.type='checkbox';
+  const reset=button(tr('重設','Reset','重置'),()=>{
+    sort.selectedIndex=source.selectedIndex=0;only.checked=false;
+    controls.forEach(({bound,weight},i)=>{bound.value='';weight.value=weights[i]});draw();
+  });
+  function draw(){
+    const idx=sort.selectedIndex-1;
+    let total=0;
+    for(const c of controls){
+      c.out.textContent=c.weight.value;
+      if(c.max>c.min)total+=Number(c.weight.value);
+    }
+    const rows=[];
+    for(const o of options){
+      if(only.checked&&!saved.has(o)||source.selectedIndex&&o.source!==source.value)continue;
+      let sum=0,pass=true;
+      controls.forEach(({low,bound,min,max,weight},i)=>{
+        const x=o.metrics[i];
+        if(bound.value!==''&&(low?x>+bound.value:x<+bound.value))pass=false;
+        if(max>min)sum+=+weight.value*(low?max-x:x-min)/(max-min);
+      });
+      if(pass)rows.push({o,score:total?100*sum/total:0});
+    }
+    rows.sort((a,b)=>idx<0?b.score-a.score:(controls[idx].low?1:-1)*(a.o.metrics[idx]-b.o.metrics[idx])||b.score-a.score);
+    notice.textContent=rows.length+' / '+options.length+' · ★ '+saved.size+(!total?' · '+tr('無有效權重','No active weights','无有效权重'):'');
+    results.replaceChildren();
+    if(!rows.length){results.append(el('p','hint',tr('沒有符合的選項','No matches','没有符合的选项')));return}
+    rows.forEach(({o,score},i)=>{
+      const star=button(saved.has(o)?'★':'☆',()=>{
+        if(saved.has(o))saved.delete(o);else saved.add(o);
+        draw();
+      });
+      star.setAttribute('aria-label',tr('收藏 ','Save ')+o.title);star.setAttribute('aria-pressed',String(saved.has(o)));
+      const main=box('row apart',el('strong','',(i+1)+'. '+o.title),box('row',el('b','',total?score.toFixed(1)+' / 100':'—'),star));
+      const card=box('candidate',main,el('p','',criteria.map((c,j)=>c.label+' '+o.metrics[j].toLocaleString(lang,{maximumFractionDigits:8})).join('  ·  ')));
+      if(o.source||o.detail)card.append(el('small','',[o.source,o.detail].filter(Boolean).join(' · ')));
+      if(o.url)card.append(external(o.url,new URL(o.url).hostname));
+      results.append(card);
+    });
+    const shortlist=rows.filter(({o})=>saved.has(o));
+    if(shortlist.length>=2){
+      const compare=el('details');
+      compare.open=only.checked;
+      compare.append(el('summary','',tr('比較收藏','Compare saved','比较收藏')+' ('+shortlist.length+')'),
+        paintTable({columns:[tr('方案','Choice'),...criteria.map(c=>c.label)],rows:shortlist.map(({o})=>[o.title,...o.metrics.map(String)])}));
+      results.prepend(compare);
+    }
+    const places=rows.map(r=>r.o).filter(o=>o.lat!==undefined);
+    if(places.length)results.append(coordinates({items:places}));
+  }
+  sort.onchange=source.onchange=only.onchange=draw;
+  draw();
+  return box('stack decision',box('row sorters',sort,source),panel,
+    box('row apart',append(el('label','check'),only,tr('只看收藏','Saved only')),notice,reset),results);
+}
+const kinds={decision,bar:graph,line:graph,table:paintTable,cards,gallery,form:response,editor:response,sources,map:coordinates};
 // Keep the user's answer intact while they try a separate, local example.
 function playground(){
   const panel=el('details','playground');
@@ -604,6 +694,7 @@ function playground(){
     [tr('來源','Sources','来源'),{type:'sources',items:[{title:'RichUI',url:'https://github.com/Yamamoto789/richui-for-agents'},{title:'MCP',url:'https://modelcontextprotocol.io'}]},tr('用來源清單列出 RichUI 專案和 MCP 官網。','List the RichUI repository and MCP website as sources.','用来源清单列出 RichUI 项目和 MCP 官网。')],
     [tr('位置圖','Locations','位置图'),{type:'map',items:[{title:'A',lat:-33.86,lon:151.21},{title:'B',lat:-33.88,lon:151.23}]},tr('標出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相對位置。','Plot A (-33.86,151.21) and B (-33.88,151.23).','标出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相对位置。')],
     [tr('表單','Form','表单'),{type:'form',fields:[{type:'choice',label:tr('交貨日','Delivery day','交货日'),options:labels,required:true},{type:'text',label:tr('備註','Notes','备注')}]},tr('做一個交貨表單，可選週一至週三並填寫備註。','Make a delivery form with Mon–Wed choices and notes.','做一个交货表单，可选周一至周三并填写备注。')],
+    [tr('決策','Decision','决策'),{type:'decision',criteria:[{label:'USD',direction:'min'},{label:'km',direction:'min'},{label:'★',direction:'max'}],options:[{title:'Harbour',metrics:[280,1.8,8.7]},{title:'Central',metrics:[326,0.2,8.9]},{title:'Garden',metrics:[304,0.7,9.2]}]},tr('比較三間飯店的含稅總價、距離與評分。','Compare three hotels by USD total, distance and rating.','比较三家酒店的含税总价、距离与评分。')],
     [tr('草稿','Draft'),{type:'editor',text:tr('週二有 17 筆訂單，是這三天最多的一天。','Tuesday led the three days with 17 orders.','周二有 17 笔订单，是这三天最多的一天。')},tr('把「週二有 17 筆訂單」放入可編輯草稿。','Create an editable draft saying Tuesday had 17 orders.','把「周二有 17 笔订单」放入可编辑草稿。')]
   ];
   const cache=new Map();
@@ -617,7 +708,7 @@ function playground(){
   }
   samples.forEach(([name],i)=>menu.append(button(name,()=>select(i))));
   panel.addEventListener('toggle',()=>{if(panel.open&&!cache.size)select(0)});
-  return append(panel,el('summary','',tr('試用 9 種元件','Try 9 components','试用 9 种组件')),
+  return append(panel,el('summary','',tr('試用 10 種元件','Try 10 components','试用 10 种组件')),
     box('stack',el('p','hint',tr('示範資料 · 不會修改原回答。可複製提示詞給 Agent。','Sample data · Your answer stays intact. Copy a prompt to try with your agent.','示例数据 · 不会修改原回答。可复制提示词给 Agent。')),
       menu,stage,prompt,box('row',copy,hint)));
 }
@@ -697,7 +788,7 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.4.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.5.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
     doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

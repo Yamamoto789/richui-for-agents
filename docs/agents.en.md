@@ -2,10 +2,12 @@
 
 [English](agents.en.md) · [繁體中文](agents.zh-Hant.md) · [简体中文](agents.zh-Hans.md)
 
+[Managed updates, decisions and offer providers](decisions.en.md)
+
 Use Node.js 20+. The installer checks PATH and macOS Applications. Detection only lists candidates. It never installs every client. The commands below target one client at a time.
 
 ```sh
-npx -y richui-for-agents@1.4.0 detect
+npx -y richui-for-agents@1.5.0 detect
 ```
 
 For T3 Code, set command and arguments separately. Clients that accept `mcpServers` can use this JSON.
@@ -15,41 +17,41 @@ For T3 Code, set command and arguments separately. Clients that accept `mcpServe
   "mcpServers": {
     "rich-ui": {
       "command": "npx",
-      "args": ["-y", "richui-for-agents@1.4.0"]
+      "args": ["-y", "richui-for-agents@1.5.0"]
     }
   }
 }
 ```
 
-Check for `rich_ui_render` after connecting. If npm is unavailable, substitute the [GitHub tarball URL](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-for-agents-1.4.0.tgz) for the package name.
+Check for `rich_ui_render` after connecting. If npm is unavailable, substitute the [GitHub tarball URL](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.5.0/richui-for-agents-1.5.0.tgz) for the package name.
 
 ## Claude Code
 
 ```sh
-npx -y richui-for-agents@1.4.0 install claude-code
+npx -y richui-for-agents@1.5.0 install claude-code
 claude mcp get rich-ui
 ```
 
-Registers the stdio server at user scope using the Claude CLI. The local snapshot stays in ~/.local/share/richui-for-agents/1.4.0 even after the npx cache expires. If the name exists, inspect it before changing anything. To remove the registration run `claude mcp remove --scope user rich-ui`. The terminal can show text and link to a local HTML export. For the optional Skill use `node install-skill.mjs --install`.
+Registers the stdio server at user scope using the Claude CLI. The local snapshot stays in ~/.local/share/richui-for-agents/1.5.0 even after the npx cache expires. If the name exists, inspect it before changing anything. To remove the registration run `claude mcp remove --scope user rich-ui`. The terminal can show text and link to a local HTML export. For the optional Skill use `node install-skill.mjs --install`.
 
 ## Claude Desktop
 
-[Download the unsigned desktop bundle](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui.mcpb)
+[Download the unsigned desktop bundle](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.5.0/richui.mcpb)
 
 Open the MCPB with Claude Desktop or import it through Extensions. Review the source and permissions before confirming. On macOS the following command opens the installer. If organizational rules block unsigned packages, use the offline viewer. Remove the extension from Claude Desktop settings.
 
 ```sh
-npx -y richui-for-agents@1.4.0 install claude-desktop
+npx -y richui-for-agents@1.5.0 install claude-desktop
 ```
 
 ## Google Antigravity
 
-[Download plugin ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
+[Download plugin ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.5.0/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
 
 Install agy and put node on PATH. Choose the installer below or extract the ZIP into a new folder and run the two manual commands instead.
 
 ```sh
-npx -y richui-for-agents@1.4.0 install antigravity
+npx -y richui-for-agents@1.5.0 install antigravity
 
 # Manual / 手動 / 手动
 agy plugin validate ./richui-antigravity --strict

@@ -1,0 +1,165 @@
+<!doctype html>
+<!--
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 RichUI for Agents contributors
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+-->
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旅宿與商品比價 · RichUI</title>
+<style>
+*{box-sizing:border-box}body{font:14px/1.55 var(--font-sans,system-ui);color:var(--foreground,inherit);margin:0 auto;max-width:850px}
+:root{--line:var(--border,#9995);--ink:light-dark(#006b5a,#5eead4);color-scheme:light dark}
+nav,.row,header,.tools,footer{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header,footer,.row{justify-content:space-between}
+button,select,input{font:inherit;color:inherit;accent-color:#00856f}
+button,select{cursor:pointer;border:1px solid var(--line);padding:6px 11px;border-radius:9px;background:transparent}
+button[aria-pressed=true]{background:#076859;color:white;border-color:transparent}
+small,.note{font-size:12px;opacity:.76}
+h2{font-size:20px;margin:14px 0 3px}h3{font-size:15px;margin:0}
+.tools{margin:14px 0 8px}.tools label{white-space:nowrap}input[type=range]{width:106px;vertical-align:middle}
+aside{margin:12px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#15ad91 10%,transparent);display:flex;align-items:center;justify-content:space-between;gap:8px}
+strong,b{color:var(--ink);font-variant-numeric:tabular-nums}strong{font-size:21px}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:13px 1px}summary::-webkit-details-marker{display:none}
+.rank{font:600 12px monospace;opacity:.6}.main{flex:1}.price{text-align:right}
+summary:after{content:'＋';opacity:.7}details[open] summary:after{content:'−'}
+.offer{padding:9px 10px;margin-bottom:5px;background:color-mix(in srgb,gray 8%,transparent);border-radius:8px}
+footer{border-top:1px solid var(--line);padding-top:12px}footer button{font-size:12px}output{font-weight:600}p{margin:6px 0}
+@media(max-width:480px){summary{gap:7px}.rank{display:none}strong{font-size:18px}.main small{display:block}h3{font-size:14px}.tools{gap:7px}aside{padding:10px}}
+</style>
+<header><nav><button id="stay">旅宿</button><button id="shop">商品</button></nav><small>模擬報價 · USD · 無即時連線</small></header>
+<h2 id="title"></h2><div class="note" id="context"></div>
+<div class="tools"><select id="sort" aria-label="排序"></select><select id="platform" aria-label="平台"></select>
+<label><input type="checkbox" id="flex"><span id="policy"></span></label></div>
+<div class="row"><label>總預算 <input type="range" id="limit" min="100" max="600" step="10" value="500"> <output id="amount"></output></label><button id="reset">重設</button></div>
+<aside aria-live="polite" id="best"></aside>
+<section id="list"></section>
+<footer><small id="count"></small><button id="save">下載 RichUI JSON ↓</button></footer>
+<script>
+const $=id=>document.getElementById(id)
+const sets=[
+ [['港灣小築',1.8,8.7,410,[[119,46,0],[128,24,1],[123,34,1]]],
+ ['車站花園',0.2,8.9,928,[[158,32,1],[149,28,0],[160,20,1]]],
+ ['海角寓所',2.4,9.6,312,[[211,44,1],[199,50,0],[214,24,1]]],
+ ['中央藝舍',0.7,9.2,674,[[142,36,1],[139,26,1],[135,46,0]]]],
+ [['霧灰',4,4.6,593,[[179,18,1],[189,0,0],[185,9,1]]],
+ ['午夜藍',1,4.8,1284,[[199,0,1],[190,16,1],[205,4,0]]],
+ ['珍珠白',2,4.9,391,[[208,12,1],[212,4,0],[219,0,1]]]]
+]
+let mode=0,view
+const usd=n=>'US$'+n
+function start(m){
+ mode=m
+ $('stay').setAttribute('aria-pressed',!m);$('shop').setAttribute('aria-pressed',!!m)
+ $('title').textContent=m?'Wave X1 降噪耳機':'雪梨 · 中央車站周邊'
+ $('context').textContent=m?'全新標準版 × 1 · 同型號不同顏色 · 含稅及運費 · 評分滿分 5':'2027 年 3 月 12–14 日 · 2 晚 · 2 人雙人房 · 含稅費 · 直線距離 · 評分滿分 10'
+ $('sort').innerHTML=['總價最低',m?'最快送達':'距離最近','評價最高'].map(x=>'<option>'+x+'</option>').join('')
+ $('platform').innerHTML=['全部平台',...(m?['商城 A','商城 B','品牌店']:['旅宿 A','旅宿 B','飯店官網'])].map(x=>'<option>'+x+'</option>').join('')
+ $('policy').textContent=m?'可免費退貨':'可免費取消'
+ $('flex').checked=false;$('limit').value=m?250:500;draw()
+}
+function draw(){
+ const nights=mode?1:2,unit=mode?' 天到貨':' km',s=$('sort').selectedIndex,p=$('platform').selectedIndex,L=+$('limit').value
+ $('amount').textContent=usd(L)
+ const rows=sets[mode].map(([name,d,r,n,offers])=>{
+ const quotes=offers.map(([base,fee,flex],i)=>({base,fee,flex,i,total:base*nights+fee,site:$('platform').options[i+1].text}))
+ .filter(q=>(!p||p===q.i+1)&&(!$('flex').checked||q.flex)&&q.total<=L).sort((a,b)=>a.total-b.total)
+ return {name,d,r,n,quotes,q:quotes[0]}
+ }).filter(x=>x.q).sort((a,b)=>(s===1?a.d-b.d:s===2?b.r-a.r:0)||a.q.total-b.q.total)
+ const top=rows[0]
+ $('best').innerHTML=top?'<div><small>'+$('sort').value+' · 符合條件的報價</small><h3>'+top.name+' · '+top.q.site+'</h3></div><strong>'+usd(top.q.total)+'</strong>':'目前沒有符合條件的報價，請提高預算或放寬篩選。'
+ $('list').innerHTML=rows.map(({name,d,r,n,quotes,q},i)=>
+ '<details><summary><span class="rank">0'+(i+1)+'</span><div class="main"><h3>'+name+'</h3><small>★ '+r+'（'+n+' 則） · '+d+unit+'</small></div><div class="price"><b>'+usd(q.total)+'</b><br><small>'+q.site+' · '+quotes.length+' 筆</small></div></summary>'+
+ quotes.map(o=>'<div class="offer row"><div>'+o.site+' · '+(o.flex?$('policy').textContent:(mode?'退貨自付':'不可取消'))+'<br><small>'+usd(o.base)+(mode?'':' × 2 晚')+' + '+usd(o.fee)+(mode?' 稅運費':' 稅費')+'</small></div><b>'+usd(o.total)+'</b></div>').join('')+'</details>').join('')
+ $('count').textContent=rows.length+(mode?' 款':' 家')+' · '+rows.reduce((n,x)=>n+x.quotes.length,0)+' 筆符合報價 · 展開看明細'
+ $('save').disabled=!top
+ view={locale:'zh-Hant',title:$('title').textContent,description:'模擬資料 · '+$('context').textContent,blocks:[{type:'table',title:$('sort').value,columns:[mode?'顏色':'飯店','平台','總價 USD',mode?'到貨天數':'距離 km','評分','條款'],rows:rows.flatMap(x=>x.quotes.map(q=>[x.name,q.site,String(q.total),String(x.d),String(x.r),q.flex?$('policy').textContent:(mode?'退貨自付':'不可取消')]))}]}
+}
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(view,null,2)],{type:'application/json'}));a.download='richui-quotes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('stay').onclick=()=>start(0);$('shop').onclick=()=>start(1);$('reset').onclick=()=>start(mode)
+for(const id of ['limit','flex','platform','sort'])$(id).oninput=draw
+start(0)
+</script></html>

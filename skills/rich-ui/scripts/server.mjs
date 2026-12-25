@@ -5,7 +5,7 @@ import {inputSchema, instructions, summary, validate} from './spec.mjs';
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'1.4.0'};
+const info={name:'rich-ui',title:'RichUI',version:'1.5.0'};
 const capabilities={tools:{},resources:{}};
 const uri='ui://rich-ui/view-v1.html';
 const tool={
@@ -22,6 +22,15 @@ const workspace={
   ]}}
 };
 const tools=process.argv.includes('--antigravity')?[tool,workspace]:[tool];
+if(process.argv.includes('--offers'))tools.push({...tool,...(await import('./offers.mjs')).offerTool});
+if(process.argv.includes('--management')){
+  for(const online of [false,true])tools.push({
+    name:online?'rich_ui_check_update':'rich_ui_status',
+    description:online?'Read latest RichUI version from npm. No updates applied.':'Report running RichUI version and supported components.',
+    inputSchema:{type:'object',properties:{},additionalProperties:false},
+    annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:online}
+  });
+}
 if(process.argv.includes('--market'))tools.push({
   ...tool,name:'rich_ui_prices',title:'RichUI · Market data',
   description:'Fetch a public hourly snapshot. Sends one symbol to Binance Spot or Yahoo Finance (personal use). May be delayed. No orders.',
@@ -93,9 +102,20 @@ async function handle(line){
       if(!tools.some(t=>t.name===params.name))return problem(id,-32602,'Unknown tool');
       try{
         const args=params.arguments===undefined?{}:params.arguments;
+        if(['rich_ui_status','rich_ui_check_update'].includes(params.name)){
+          if(!record(args)||Object.keys(args).length)throw Error('Expected {}');
+          const data={version:info.version,components:inputSchema.properties.blocks.items.properties.type.enum};
+          if(params.name==='rich_ui_check_update'){
+            const r=await fetch('https://registry.npmjs.org/richui-for-agents/latest',{signal:AbortSignal.timeout(8000),redirect:'error'});
+            if(!r.ok)throw Error('Registry unavailable');
+            data.latest=(await r.json()).version;
+          }
+          return done({content:[{type:'text',text:JSON.stringify(data)}],structuredContent:data});
+        }
         const panel=params.name===workspace.name;
         if(panel && (!record(args)||Object.keys(args).some(k=>k!=='view')))throw Error('Expected {view} or {}');
-        const view=params.name==='rich_ui_prices'?validate(await prices(args)):validate(panel?(Object.hasOwn(args,'view')?args.view:sample):args);
+        const view=params.name==='rich_ui_offers'?validate(await (await import('./offers.mjs')).offers(args)):
+          params.name==='rich_ui_prices'?validate(await prices(args)):validate(panel?(Object.hasOwn(args,'view')?args.view:sample):args);
         return done({content:[{type:'text',text:summary(view)}],structuredContent:{view}});
       }catch(err){
         return done({isError:true,content:[{type:'text',text:'Check the RichUI input. '+err.message}]});

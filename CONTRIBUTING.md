@@ -32,3 +32,9 @@ npm run interop
 ```
 
 [Browser tests](README.md#verify-locally) · [瀏覽器測試](README.zh-Hant.md#本機驗證) · [浏览器测试](README.zh-Hans.md#本机验证)
+
+## Release verification
+
+Update package, lockfile, server, manifests, UI, CLI examples and guides together. Run `npm ci --ignore-scripts`, then `npm run build` and review generated changes. After committing, run `node integrations/release.mjs` on the clean release commit. This builds the archives, tests SDK interop against the packed npm artifact and generates the MCPB registry descriptor. Keep these exact bytes for publication.
+
+After CI passes, attach the tarball, MCPB, plugin ZIP, registry-bundle.json, viewer and examples to the matching GitHub Release. Publication triggers the registry workflow. It verifies the publisher archive and the release bundle digest before authenticating with GitHub OIDC. Publish the same tarball with npm 2FA. Check the public version and integrity against the local pack output. Never commit credentials.

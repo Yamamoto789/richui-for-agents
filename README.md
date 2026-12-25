@@ -7,7 +7,11 @@
 
 [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · **[Try it online](https://yamamoto789.github.io/richui-for-agents/#en)** · [Agent setup](docs/agents.en.md) · [All clients](#clients)
 
-Turn a JSON reply into nine interactive components. Compare revenue, sort by orders or edit a draft without another model call.
+**An interactive decision interface for AI agents.** Compare products, stays, restaurants, housing and portfolios. Adjust limits and weights, shortlist options and check sources without another model call.
+
+**[Try five decisions](https://yamamoto789.github.io/richui-for-agents/#en-decision)** · [Updates and data providers](docs/decisions.en.md) · [USD comparison prototype](examples/compare.html)
+
+Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@1.5.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
 
 ## One-command setup · Node.js 20+
 
@@ -15,15 +19,15 @@ Choose one row. Detection only reports local candidates. A running stdio server 
 
 | Target | Command |
 | --- | --- |
-| Detect clients | `npx -y richui-for-agents@1.4.0 detect` |
-| Claude Code | `npx -y richui-for-agents@1.4.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui.mcpb) | `npx -y richui-for-agents@1.4.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.4.0/richui-antigravity.zip) | `npx -y richui-for-agents@1.4.0 install antigravity` |
-| Start MCP over stdio | `npx -y richui-for-agents@1.4.0` |
+| Detect clients | `npx -y richui-for-agents@1.5.0 detect` |
+| Claude Code | `npx -y richui-for-agents@1.5.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.5.0/richui.mcpb) | `npx -y richui-for-agents@1.5.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.5.0/richui-antigravity.zip) | `npx -y richui-for-agents@1.5.0 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@1.5.0` |
 
 Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
 
-**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@1.4.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@1.5.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
 
 The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
 
@@ -31,7 +35,7 @@ The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the se
 
 ## [Optional hourly prices · Binance / yfinance](docs/market.en.md)
 
-Run `npx -y richui-for-agents@1.4.0 --market` to enable hourly snapshots. Python 3.10+ is required, plus yfinance for Yahoo Finance. The offline viewer does not fetch quotes.
+Run `npx -y richui-for-agents@1.5.0 --market` to enable hourly snapshots. Python 3.10+ is required, plus yfinance for Yahoo Finance. The offline viewer does not fetch quotes.
 
 ## [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
 
@@ -43,7 +47,7 @@ USD line charts accept positive balances with no external cash flows. Change com
 
 ## 30-second quick start
 
-Open the playground and expand **Try 9 components**. Pick **Form**, choose a day and preview your answer. Switch to **Table** and sort by orders. Copy a prompt to reuse it in your agent. The tour uses local samples and keeps your original reply intact.
+Open the playground and expand **Try 10 components**. Pick **Form**, choose a day and preview your answer. Switch to **Table** and sort by orders. Copy a prompt to reuse it in your agent. The tour uses local samples and keeps your original reply intact.
 
 For a local Skill install on a system with Git, Node.js 20+ and symlinks, review the destinations before the last command. The renderer needs no npm runtime dependencies.
 
@@ -60,7 +64,7 @@ Open a fresh session in a client that discovers Skills. To use MCP, register the
 
 ## Inside an agent
 
-In a rendered RichUI reply, open **Try 9 components** below the title. Each tile below shows a real control and its prompt. If copying is blocked, select the prompt manually. The gallery prompt needs two images. Demo forms stay local. For real forms, review the text before sending it to a supported host.
+In a rendered RichUI reply, open **Try 10 components** below the title. Each tile below shows a real control and its prompt. If copying is blocked, select the prompt manually. The gallery prompt needs two images. Demo forms stay local. For real forms, review the text before sending it to a supported host.
 
 [![Bar, line, table, cards, gallery, sources, locations, form and draft](assets/components.en.png)](https://yamamoto789.github.io/richui-for-agents/#en)
 
@@ -96,7 +100,7 @@ The links describe host capabilities. Only the last column records RichUI tests,
 
 | Client | Integration | RichUI evidence |
 | --- | --- | --- |
-| [VS Code Copilot](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers) | mcp.json · stdio | Untested |
+| [VS Code Copilot](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers) | mcp.json · stdio | Registration + SDK replay only |
 | [Cursor](https://cursor.com/docs/context/mcp) / Windsurf | Check local MCP in your build | Untested |
 | [Zed](https://zed.dev/docs/ai/mcp) | `context_servers` · stdio | Untested |
 | [Kiro IDE](https://kiro.dev/docs/mcp/) | Local stdio | Untested |
@@ -111,8 +115,9 @@ The links describe host capabilities. Only the last column records RichUI tests,
 | Claude Code | MCP / Skill | Server connection verified |
 | Codex CLI | MCP + HTML | Tool calls and resource reads |
 | Antigravity CLI | agy plugin | Strict validation and isolated install |
-| [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) / [OpenCode CLI](https://opencode.ai/docs/mcp-servers/) | Local stdio | Untested |
-| [Goose](https://goose-docs.ai/docs/tutorials/custom-extensions/) | MCP extension | Untested |
+| Cline CLI / Continue CLI | stdio | Tool discovery verified separately from IDE extensions |
+| [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) / [OpenCode CLI](https://opencode.ai/docs/mcp-servers/) | Local stdio | Tool discovery verified, inline UI untested |
+| [Goose](https://goose-docs.ai/docs/tutorials/custom-extensions/) | MCP extension | Tool discovery verified, inline UI untested |
 
 ### Chat clients and self-hosted apps
 
@@ -232,9 +237,9 @@ Include `declarations` in your model request. Pass only a completed `rich_ui_ren
 
 ## Capabilities and limits
 
-- Nine blocks cover `bar`, `line`, `table`, `cards`, `gallery`, `sources`, `map`, `form` and `editor`. Charts show one series. Locations show relative positions without a basemap. Interface labels support English and Traditional and Simplified Chinese. Viewer controls support the same three languages.
+- Ten blocks cover `decision`, `bar`, `line`, `table`, `cards`, `gallery`, `sources`, `map`, `form` and `editor`. Charts show one series. Locations show relative positions without a basemap. Interface labels support English and Traditional and Simplified Chinese. Viewer controls support the same three languages.
 - A document can have up to 8 blocks and 640,000 bytes of serialized JSON. A chart has up to 60 points. A table has up to 500 rows and 16 columns. For a full field reference, see [the validator](skills/rich-ui/scripts/spec.mjs).
-- The renderer uses its own scripts. Model-supplied text stays data. RichUI does not query a model, download datasets or make background requests. Following external links and sending content to a model can share data outside the viewer.
+- The renderer uses its own scripts. Model-supplied text stays data. The offline viewer does not query a model, download datasets or make background requests. Following external links and sending content to a model can share data outside the viewer.
 - The MCP tool accepts embedded PNG, JPEG and WebP images. Only the CLI has an optional `--images DIRECTORY` mode that reads local thumbnails by filename.
 - Review forms and drafts locally. In a host supporting `ui/message`, an explicit **Send to chat** action can return reviewed text. Otherwise, copy the text yourself. Keep secrets out.
 - **An exported page includes all applied data and images**, including rows hidden by search. The export excludes current filters, sort order and unsent edits.
