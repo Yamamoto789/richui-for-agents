@@ -22,6 +22,30 @@ const workspace={
   ]}}
 };
 const tools=process.argv.includes('--antigravity')?[tool,workspace]:[tool];
+if(process.argv.includes('--market'))tools.push({
+  ...tool,name:'rich_ui_prices',title:'RichUI · Market data',
+  description:'Fetch a public hourly snapshot. Sends one symbol to Binance Spot or Yahoo Finance (personal use). May be delayed. No orders.',
+  annotations:{...tool.annotations,openWorldHint:true,idempotentHint:false},
+  inputSchema:{type:'object',additionalProperties:false,required:['source','symbol'],properties:{
+    source:{type:'string',enum:['binance','yfinance']},symbol:{type:'string',minLength:1,maxLength:24},
+    locale:{type:'string',enum:['en','zh-Hant','zh-Hans']}
+  }}
+});
+async function prices(args){
+  const {execFile}=await import('node:child_process');
+  const {fileURLToPath}=await import('node:url');
+  return new Promise((resolve,reject)=>{
+    const path=fileURLToPath(new URL('market.py',import.meta.url));
+    const child=execFile(process.env.RICHUI_PYTHON||'python3',['-I',path],{timeout:30000,maxBuffer:128000},(error,out)=>{
+      try{
+        if(error)throw error;
+        resolve(JSON.parse(out));
+      }catch{reject(Error('Market data unavailable. Check source, symbol, provider access and RICHUI_PYTHON.'))}
+    });
+    child.stdin.on('error',()=>{});
+    child.stdin.end(JSON.stringify(args));
+  });
+}
 const sample={title:'RichUI · USD',description:'Illustrative data · 示範資料',locale:'en',blocks:[
   {type:'line',title:'Revenue',labels:['Jan','Feb','Mar'],values:[1250,980,1440],unit:' USD'},
   {type:'table',columns:['Month','Revenue (USD)'],rows:[['Jan','1250'],['Feb','980'],['Mar','1440']]}
@@ -34,7 +58,7 @@ const html=render();
 const problem=(id,code,message,data)=>({jsonrpc:'2.0',id,error:{code,message,...data&&{data}}});
 const record=v=>v!==null && typeof v==='object' && !Array.isArray(v);
 
-function handle(line){
+async function handle(line){
   let q;
   try{q=JSON.parse(line)}catch{return problem(null,-32700,'Invalid JSON')}
   if(!record(q)||q.jsonrpc!=='2.0'||typeof q.method!=='string')return problem(null,-32600,'Invalid request');
@@ -71,7 +95,7 @@ function handle(line){
         const args=params.arguments===undefined?{}:params.arguments;
         const panel=params.name===workspace.name;
         if(panel && (!record(args)||Object.keys(args).some(k=>k!=='view')))throw Error('Expected {view} or {}');
-        const view=validate(panel?(Object.hasOwn(args,'view')?args.view:sample):args);
+        const view=params.name==='rich_ui_prices'?validate(await prices(args)):validate(panel?(Object.hasOwn(args,'view')?args.view:sample):args);
         return done({content:[{type:'text',text:summary(view)}],structuredContent:{view}});
       }catch(err){
         return done({isError:true,content:[{type:'text',text:'Check the RichUI input. '+err.message}]});
@@ -98,8 +122,8 @@ for await(const chunk of process.stdin){
     }
     if(end<0)break;
     if(over)await reply(problem(null,-32600,'Request too large'));
-    else if(line.trim())await reply(handle(line));
+    else if(line.trim())await reply(await handle(line));
     line='';over=false;start=end+1;
   }
 }
-if(line.trim() && !over)await reply(handle(line));
+if(line.trim() && !over)await reply(await handle(line));
