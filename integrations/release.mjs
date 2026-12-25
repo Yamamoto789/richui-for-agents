@@ -16,7 +16,7 @@ run('npm',['test'],{stdio:'inherit'});
 run('git',['diff','--exit-code','--','viewer.html','examples/weekly.html']);
 const [tar]=JSON.parse(run('npm',['pack','--ignore-scripts','--json','--pack-destination','dist']));
 const paths=tar.files.map(f=>f.path);
-for(const file of ['dist/richui.mcpb','dist/richui-antigravity.zip','integrations/manage.mjs','skills/rich-ui/scripts/offers.mjs'])assert(paths.includes(file));
+for(const file of ['dist/richui.mcpb','dist/richui-antigravity.zip','integrations/manage.mjs','skills/rich-ui/scripts/offers.mjs','skills/rich-ui/scripts/compare.mjs','skills/rich-ui/scripts/search.mjs'])assert(paths.includes(file));
 assert(!paths.some(p=>/\.env|\.npmrc|\.DS_Store|node_modules|\.bak$/.test(p)));
 const tmp=mkdtempSync(join(tmpdir(),'richui-release-'));
 try{
@@ -26,7 +26,7 @@ try{
 const bundle='richui.mcpb',fileSha256=createHash('sha256').update(readFileSync('dist/'+bundle)).digest('hex');
 server.packages=[{registryType:'mcpb',identifier:server.repository.url+'/releases/download/'+tag+'/'+bundle,fileSha256,transport:{type:'stdio'}}];
 writeFileSync('dist/registry-bundle.json',JSON.stringify(server,null,2)+'\n');
-for(const id of ['finance.zh-Hant','decision.zh-Hant','decision.en','decision.zh-Hans']){
+for(const id of ['comparison.en','comparison.zh-Hant','comparison.zh-Hans','finance.zh-Hant','decision.zh-Hant','decision.en','decision.zh-Hans']){
   writeFileSync('dist/'+id+'.html',run(process.execPath,['skills/rich-ui/scripts/render.mjs'],{input:readFileSync('examples/'+id+'.json')}));
 }
 console.log(tag,tar.filename,tar.integrity,fileSha256);

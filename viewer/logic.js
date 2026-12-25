@@ -6,11 +6,12 @@ const license=byId('license').content.textContent;
 let snapshot='', active=null;
 let lang=window.navigator?.language?.toLowerCase().startsWith('zh')?'zh-Hant':'en';
 const route=window.location?.hash?.slice(1)||'';
+let comparing=route.endsWith('-comparison');
 let deciding=route.endsWith('-decision');
 let financial=route.endsWith('-finance');
-const locale=route.replace(/-(finance|decision)$/,'');
+const locale=route.replace(/-(finance|decision|comparison)$/,'');
 if(['en','zh-Hant','zh-Hans'].includes(locale))lang=locale;
-const examples=()=>deciding?assets.decision:financial?assets.finance:assets.samples;
+const examples=()=>comparing?assets.comparison:deciding?assets.decision:financial?assets.finance:assets.samples;
 const local=(zh,en,cn=zh)=>lang==='en'?en:lang==='zh-Hans'?cn:zh;
 function translate(){
   document.documentElement.lang=lang;
@@ -18,6 +19,7 @@ function translate(){
     lang:local('English','繁體中文'),
     hans:lang==='zh-Hans'?'繁體中文':'简体中文',
     subtitle:local('離線檢視器 · 資料在瀏覽器內處理','Offline viewer · Runs in your browser','离线查看器 · 数据在浏览器内处理'),
+    comparison:comparing?local('銷售範例','Sales demo','销售示例'):local('跨平台比價','Compare offers','跨平台比价'),
     decision:deciding?local('銷售範例','Sales demo','销售示例'):local('比較方案','Compare options','比较方案'),
     finance:financial?local('銷售範例','Sales demo','销售示例'):local('美元投資組合','USD portfolio','美元投资组合'),
     save:local('匯出互動 HTML','Export HTML','导出互动 HTML'),
@@ -108,8 +110,9 @@ function switchLanguage(next){
   else if(snapshot)state.textContent=local('目前顯示「'+active.title+'」','Showing “'+active.title+'”','目前显示「'+active.title+'」');
   else if(!issue.textContent)changed();
 }
-for(const id of ['decision','finance'])byId(id).addEventListener('click',()=>{
+for(const id of ['decision','finance','comparison'])byId(id).addEventListener('click',()=>{
   if((!snapshot || active!==examples()[lang]) && !window.confirm(local('取代目前資料？','Replace current data?','替换当前数据？')))return;
+  comparing=id==='comparison'&&!comparing;
   financial=id==='finance'&&!financial;
   deciding=id==='decision'&&!deciding;translate();showExample();
 });

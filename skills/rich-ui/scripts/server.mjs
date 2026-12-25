@@ -5,7 +5,7 @@ import {inputSchema, instructions, summary, validate} from './spec.mjs';
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'1.5.0'};
+const info={name:'rich-ui',title:'RichUI',version:'1.6.0'};
 const capabilities={tools:{},resources:{}};
 const uri='ui://rich-ui/view-v1.html';
 const tool={
@@ -22,6 +22,12 @@ const workspace={
   ]}}
 };
 const tools=process.argv.includes('--antigravity')?[tool,workspace]:[tool];
+const extras=['--compare','--library','--routes','--offers'].some(f=>process.argv.includes(f))
+  ?(await import('./compare.mjs')).comparisonTools(process.argv):[];
+for(const extra of extras){
+  const visual=['rich_ui_compare','rich_ui_search'].includes(extra.name);
+  tools.push(visual?{...tool,...extra}:extra);
+}
 if(process.argv.includes('--offers'))tools.push({...tool,...(await import('./offers.mjs')).offerTool});
 if(process.argv.includes('--management')){
   for(const online of [false,true])tools.push({
@@ -102,6 +108,11 @@ async function handle(line){
       if(!tools.some(t=>t.name===params.name))return problem(id,-32602,'Unknown tool');
       try{
         const args=params.arguments===undefined?{}:params.arguments;
+        const extra=extras.find(t=>t.name===params.name);
+        if(extra){
+          const data=await (await import('./compare.mjs')).dispatch(extra,args);
+          return done({content:[{type:'text',text:data.view?summary(data.view):JSON.stringify(data)}],structuredContent:data});
+        }
         if(['rich_ui_status','rich_ui_check_update'].includes(params.name)){
           if(!record(args)||Object.keys(args).length)throw Error('Expected {}');
           const data={version:info.version,components:inputSchema.properties.blocks.items.properties.type.enum};

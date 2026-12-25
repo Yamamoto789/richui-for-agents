@@ -1,5 +1,7 @@
 # 決策比較與版本管理
 
+[查詢與匯入報價](comparison.zh-Hant.md)
+
 **[將既有安裝切換至自動更新](migrate.zh-Hant.md)**
 
 ## 如何比較
@@ -24,7 +26,7 @@
 PATH 需有 Node 20 以上版本和 npm。執行一次 setup，在各個 stdio 客戶端填入命令 `node`，將輸出的 launcher 絕對路徑和 `serve` 分成兩個參數，選用旗標接在後面。重新啟動客戶端。多個宿主可共用同一入口。既有固定路徑、MCPB、外掛及 Skill 副本不會自行遷移。Windows 可繼續使用固定版本的 npx。
 
 ```sh
-npx -y richui-for-agents@1.5.0 setup
+npx -y richui-for-agents@1.6.0 setup
 node ~/.richui/launcher.mjs status
 node ~/.richui/launcher.mjs doctor
 node ~/.richui/launcher.mjs check-update
@@ -37,7 +39,7 @@ node ~/.richui/launcher.mjs check-update
 以下指令接在 `node ~/.richui/launcher.mjs` 後面。
 
 - `channel stable` 為受管理安裝的預設值。啟動 serve 時最多每 24 小時背景查詢一次 npm，同一主版本的更新在下次啟動生效。查詢會傳送套件資訊請求。離線仍使用原版。
-- `channel notify` 只檢查並在標準錯誤輸出提示。`channel pinned` 停止自動檢查。`pin 1.5.0` 指定已發布版本。
+- `channel notify` 只檢查並在標準錯誤輸出提示。`channel pinned` 停止自動檢查。`pin 1.6.0` 指定已發布版本。
 - `update --all` 或 `update` 只更新共用安裝，不改寫其他宿主設定。npm 校驗完整性，停用安裝腳本，MCP 測試失敗時不切換。`rollback` 切回前一個已安裝版本並固定。舊版備份保留在本機。
 - `link-skill` 在 ~/.agents/skills 的目標空缺時建立共用連結，保留既有副本。受管理的 Skill 跟隨啟用版本，已快取的宿主需要重新啟動。
 - `status` 顯示受管理版本，並嘗試辨識 Claude Code、macOS Claude Desktop 及 Codex 的本機註冊。`doctor` 測試受管理服務。`uninstall` 解除啟動器與受管理的 Skill 連結，保留備份與設定。客戶端項目需另行移除。

@@ -9,9 +9,11 @@
 
 **AI Agent 的互动式决策介面。** 比较商品、旅宿、餐厅、住宅与投资组合。直接调整条件和权重、收藏方案与查阅来源，不必重新询问模型。
 
+**[多来源商品与旅宿比价](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-comparison)** · [查询与汇入报价](docs/comparison.zh-Hans.md) · 美元示范 · 含税总价、距离最近、评分最高
+
 **[试用五种决策情境](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-decision)** · [版本更新与数据来源](docs/decisions.zh-Hans.md) · [美元比价原型](examples/compare.html)
 
-macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@1.5.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
+macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@1.6.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
 
 **[将既有安装切换至自动更新](docs/migrate.zh-Hans.md)**
 
@@ -21,15 +23,15 @@ macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@1.5.0 
 
 | 用途 | 指令 |
 | --- | --- |
-| 检测客户端 | `npx -y richui-for-agents@1.5.0 detect` |
-| Claude Code | `npx -y richui-for-agents@1.5.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.5.0/richui.mcpb) | `npx -y richui-for-agents@1.5.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.5.0/richui-antigravity.zip) | `npx -y richui-for-agents@1.5.0 install antigravity` |
-| 启动 MCP 服务 | `npx -y richui-for-agents@1.5.0` |
+| 检测客户端 | `npx -y richui-for-agents@1.6.0 detect` |
+| Claude Code | `npx -y richui-for-agents@1.6.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.6.0/richui.mcpb) | `npx -y richui-for-agents@1.6.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v1.6.0/richui-antigravity.zip) | `npx -y richui-for-agents@1.6.0 install antigravity` |
+| 启动 MCP 服务 | `npx -y richui-for-agents@1.6.0` |
 
 Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 指令在 macOS 开启未签名的 MCPB，需手动确认。其他系统可点表格中的下载链接。Antigravity 需要 agy CLI。
 
-**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@1.5.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
+**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@1.6.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
 
 [npm 软件包](https://www.npmjs.com/package/richui-for-agents) 可启动服务。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收录 MCPB 安装包，识别名称为 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -37,7 +39,7 @@ Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 
 
 ## [可选小时行情 · Binance / yfinance](docs/market.zh-Hans.md)
 
-用 `npx -y richui-for-agents@1.5.0 --market` 启用小时行情。需安装 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。离线查看器不会自行取价。
+用 `npx -y richui-for-agents@1.6.0 --market` 启用小时行情。需安装 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。离线查看器不会自行取价。
 
 ## [美元投资组合示例](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-finance)
 
@@ -49,7 +51,7 @@ Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 
 
 ## 30 秒快速上手
 
-打开线上体验页，展开 **试用 10 种组件**。选「表单」，挑一天并预览，再选「表格」按订单排序。按「复制提示词」就能贴到 Agent 里试用。示范使用本机示例，不会改动原回答。
+打开线上体验页，展开 **试用 11 种组件**。选「表单」，挑一天并预览，再选「表格」按订单排序。按「复制提示词」就能贴到 Agent 里试用。示范使用本机示例，不会改动原回答。
 
 如要安装本机 Skill，请先准备 Git、Node.js 20+ 和支持符号链接的环境。最后一行会安装，执行前先核对列出的路径。渲染时无须额外安装 npm 软件包。
 
@@ -66,7 +68,7 @@ node install-skill.mjs --install
 
 ## 在 Agent 里操作
 
-在 RichUI 的互动回复标题下展开 **试用 10 种组件**。下图每格都展示实际组件和对应提示词。若无法自动复制，可手动选取。轮播提示词需搭配两张图片。示范表单只在本机预览，正式表单可在支持的客户端确认文字后送回对话。
+在 RichUI 的互动回复标题下展开 **试用 11 种组件**。下图每格都展示实际组件和对应提示词。若无法自动复制，可手动选取。轮播提示词需搭配两张图片。示范表单只在本机预览，正式表单可在支持的客户端确认文字后送回对话。
 
 [![条形图、折线图、表格、信息卡、图片轮播、来源、位置图、表单与草稿](assets/components.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hans)
 
@@ -239,7 +241,7 @@ const { html, reply } = renderCall('responses', call)
 
 ## 功能与数据范围
 
-- 十种区块为决策比较、条形图、折线图、表格、信息卡、图片轮播、来源清单、相对位置图、表单和草稿编辑器。每张图显示一组数列。位置示意不含底图。组件标签支持繁中、简中及英文。查看器操作界面提供繁中、简中与英文。
+- 十一种区块为比价、决策比较、条形图、折线图、表格、信息卡、图片轮播、来源清单、相对位置图、表单和草稿编辑器。每张图显示一组数列。位置示意不含底图。组件标签支持繁中、简中及英文。查看器操作界面提供繁中、简中与英文。
 - 一份文件最多 8 个区块，序列化后的 JSON 最多 640,000 字节。每张图最多 60 点，每张表最多 500 行、16 列。详细格式请见[验证程序](skills/rich-ui/scripts/spec.mjs)。
 - 画面使用内置程序，模型给的文字会当作数据处理。查看器不会自行调用模型、下载数据或在背景连接。点选外部链接或把数据交给模型时，内容可能离开查看器。
 - MCP 工具可接收已嵌入的 PNG、JPEG 或 WebP 图片。只有命令列工具可用 `--images DIRECTORY` 读取指定数据夹内的缩图。

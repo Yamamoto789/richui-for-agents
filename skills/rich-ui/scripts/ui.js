@@ -457,7 +457,121 @@ function decision({criteria,options}){
   return box('stack decision',box('row sorters',sort,source),panel,
     box('row apart',append(el('label','check'),only,tr('只看收藏','Saved only')),notice,reset),results);
 }
-const kinds={decision,bar:graph,line:graph,table:paintTable,cards,gallery,form:response,editor:response,sources,map:coordinates};
+function comparison(b){
+  const root=box('stack comparison'),rows=box('stack'),count=status(),saved=new Set();
+  const exported=el('textarea'),exportHint=status();
+  exported.readOnly=true;exported.rows=6;
+  exported.setAttribute('aria-label',tr('收藏資料','Saved JSON','收藏数据'));
+  const preview=box('stack',exported,exportHint);
+  const copy=button(tr('匯出收藏','Export saved','导出收藏'),async()=>{
+    const selected=normalizeQuotes(b).flatMap((q,i)=>saved.has(q.key)?[b.quotes[i]]:[]);
+    exported.value=JSON.stringify({title:b.title||tr('收藏','Saved'),locale:lang,blocks:[{type:'comparison',kind:b.kind,quotes:selected}]},null,2);
+    preview.hidden=false;
+    try{
+      await navigator.clipboard.writeText(exported.value);
+      exportHint.textContent=tr('已複製收藏組的全部報價，不含定位原點。','Copied all quotes in saved groups, excluding your origin.','已复制收藏组的全部报价，不含定位原点。');
+    }catch{
+      exported.focus();exported.select();
+      exportHint.textContent=tr('請手動複製收藏組的報價。','Copy the selected group data manually.','请手动复制收藏组的报价。');
+    }
+  });
+  let origin=b.origin;
+  const hotel=b.kind==='hotel';
+  const pick=(name,labels)=>{
+    const s=el('select');
+    s.setAttribute('aria-label',name);
+    for(const label of labels)s.append(el('option','',label));
+    s.onchange=draw;
+    return s;
+  };
+  const labels=[tr('價格最低','Lowest price','价格最低'),tr('距離最近','Nearest','距离最近'),tr('評價最高','Highest rated','评价最高'),tr('考慮評論數量','Review-adjusted','考虑评论数量')];
+  const sort=pick(tr('排序','Sort'),labels);
+  const source=pick(tr('來源','Source','来源'),[tr('全部來源','All sources','全部来源'),...new Set(b.quotes.map(q=>q.source))]);
+  const currency=pick(tr('幣別','Currency','币种'),[...new Set(b.quotes.map(q=>q.currency))]);
+  const limit=el('input'),min=el('input');
+  for(const [field,label] of [[limit,tr('預算上限','Max budget','预算上限')],[min,tr('最低評分 / 10','Min rating / 10','最低评分 / 10')]]){
+    field.type='number';field.min='0';field.step='any';field.placeholder=label;
+    field.setAttribute('aria-label',label);field.oninput=draw;
+  }
+  min.max='10';
+  const checkbox=()=>{const c=el('input');c.type='checkbox';c.onchange=draw;return c};
+  const flexible=checkbox(),only=checkbox(),complete=checkbox();
+  const flexName=hotel?tr('免費取消','Free cancellation','免费取消'):tr('免費退貨','Free returns','免费退货');
+  const checkLabel=(c,t)=>append(el('label','check'),c,t);
+  const reset=button(tr('重設','Reset','重置'),()=>{
+    sort.selectedIndex=source.selectedIndex=currency.selectedIndex=0;
+    only.checked=flexible.checked=complete.checked=false;
+    limit.value=min.value='';origin=b.origin;gpsStatus.textContent='';draw();
+  });
+  const gpsStatus=status();
+  const gps=button(tr('使用我的位置','Use my location'),()=>{
+    if(!navigator.geolocation){gpsStatus.textContent=tr('無法定位','Location unavailable','无法定位');return}
+    gps.disabled=true;
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+      origin={lat:coords.latitude,lon:coords.longitude};gps.disabled=false;
+      gpsStatus.textContent=tr('位置僅用於本頁直線距離','Location used only for local straight-line distances','位置仅用于本页直线距离');draw();
+    },()=>{gps.disabled=false;gpsStatus.textContent=tr('無法定位，保留原距離','Location unavailable. Original distances retained.','无法定位，保留原距离')},{timeout:8000});
+  });
+  gps.hidden=!b.quotes.some(q=>q.lat!==undefined);
+  const price=q=>q.total??q.listed;
+  const money=n=>currency.value+' '+n.toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2});
+  const unknown=tr('費用未齊','Incomplete charges','费用未齐');
+  const confirmed=tr('已含全部費用','All charges included','已含全部费用');
+  const terms=q=>[q.variant,q.condition,q.destination,q.checkIn,q.checkOut,q.guests&&q.guests+tr(' 人',' guests'),q.room,q.board,q.policy,q.detail].filter(Boolean).join(' · ');
+  function draw(){
+    copy.disabled=!saved.size;preview.hidden=true;
+    const groups=new Map();
+    const quotes=normalizeQuotes({...b,origin});
+    for(const q of quotes){
+      if(q.currency!==currency.value||source.selectedIndex&&source.value!==q.source||flexible.checked&&!q.flexible||only.checked&&!saved.has(q.key))continue;
+      if((complete.checked||limit.value!=='')&&q.total===null||limit.value!==''&&q.total>+limit.value||min.value!==''&&(q.rating10===null||q.rating10<+min.value))continue;
+      if(!groups.has(q.key))groups.set(q.key,[]);
+      groups.get(q.key).push(q);
+    }
+    const byPrice=(a,b)=>Number(a.total===null)-Number(b.total===null)||price(a)-price(b);
+    const metric=q=>[0,q.distance??Infinity,-(q.rating10??-1),-(q.adjusted??-1)][sort.selectedIndex];
+    const items=[...groups.values()].map(g=>g.sort(byPrice)).sort(([a],[b])=>metric(a)-metric(b)||byPrice(a,b));
+    count.textContent=items.length+tr(' 組 · ',' groups · ',' 组 · ')+items.flat().length+' / '+quotes.length+tr(' 筆報價',' offers',' 条报价');
+    rows.replaceChildren();
+    if(!items.length)rows.append(el('p','hint',tr('沒有符合的報價，請調整條件。','No matches. Adjust filters.','没有符合的报价，请调整条件。')));
+    if(sort.selectedIndex&&items.length&&items.every(([q])=>[null,q.distance,q.rating10,q.adjusted][sort.selectedIndex]===null))
+      rows.append(el('p','hint',tr('缺少所選指標，暫按價格排序。','Metric unavailable. Ordered by price.','缺少所选指标，暂按价格排序。')));
+    for(const [i,g] of items.entries()){
+      const q=g[0],card=box('candidate stack'),details=el('details');
+      const star=button(saved.has(q.key)?'★':'☆',()=>{if(saved.has(q.key))saved.delete(q.key);else saved.add(q.key);draw()});
+      star.setAttribute('aria-pressed',String(saved.has(q.key)));star.setAttribute('aria-label',tr('收藏 ','Save ')+q.title);
+      const facts=[q.source,q.provisional?tr('條款待核對','Terms unverified','条款待核对'):null,q.distance!==null?q.distance+' km':null,q.rating10!==null?'★ '+q.rating10+'/10':null,q.reviews!==undefined?'('+q.reviews+')':null,
+        sort.selectedIndex===3&&q.adjusted!==null?'≈ '+q.adjusted+'/10':null,q.flexible?flexName:null];
+      card.append(box('row apart',el('strong','',(i+1)+'. '+q.title),box('row',el('b','',money(price(q))),star)),
+        el('p','hint',[q.total===null?unknown:confirmed,...facts].filter(Boolean).join(' · ')));
+      if(terms(q))card.append(el('small','',terms(q)));
+      details.append(el('summary','',tr('報價明細','Price breakdown','报价明细')+' · '+g.length));
+      for(const o of g){
+        const line=box('quote stack',box('row apart',el('strong','',o.source),el('b','',money(price(o)))));
+        const charges=[[tr('稅','Tax','税'),o.tax],[tr('費','Fees','费'),o.fees]];
+        if(!hotel)charges.push([tr('運費','Shipping','运费'),o.shipping]);
+        const breakdown=charges.map(([label,n])=>label+' '+(n===undefined?'?':n)).join(' + ');
+        line.append(el('small','',o.inclusive?confirmed:money(o.listed)+' + '+breakdown+(o.discount?' − '+o.discount:'')+(o.total===null?' · '+unknown:'')));
+        if(o.rating10!==null)line.append(el('small','','★ '+o.rating+'/'+o.scale+' → '+o.rating10+'/10'+(o.reviews!==undefined?' ('+o.reviews+')':'')));
+        if(o.asOf)line.append(el('small','',o.asOf));
+        if(o.url)line.append(external(o.url,new URL(o.url).hostname));
+        details.append(line);
+      }
+      card.append(details);rows.append(card);
+    }
+    const pinned=items.map(g=>g[0]).filter(q=>saved.has(q.key));
+    if(pinned.length>=2)rows.prepend(paintTable({columns:[tr('名稱','Name','名称'),tr('來源','Source','来源'),currency.value,'km','★ / 10'],
+      rows:pinned.map(q=>[q.title,q.source,String(price(q))+(q.total===null?'*':''),String(q.distance??'—'),String(q.rating10??'—')])}));
+    const places=items.map(g=>g[0]).filter(q=>q.lat!==undefined);
+    if(places.length)rows.append(coordinates({items:places}));
+  }
+  const note=tr('價格排序先列總價，* 或費用未齊者僅為標價，不納入預算。距離為直線。調整評分加入 20 筆 5/10 的基準。','Final totals first. * or incomplete prices are excluded from budget filters. Distances are straight-line. Adjusted scores add 20 baseline reviews of 5/10.','价格排序先列总价，* 或费用未齐者仅为标价，不纳入预算。距离为直线。调整评分加入 20 条 5/10 的基准。');
+  draw();
+  return append(root,box('row sorters',sort,source,currency),box('row sorters',limit,min),
+    box('row',checkLabel(flexible,flexName),checkLabel(complete,tr('只看總價','Final totals only','只看总价')),checkLabel(only,tr('只看收藏','Saved only'))),
+    box('row apart',count,copy,gps,reset),preview,gpsStatus,el('small','',note),rows);
+}
+const kinds={comparison,decision,bar:graph,line:graph,table:paintTable,cards,gallery,form:response,editor:response,sources,map:coordinates};
 // Keep the user's answer intact while they try a separate, local example.
 function playground(){
   const panel=el('details','playground');
@@ -472,7 +586,7 @@ function playground(){
       hint.textContent=tr('請手動複製','Copy the selected text','请手动复制');
     }
   });
-  prompt.readOnly=true;prompt.rows=3;
+  prompt.className='sample-prompt';prompt.readOnly=true;prompt.rows=3;
   prompt.setAttribute('aria-label',tr('給 Agent 的提示詞','Agent prompt','给 Agent 的提示词'));
   const labels=[tr('週一','Mon','周一'),tr('週二','Tue','周二'),tr('週三','Wed','周三')];
   const values=[12,17,14],orders=tr('訂單','Orders','订单');
@@ -486,6 +600,7 @@ function playground(){
     [tr('來源','Sources','来源'),{type:'sources',items:[{title:'RichUI',url:'https://github.com/Yamamoto789/richui-for-agents'},{title:'MCP',url:'https://modelcontextprotocol.io'}]},tr('用來源清單列出 RichUI 專案和 MCP 官網。','List the RichUI repository and MCP website as sources.','用来源清单列出 RichUI 项目和 MCP 官网。')],
     [tr('位置圖','Locations','位置图'),{type:'map',items:[{title:'A',lat:-33.86,lon:151.21},{title:'B',lat:-33.88,lon:151.23}]},tr('標出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相對位置。','Plot A (-33.86,151.21) and B (-33.88,151.23).','标出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相对位置。')],
     [tr('表單','Form','表单'),{type:'form',fields:[{type:'choice',label:tr('交貨日','Delivery day','交货日'),options:labels,required:true},{type:'text',label:tr('備註','Notes','备注')}]},tr('做一個交貨表單，可選週一至週三並填寫備註。','Make a delivery form with Mon–Wed choices and notes.','做一个交货表单，可选周一至周三并填写备注。')],
+    [tr('比價','Offers','比价'),{type:'comparison',kind:'product',quotes:['A','B'].map((source,i)=>({source,title:'Wave X1',id:'X1',variant:'Blue',condition:'New',policy:'30 days',destination:'US',currency:'USD',price:[189,185][i],fees:0,shipping:[0,8][i],tax:12}))},tr('比較同款商品的含稅到手價。','Compare final prices for identical products.','比较同款商品的含税到手价。')],
     [tr('決策','Decision','决策'),{type:'decision',criteria:[{label:'USD',direction:'min'},{label:'km',direction:'min'},{label:'★',direction:'max'}],options:[{title:'Harbour',metrics:[280,1.8,8.7]},{title:'Central',metrics:[326,0.2,8.9]},{title:'Garden',metrics:[304,0.7,9.2]}]},tr('比較三間飯店的含稅總價、距離與評分。','Compare three hotels by USD total, distance and rating.','比较三家酒店的含税总价、距离与评分。')],
     [tr('草稿','Draft'),{type:'editor',text:tr('週二有 17 筆訂單，是這三天最多的一天。','Tuesday led the three days with 17 orders.','周二有 17 笔订单，是这三天最多的一天。')},tr('把「週二有 17 筆訂單」放入可編輯草稿。','Create an editable draft saying Tuesday had 17 orders.','把「周二有 17 笔订单」放入可编辑草稿。')]
   ];
@@ -500,7 +615,7 @@ function playground(){
   }
   samples.forEach(([name],i)=>menu.append(button(name,()=>select(i))));
   panel.addEventListener('toggle',()=>{if(panel.open&&!cache.size)select(0)});
-  return append(panel,el('summary','',tr('試用 10 種元件','Try 10 components','试用 10 种组件')),
+  return append(panel,el('summary','',tr('試用 11 種元件','Try 11 components','试用 11 种组件')),
     box('stack',el('p','hint',tr('示範資料 · 不會修改原回答。可複製提示詞給 Agent。','Sample data · Your answer stays intact. Copy a prompt to try with your agent.','示例数据 · 不会修改原回答。可复制提示词给 Agent。')),
       menu,stage,prompt,box('row',copy,hint)));
 }
@@ -580,7 +695,7 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.5.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'1.6.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
     doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

@@ -10,7 +10,7 @@ Use a small view in the user's language when it makes the answer easier to inspe
 
 ## Agent interface
 
-When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 10 components** / **試用 10 種元件** / **试用 10 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
+When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 11 components** / **試用 11 種元件** / **试用 11 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
 
 For fictional prices, sales or finance demos, use USD. Keep the currency of supplied data. On Antigravity use `rich_ui_render` inline, or `rich_ui_workspace` with `{"view":...}` for an explicitly requested side panel. The full-page menu opens a sample. Claude Code can use the local renderer when the terminal returns text only.
 
@@ -68,3 +68,9 @@ For shopping, hotels, restaurants, property or financial comparisons, use a deci
     {"type":"decision","criteria":[{"label":"USD","direction":"min"},{"label":"km","direction":"min"}],"options":[{"title":"A","metrics":[280,1.8]},{"title":"B","metrics":[326,0.2]}]}
 
 Compare matching dates, quantities, units, conditions and fees. State source coverage and timestamps. Never replace unknown costs with zero. Separate incomparable quotes. Scores are relative to this sample and the selected weights. Do not describe any limited search as a market-wide minimum. Use tables for older hosts. The optional rich_ui_offers tool sends a query to eBay US or hotel IDs and dates to Amadeus. Use only when requested, never ask for tokens in chat. No purchases, bookings or trades.
+
+## Comparing real offers
+
+Use a comparison block for 1–60 offers of one kind, product or hotel. Supply quotes with title, source, currency (three letters), price, optional HTTPS url and UTC asOf. A known final amount uses inclusive:true with no adjustments. Otherwise provide tax and fees and, for products, shipping, explicitly zero only when known. Discount is per order. For nightly:true include checkIn and checkOut. Use the same verified id across sources or exact brand/model (product) or name/address (hotel). Include variant, condition, destination and policy for goods, or checkIn, checkOut, guests, room, board and policy for stays. Supply flexible:true only for verified free returns or cancellation. Provide rating with scale, reviews, lat/lon and optional block origin when available. Keep unknowns absent. Show coverage, dates, missing costs and any differences. Do not imply all stores were searched.
+
+Use rich_ui_search only when sources and network access are appropriate. CheapShark covers PC games. Preserve its redirect links. With provider access use shopping and ebay for products, hotels and amadeus for hotels. Amadeus needs real hotel IDs. Use rich_ui_compare for normalized comparison views and rich_ui_normalize to inspect matches. rich_ui_distance defaults to local great-circle distance. Get explicit permission before sending locations for walk or drive. Only save, replace, record, remove or clear local entries at the user's request. Keep names private. Use rich_ui_shortlist for named groups and rich_ui_price_history for verified observations. Do not store secrets or private links.

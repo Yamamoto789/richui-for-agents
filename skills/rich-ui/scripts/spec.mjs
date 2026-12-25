@@ -14,10 +14,24 @@ const field = record({
   label:string(90), type:choice('text','number','choice','checkbox','date'),
   options:list(string(120),24), required:{type:'boolean'}, hint:string(200)
 },'label','type');
+export const point=record({lat:number,lon:number},'lat','lon');
+export const quoteFields={
+  kind:choice('product','hotel'),origin:point,
+  quotes:list(record({
+    title:string(160),source:string(90),currency:string(3),price:number,inclusive:{type:'boolean'},
+    tax:number,fees:number,shipping:number,discount:number,nightly:{type:'boolean'},
+    id:string(220,'Verified shared SKU or property ID, never a guessed title.'),brand:string(80),model:string(100),
+    variant:string(120),condition:string(80),destination:string(120),address:string(220),
+    guests:number,room:string(130),board:string(90),policy:string(180),flexible:{type:'boolean'},
+    checkIn:string(10),checkOut:string(10),rating:number,scale:number,reviews:number,
+    lat:number,lon:number,url:string(2048),asOf:string(40),detail:string(300)
+  },'title','source','currency','price'),60)
+};
 const block = record({
+  ...quoteFields,
   criteria:list(record({label:string(70),direction:choice('min','max'),weight:number},'label','direction'),6),
   options:list(record({title:string(140),metrics:list(number,6),source:string(100),detail:string(400),url:string(2048),lat:number,lon:number},'title','metrics'),60),
-  type:choice('decision','bar','line','table','cards','gallery','sources','form','map','editor'),
+  type:choice('comparison','decision','bar','line','table','cards','gallery','sources','form','map','editor'),
   equity:{type:'boolean',description:'Line only. Positive USD equity observations, oldest first. Adds change and drawdown.'},
   formats:list(choice('text','usd','changeUSD','changePct'),16),
   title:string(120), unit:string(24), labels:list(string(100),60), values:list(number,60),
@@ -29,7 +43,7 @@ export const inputSchema=record({
   title:string(140), description:string(500), locale:choice('zh-Hant','zh-Hans','en'),
   blocks:list(block,8)
 },'title','blocks');
-export const instructions = 'Render an interactive answer in chat. For a RichUI tour, render the example below and invite the user to expand Try 10 components. For decisions use decision with criteria [{label,direction:min|max,weight:0..100}] and options [{title,metrics:[numbers in criteria order],source,detail,url,lat,lon}]. Include units and compare like with like. Choose bar/line with labels and numeric values (+ unit), table with columns and rows of strings, cards/gallery/sources/map with items (title plus value/detail/url, embedded image for gallery, lat/lon for map), form with fields, or editor with text. For positive USD equity lines use equity:true and unit USD. Optional table formats per column: text, usd, changeUSD, changePct (percentage points), with plain decimal strings. Set locale to match the user. Use real data or clearly mark examples. No code, secrets or external actions. Example: {"title":"Orders","locale":"en","blocks":[{"type":"bar","labels":["Mar","Apr"],"values":[12,19]}]}.';
+export const instructions = 'Render an interactive answer in chat. For a RichUI tour, render the example below and invite the user to expand Try 11 components. For offers use comparison, kind product or hotel, quotes [{title,source,currency,price}]. Use inclusive:true only for verified final totals. For decisions use decision with criteria [{label,direction:min|max,weight:0..100}] and options [{title,metrics:[numbers in criteria order],source,detail,url,lat,lon}]. Include units and compare like with like. Choose bar/line with labels and numeric values (+ unit), table with columns and rows of strings, cards/gallery/sources/map with items (title plus value/detail/url, embedded image for gallery, lat/lon for map), form with fields, or editor with text. For positive USD equity lines use equity:true and unit USD. Optional table formats per column: text, usd, changeUSD, changePct (percentage points), with plain decimal strings. Set locale to match the user. Use real data or clearly mark examples. No code, secrets or external actions. Example: {"title":"Orders","locale":"en","blocks":[{"type":"bar","labels":["Mar","Apr"],"values":[12,19]}]}.';
 export const maxDocumentBytes=640000;
 function check(ok,msg){if(!ok) throw new Error(msg)}
 function inspect(value,schema,path){
@@ -72,9 +86,48 @@ export function raster(src){
     : type==='webp' && bytes.startsWith('RIFF') && bytes.slice(8,12)==='WEBP';
 }
 const properties={
-  decision:['criteria','options'],bar:['labels','values','unit'],line:['labels','values','unit','equity'],table:['columns','rows','formats'],
+  comparison:['kind','origin','quotes'],decision:['criteria','options'],bar:['labels','values','unit'],line:['labels','values','unit','equity'],table:['columns','rows','formats'],
   cards:['items'],gallery:['items'],sources:['items'],map:['items'],form:['fields'],editor:['text']
 };
+// Pure functions shared by the MCP server, the offline viewer and the host UI.
+export function kmBetween(a,b){
+  const rad=Math.PI/180;
+  const x=Math.sin((b.lat-a.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;
+  return 12742.0176*Math.asin(Math.sqrt(Math.min(1,Math.max(0,x))));
+}
+export function normalizeQuotes(block){
+  const clean=s=>s?.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  const round=x=>Math.round(x*100)/100;
+  return block.quotes.map((q,index)=>{
+    const hotel=block.kind==='hotel';
+    const nights=hotel&&q.checkIn&&q.checkOut?(Date.parse(q.checkOut)-Date.parse(q.checkIn))/86400000:1;
+    const units=q.nightly?nights:1;
+    const cents=x=>Math.round(x*100);
+    const sub=cents(q.price)*units;
+    const listed=sub/100;
+    const complete=q.inclusive||[q.tax,q.fees,...(hotel?[]:[q.shipping])].every(Number.isFinite);
+    const total=complete?(sub+cents(q.tax??0)+cents(q.fees??0)+cents(q.shipping??0)-cents(q.discount??0))/100:null;
+    const id=q.id?.trim();
+    const identity=hotel?(id?['hotel',id]:q.address?['address',clean(q.address),clean(q.title)]:null)
+      :id?['sku',id]:q.brand&&q.model?['model',clean(q.brand),clean(q.model)]:null;
+    const terms=hotel?[q.checkIn,q.checkOut,q.guests,clean(q.room),clean(q.board),clean(q.policy)]:
+      [clean(q.variant),clean(q.condition),clean(q.destination),clean(q.policy)];
+    const match=identity&&terms.every(x=>x!==undefined&&x!=='');
+    const provisional=!!identity&&!match&&total===null;
+    const key=JSON.stringify(match||provisional?[identity,terms,q.currency,q.flexible??null,provisional?'unverified':'complete']:['single',index]);
+    const distance=block.origin&&q.lat!==undefined?round(kmBetween(block.origin,q)):null;
+    const rating=q.rating===undefined?null:round(10*q.rating/q.scale);
+    const adjusted=rating===null||!q.reviews?null:round((rating*q.reviews+5*20)/(q.reviews+20));
+    return {...q,key,matched:!!match,provisional,listed,total,distance,rating10:rating,adjusted};
+  });
+}
+
+export function validPoint(q){
+  return Number.isFinite(q.lat)&&Number.isFinite(q.lon)&&Math.abs(q.lat)<=90&&Math.abs(q.lon)<=180;
+}
+export function isoDay(s){
+  return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().startsWith(s);
+}
 export function validate(doc){
   inspect(doc,inputSchema,'view');
   check(new TextEncoder().encode(JSON.stringify(doc)).length<=maxDocumentBytes,'View exceeds 640 KB. Reduce rows, resize images or split the view.');
@@ -84,7 +137,27 @@ export function validate(doc){
     for(const key of Object.keys(b)){
       check(['type','title',...allowed].includes(key),p+'.'+key+' does not apply to '+b.type);
     }
-    for(const k of allowed) if(!['unit','equity','formats'].includes(k)) check(Object.hasOwn(b,k),p+'.'+k+' is required');
+    for(const k of allowed) if(!['unit','equity','formats','origin'].includes(k)) check(Object.hasOwn(b,k),p+'.'+k+' is required');
+    if(b.quotes){
+      if(b.origin)check(validPoint(b.origin),p+' invalid origin');
+      for(const q of b.quotes){
+        const hotel=b.kind==='hotel';
+        check(/^[A-Z]{3}$/.test(q.currency),p+' use three uppercase currency letters');
+        for(const f of ['price','fees','tax','shipping','discount']){
+          if(q[f]!==undefined)check(q[f]>=0&&q[f]<=1e9&&Math.abs(Math.round(q[f]*100)/100-q[f])<1e-8,p+' invalid amount');
+        }
+        if(q.inclusive)check(!['fees','tax','shipping','discount'].some(f=>q[f]!==undefined),p+' inclusive price must already include all adjustments');
+        if(hotel)check(q.shipping===undefined,p+' shipping is for products');
+        if(q.checkIn||q.checkOut||q.nightly)check(hotel&&isoDay(q.checkIn)&&isoDay(q.checkOut)&&q.checkIn<q.checkOut&&(Date.parse(q.checkOut)-Date.parse(q.checkIn))<=366*86400000,p+' invalid stay dates');
+        if(q.guests!==undefined)check(hotel&&Number.isInteger(q.guests)&&q.guests>=1&&q.guests<=100,p+' invalid guests');
+        if(q.lat!==undefined||q.lon!==undefined)check(validPoint(q),p+' invalid coordinates');
+        if(q.rating!==undefined||q.scale!==undefined)check(q.rating>=0&&q.rating<=q.scale&&q.scale>0&&q.scale<=100,p+' invalid rating or scale');
+        if(q.reviews!==undefined)check(Number.isInteger(q.reviews)&&q.reviews>=0&&q.reviews<=1e9&&q.rating!==undefined,p+' invalid review count');
+        if(q.asOf)check(isoDay(q.asOf.slice(0,10))&&Number.isFinite(Date.parse(q.asOf))&&/T.*(Z|[+-]\d\d:\d\d)$/.test(q.asOf),p+' timestamp needs time zone');
+        if(q.url)check(publicLink(q.url),p+' requires HTTPS without credentials');
+      }
+      for(const q of normalizeQuotes(b))check(q.total===null||q.total>=0,p+' discount exceeds charges');
+    }
     if(b.criteria){
       check(new Set(b.criteria.map(c=>c.label.trim())).size===b.criteria.length,p+' needs unique criteria');
       for(const c of b.criteria)check(c.weight===undefined||Number.isInteger(c.weight)&&c.weight>=0&&c.weight<=100,p+' weight must be 0..100');
@@ -131,6 +204,7 @@ export function summary(view){
   const lines=[view.title,view.description];
   for(const b of view.blocks){
     if(b.title) lines.push(b.title);
+    if(b.quotes)for(const q of normalizeQuotes(b))lines.push([q.title,q.source,q.currency,q.total===null?'listed '+q.listed+' (fees unknown)':'total '+q.total,q.rating10===null?'':q.rating10+'/10',q.distance===null?'':q.distance+' km',q.policy,q.asOf,q.url].filter(Boolean).join(' | '));
     if(b.criteria)lines.push(b.criteria.map(c=>c.label).join(' | '),...b.options.map(o=>[o.title,...o.metrics,o.source,o.detail,o.url].filter(x=>x!==undefined).join(' | ')));
     if(b.values) lines.push(...b.labels.map((l,i)=>l+' · '+b.values[i]+(b.unit||'')));
     if(b.rows){
@@ -158,5 +232,5 @@ ${license}-->
 <title>RichUI</title><style>${css}</style></head>
 <body><main id="rich-ui"></main>
 <script type="application/json" id="rich-data">${json}</script>
-<script>${script}</script></body></html>`;
+<script>${kmBetween.toString()}\n${normalizeQuotes.toString()}\n${script}</script></body></html>`;
 }

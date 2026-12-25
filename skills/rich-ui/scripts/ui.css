@@ -109,3 +109,9 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .decision summary{cursor:pointer}
 #rich-ui .criterion output{padding:0;background:none;text-align:right;font-variant-numeric:tabular-nums}
 #rich-ui .decision .check{flex-direction:row;align-items:center}
+#rich-ui .comparison .sorters input{flex:1 1 120px}
+#rich-ui .comparison summary{cursor:pointer;color:var(--ru-hue);font-weight:550}
+#rich-ui .comparison .quote{border-top:1px solid var(--ru-line);margin-top:8px;padding-top:8px;gap:3px}
+#rich-ui .comparison .candidate{gap:5px}
+#rich-ui .comparison .candidate b{font-variant-numeric:tabular-nums}
+#rich-ui .comparison .hint:empty{display:none}
