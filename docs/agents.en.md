@@ -156,3 +156,39 @@ Choose the last 5 or 20 observations, or all 25. Switch between equity and drawd
 USD line charts accept positive balances with no external cash flows. Change compares the last and first values. Drawdown is the percentage below the running high. Table formats use plain decimal strings. A negative USD change appears in parentheses.
 
 [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
+
+<a id="integration-guide"></a>
+
+## Integrate with an agent
+
+| Where the reply appears | How to use RichUI |
+| --- | --- |
+| A client that supports MCP Apps and local stdio | Register the server below. The client can display the tool’s UI resource inline. |
+| A text-only MCP client | Read the summary in the tool result. Long tables and summaries are shortened. |
+| Your own model API client | Pass in a tool declaration, handle its completed call and display the generated HTML in a sandboxed frame. |
+| A chat that can only return text | Copy the prompt in the viewer. Paste the JSON it returns into the viewer. |
+
+Support for model tools, inline display and returning form text are separate capabilities. An API key alone does not add a rendering surface to an IDE.
+
+## Verify locally
+
+```sh
+npm run build
+npm test
+```
+
+The build regenerates the viewer, the weekly example and the Skill’s license copy. Tests check rendering, validation, offline export, sales totals, MCP messages and four simulated tool-call formats. For optional SDK interop tests, use Node.js 22.12 or newer and run `npm ci --ignore-scripts` and `npm run interop`. Generate the browser checks with `node tests/interactions.mjs > controls.html` and `node tests/bridge.mjs > bridge.html`. Open each locally and inspect its console for a pass message. The bridge uses a simulated host.
+
+These checks do not certify every model or IDE.
+
+## FAQ
+
+**Why do I see text only?** Check that the host lists `rich_ui_render` and loads MCP Apps resources. Otherwise use the HTML file. Installing a Skill alone does not register MCP.
+
+**Can I work offline?** Download the viewer first. Sample browsing, JSON validation and export run locally. Model requests and external links need their own connection.
+
+**How do I upgrade?** The installer preserves conflicting files. Back up your current Skill outside the discovery directory, compare local changes, then install into an empty destination. Restart the MCP process and open a new session.
+
+## Roadmap and contributions
+
+Proposed work includes versioned client tests, multi-series charts and linked filters for standard blocks. These are ideas without release dates. [Contribute a reproducible example](https://github.com/Yamamoto789/richui-for-agents/blob/main/CONTRIBUTING.md).

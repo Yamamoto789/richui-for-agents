@@ -112,14 +112,7 @@ node install-skill.mjs --install
 
 ## 選擇接入方式
 
-| 使用環境 | 操作方式 |
-| --- | --- |
-| 支援 MCP Apps 和本機 stdio 的客戶端 | 註冊下方的 MCP 服務，客戶端可在對話中載入互動元件。 |
-| 只顯示文字的 MCP 客戶端 | 讀取工具回傳的文字摘要。長表格和過長的摘要會截短。 |
-| 自己開發的 API 客戶端 | 加入工具定義，處理模型的工具呼叫，將產生的 HTML 放入隔離的 iframe。 |
-| 只能輸出文字的模型 | 複製檢視器裡的提示詞給模型，再把回覆的 JSON 貼回檢視器。 |
-
-模型能否呼叫工具、客戶端能否顯示互動內容、表單能否傳回對話，需要分別確認。單靠 API 金鑰無法讓 IDE 多出顯示互動元件的介面。
+[接入方式、本機驗證、常見問題與開發計畫](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hant.md#integration-guide)
 
 ### 產生獨立檔案
 
@@ -181,29 +174,6 @@ node skills/rich-ui/scripts/render.mjs --schema
 macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@2.3.1 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
 
 **[將既有安裝切換至自動更新](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.zh-Hant.md)**
-
-## 本機驗證
-
-```sh
-npm run build
-npm test
-```
-
-建置會重新產生檢視器、週報範例及 Skill 內的授權副本。測試涵蓋資料驗證、畫面產生、離線匯出、銷售數字、MCP 訊息及四種模擬 API 工具呼叫格式。選用的 SDK 互通測試需要 Node.js 22.12 或更新版本，請執行 `npm ci --ignore-scripts` 再執行 `npm run interop`。用 `node tests/interactions.mjs > controls.html` 與 `node tests/bridge.mjs > bridge.html` 產生兩個瀏覽器測試頁，開啟後可在主控台查看結果。後者使用模擬主機。
-
-尚未逐一驗證所有模型或 IDE。
-
-## 常見問題
-
-**為什麼只看到文字？** 請先確認客戶端列出 `rich_ui_render` 且能載入 MCP Apps 資源。也可以直接開啟 HTML。安裝 Skill 後仍須另外註冊 MCP。
-
-**可以離線使用嗎？** 先下載檢視器。範例操作、驗證 JSON 和匯出都在本機進行。呼叫遠端模型或開啟外部連結需要網路。
-
-**如何升級？** 安裝程式會保留不同內容的檔案。先將現有 Skill 備份到技能搜尋目錄外，比對個人修改，再安裝至空目錄。重新啟動 MCP 服務並開新對話。
-
-## 開發計畫與參與方式
-
-候選項目包含按版本記錄客戶端測試、多數列圖表、通用元件連動篩選。尚未排定交付日期。歡迎依[貢獻指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/CONTRIBUTING.md)提供可重現的範例。
 
 ## 授權
 
