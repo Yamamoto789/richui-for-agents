@@ -7,6 +7,7 @@ const paths={
  photo:'M3 5h18v14H3z M3 16l5-5 4 4 4-6 5 7 M8 8h.1',
  roots:'M4 20L16 8 M8 16Q1 6 21 3Q19 23 8 16Z',
  network:'M8 2h8v6H8z M12 8v5 M5 16v-3h14v3 M2 16h6v5H2z M16 16h6v5h-6z',
+ research:'M3 3v18h18 M6 14l4-5 4 3 6-8 M16 4h4v4',
  products:'M4 20V9h3v11z M11 20V3h3v17z M18 20V6h3v14z',
  finance:'M2 17l7-7 4 4 9-9 M15 5h7v7',
  decision:'M4 6l2 2 4-5 M13 6h8 M4 16l2 2 4-5 M13 16h8',
@@ -26,6 +27,13 @@ const thread=$('thread'),prompt=$('prompt'),frames=new Map();
 /* READER */
 function storybook(){
  return {
+ research:[
+   t('Sales research','銷售研究','销售研究'),
+   t('Why did profit grow more slowly than sales in Q4?','第四季營收成長，為什麼毛利沒跟上？','第四季度营收增长，为什么毛利没跟上？'),
+   t('Marketplace sales rose $42,000 but gross profit fell $14,700. Use the waterfall to trace the change, then select a margin in the scenario grid.','電商平台多賣了 4.2 萬美元，毛利卻少了 1.47 萬美元。先看瀑布圖拆解變化，再點選矩陣試算不同毛利率。','电商平台多卖了 4.2 万美元，毛利却少了 1.47 万美元。先看瀑布图拆解变化，再点击矩阵测算不同毛利率。'),
+   t('What margin would recover Q3 gross profit?','平台毛利率要回升多少才能追平第三季毛利？','平台毛利率要回升多少才能追平第三季度毛利？'),
+   t('At $252,000 in sales, $52,500 ÷ $252,000 gives a break-even margin of about 20.83%, up 5.83 percentage points from 15%.','固定營收 25.2 萬美元，第三季毛利 5.25 萬美元除以 25.2 萬，約為 20.83%。因此毛利率要從 15% 回升約 5.83 個百分點。','固定营收 25.2 万美元，第三季度毛利 5.25 万美元除以 25.2 万，约为 20.83%。因此毛利率要从 15% 回升约 5.83 个百分点。'),
+   /research|margin|waterfall|研報|研报|研究|毛利|瀑布/i],
  aral:[t('The vanishing lake','消失的湖泊'),t('How much of the Aral Sea disappeared? Show me the same place years apart.','鹹海到底縮小了多少？可以給我看同一個地方不同年份的照片嗎？','咸海到底缩小了多少？可以给我看同一个地方不同年份的照片吗？'),t('Watch the water east of the long island. Drag the divider between 2000 and 2014. The dry basin is visible, but measuring area would require calibrated maps.','請看長島東側。拖動分隔線，比較 2000 和 2014 年的衛星影像。可以看出湖盆乾涸的範圍，但要算出面積，還需要校準過的地圖。','请看长岛东侧。拖动分隔线，比较 2000 和 2014 年的卫星影像。可以看出湖盆干涸的范围，但要算出面积，还需要校准过的地图。'),t('Why did it shrink?','為什麼會萎縮？','为什么会萎缩？'),t('Diversion of river water for irrigation reduced inflow. NASA also describes reduced snow and rainfall before the 2014 observation. The two images alone cannot establish the causes.','灌溉引水減少了入湖水量。NASA 也提到 2014 年觀測前，上游降雪與降雨減少。單看這兩張照片無法判定原因。','灌溉引水减少了入湖水量。NASA 也提到 2014 年观测前，上游降雪与降雨减少。单看这两张照片无法判定原因。'),/aral|湖|鹹海|咸海|衛星|卫星/i],
  network:[t('Request paths','網路請求路徑','网络请求路径'),t('Can you draw what happens when a request hits the cache?','可以畫給我看，快取命中時請求會走哪條路嗎？','可以画给我看，缓存命中时请求会走哪条路吗？'),t('Switch between the network, the green cached path and the blue bypass path. This simplified diagram shows outbound traffic.','先看實體連線，再切換綠色的快取命中與藍色的略過快取。這張簡圖只畫請求的去程。','先看物理连接，再切换绿色的缓存命中与蓝色的绕过缓存。这张简图只画请求的去程。'),t('What work does a hit save?','命中時省掉了什麼？','命中时省掉了什么？'),t('Here the cache returns the result directly. The request skips the origin and database.','這個例子中快取直接提供結果，省去來源伺服器和資料庫的查詢。','这个例子中缓存直接提供结果，省去源服务器和数据库的查询。'),/network|cache|router|網路|网络|快取|缓存|路由/i],
  photo:[t('Earthrise composition','《地出》的構圖','《地出》的构图'),t('Why is the Earth so noticeable in this photo?','這張照片裡的地球很小，為什麼那麼醒目？','这张照片里的地球很小，为什么那么醒目？'),t('Select the numbered points to study foreground, negative space and contrast.','點選三個標註，依序觀察前景、留白和明暗對比。','点选三个标注，依次观察前景、留白和明暗对比。'),t('What if we crop the dark space?','裁掉留白會怎樣？','裁掉留白会怎样？'),t('Earth would fill more of the frame, but the sense of distance between the two bodies would diminish.','地球在畫面中的比例會變大，兩個天體之間的距離感也會減弱。','地球在画面中的比例会变大，两个天体之间的距离感也会减弱。'),/earthrise|photo|composition|地出|地球|攝影|摄影|構圖|构图/i],
@@ -74,7 +82,8 @@ function start(key,question,existing,route=null){
    view.eyebrow=report.caption;view.footnote=report.source;
    panel.classList.add('report');
  }
- view.theme=key==='network'?'engineering':report?'consulting':'learning';
+ if(key==='research')panel.classList.add('report');
+ view.theme=key==='research'?'research':key==='network'?'engineering':report?'consulting':'learning';
  const prefs=preference();
  const chosen=styles.includes(route?.[4])?route[4]:prefs.style;
  active=existing||{key,query:question||query,intro,locale:lang,defaultStyle:view.theme,style:styles.includes(chosen)?chosen:view.theme,turns:[],summary:view.title};
@@ -95,6 +104,16 @@ function start(key,question,existing,route=null){
  document.addEventListener('decision-change',e=>parent.postMessage({jsonrpc:'2.0',method:'demo/decision',params:e.detail},'*'));
  addEventListener('message',event=>{
    if(event.source!==parent)return;
+   if(event.data?.type==='jump-exhibit'){
+     const section=document.querySelectorAll('#rich-ui>section')[event.data.index];
+     if(section){
+       const fold=section.querySelector('.fold');
+       if(fold?.getAttribute('aria-expanded')==='false')fold.click();
+       fold?.focus({preventScroll:true});
+       section.scrollIntoView({block:'start'});
+     }
+     return;
+   }
    if(event.data?.type==='reading-options'){
      const root=document.getElementById('rich-ui'),prefs=event.data.prefs;
      for(const key of ['compact','numbered','monochrome'])root.toggleAttribute('data-'+key,!!prefs[key]);
@@ -106,13 +125,13 @@ function start(key,question,existing,route=null){
    }
    if(event.data?.type!=='preview-theme')return;
    const value=event.data.theme;
-   if(!['auto','learning','consulting','engineering','plain'].includes(value))return;
+   if(!['auto','learning','consulting','engineering','plain','research'].includes(value))return;
    document.getElementById('rich-ui').dataset.theme=value==='auto'?${JSON.stringify(resolveTheme({...view,theme:'auto'}))}:value;
  });
  </script>`);
  const picker=el('select');
  picker.setAttribute('aria-label',t('Answer style','回答風格','回答风格'));
- const choicesByStyle={auto:t('Automatic','自動','自动'),learning:t('Learning','教學圖解','教学图解'),consulting:t('Consulting','顧問簡報','顾问简报'),engineering:t('Engineering','工程工作台','工程工作台'),plain:t('Plain','原始樣式','原始样式')};
+ const choicesByStyle={research:t('Research','研究報告','研究报告'),auto:t('Automatic','自動','自动'),learning:t('Learning','教學圖解','教学图解'),consulting:t('Consulting','顧問簡報','顾问简报'),engineering:t('Engineering','工程工作台','工程工作台'),plain:t('Plain','原始樣式','原始样式')};
  for(const [value,label] of Object.entries(choicesByStyle))picker.add(new Option(label,value));
  picker.value=view.theme;
  picker.onchange=()=>{
@@ -120,7 +139,17 @@ function start(key,question,existing,route=null){
    app.contentWindow.postMessage({type:'preview-theme',theme:picker.value},'*');
  };
  const styleRow=el('label','styles',t('Answer style','回答風格','回答风格'));
- styleRow.append(picker);panel.append(styleRow,app);
+ styleRow.append(picker);panel.append(styleRow);
+ if(key==='research'){
+   const jump=el('div','next exhibits');
+   const names=t(['Mix','Waterfall','Scenarios','Stacks','Lines','Panels','Bubbles','Forecast'],['構成','瀑布','情境','堆疊','多線','分面','氣泡','預測'],['构成','瀑布','情景','堆叠','多线','分面','气泡','预测']);
+   names.forEach((name,index)=>{
+     const btn=action((index+1)+' '+name,()=>app.contentWindow.postMessage({type:'jump-exhibit',index},'*'));
+     btn.title=view.blocks[index].title;jump.append(btn);
+   });
+   panel.append(jump);
+ }
+ panel.append(app);
  reply.append(panel);
  const next=el('div','next');next.append(action(follow,()=>answer(follow)),action(t('Show other examples','其他範例','其他示例'),()=>{choices(reply);next.remove();scroll()}));reply.append(next);
  if(key==='products'){
@@ -216,6 +245,7 @@ function translate(){
  stories=storybook();document.documentElement.lang=lang;$('locale').value=lang;
  const nav=document.querySelector('nav');nav.replaceChildren();
  for(const [key,[name]] of Object.entries(stories)){
+   if(key==='research')nav.append(el('small','','RICHUI 2.3.0'));
    if(key==='aral'||key==='products')nav.append(el('small','',key==='aral'?t('VISUAL EXPLANATIONS','圖解對話','图解对话'):t('DATA & DECISIONS','資料與決策','数据与决策')));
    const tab=action(name,()=>start(key));tab.dataset.key=key;tab.prepend(icon(key));tab.setAttribute('aria-current',String(key===current));nav.append(tab);
  }
@@ -264,7 +294,7 @@ $('send').append(icon('send'));document.querySelector('.brand .mark').append(ico
 function navigate(){
  const route=readRoute();
  lang=route?.[1]||lang;stories=storybook();
- const key=route&&!route[2]?null:Object.hasOwn(stories,route?.[2])?route[2]:'aral';
+ const key=route&&!route[2]?null:Object.hasOwn(stories,route?.[2])?route[2]:'research';
  const saved=sessions[history.state?.branch];
  const existing=saved&&saved.key===key&&saved.locale===lang?saved:undefined;
  start(key,existing?.query,existing,route);

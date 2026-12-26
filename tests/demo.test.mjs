@@ -45,3 +45,17 @@ test('all three public samples match the 21-day orders and use the built-in bloc
     assert.deepEqual(products[1].slice(1),['41','3163.50']);
   }
 });
+
+import {researchExample} from '../agent/research.mjs';
+test('localized research conversations preserve all eight exhibits and their data',()=>{
+  const original=JSON.parse(readFileSync(new URL('../examples/research.json',import.meta.url)));
+  const measures=doc=>doc.blocks.map(({type,values,series,breakdown,baseline,xValues,sizes,actualCount,lower,upper})=>
+    [type,values,series?.map(s=>s.values),breakdown?.map(d=>d.value),baseline,xValues,sizes,actualCount,lower,upper]);
+  for(const locale of ['en','zh-Hant','zh-Hans']){
+    const doc=validate(researchExample(structuredClone(original),locale));
+    assert.equal(doc.locale,locale);
+    assert.equal(doc.blocks.length,8);
+    assert.deepEqual(measures(doc),measures(original));
+    if(locale==='en')assert.doesNotMatch(JSON.stringify(doc),/\p{Script=Han}/u);
+  }
+});

@@ -1,3 +1,4 @@
+import {researchExample} from './research.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {render} from '../skills/rich-ui/scripts/render.mjs';
 import {figures} from '../examples/illustrations.mjs';
@@ -6,6 +7,7 @@ const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 const docs={},media=[],index=new Map();
 for(const lang of ['en','zh-Hant','zh-Hans']){
   const group=docs[lang]=figures(lang);
+  group.research=validate(researchExample(JSON.parse(read('../examples/research.json')),lang));
   for(const key of ['products','comparison','finance','decision']){
     group[key]=validate(JSON.parse(read('../examples/'+key+'.'+lang+'.json')));
   }
