@@ -101,7 +101,11 @@ function acquire(command){
   try{
     fs.writeFileSync(tmp,JSON.stringify(me),{flag:'wx',mode:0o600});
     fs.linkSync(tmp,entry);
-  }catch(e){if(!['EEXIST','ENOENT'].includes(e.code))throw e}
+  }catch(e){
+    // macOS can return EINVAL if the winner renames the lock directory during link().
+    const lostRace=e.code==='EINVAL'&&e.syscall==='link'&&held&&owner()?.token!==held.token;
+    if(!lostRace&&!['EEXIST','ENOENT'].includes(e.code))throw e;
+  }
   finally{fs.rmSync(tmp,{force:true})}
   if(owner()?.token!==me.token){
     try{if(json(entry).token===me.token)fs.unlinkSync(entry)}catch{}
