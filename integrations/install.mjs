@@ -11,7 +11,7 @@ if(!args.length || (args.every(a=>['--extended','--compare','--library','--route
   await import('../skills/rich-ui/scripts/server.mjs');
 }else if(args[0]==='--version'){
   console.log(JSON.parse(readFileSync(join(root,'package.json'))).version);
-}else if(['setup','serve','link-skill','channel','status','doctor','check-update','update','pin','rollback','uninstall'].includes(args[0])){
+}else if(['setup','serve','link-skill','channel','status','doctor','check-update','update','pin','rollback','prune','uninstall'].includes(args[0])){
   const {manage}=await import('./manage.mjs');
   await manage(args);
 }else{

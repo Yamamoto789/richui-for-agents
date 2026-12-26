@@ -1,181 +1,527 @@
-// POSIX managed installs. Only the current link changes during an upgrade.
-import {homedir} from 'node:os';
+// POSIX managed installs. Builds are never edited in place. Upgrades switch the current link, then the launcher.
+import {homedir,hostname} from 'node:os';
 import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {execFileSync,spawn} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import * as fs from 'node:fs';
 
 const here=fileURLToPath(import.meta.url),root=resolve(dirname(here),'..');
 const base=join(homedir(),'.richui'),versions=join(base,'versions'),link=join(base,'current');
-const config=join(base,'config.json'),launcher=join(base,'launcher.mjs');
+const config=join(base,'config.json'),launcher=join(base,'launcher.mjs'),lock=join(base,'.lock');
 const skill=join(homedir(),'.agents/skills/rich-ui'),target=join(link,'skills/rich-ui');
 const name='richui-for-agents',registry='https://registry.npmjs.org/';
+const parts=['skills/rich-ui','package.json','LICENSE'],manifest='.richui-build.json';
+const day=86400000,lockLimit=600000;
+// Launchers released before config.json recorded them. 1.5.0, 1.6.0 and 2.0.0 shipped the same file.
+const legacy=new Set(['c2f0029aa9bf656d67aff0ed7571e38d790d0acc857efb5d1f0cc98082596c5a']);
+const agentConfigs=[['Claude Code','.claude.json'],['Claude Desktop','Library/Application Support/Claude/claude_desktop_config.json'],['Codex','.codex/config.toml']];
+const commands=['setup','link-skill','channel','background','update','pin','rollback','prune','uninstall'];
+let token;
+
 const file=p=>fs.lstatSync(p,{throwIfNoEntry:false});
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'));
-const readConfig=()=>file(config)?json(config):{channel:'stable',checked:0};
+const sha=data=>createHash('sha256').update(data).digest('hex');
+const note=msg=>console.error('RichUI: '+msg);
+const newer=(a,b)=>a.localeCompare(b,'en',{numeric:true})>0;
 function check(ok,msg){if(!ok)throw Error(msg)}
 function version(v){
   check(typeof v==='string'&&/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v),'Expected stable x.y.z');
   return v;
 }
-function active(){
-  if(!file(link))return null;
-  const dir=fs.readlinkSync(link),v=version(dir.split('/').pop());
-  check(dir===join(versions,v),'Unexpected current link');
-  return v;
+// A build is x.y.z, or x.y.z+digest when that version is already installed with other files.
+const isBuild=id=>/^\d+\.\d+\.\d+(\+[0-9a-f]{12})?$/.test(id);
+const number=id=>id.split('+')[0];
+
+// Offline is stored as pinned so that a launcher without offline support also stops checking.
+function readConfig(){
+  if(!file(config))return {channel:'stable',checked:0};
+  const {offline,...c}=json(config);
+  if(offline&&c.channel==='pinned')c.channel='offline';
+  return c;
 }
 function save(c){
-  const tmp=join(base,randomUUID());
-  fs.writeFileSync(tmp,JSON.stringify(c,null,2),{flag:'wx',mode:0o600});
-  fs.renameSync(tmp,config);
+  owned();
+  replace(config,JSON.stringify(c.channel==='offline'?{...c,channel:'pinned',offline:true}:c,null,2));
+}
+function replace(path,data,mode=0o600){
+  const tmp=join(base,'.tmp-'+randomUUID());
+  try{
+    fs.writeFileSync(tmp,data,{flag:'wx',mode});
+    fs.renameSync(tmp,path);
+  }finally{fs.rmSync(tmp,{force:true})}
+}
+
+// Older launchers only create and remove an empty .lock. An owner file inside it stops them from removing ours.
+// Whoever replaces a dead owner adds after-<token>. Exclusive links let one process win each takeover.
+function owner(){
+  try{
+    let last=null,path=join(lock,'owner');
+    while(file(path)){last=json(path);path=join(lock,'after-'+last.token)}
+    return last;
+  }catch{return undefined}
+}
+function owned(){check(token&&owner()?.token===token,'Another command took over the RichUI lock. Run this command again.')}
+function dead({pid,created}){
+  try{process.kill(pid,0)}
+  catch(e){return e.code==='ESRCH'}
+  try{
+    const [state,...start]=execFileSync('ps',['-o','stat=','-o','lstart=','-p',String(pid)],{encoding:'utf8',timeout:5000,stdio:['ignore','pipe','ignore'],env:{PATH:'/bin:/usr/bin',LC_ALL:'C',TZ:'UTC'}}).trim().split(/\s+/);
+    // A process that started after the lock was taken only reuses the number.
+    return state.startsWith('Z')||Date.parse(start.join(' ')+' UTC')>created+2000;
+  }catch{return false}
+}
+function launcherRunning(){
+  try{
+    const list=execFileSync('ps',['-A','-ww','-o','pid=','-o','command='],{encoding:'utf8',timeout:5000,maxBuffer:1<<26,stdio:['ignore','pipe','ignore'],env:{PATH:'/bin:/usr/bin'}});
+    const paths=[launcher,fs.realpathSync(base)+'/launcher.mjs'];
+    return list.split('\n').some(line=>parseInt(line)!==process.pid&&paths.some(p=>commands.includes(line.split(p+' ')[1]?.split(' ')[0])));
+  }catch{return true}
+}
+function abandoned(held){
+  if(held&&held.host===hostname())return dead(held);
+  // No usable owner. Managed commands time out well within the limit.
+  const age=Date.now()-(file(lock)?.mtimeMs??Date.now());
+  return age>lockLimit&&!launcherRunning();
+}
+function acquire(command){
+  const me={token:randomUUID(),pid:process.pid,host:hostname(),command,created:Date.now()};
+  let entry=join(lock,'owner'),held,recovered;
+  try{fs.mkdirSync(lock,{mode:0o700})}
+  catch(e){
+    if(e.code!=='EEXIST')throw e;
+    held=owner();
+    check(abandoned(held),held
+      ?'Another RichUI command is running ('+held.command+', pid '+held.pid+', since '+new Date(held.created).toISOString()+'). Try again when it finishes.'
+      :'RichUI is locked by '+lock+' and its owner is unknown. Try again in 10 minutes. If it stays locked and no launcher.mjs command is running, remove that folder.');
+    if(held)entry=join(lock,'after-'+held.token);
+    recovered=true;
+  }
+  const tmp=join(base,'.tmp-'+me.token);
+  try{
+    fs.writeFileSync(tmp,JSON.stringify(me),{flag:'wx',mode:0o600});
+    fs.linkSync(tmp,entry);
+  }catch(e){
+    // macOS can return EINVAL if the winner renames the lock directory during link().
+    const lostRace=e.code==='EINVAL'&&e.syscall==='link'&&held&&owner()?.token!==held.token;
+    if(!lostRace&&!['EEXIST','ENOENT'].includes(e.code))throw e;
+  }
+  finally{fs.rmSync(tmp,{force:true})}
+  if(owner()?.token!==me.token){
+    try{if(json(entry).token===me.token)fs.unlinkSync(entry)}catch{}
+    throw Error('Another RichUI command started first. Try again when it finishes.');
+  }
+  token=me.token;
+  if(recovered)note('Recovered a lock left by an interrupted command.');
+}
+function release(){
+  if(owner()?.token===token){
+    const tmp=join(base,'.tmp-'+randomUUID());
+    fs.renameSync(lock,tmp);
+    fs.rmSync(tmp,{recursive:true,force:true});
+  }
+  token=undefined;
+}
+
+function active(){
+  if(!file(link))return null;
+  const dir=fs.readlinkSync(link),id=dir.split('/').pop();
+  check(isBuild(id)&&dir===join(versions,id),'Unexpected current link');
+  return id;
+}
+function builds(){
+  if(!file(versions))return [];
+  return fs.readdirSync(versions,{withFileTypes:true}).filter(d=>d.isDirectory()&&isBuild(d.name)).map(d=>d.name).sort((a,b)=>newer(a,b)?1:-1);
+}
+function contents(dir,list=fs.readdirSync(dir)){
+  const files={};
+  function walk(path){
+    const full=join(dir,path),s=file(full);
+    if(s?.isDirectory())for(const f of fs.readdirSync(full))walk(path+'/'+f);
+    else if(s&&!/(^|\/)\.DS_Store$/.test(path))files[path]=s.isFile()?sha(fs.readFileSync(full)):'not a regular file';
+  }
+  for(const path of list)if(path!==manifest)walk(path);
+  return files;
+}
+const digest=files=>sha(JSON.stringify(Object.keys(files).sort().map(f=>[f,files[f]])));
+function inspect(id){
+  const dir=join(versions,id);
+  if(!file(dir))return {state:'missing',changed:[]};
+  const now=contents(dir),result={digest:digest(now),changed:[]};
+  if(!file(join(dir,manifest)))return {...result,state:'unrecorded'};
+  let saved;
+  try{saved=json(join(dir,manifest));Object.keys(saved.files)}
+  catch{return {...result,state:'modified',changed:[manifest]}}
+  const changed=[...new Set([...Object.keys(saved.files),...Object.keys(now)])].filter(f=>saved.files[f]!==now[f]).sort();
+  return {...result,state:changed.length?'modified':'intact',changed,integrity:saved.integrity};
+}
+function probe(args,v){
+  const request=(id,method,params={})=>JSON.stringify({jsonrpc:'2.0',id,method,params});
+  const input=[request(1,'initialize'),request(2,'tools/call',{name:'rich_ui_render',arguments:{title:'Probe',blocks:[{type:'table',columns:['A'],rows:[['1']]}]}})].join('\n')+'\n';
+  const [init,call]=execFileSync(process.execPath,args,{timeout:7000,encoding:'utf8',input}).trim().split('\n').map(JSON.parse);
+  check(init.result.serverInfo.version===v&&call.result.structuredContent.view.title==='Probe','MCP self-test failed');
 }
 function test(dir,v){
   const pkg=json(join(dir,'package.json'));
   check(pkg.name===name&&pkg.version===v,'Package identity mismatch');
-  const request=(id,method,params={})=>JSON.stringify({jsonrpc:'2.0',id,method,params});
-  const input=[request(1,'initialize'),request(2,'tools/call',{name:'rich_ui_render',arguments:{title:'Probe',blocks:[{type:'table',columns:['A'],rows:[['1']]}]}})].join('\n')+'\n';
-  const [init,call]=execFileSync(process.execPath,[join(dir,'skills/rich-ui/scripts/server.mjs')],{timeout:7000,encoding:'utf8',input}).trim().split('\n').map(JSON.parse);
-  check(init.result.serverInfo.version===v&&call.result.structuredContent.view.title==='Probe','MCP self-test failed');
+  probe([join(dir,'skills/rich-ui/scripts/server.mjs')],v);
   check(file(join(dir,'skills/rich-ui/SKILL.md'))?.isFile(),'Missing Skill');
 }
-function activate(v,c,src){
-  const old=active(),dest=join(versions,version(v));
-  if(!file(dest)){
-    check(src,'Version not installed');
-    const temp=fs.mkdtempSync(join(versions,'.stage-'));
-    try{
-      for(const entry of ['skills/rich-ui','package.json','LICENSE'])fs.cpSync(join(src,entry),join(temp,entry),{recursive:true});
-      test(temp,v);
-      fs.renameSync(temp,dest);
-    }finally{fs.rmSync(temp,{recursive:true,force:true})}
+// Reuse a build with identical files. Anything else already on disk keeps its folder.
+function install(src,v,integrity){
+  const files=contents(src,parts),hash=digest(files);
+  check(!Object.values(files).includes('not a regular file'),'Unsupported file in package');
+  const record=dir=>replace(join(dir,manifest),JSON.stringify({version:v,integrity,files},null,2));
+  for(const id of builds().filter(id=>number(id)===v)){
+    const s=inspect(id);
+    if(s.state==='modified'||s.digest!==hash)continue;
+    if(s.state==='unrecorded'||integrity&&s.integrity!==integrity)record(join(versions,id));
+    return id;
   }
-  test(dest,v);
-  if(old!==v){
-    const tmp=join(base,randomUUID());
-    fs.symlinkSync(dest,tmp);
-    fs.renameSync(tmp,link);
-    c.previous=old;
-  }
-  save(c);
+  const id=[v,...[0,12,24,36].map(i=>v+'+'+hash.slice(i,i+12))].find(id=>!file(join(versions,id)));
+  check(id,'Too many modified copies of '+v);
+  const temp=fs.mkdtempSync(join(versions,'.stage-'));
+  try{
+    for(const entry of parts)fs.cpSync(join(src,entry),join(temp,entry),{recursive:true,filter:f=>!f.endsWith('/.DS_Store')});
+    check(digest(contents(temp))===hash,'Package changed while copying');
+    test(temp,v);
+    record(temp);
+    owned();
+    fs.renameSync(temp,join(versions,id));
+  }finally{fs.rmSync(temp,{recursive:true,force:true})}
+  return id;
 }
+function point(id){
+  owned();
+  const tmp=join(base,'.tmp-'+randomUUID());
+  try{
+    fs.symlinkSync(join(versions,id),tmp);
+    fs.renameSync(tmp,link);
+  }finally{fs.rmSync(tmp,{force:true})}
+}
+// next is {path, version} of the launcher shipped with this build. Its replacement is the last step.
+function activate(id,c,next){
+  const old=active(),saved=file(config)&&fs.readFileSync(config);
+  test(join(versions,id),number(id));
+  try{
+    if(old!==id){
+      point(id);
+      if(old&&file(join(versions,old)))c.previous=old;
+      else if(c.previous===id)delete c.previous;
+    }
+    save(c);
+    if(next)upgradeLauncher(next,c);
+  }catch(e){
+    // The launcher is replaced last, so a failure leaves the old one in place.
+    if(old!==id&&file(link)&&active()===id){
+      if(old)point(old);
+      else fs.unlinkSync(link);
+    }
+    if(saved)replace(config,saved);
+    else fs.rmSync(config,{force:true});
+    throw e;
+  }
+  const s=old&&old!==id&&inspect(old);
+  if(s&&s.state==='modified')note('Kept local edits in '+join(versions,old)+' ('+s.changed.join(', ')+').');
+}
+// undefined means RichUI did not write this file, so it is never replaced or removed.
+function launcherVersion(c){
+  if(!file(launcher)?.isFile())return undefined;
+  const hash=sha(fs.readFileSync(launcher));
+  return c.launchers?.[hash]||(legacy.has(hash)?'0.0.0':undefined);
+}
+function launcherState(c){
+  if(!file(launcher))return 'missing';
+  const v=launcherVersion(c);
+  return !v?'unknown':v==='0.0.0'?'legacy':'managed';
+}
+function upgradeLauncher({path,version:v},c){
+  const data=fs.readFileSync(path),hash=sha(data),old=file(launcher)&&fs.readFileSync(launcher);
+  const current=launcherVersion(c);
+  if(old?.equals(data)){
+    if(file(launcher).isFile()&&current!==v&&!legacy.has(hash)){c.launchers={...c.launchers,[hash]:v};save(c)}
+    return;
+  }
+  if(old&&!current){note('Kept '+launcher+' because its contents are not from a RichUI release.');return}
+  if(old&&newer(current,v))return;
+  const tmp=join(base,'.launcher-'+randomUUID()+'.mjs');
+  let copy;
+  try{
+    fs.writeFileSync(tmp,data,{flag:'wx',mode:0o644});
+    probe([tmp,'serve','--self-test'],number(active()));
+    if(old){
+      const dir=join(base,'backups'),label='launcher-'+sha(old).slice(0,12);
+      fs.mkdirSync(dir,{recursive:true,mode:0o700});
+      copy=join(dir,label+'.mjs');
+      if(file(copy)&&!fs.readFileSync(copy).equals(old))copy=join(dir,label+'-'+randomUUID()+'.mjs');
+      if(!file(copy))fs.writeFileSync(copy,old,{flag:'wx',mode:0o600});
+    }
+    // Recorded first, so an interruption cannot leave a launcher that later upgrades do not recognize.
+    c.launchers={...c.launchers,[hash]:v};
+    save(c);
+    owned();
+    fs.renameSync(tmp,launcher);
+    if(copy)note('Launcher updated. Previous file saved to '+copy);
+  }finally{fs.rmSync(tmp,{force:true})}
+}
+function source(){
+  const pkg=file(join(root,'package.json'))?json(join(root,'package.json')):{};
+  if(pkg.name!==name)return null;
+  check(!/^\d+\.\d+\.\d+[-+]/.test(pkg.version),'Preview '+pkg.version+' stays outside the managed install. Run it from its own folder with node '+join(root,'skills/rich-ui/scripts/server.mjs'));
+  return version(pkg.version);
+}
+const isHeld=c=>c.channel==='pinned'||!!c.pinned;
+function hold(id,c){
+  if(c.channel!=='offline')c.channel='pinned';
+  c.pinned=id;
+}
+function setup(v,c){
+  const old=active();
+  if(!v){check(old,'Run setup from the richui-for-agents package');return}
+  check(!file(launcher)||launcherVersion(c)||fs.readFileSync(launcher).equals(fs.readFileSync(here)),
+    'Existing launcher differs from every known RichUI release. Nothing was changed. Move '+launcher+' elsewhere to keep your edits, then run setup again.');
+  const from=old&&number(old);
+  let id=old;
+  if(from&&newer(from,v))note('Kept the newer installed version '+from+'.');
+  else if(from&&from!==v&&isHeld(c))note('Kept pinned version '+from+'. Use pin '+v+', or choose channel stable and run setup again.');
+  else if(from&&from.split('.')[0]!==v.split('.')[0])note('Kept '+from+'. Major upgrade needs explicit pin '+v+'.');
+  else id=install(root,v);
+  activate(id,c,{path:here,version:v});
+  if(old&&id!==old)note('Switched from '+old+' to '+id+'. The previous files are unchanged and rollback returns to them.');
+}
+
 async function metadata(tag='latest'){
-  const res=await fetch(registry+name+'/'+tag,{signal:AbortSignal.timeout(8000),redirect:'error'});
-  check(res.ok,'Registry HTTP '+res.status);
-  const pkg=await res.json();
+  const offline=(reason,help)=>Object.assign(Error(reason+' '+help),{offline:reason});
+  if(readConfig().channel==='offline')throw offline('The offline channel does not contact npm.','Choose channel stable, notify or pinned first.');
+  let pkg;
+  try{
+    if(process.env.HTTPS_PROXY||process.env.https_proxy||process.env.npm_config_https_proxy){
+      // Delegate proxy, NO_PROXY and CA handling to the same npm used for installation.
+      const result=execFileSync('npm',['view','--registry='+registry,'--json','--prefer-online',
+        '--fetch-retries=0','--fetch-timeout=8000',name+'@'+tag,'name','mcpName','version','dist'],
+        {cwd:homedir(),encoding:'utf8',timeout:12000,stdio:['ignore','pipe','pipe']});
+      pkg=JSON.parse(result);
+    }else{
+      if(process.env.ALL_PROXY||process.env.all_proxy||process.env.HTTP_PROXY||process.env.http_proxy)
+        throw Error('Configure an HTTPS proxy for registry updates');
+      const res=await fetch(registry+name+'/'+tag,{signal:AbortSignal.timeout(8000),redirect:'error'});
+      check(res.ok,'Registry HTTP '+res.status);
+      pkg=await res.json();
+    }
+  }catch(e){
+    if(e.message.startsWith('Registry HTTP'))throw e;
+    throw offline('Cannot reach the npm registry ('+(e.cause?.code||e.name)+').','Check HTTPS_PROXY and CA settings. The installed version still works.');
+  }
   check(pkg.name===name&&pkg.mcpName==='io.github.Yamamoto789/richui-for-agents'&&pkg.dist.integrity.startsWith('sha512-'),'Unexpected registry metadata');
   version(pkg.version);
   return pkg;
 }
-async function update(c,pin){
-  const old=active();
+function pinLocal(v,c,reason){
+  const rank=id=>{const s=inspect(id);return [s.state==='modified',id!==active(),!s.integrity,s.state!=='intact'].map(Number).join('')};
+  const [id]=builds().filter(id=>number(id)===v).sort((a,b)=>rank(a)<rank(b)?-1:1);
+  check(id,reason+' Version '+v+' is not installed.');
+  const s=inspect(id);
+  check(s.state!=='modified',reason+' The installed '+id+' has local edits ('+s.changed.join(', ')+').');
+  note(reason+' Using installed '+id+(s.integrity?'.':', which has not been compared with npm.'));
+  hold(id,c);
+  activate(id,c);
+}
+async function update(c,{pin,pkg}={}){
+  const old=active(),auto=!!pkg;
   check(old,'Run setup first');
   if(!pin)check(c.channel!=='pinned','Pinned. Select channel stable or notify first.');
-  const pkg=await metadata(pin||'latest'),v=pkg.version;
-  if(!pin){c.latest=v;c.checked=Date.now();save(c)}
-  if(pin){check(pin===v,'Unexpected version');c.channel='pinned'}
-  else{
-    check(old.split('.')[0]===v.split('.')[0],'Major upgrade needs explicit pin '+v);
-    if(old.localeCompare(v,'en',{numeric:true})>=0)return;
+  if(!auto){
+    try{pkg=await metadata(pin)}
+    catch(e){
+      if(!pin||!e.offline)throw e;
+      return pinLocal(pin,c,e.offline);
+    }
   }
-  if(file(join(versions,v)))return activate(v,c);
+  const v=pkg.version,integrity=pkg.dist.integrity;
+  if(pin)check(pin===v,'Unexpected version');
+  else{
+    if(!auto){c.latest=v;c.checked=Date.now();save(c)}
+    check(number(old).split('.')[0]===v.split('.')[0],'Major upgrade needs explicit pin '+v);
+    if(newer(number(old),v))return;
+    const s=inspect(old);
+    if(number(old)===v&&(auto||s.state==='intact'&&s.integrity===integrity))return;
+    // Unattended updates leave edited files in use.
+    if(auto&&s.state==='modified')return;
+  }
+  const local=builds().find(id=>{const s=inspect(id);return number(id)===v&&s.state==='intact'&&s.integrity===integrity});
+  if(local){
+    if(pin)hold(local,c);
+    return activate(local,c);
+  }
   const tmp=fs.realpathSync(fs.mkdtempSync(join(base,'.download-')));
   try{
     fs.writeFileSync(join(tmp,'package.json'),'{"private":true}');
     execFileSync('npm',['install','--prefix',tmp,'--registry='+registry,'--ignore-scripts','--no-audit','--no-fund','--save','--package-lock=true','--fetch-retries=1',name+'@'+v],{cwd:tmp,timeout:90000,stdio:'pipe'});
     const record=json(join(tmp,'package-lock.json')).packages['node_modules/'+name];
-    check(record?.integrity===pkg.dist.integrity&&record.version===v,'Integrity mismatch');
-    activate(v,c,join(tmp,'node_modules',name));
+    check(record?.integrity===integrity&&record.version===v,'Integrity mismatch');
+    const dir=join(tmp,'node_modules',name),id=install(dir,v,integrity),path=join(dir,'integrations/manage.mjs');
+    if(pin)hold(id,c);
+    activate(id,c,file(path)?.isFile()?{path,version:v}:undefined);
   }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 }
 function agentVersions(){
   const result={};
-  for(const [label,path] of [['Claude Code','.claude.json'],['Claude Desktop','Library/Application Support/Claude/claude_desktop_config.json'],['Codex','.codex/config.toml']]){
+  for(const [label,path] of agentConfigs){
     try{
       const p=join(homedir(),path);
       const text=path.endsWith('json')?JSON.stringify(json(p).mcpServers?.['rich-ui']||{}):fs.readFileSync(p,'utf8').match(/\[mcp_servers\.(?:["']?rich-ui["']?)\][^]*?(?=\n\[|$)/)?.[0]||'';
-      result[label]=text.includes(launcher)?active():text.match(/richui-for-agents[/@]([\d.]+|latest)/)?.[1]||'unknown';
+      result[label]=text.includes(launcher)?number(active()):text.match(/richui-for-agents[/@]([\d.]+|latest)/)?.[1]||'unknown';
     }catch{result[label]='unknown'}
   }
   return result;
 }
 function report(){
-  const c=readConfig();
-  console.log(JSON.stringify({installed:active(),previous:c.previous,channel:c.channel,launcher,skill:managedSkill(),agents:agentVersions(),latest:c.latest,checked:c.checked},null,2));
+  const c=readConfig(),id=active();
+  console.log(JSON.stringify({installed:id&&number(id),build:id,files:id?inspect(id).state:undefined,previous:c.previous,channel:c.channel,launcher,launcherState:launcherState(c),skill:managedSkill(),agents:agentVersions(),latest:c.latest,checked:c.checked},null,2));
 }
 function managedSkill(){return !!file(skill)?.isSymbolicLink()&&fs.readlinkSync(skill)===target}
+function doctor(){
+  report();
+  const id=active(),state=launcherState(readConfig());
+  check(id,'No managed installation');
+  test(link,number(id));
+  console.log('MCP self-test passed');
+  if(state!=='managed')console.log({legacy:'This launcher predates managed launcher updates. Run setup from the latest package.',unknown:'The launcher has local edits and will not be updated.',missing:'The launcher is missing. Run setup.'}[state]);
+  let v;
+  try{v=source()}catch{}
+  if(v&&digest(contents(root,parts))!==inspect(id).digest)console.log('Package '+v+' and the installed '+id+' have different files.'+(newer(number(id),v)?'':' Run setup to install this package.'));
+  const s=inspect(id);
+  check(s.state!=='modified','Installed files changed since setup: '+s.changed.join(', '));
+  console.log(s.state==='intact'?'File check passed':'File check skipped. No checksums were recorded for '+id+'. Run update to compare it with npm.');
+}
+// Paths that agents may open directly instead of using the launcher.
+function references(){
+  const text=[];
+  for(const [,path] of agentConfigs)try{text.push(fs.readFileSync(join(homedir(),path),'utf8'))}catch{}
+  for(const dir of ['.agents','.claude','.codex'])try{text.push(fs.readlinkSync(join(homedir(),dir,'skills/rich-ui'))+'/')}catch{}
+  return text.join('\n');
+}
+function leftovers(){
+  const list=(dir,pattern)=>file(dir)?fs.readdirSync(dir).filter(f=>pattern.test(f)).map(f=>join(dir,f)):[];
+  return [...list(base,/^\.(download|launcher|tmp)-/),...list(versions,/^\.stage-/)];
+}
+function prune(args){
+  const c=readConfig(),used=references();
+  const rows=builds().map(id=>{
+    const path=join(versions,id),s=inspect(id);
+    const keep=id===active()?'current':id===c.previous?'previous':isHeld(c)&&id===c.pinned?'pinned':used.includes('/.richui/versions/'+id+'/')?'registered with an agent':undefined;
+    const bytes=fs.readdirSync(path,{recursive:true}).reduce((sum,f)=>{const s=file(join(path,f));return sum+(s.isFile()?s.size:0)},0);
+    return {id,keep,files:s.state,changed:s.changed.length?s.changed:undefined,bytes,path};
+  });
+  if(!args.length){
+    console.log(JSON.stringify({keep:rows.filter(r=>r.keep),removable:rows.filter(r=>!r.keep),leftovers:leftovers(),next:'Restart agents first, since open sessions may still use an older version. Then run prune <id>, or prune --all for intact versions. Edited versions are never removed.'},null,2));
+    return;
+  }
+  check(args[0]==='--all'?args.length===1:args.every(a=>rows.some(r=>r.id===a)),'Expected --all or version ids listed by prune');
+  const chosen=rows.filter(r=>args[0]==='--all'?!r.keep&&r.files==='intact':args.includes(r.id));
+  for(const r of chosen){
+    check(!r.keep,r.id+' is kept: '+r.keep);
+    check(r.files!=='modified',r.id+' has local edits ('+r.changed?.join(', ')+'). Remove '+r.path+' yourself if you no longer need them.');
+  }
+  for(const r of chosen){
+    owned();
+    // Only delete snapshots selected by this invocation. A prefix cannot establish ownership.
+    const trash=join(base,'.tmp-'+randomUUID());
+    fs.renameSync(r.path,trash);
+    fs.rmSync(trash,{recursive:true,force:true});
+  }
+  const removed=chosen.map(r=>r.id);
+  console.log(JSON.stringify({removed,kept:rows.filter(r=>!removed.includes(r.id)).map(r=>({id:r.id,reason:r.keep||(r.files==='modified'?'local edits':r.files==='unrecorded'?'no checksums, name it to remove it':'not selected')}))},null,2));
+}
 async function serve(){
   let v=active();
   check(v,'Run setup first');
   let c=readConfig();
-  if(c.previous){
-    try{test(join(versions,v),v)}
+  if(c.previous&&file(join(versions,c.previous))){
+    try{test(join(versions,v),number(v))}
     catch{
-      const lock=join(base,'.lock');
-      fs.mkdirSync(lock);
+      let locked;
+      try{acquire('serve');locked=true}catch{}
       try{
-        c=readConfig();
-        if(active()===v){
-          c.channel='pinned';
-          activate(c.previous,c);
-          console.error('RichUI failed startup verification. Previous version restored and pinned.');
+        if(locked){
+          c=readConfig();
+          if(active()===v){
+            hold(c.previous,c);
+            activate(c.previous,c);
+            note('Startup verification failed. Previous version restored and pinned.');
+          }
+          v=active();
+        }else{
+          // Another command holds the lock. Use the previous version for this session only.
+          test(join(versions,c.previous),number(c.previous));
+          v=c.previous;
+          note('Startup verification failed. This session uses '+v+'.');
         }
-        v=active();
-      }finally{fs.rmdirSync(lock)}
+      }finally{if(locked)release()}
     }
   }
-  if(c.channel!=='pinned'&&Date.now()-c.checked>=86400000){
-    const child=spawn(process.execPath,[launcher,'background'],{detached:true,stdio:'ignore',cwd:base});
-    child.unref();
+  if(!['pinned','offline'].includes(c.channel)&&!process.argv.includes('--self-test')){
+    if(Date.now()-c.checked>=day){
+      const child=spawn(process.execPath,[launcher,'background'],{detached:true,stdio:'ignore',cwd:base});
+      child.on('error',()=>{});
+      child.unref();
+    }
+    if(c.latest&&newer(c.latest,number(v)))console.error('RichUI installed '+number(v)+', npm latest '+c.latest);
   }
-  if(c.latest&&c.latest!==v&&c.channel!=='pinned')console.error('RichUI installed '+v+', npm latest '+c.latest);
   await import(pathToFileURL(join(versions,v,'skills/rich-ui/scripts/server.mjs')));
 }
-export async function manage([cmd,arg]){
+export async function manage([cmd,...args]){
+  const [arg]=args;
   if(cmd==='serve')return serve();
   if(cmd==='status')return report();
-  if(cmd==='doctor'){
-    report();check(active(),'No managed installation');test(link,active());console.log('MCP self-test passed');return;
-  }
-  if(cmd==='check-update'){console.log({installed:active(),latest:(await metadata()).version});return}
+  if(cmd==='doctor')return doctor();
+  if(cmd==='check-update'){console.log({installed:active()&&number(active()),latest:(await metadata()).version});return}
+  if(cmd==='prune'&&!args.length)return prune(args);
+  check(commands.includes(cmd),'Unknown management command');
   check(process.platform!=='win32','Managed links require macOS or Linux. Use npx on Windows.');
+  const packaged=cmd==='setup'?source():null;
   fs.mkdirSync(versions,{recursive:true,mode:0o700});
-  const lock=join(base,'.lock');
-  fs.mkdirSync(lock);
+  acquire(cmd);
   try{
     const c=readConfig();
-    if(cmd==='setup'){
-      check(!file(launcher)||fs.readFileSync(launcher).equals(fs.readFileSync(here)),'Existing launcher differs');
-      if(!file(launcher))fs.copyFileSync(here,launcher,fs.constants.COPYFILE_EXCL);
-      if(!active())activate(json(join(root,'package.json')).version,c,root);
-    }else if(cmd==='link-skill'){
+    if(cmd==='setup')setup(packaged,c);
+    else if(cmd==='link-skill'){
       check(active(),'Run setup first');
       fs.mkdirSync(dirname(skill),{recursive:true});
       if(!managedSkill())fs.symlinkSync(target,skill);
     }else if(cmd==='channel'){
-      check(['stable','notify','pinned'].includes(arg),'Expected stable, notify or pinned');
+      check(['stable','notify','pinned','offline'].includes(arg),'Expected stable, notify, pinned or offline');
+      if(arg==='pinned')c.pinned=active()||undefined;
+      else if(arg!=='offline')delete c.pinned;
       c.channel=arg;c.checked=0;save(c);
+      if(arg==='offline'&&launcherState(c)==='legacy')note('The installed launcher predates offline mode. Background checks are off, but its update and pin commands still use npm. Run setup to replace it.');
     }else if(cmd==='background'){
-      if(c.channel==='pinned'||Date.now()-c.checked<86400000)return;
+      if(['pinned','offline'].includes(c.channel)||Date.now()-c.checked<day)return;
       c.checked=Date.now();save(c);
       const pkg=await metadata();c.latest=pkg.version;save(c);
-      if(c.channel==='stable')await update(c);
+      if(c.channel==='stable')await update(c,{pkg});
       return;
     }else if(cmd==='update'){
       check(!arg||arg==='--all','Only managed installations are supported');
       await update(c);
-    }else if(cmd==='pin')await update(c,version(arg));
+    }else if(cmd==='pin')await update(c,{pin:version(arg)});
     else if(cmd==='rollback'){
       check(c.previous,'No previous version');
-      c.channel='pinned';activate(c.previous,c);
-    }else if(cmd==='uninstall'){
+      const s=inspect(c.previous);
+      check(s.state!=='missing','Previous version '+c.previous+' is no longer installed');
+      if(s.state==='modified')note(c.previous+' has local edits: '+s.changed.join(', '));
+      hold(c.previous,c);
+      activate(c.previous,c);
+    }else if(cmd==='prune')return prune(args);
+    else if(cmd==='uninstall'){
       check(active(),'No managed installation');
       if(managedSkill())fs.unlinkSync(skill);
       fs.unlinkSync(link);
-      if(file(launcher)&&fs.readFileSync(launcher).equals(fs.readFileSync(here)))fs.unlinkSync(launcher);
+      if(launcherVersion(c))fs.unlinkSync(launcher);
+      else if(file(launcher))note('Kept '+launcher+' because its contents are not from a RichUI release.');
       console.log('Detached. Version backups retained in '+versions);return;
-    }else throw Error('Unknown management command');
+    }
     report();
-  }finally{fs.rmdirSync(lock)}
+  }finally{release()}
 }
 if(process.argv[1]&&fs.realpathSync(process.argv[1])===here)await manage(process.argv.slice(2));
