@@ -159,7 +159,7 @@ export function describe(schema,mode='auto'){
   if(kinds.includes('table'))hints.push('Use sortable rows for work records and dated milestones.');
   if(kinds.includes('line'))hints.push('Use lines for ordered trends.');
   if(kinds.includes('bar'))hints.push('Use bars for categories and rankings.');
-  hints.push('In T3 Code with html_preview and html_render, structuredContent.view alone is not visible. Use local render.mjs --t3 or npx -y richui-for-agents render --t3 on that view, then html_preview and html_render with the same HTML. Confirm display before reporting success.');
+  hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Confirm display. For large views use a standalone file.');
   return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Choose from '+
     kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).join(', ')+')').join(', ')+
     '. '+hints.join(' ');
@@ -296,6 +296,18 @@ export function validate(doc,schema=extendedSchema){
   });
   return doc;
 }
+// Sum the decimal representations supplied by the host. Only SVG coordinates need binary floats.
+export function decimalSum(values){
+  let sum=0n,places=0;
+  for(const value of values){
+    const [m,e=0]=String(value).split('e');
+    const digits=BigInt(m.replace('.','')),scale=(m.split('.')[1]||'').length-e;
+    if(scale>places){sum*=10n**BigInt(scale-places);places=scale}
+    sum+=digits*10n**BigInt(places-scale);
+  }
+  const str=String(sum<0n?-sum:sum).padStart(places+1,'0');
+  return (sum<0n?'-':'')+(places?(str.slice(0,-places)+'.'+str.slice(-places)).replace(/\.?0+$/,''):str);
+}
 export function summary(view,full=false){
   const en=view.locale==='en';
   const lines=full?[]:[view.eyebrow,view.title,view.description];
@@ -310,7 +322,7 @@ export function summary(view,full=false){
       const forecast=b.lower&&i>=b.actualCount?(en?'Forecast ':'預測 ')+b.lower[i]+'–'+b.upper[i]+' · ':'';
       lines.push(b.labels[i]+' · '+forecast+x+n+(b.unit||'')+(b.sizes?' · '+b.sizes[i]:''));
     }
-    if(b.type==='waterfall')lines.push((en?'Total ':'合計 ')+b.values.reduce((a,b)=>a+b,0)+(b.unit||''));
+    if(b.type==='waterfall')lines.push((en?'Total ':'合計 ')+decimalSum(b.values)+(b.unit||''));
     if(b.breakdown)for(const d of b.breakdown)lines.push(d.name+' · '+d.value+(b.unit||''));
     if(b.rows){
       lines.push(b.columns.join(' | '),...(full?b.rows:b.rows.slice(0,12)).map(row=>row.join(' | ')));
@@ -327,7 +339,7 @@ export function summary(view,full=false){
 
 // The server, local CLI and offline viewer share the same HTML serialization.
 export function viewHtml(view,css,script,license){
-  script=script.replace('/* READING_SUMMARY */',()=>summary.toString());
+  script=script.replace('/* READING_SUMMARY */',()=>decimalSum.toString()+'\n'+summary.toString());
   const lang=view?.locale||'zh-Hant';
   const json=view!==undefined?JSON.stringify(validate(view)).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'):'null';
   return `<!doctype html>

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -67,8 +68,10 @@ test('MCP discovery, call, resource, error recovery and no stale results',()=>{
   assert.equal(parseError.error.code,-32700);
   assert.deepEqual(results.map(r=>r.id),qs.map((_,i)=>i));
   assert.equal(results[0].result.protocolVersion,'2025-06-18');
-  assert.equal(results[1].result.tools[0]._meta.ui.resourceUri,uri);
-  assert.equal(results[2].result.resources[0].uri,uri);
+  const current=results[1].result.tools[0]._meta.ui.resourceUri;
+  assert.match(current,/^ui:\/\/rich-ui\/view-[a-f0-9]{16}\.html$/);
+  assert.equal(results[2].result.resources[0].uri,current);
+  assert.equal(results[3].result.contents[0].uri,uri);
   assert.equal(results[3].result.contents[0].text,render());
   assert.deepEqual(results[4].result.structuredContent.view,sample);
   assert.equal(results[5].result.isError,true);
@@ -119,4 +122,21 @@ test('standalone reports restrict network access and retain embedded content',()
   assert.ok(html.indexOf('Content-Security-Policy')<html.indexOf('<script'));
   assert.match(html,/Offline/);
   assert.doesNotMatch(render(),/http-equiv="Content-Security-Policy"/);
+});
+
+test('MCP App URI identifies the exact renderer and changes with extension content',()=>{
+  const pages=[[],['--extended']].map(flags=>{
+    const request=(method,params={})=>{
+      const input=JSON.stringify({jsonrpc:'2.0',id:1,method,params})+'\n';
+      const result=spawnSync(process.execPath,[path('server.mjs'),...flags],{input,encoding:'utf8'});
+      return JSON.parse(result.stdout).result;
+    };
+    const uri=request('tools/list').tools[0]._meta.ui.resourceUri;
+    const [page]=request('resources/read',{uri}).contents;
+    assert.equal(page.uri,uri);
+    assert.equal(page.text,render(undefined,{extended:!!flags.length}));
+    assert.equal(uri,'ui://rich-ui/view-'+createHash('sha256').update(page.text).digest('hex').slice(0,16)+'.html');
+    return uri;
+  });
+  assert.notEqual(...pages);
 });

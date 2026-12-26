@@ -149,14 +149,19 @@ export async function prepareIllustrations(requests,{generate,search,review}){
     const {id,kind,prompt}=request;
     const tool=kind==='generated'?generate:search;
     if(!tool){missing.push(id);continue}
-    const candidate=await tool(prompt);
-    if(!candidate || await review(candidate,request)!==true){missing.push(id);continue}
-    const {data,credit,url}=candidate;
-    const asset={kind,data,credit,url};
-    createAdapter({images:{[id]:asset},delivery:'structured'}).present({
-      title:id,blocks:[{type:'gallery',items:[{title:id,image:id}]}]
-    });
-    images[id]=asset;
+    try{
+      const candidate=await tool(prompt);
+      if(!candidate || await review(candidate,request)!==true){missing.push(id);continue}
+      const {data,credit,url}=candidate;
+      const asset={kind,data,credit,url};
+      createAdapter({images:{[id]:asset},delivery:'structured'}).present({
+        title:id,blocks:[{type:'gallery',items:[{title:id,image:id}]}]
+      });
+      images[id]=asset;
+    }catch(error){
+      if(error?.name==='AbortError')throw error;
+      missing.push(id);
+    }
   }
   return {images,missing};
 }

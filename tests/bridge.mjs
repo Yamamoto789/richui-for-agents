@@ -52,11 +52,12 @@ addEventListener('message',e=>{
     if(dom.documentElement.style.getPropertyValue('--color-background-primary'))return say('FAIL stale background');
     if(!form || !dom.querySelector('svg')||!dom.querySelector('h2').textContent.includes('退貨'))return say('FAIL render');
     const choices=dom.querySelectorAll('.choices button');
-    if(choices.length!==9)return say('FAIL component count');
+    if(choices.length!==17)return say('FAIL component count');
     for(const choice of choices){
       choice.click();
       if(!dom.querySelector('.stage')?.firstChild || !dom.querySelector('.playground textarea.sample-prompt[readonly]').value.includes('RichUI'))return say('FAIL component');
     }
+    choices[8].click();
     const demo=dom.querySelector('.stage form');
     demo.requestSubmit();
     if(!demo.querySelector('button.primary[type=button]').hidden)return say('FAIL demo send');

@@ -1,7 +1,10 @@
-import {readFileSync,statSync} from 'node:fs';
-import {join} from 'node:path';
+import {readFileSync,realpathSync,statSync} from 'node:fs';
+import {basename,dirname,join,resolve} from 'node:path';
 import {homedir} from 'node:os';
+import {createHash} from 'node:crypto';
 import {once} from 'node:events';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {fileURLToPath} from 'node:url';
 import {render} from './render.mjs';
 import {inputSchema as coreSchema, extendedSchema, describe, summary, validate} from './spec.mjs';
 
@@ -27,14 +30,20 @@ function presentation(){
     return 'explicit';
   }
 }
+// Some hosts proxy their client identity. Allow explicit selection for those sessions.
+let t3=process.env.RICHUI_HOST==='t3';
 const mode=presentation();
 const instructions=describe(inputSchema,mode);
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'2.3.1'};
+const info={name:'rich-ui',title:'RichUI',version:'2.3.2'};
 const capabilities={tools:{},resources:{}};
-const uri='ui://rich-ui/view-v1.html';
+// Hosts may cache an MCP App by URI across process restarts and local rebuilds.
+const html=render(undefined,{extended});
+const legacyUri='ui://rich-ui/view-v1.html';
+const knownUri=/^ui:\/\/rich-ui\/view-(v1|[0-9a-f]{16})\.html$/;
+const uri='ui://rich-ui/view-'+createHash('sha256').update(html).digest('hex').slice(0,16)+'.html';
 const tool={
   name:'rich_ui_render',title:'RichUI',description:instructions,
   inputSchema:{...inputSchema,properties:{...inputSchema.properties,reviseBlock:{
@@ -63,15 +72,54 @@ const resource={
   name:'rich-ui-view',uri,mimeType:'text/html;profile=mcp-app',
   _meta:{ui:{prefersBorder:false,csp:{connectDomains:[],resourceDomains:[]}}}
 };
-const html=render(undefined,{extended});
 const problem=(id,code,message,data)=>({jsonrpc:'2.0',id,error:{code,message,...data&&{data}}});
 const record=v=>v!==null && typeof v==='object' && !Array.isArray(v);
+
+// A managed update moves ~/.richui/current. This process keeps its own files and schema until the host reconnects.
+const build=resolve(fileURLToPath(import.meta.url),'../../../..');
+function replaced(){
+  try{
+    const base=join(homedir(),'.richui'),next=realpathSync(join(base,'current'));
+    if(next!==build&&dirname(build)===realpathSync(join(base,'versions')))return {running:basename(build),installed:basename(next)};
+  }catch{}
+}
+const reconnect=r=>'This session runs RichUI '+r.running+' but '+r.installed+' is installed. Tell the user once to reconnect the rich-ui MCP server or restart the agent.';
+
+// Calls that may wait on the network run beside the reader. Local calls stay in input order.
+const slots=4,backlog=32,jobs=[];
+function pump(){
+  const waiting=jobs.filter(j=>!j.finished);
+  for(const job of waiting.slice(0,slots-jobs.length+waiting.length)){
+    job.finished=job.run().then(value=>{
+      jobs.splice(jobs.indexOf(job),1);
+      pump();
+      if(!job.cancelled)return reply(value);
+    });
+  }
+}
+async function background(id,run){
+  const job={id,run};
+  jobs.push(job);
+  pump();
+  // A lone quick answer keeps its place in line. A slow one lets later requests pass.
+  if(jobs.length===1)await Promise.race([job.finished,sleep(100,undefined,{ref:false})]);
+}
+// Extensions have their own timeouts. A cancelled call keeps its slot until then but never answers.
+function cancel(id){
+  for(const job of jobs.filter(j=>j.id===id)){
+    if(job.finished)job.cancelled=true;
+    else jobs.splice(jobs.indexOf(job),1);
+  }
+}
 
 async function handle(line){
   let q;
   try{q=JSON.parse(line)}catch{return problem(null,-32700,'Invalid JSON')}
   if(!record(q)||q.jsonrpc!=='2.0'||typeof q.method!=='string')return problem(null,-32600,'Invalid request');
-  if(!Object.hasOwn(q,'id')) return;
+  if(!Object.hasOwn(q,'id')){
+    if(q.method==='notifications/cancelled')cancel(q.params?.requestId);
+    return;
+  }
   const {id,params={},method}=q;
   if(typeof id!=='string'&&!Number.isSafeInteger(id)) return problem(null,-32600,'Invalid ID');
   if(!record(params))return problem(id,-32602,'Expected params object');
@@ -81,12 +129,23 @@ async function handle(line){
   const current=version===modern || method==='server/discover';
   if(current && (version!==modern || !record(params._meta?.['io.modelcontextprotocol/clientCapabilities'])))
     return problem(id,-32602,'Expected protocolVersion and clientCapabilities in _meta');
-  const done=result=>({jsonrpc:'2.0',id,result:current?{
-    resultType:'complete',_meta:{'io.modelcontextprotocol/serverInfo':info},
-    ...(cacheable.has(method)?{ttlMs:0,cacheScope:'private'}:{}),...result
-  }:result});
+  const done=result=>{
+    if(t3&&result.structuredContent&&Buffer.byteLength(JSON.stringify(result))>256000){
+      result={isError:true,content:[{type:'text',text:'RichUI result exceeds the T3 inline budget. Split the view or use richui-for-agents render with the original view JSON to save an HTML file. No rows were silently removed.'}]};
+    }
+    const old=['tools/call','resources/read'].includes(method)&&replaced();
+    if(old){
+      result={...result,_meta:{'io.github.yamamoto789/reconnect':old}};
+      if(result.content)result.content=[...result.content,{type:'text',text:reconnect(old)}];
+    }
+    return {jsonrpc:'2.0',id,result:current?{
+      resultType:'complete',...(cacheable.has(method)?{ttlMs:0,cacheScope:'private'}:{}),
+      ...result,_meta:{'io.modelcontextprotocol/serverInfo':info,...result._meta}
+    }:result};
+  };
   switch(method){
     case 'initialize':
+      t3 ||= /^t3[ _-]?code\b/i.test(params.clientInfo?.name||'');
       return done({protocolVersion:legacy.includes(params.protocolVersion)?params.protocolVersion:legacy[0],
         capabilities,serverInfo:info,instructions});
     case 'server/discover':
@@ -95,17 +154,33 @@ async function handle(line){
     case 'tools/list': return done({tools});
     case 'resources/list':return done({resources:[resource]});
     case 'resources/templates/list':return done({resourceTemplates:[]});
-    case 'resources/read':
-      if(params.uri!==uri)return problem(id,current?-32602:-32002,'Unknown RichUI resource');
-      return done({contents:[{uri,mimeType:resource.mimeType,text:html,_meta:resource._meta}]});
+    case 'resources/read':{
+      const missing=(message,data)=>problem(id,current?-32602:-32002,message,data);
+      if(typeof params.uri!=='string'||!knownUri.test(params.uri))return missing('Unknown RichUI resource');
+      // Hosts may reopen a view under the URI of an earlier build. After an update the URI could also
+      // belong to the new build, and answering would cache this older HTML under it.
+      const old=params.uri!==uri&&params.uri!==legacyUri&&replaced();
+      if(old)return missing(reconnect(old),old);
+      return done({contents:[{uri:params.uri,mimeType:resource.mimeType,text:html,_meta:resource._meta}]});
+    }
     case 'tools/call':{
       if(!tools.some(t=>t.name===params.name))return problem(id,-32602,'Unknown tool');
+      const args=params.arguments===undefined?{}:params.arguments;
+      const failed=message=>done({isError:true,content:[{type:'text',text:message}]});
+      const invalid=err=>failed('Check the RichUI input. '+err.message);
+      const extra=extensions?.tools.find(t=>t.name===params.name);
+      if(extra){
+        const run=async()=>{
+          try{
+            const data=await extensions.call(params.name,args);
+            return done({content:[{type:'text',text:data.view?summary(data.view):JSON.stringify(data)}],structuredContent:data});
+          }catch(err){return invalid(err)}
+        };
+        if(!extra.annotations?.openWorldHint)return run();
+        if(jobs.length>=slots+backlog)return failed('RichUI is busy with '+jobs.length+' lookups. Try again when they finish.');
+        return background(id,run);
+      }
       try{
-        const args=params.arguments===undefined?{}:params.arguments;
-        if(extensions?.tools.some(t=>t.name===params.name)){
-          const data=await extensions.call(params.name,args);
-          return done({content:[{type:'text',text:data.view?summary(data.view):JSON.stringify(data)}],structuredContent:data});
-        }
         const panel=params.name===workspace.name;
         if(panel && (!record(args)||Object.keys(args).some(k=>k!=='view')))throw Error('Expected {view} or {}');
         if(!panel&&record(args)&&Object.hasOwn(args,'reviseBlock')){
@@ -116,9 +191,7 @@ async function handle(line){
         }
         const view=validate(panel?(Object.hasOwn(args,'view')?args.view:sample):args,inputSchema);
         return done({content:[{type:'text',text:summary(view)}],structuredContent:{view}});
-      }catch(err){
-        return done({isError:true,content:[{type:'text',text:'Check the RichUI input. '+err.message}]});
-      }
+      }catch(err){return invalid(err)}
     }
     default:return problem(id,-32601,'Method not found');
   }
@@ -126,8 +199,12 @@ async function handle(line){
 
 // Line-delimited stdio with backpressure and a hard request limit. No logs on stdout.
 const limit=2*1024*1024;
-async function reply(value){
-  if(value && !process.stdout.write(JSON.stringify(value)+'\n')) await once(process.stdout,'drain');
+let writes=Promise.resolve();
+function reply(value){
+  if(value)writes=writes.then(async()=>{
+    if(!process.stdout.write(JSON.stringify(value)+'\n'))await once(process.stdout,'drain');
+  });
+  return writes;
 }
 let line='',over=false;
 process.stdin.setEncoding('utf8');
@@ -146,3 +223,6 @@ for await(const chunk of process.stdin){
   }
 }
 if(line.trim() && !over)await reply(await handle(line));
+// Jobs start in order, so the first one is always running.
+while(jobs.length)await jobs[0].finished;
+await writes;

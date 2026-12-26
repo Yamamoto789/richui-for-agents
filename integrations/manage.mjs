@@ -162,20 +162,34 @@ function inspect(id){
   const changed=[...new Set([...Object.keys(saved.files),...Object.keys(now)])].filter(f=>saved.files[f]!==now[f]).sort();
   return {...result,state:changed.length?'modified':'intact',changed,integrity:saved.integrity};
 }
-function probe(args,v){
+// A busy machine can stall a healthy build. These failures say nothing about its files.
+const stalled=e=>['ETIMEDOUT','EAGAIN','EMFILE','ENFILE','ENOMEM'].includes(e.code)||['SIGKILL','SIGTERM'].includes(e.signal);
+function probe(args,v,[timeout,...retries]=[7000,15000]){
   const request=(id,method,params={})=>JSON.stringify({jsonrpc:'2.0',id,method,params});
   const input=[request(1,'initialize'),request(2,'tools/call',{name:'rich_ui_render',arguments:{title:'Probe',blocks:[{type:'table',columns:['A'],rows:[['1']]}]}})].join('\n')+'\n';
   // A fixed mode keeps a mistyped preference from looking like a broken build, which would trigger a rollback.
   const env={...process.env,RICHUI_PRESENTATION:'auto'};
-  const [init,call]=execFileSync(process.execPath,args,{timeout:7000,encoding:'utf8',input,env}).trim().split('\n').map(JSON.parse);
+  let out;
+  try{out=execFileSync(process.execPath,args,{timeout,encoding:'utf8',input,env})}
+  catch(e){
+    if(!retries.length||!stalled(e))throw e;
+    return probe(args,v,retries);
+  }
+  const [init,call]=out.trim().split('\n').map(JSON.parse);
   check(init.result.serverInfo.version===v&&call.result.structuredContent.view.title==='Probe','MCP self-test failed');
 }
-function test(dir,v){
+function test(dir,v,limits){
   const pkg=json(join(dir,'package.json'));
   check(pkg.name===name&&pkg.version===v,'Package identity mismatch');
-  probe([join(dir,'skills/rich-ui/scripts/server.mjs')],v);
+  probe([join(dir,'skills/rich-ui/scripts/server.mjs')],v,limits);
   check(file(join(dir,'skills/rich-ui/SKILL.md'))?.isFile(),'Missing Skill');
 }
+// Another build of the version in use may hold local work. Only --replace switches between them.
+function keeps(id,v,dir,replace){
+  const now=!replace&&number(id)===v&&inspect(id).digest;
+  return !!now&&now!==digest(contents(dir,parts));
+}
+const kept=(what,cmd)=>note('Kept '+what+'. The new package has different files under the same version. Run '+cmd+' --replace to switch. The current files are saved either way.');
 // Reuse a build with identical files. Anything else already on disk keeps its folder.
 function install(src,v,integrity){
   const files=contents(src,parts),hash=digest(files);
@@ -208,7 +222,7 @@ function point(id){
     fs.renameSync(tmp,link);
   }finally{fs.rmSync(tmp,{force:true})}
 }
-// next is {path, version} of the launcher shipped with this build. Its replacement is the last step.
+// next is {path, version, cmd, replace} of the launcher shipped with this build. Its replacement is the last step.
 function activate(id,c,next){
   const old=active(),saved=file(config)&&fs.readFileSync(config);
   test(join(versions,id),number(id));
@@ -230,6 +244,7 @@ function activate(id,c,next){
     else fs.rmSync(config,{force:true});
     throw e;
   }
+  if(old&&old!==id)note('Open sessions keep using '+old+' until they reconnect or restart.');
   const s=old&&old!==id&&inspect(old);
   if(s&&s.state==='modified')note('Kept local edits in '+join(versions,old)+' ('+s.changed.join(', ')+').');
 }
@@ -244,7 +259,7 @@ function launcherState(c){
   const v=launcherVersion(c);
   return !v?'unknown':v==='0.0.0'?'legacy':'managed';
 }
-function upgradeLauncher({path,version:v},c){
+function upgradeLauncher({path,version:v,cmd,replace},c){
   const data=fs.readFileSync(path),hash=sha(data),old=file(launcher)&&fs.readFileSync(launcher);
   const current=launcherVersion(c);
   if(old?.equals(data)){
@@ -253,6 +268,7 @@ function upgradeLauncher({path,version:v},c){
   }
   if(old&&!current){note('Kept '+launcher+' because its contents are not from a RichUI release.');return}
   if(old&&newer(current,v))return;
+  if(old&&current===v&&!replace)return kept(launcher,cmd);
   const tmp=join(base,'.launcher-'+randomUUID()+'.mjs');
   let copy;
   try{
@@ -284,7 +300,7 @@ function hold(id,c){
   if(c.channel!=='offline')c.channel='pinned';
   c.pinned=id;
 }
-function setup(v,c){
+function setup(v,c,replace){
   const old=active();
   if(!v){check(old,'Run setup from the richui-for-agents package');return}
   check(!file(launcher)||launcherVersion(c)||fs.readFileSync(launcher).equals(fs.readFileSync(here)),
@@ -294,8 +310,9 @@ function setup(v,c){
   if(from&&newer(from,v))note('Kept the newer installed version '+from+'.');
   else if(from&&from!==v&&isHeld(c))note('Kept pinned version '+from+'. Use pin '+v+', or choose channel stable and run setup again.');
   else if(from&&from.split('.')[0]!==v.split('.')[0])note('Kept '+from+'. Major upgrade needs explicit pin '+v+'.');
+  else if(old&&keeps(old,v,root,replace))kept(old,'setup');
   else id=install(root,v);
-  activate(id,c,{path:here,version:v});
+  activate(id,c,{path:here,version:v,cmd:'setup',replace});
   if(old&&id!==old)note('Switched from '+old+' to '+id+'. The previous files are unchanged and rollback returns to them.');
 }
 
@@ -335,7 +352,7 @@ function pinLocal(v,c,reason){
   hold(id,c);
   activate(id,c);
 }
-async function update(c,{pin,pkg}={}){
+async function update(c,{pin,pkg,replace=!!pin}={}){
   const old=active(),auto=!!pkg;
   check(old,'Run setup first');
   if(!pin)check(c.channel!=='pinned','Pinned. Select channel stable or notify first.');
@@ -353,12 +370,14 @@ async function update(c,{pin,pkg}={}){
     check(number(old).split('.')[0]===v.split('.')[0],'Major upgrade needs explicit pin '+v);
     if(newer(number(old),v))return;
     const s=inspect(old);
-    if(number(old)===v&&(auto||s.state==='intact'&&s.integrity===integrity))return;
+    if(number(old)===v&&(auto||!replace&&s.state==='intact'&&s.integrity===integrity))return;
     // Unattended updates leave edited files in use.
     if(auto&&s.state==='modified')return;
   }
   const local=builds().find(id=>{const s=inspect(id);return number(id)===v&&s.state==='intact'&&s.integrity===integrity});
-  if(local){
+  // --replace downloads again, since the launcher is not part of a saved build.
+  if(local&&(pin||!replace)){
+    if(keeps(old,v,join(versions,local),replace))return kept(old,'update');
     if(pin)hold(local,c);
     return activate(local,c);
   }
@@ -368,9 +387,11 @@ async function update(c,{pin,pkg}={}){
     execFileSync('npm',['install','--prefix',tmp,'--registry='+registry,'--ignore-scripts','--no-audit','--no-fund','--save','--package-lock=true','--fetch-retries=1',name+'@'+v],{cwd:tmp,timeout:90000,stdio:'pipe'});
     const record=json(join(tmp,'package-lock.json')).packages['node_modules/'+name];
     check(record?.integrity===integrity&&record.version===v,'Integrity mismatch');
-    const dir=join(tmp,'node_modules',name),id=install(dir,v,integrity),path=join(dir,'integrations/manage.mjs');
+    const dir=join(tmp,'node_modules',name),path=join(dir,'integrations/manage.mjs');
+    if(keeps(old,v,dir,replace))return kept(old,'update');
+    const id=install(dir,v,integrity);
     if(pin)hold(id,c);
-    activate(id,c,file(path)?.isFile()?{path,version:v}:undefined);
+    activate(id,c,file(path)?.isFile()?{path,version:v,cmd:'update',replace}:undefined);
   }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 }
 function agentVersions(){
@@ -398,7 +419,7 @@ function doctor(){
   if(state!=='managed')console.log({legacy:'This launcher predates managed launcher updates. Run setup from the latest package.',unknown:'The launcher has local edits and will not be updated.',missing:'The launcher is missing. Run setup.'}[state]);
   let v;
   try{v=source()}catch{}
-  if(v&&digest(contents(root,parts))!==inspect(id).digest)console.log('Package '+v+' and the installed '+id+' have different files.'+(newer(number(id),v)?'':' Run setup to install this package.'));
+  if(v&&digest(contents(root,parts))!==inspect(id).digest)console.log('Package '+v+' and the installed '+id+' have different files.'+(newer(number(id),v)?'':' Run setup'+(number(id)===v?' --replace':'')+' to install this package.'));
   const s=inspect(id);
   check(s.state!=='modified','Installed files changed since setup: '+s.changed.join(', '));
   console.log(s.state==='intact'?'File check passed':'File check skipped. No checksums were recorded for '+id+'. Run update to compare it with npm.');
@@ -447,12 +468,19 @@ async function serve(){
   check(v,'Run setup first');
   let c=readConfig();
   if(c.previous&&file(join(versions,c.previous))){
-    try{test(join(versions,v),number(v))}
-    catch{
+    try{test(join(versions,v),number(v),[7000,3000])}
+    catch(e){
       let locked;
-      try{acquire('serve');locked=true}catch{}
+      const slow=stalled(e);
+      if(!slow)try{acquire('serve');locked=true}catch{}
       try{
-        if(locked){
+        if(slow){
+          // Never recorded. The next session tries the installed version again.
+          let other=v;
+          try{test(join(versions,c.previous),number(c.previous),[3000]);other=c.previous}catch{}
+          v=other;
+          note('Startup check timed out. This session uses '+v+'. Nothing was changed.');
+        }else if(locked){
           c=readConfig();
           if(active()===v){
             hold(c.previous,c);
@@ -497,7 +525,7 @@ export async function manage([cmd,...args]){
   acquire(cmd);
   try{
     const c=readConfig();
-    if(cmd==='setup')setup(packaged,c);
+    if(cmd==='setup')setup(packaged,c,args.includes('--replace'));
     else if(cmd==='link-skill'){
       check(active(),'Run setup first');
       fs.mkdirSync(dirname(skill),{recursive:true});
@@ -520,8 +548,8 @@ export async function manage([cmd,...args]){
       if(c.channel==='stable')await update(c,{pkg});
       return;
     }else if(cmd==='update'){
-      check(!arg||arg==='--all','Only managed installations are supported');
-      await update(c);
+      check(args.every(a=>['--all','--replace'].includes(a)),'Only managed installations are supported. Options are --all and --replace');
+      await update(c,{replace:args.includes('--replace')});
     }else if(cmd==='pin')await update(c,{pin:version(arg)});
     else if(cmd==='rollback'){
       check(c.previous,'No previous version');

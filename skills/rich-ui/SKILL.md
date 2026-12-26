@@ -52,7 +52,7 @@ For fictional prices, sales or finance demos, use USD. Keep the currency of supp
 
 ## Delivery
 
-**T3 Code** — If both native HTML tools are available, finish delivery in this turn. A successful MCP call alone only confirms data delivery. Skip these steps if the host already showed the interactive view.
+**T3 Code** — If both native HTML tools are available, finish delivery in this turn. A successful MCP call alone only confirms data delivery. Skip these steps if the host already showed the interactive view. When a T3 result may exceed 256 KiB (especially images), use local file rendering or split the view before calling MCP. Never drop rows silently.
 
 1. Take `structuredContent.view` from `rich_ui_render` or the original validated view. Pass only its JSON through stdin to `node "$SKILL_DIR/scripts/render.mjs" --t3`. Preserve the data and do not send the MCP envelope.
 2. Call `html_preview` with the absolute file path where allowed, otherwise pass the complete HTML inline (up to 512,000 characters). Use file or text fallback for oversized views. Check errors, layout and contentHeight. If needed, fix and preview again.
