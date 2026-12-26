@@ -50,6 +50,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    // Let the host apply the asynchronous iframe size notification before hit testing.
    const bottom=await button.evaluate(n=>n.getBoundingClientRect().bottom+scrollY)
    await p.waitForFunction(min=>document.querySelector('iframe').clientHeight>=min,bottom)
+   await p.evaluate(async bottom=>{
+     const stream=document.querySelector('#stream')
+     const rect=stream.getBoundingClientRect()
+     stream.scrollTop+=document.querySelector('iframe').getBoundingClientRect().top+bottom-rect.top-rect.height/2
+     await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+   },bottom)
    await button.click()
  }
  await clickInFrame(follow.locator('button[type=submit]'))
