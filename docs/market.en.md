@@ -2,7 +2,7 @@
 
 [English](market.en.md) · [繁體中文](market.zh-Hant.md) · [简体中文](market.zh-Hans.md)
 
-From the 2.1.1 checkout run `node skills/rich-ui/scripts/server.mjs --market` with Node 20+ for Binance. Published 2.0.0 still requires Python for both providers. For proxy environments use an HTTPS proxy with `RICHUI_BINANCE=python` and Python 3.10+ or configure supported Node environment proxies at startup with `NODE_USE_ENV_PROXY=1`. Unhandled proxy settings stop the native request. Configure enterprise CA trust before starting the host.
+From the 2.2.0 checkout run `node skills/rich-ui/scripts/server.mjs --market` with Node 20+ for Binance. Published 2.0.0 still requires Python for both providers. For proxy environments use an HTTPS proxy with `RICHUI_BINANCE=python` and Python 3.10+ or configure supported Node environment proxies at startup with `NODE_USE_ENV_PROXY=1`. Unhandled proxy settings stop the native request. Configure enterprise CA trust before starting the host.
 
 **Optional Yahoo Finance setup** (macOS/Linux, Python 3.10+). Use a virtual environment because Python isolated mode ignores user site packages.
 

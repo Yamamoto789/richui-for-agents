@@ -123,14 +123,28 @@ export function schemaFor({extended=false,components=extended?block.properties.t
   return schema;
 }
 export const inputSchema=schemaFor();
-export function describe(schema){
+const presentationRules={
+  auto:'Proactively call rich_ui_render without waiting for a request for RichUI. Prefer it over Markdown tables for 3+ options, rankings, metrics, trends, PR or CI reviews, project progress, business analysis and diagnostics. Use a figure when it clarifies a mechanism.',
+  rich:'Actively call rich_ui_render for structured answers, even small sets of options or a pair of metrics. Prefer visual explanations of processes, architectures and trade-offs. Include useful detail on demand.',
+  minimal:'Use rich_ui_render only on request or when a concrete interaction (sorting many rows, filtering, changing inputs or inspecting a diagram) substantially reduces effort. Otherwise use text.',
+  explicit:'Call rich_ui_render only when the user explicitly asks for RichUI or an interactive view. Ordinary analysis and requests for static charts stay in the requested format.'
+};
+export function presentationGuide(mode='auto'){
+  if(typeof mode!=='string'||!Object.hasOwn(presentationRules,mode))throw Error('Expected presentation auto, rich, minimal or explicit');
+  return 'RichUI presentation: '+mode+'. '+presentationRules[mode]+
+    ' Always honor the requested format. Skip simple chat, translations, plain text, static Markdown requests and routine code edits. For interactive answers lead with the finding, use the smallest useful view once and avoid duplicating rows. Fall back to text if unavailable.';
+}
+export function describe(schema,mode='auto'){
   const kinds=schema.properties.blocks.items.properties.type.enum;
   const hints=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
   if(kinds.some(k=>k==='bar'||k==='line'))hints.push('Match labels to numeric values.');
   if(kinds.includes('table'))hints.push('Use strings for table cells.');
   if(kinds.includes('map'))hints.push('Include lat and lon for each location.');
   if(kinds.includes('gallery'))hints.push('Use embedded images. Gallery: use host illustration tools for concepts or verified photos with credit and source links. Mark AI illustrations. Use steps, layers, split or wipe (last two require two images). Optional points: x,y percentages from top left, label, detail.');
-  return 'Present supplied data as an interactive answer. Skip this tool for conversation, plain text requests and simple explanations. Use it when interaction saves effort or a figure clarifies the answer. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Choose from '+
+  if(kinds.includes('table'))hints.push('Use sortable rows for work records and dated milestones.');
+  if(kinds.includes('line'))hints.push('Use lines for ordered trends.');
+  if(kinds.includes('bar'))hints.push('Use bars for categories and rankings.');
+  return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Choose from '+
     kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).join(', ')+')').join(', ')+
     '. '+hints.join(' ');
 }
@@ -284,6 +298,7 @@ export function viewHtml(view,css,script,license){
 ${license}-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+${view===undefined?'':`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">`}
 <title>RichUI</title><style>${css}</style></head>
 <body><main id="rich-ui"></main>
 <script type="application/json" id="rich-data">${json}</script>

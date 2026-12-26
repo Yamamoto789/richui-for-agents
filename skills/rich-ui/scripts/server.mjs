@@ -1,3 +1,6 @@
+import {readFileSync,statSync} from 'node:fs';
+import {join} from 'node:path';
+import {homedir} from 'node:os';
 import {once} from 'node:events';
 import {render} from './render.mjs';
 import {inputSchema as coreSchema, extendedSchema, describe, summary, validate} from './spec.mjs';
@@ -6,11 +9,30 @@ const flags=process.argv.slice(2).filter(f=>f.startsWith('--'));
 const modules=['--compare','--offers','--market','--library','--routes'].some(f=>flags.includes(f));
 const extended=flags.includes('--extended')||modules;
 const inputSchema=extended?extendedSchema:coreSchema;
-const instructions=describe(inputSchema);
+function presentation(){
+  const args=process.argv.slice(2);
+  const options=args.filter(a=>a==='--presentation'||a.startsWith('--presentation='));
+  if(options.length>1)throw Error('Specify --presentation once');
+  if(options.length)return options[0]==='--presentation'
+    ?args[args.indexOf('--presentation')+1]??'':options[0].slice('--presentation='.length);
+  if(process.env.RICHUI_PRESENTATION!==undefined)return process.env.RICHUI_PRESENTATION;
+  const path=join(homedir(),'.richui','config.json');
+  try{
+    const stat=statSync(path);
+    if(!stat.isFile()||stat.size>1048576)throw Error();
+    return JSON.parse(readFileSync(path,'utf8')).presentation??'auto';
+  }catch(error){
+    if(error.code==='ENOENT')return 'auto';
+    console.error('Cannot read RichUI settings. Using explicit presentation.');
+    return 'explicit';
+  }
+}
+const mode=presentation();
+const instructions=describe(inputSchema,mode);
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'2.1.1'};
+const info={name:'rich-ui',title:'RichUI',version:'2.2.0'};
 const capabilities={tools:{},resources:{}};
 const uri='ui://rich-ui/view-v1.html';
 const tool={
@@ -23,7 +45,7 @@ const tool={
 };
 const workspace={
   ...tool,name:'rich_ui_workspace',title:'RichUI Workspace',
-  description:'Open a side panel with a RichUI view. Pass {view: {title, locale, blocks}} or {} for the USD sample.',
+  description:'RichUI presentation: '+mode+'. Only on explicit request. Open a side panel with a RichUI view. Pass {view: {title, locale, blocks}} or {} for the USD sample.',
   inputSchema:{type:'object',properties:{view:inputSchema},additionalProperties:false},
   _meta:{...tool._meta,'com.google.antigravity/ui':{entrypoints:[
     {type:'aux_pane',title:'RichUI'},{type:'global',title:'RichUI Workspace'}

@@ -16,6 +16,8 @@ for(const app of [false,true]){
     await client.ping();
     const {tools:[tool]}=await client.listTools();
     assert.equal(tool.name,'rich_ui_render');
+    assert.equal(client.getInstructions(),tool.description);
+    assert.match(tool.description,/^RichUI presentation: (auto|rich|minimal|explicit)\./);
     const accepts=new Ajv({strict:true}).compile(tool.inputSchema);
     assert.ok(accepts(testDoc));
     assert.ok(!accepts({...testDoc,code:'test'}));

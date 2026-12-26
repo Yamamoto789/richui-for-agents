@@ -15,6 +15,11 @@ try{
   const env={...process.env,HOME:home,USERPROFILE:home,npm_config_cache:join(home,'cache')};
   const options={cwd,env};
   const pkg=JSON.parse(readFileSync(join(cwd,'package.json')));
+  const license=readFileSync('LICENSE');
+  assert.equal(pkg.license,'SEE LICENSE IN LICENSE');
+  for(const path of ['LICENSE','skills/rich-ui/LICENSE'])assert.deepEqual(readFileSync(join(cwd,path)),license);
+  assert.deepEqual(tar.bundled,[]);
+  assert.deepEqual(readFileSync(join(cwd,'dist/richui.mcpb')),readFileSync('dist/richui.mcpb'));
   for(const key of ['dependencies','optionalDependencies','peerDependencies'])assert.equal(Object.keys(pkg[key]||{}).length,0);
   assert.match(run('npm',['run','demo'],options),/<html/);
   for(const lang of ['en','zh-Hant','zh-Hans']){
@@ -29,9 +34,13 @@ try{
   for(const [bundle,entry] of [['richui.mcpb','server'],['richui-antigravity.zip','skills/rich-ui']]){
     const dir=join(home,bundle);
     run('unzip',['-q','dist/'+bundle,'-d',dir]);
+    for(const path of ['LICENSE',join(entry,'LICENSE')])assert.deepEqual(readFileSync(join(dir,path)),license);
     entries.push(join(dir,entry,'scripts/server.mjs'));
   }
   for(const entry of entries){
+    const discover=JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/list'});
+    const probe=JSON.parse(run(process.execPath,[entry,'--presentation','rich'],{cwd:home,env:{...env,PATH:''},input:discover}));
+    assert.match(probe.result.tools[0].description,/^RichUI presentation: rich/);
     const result=JSON.parse(run(process.execPath,[entry],{cwd:home,env:{...env,PATH:''},input})).result;
     assert.deepEqual(result.structuredContent.view,JSON.parse(input).params.arguments);
   }
