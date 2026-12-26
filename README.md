@@ -19,6 +19,14 @@ For example, ask Codex to explain a failed test run. It can read the logs and co
 
 For v1 managed installs, run `node ~/.richui/launcher.mjs pin 2.0.0` then `node ~/.richui/launcher.mjs channel stable` for automatic 2.x updates. Add `--extended` for legacy comparison, decision and finance views. Restart the MCP host.
 
+## Why RichUI?
+
+A conversation can move from discussing an idea to checking evidence and comparing options. The same agent can support all three. Keep ordinary conversation in text. Add an interface when it helps someone inspect, understand or change something.
+
+In the 2.1 preview, select a passage in a RichUI answer and choose **Ask about selection**. Edit the draft and review it before sending. Only hosts with text messaging can receive it. Otherwise, copy the reviewed text. The offline demo replays scripted replies.
+
+**Read as text** shows the original data, including every table row. Switch back to recover filters, drafts and chart selections within the same view. Click a section heading to collapse it or expand a source domain to inspect its URL. The host controls conversation history and permissions.
+
 ## One answer, different goals
 
 The model chooses a style from the purpose of the question. For the same latency figures, it can teach percentiles, present a capacity recommendation or investigate slow requests. Select an image to try the style menu. The offline demo uses preselected examples.

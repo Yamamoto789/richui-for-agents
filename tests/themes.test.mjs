@@ -21,3 +21,10 @@ test('provider tools share theme choices and guidance',()=>{
     assert.match(schema.properties.theme.description,/user intent/);
   }
 });
+test('reading mode includes every source row while MCP stays concise',()=>{
+  const rows=Array.from({length:15},(_,i)=>[String(i), 'v'.repeat(440)]);
+  const data={title:'Report',locale:'en',blocks:[{type:'table',columns:['ID','Value'],rows}]};
+  assert.ok(summary(data,true).includes('14 | v'));
+  assert.ok(!summary(data).includes('14 | v'));
+  assert.ok(summary(data).length<=6000);
+});

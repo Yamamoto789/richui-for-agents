@@ -228,7 +228,11 @@ function cards(b){
   return box('deck',...b.items.map(item=>caption(item)));
 }
 function sources(b){
-  return box('',...b.items.map((it,i)=>box('source',el('span','badge',i+1),caption(it,true))));
+  return box('stack',...b.items.map((it,i)=>{
+    const info=el('details','sourceInfo');
+    info.append(el('summary','',new URL(it.url).hostname),el('p','hint',it.url));
+    return box('source',el('span','badge',i+1),box('',caption(it,true),info));
+  }));
 }
 // All coordinates refer to the original image, including while zoomed.
 function gallery(b,demo=false){
@@ -537,7 +541,62 @@ function playground(){
     box('stack',el('p','hint',tr('示範資料 · 不會修改原回答。可複製提示詞給 Agent。','Sample data · Your answer stays intact. Copy a prompt to try with your agent.','示例数据 · 不会修改原回答。可复制提示词给 Agent。')),
       menu,stage,prompt,box('row',copy,hint)));
 }
-function reset(){observers.splice(0).forEach(o=>o.disconnect());root.replaceChildren()}
+/* READING_SUMMARY */
+// Keep the interactive DOM alive while reading the original answer as text.
+function reading(view){
+  const original=[...root.children].slice(1);
+  const plain=el('div','readingText');
+  plain.hidden=true;
+  const toggle=button('',()=>{
+    const reading=plain.hidden;
+    if(reading&&!plain.childElementCount){
+      for(const line of summary(view,true).split('\n'))plain.append(el('p','',line));
+    }
+    for(const node of original)node.hidden=reading;
+    plain.hidden=!reading;
+    toggle.textContent=reading?tr('回到互動版','Interactive view','返回交互版'):label;
+    ask.hidden=true;
+  });
+  const label=tr('純文字','Read as text','纯文本');
+  toggle.textContent=label;
+  const draft=box('stack quoteDraft');
+  const ask=button(tr('引用追問','Ask about selection','引用追问'),()=>{
+    const title=tr('引用追問','Ask about selection','引用追问');
+    const text=view.title+'\n'+quote.split('\n').map(line=>'> '+line).join('\n')+'\n\n'+tr('請解釋這一段。','Please explain this passage.','请解释这一段。');
+    const entry=box('stack',response({type:'editor',title,text}));
+    entry.prepend(box('row',el('strong','',title),button(tr('關閉','Close','关闭'),()=>{entry.remove();toggle.focus()})));
+    draft.append(entry);
+    ask.hidden=true;
+    entry.querySelector('textarea').focus();
+  },'quoteAction');
+  let quote='';
+  ask.hidden=true;
+  const bar=box('row readingBar',toggle,el('small','',tr('選取文字即可追問','Select text to ask a question','选中文字即可追问')));
+  root.firstElementChild.after(bar,draft,plain);
+  root.append(ask);
+  function selection(e){
+    if(ask.contains(e.target)||draft.contains(e.target))return;
+    ask.hidden=true;
+    const s=getSelection();
+    if(!s?.rangeCount||s.isCollapsed)return;
+    const range=s.getRangeAt(0);
+    const node=range.commonAncestorContainer;
+    const block=(node.parentElement&&node.nodeType===3?node.parentElement:node).closest?.('header,section,.readingText,footer');
+    if(!block||!root.contains(block)||block.closest('.playground,.quoteDraft'))return;
+    if([...block.querySelectorAll('form')].some(f=>range.intersectsNode(f)))return;
+    quote=s.toString().trim();
+    if(!quote)return;
+    ask.hidden=false;
+    ask.disabled=quote.length>4000;
+    ask.textContent=ask.disabled?tr('請縮短選取範圍','Select a shorter passage','请缩短选区'):tr('引用追問','Ask about selection','引用追问');
+    const rect=range.getBoundingClientRect();
+    ask.style.top=(rect.bottom+window.scrollY+4)+'px';
+    ask.style.left=Math.max(0,Math.min(rect.left,doc.clientWidth-ask.offsetWidth-6))+'px';
+  }
+  root.onpointerup=selection;
+  root.onkeyup=e=>{if(e.key==='Escape')ask.hidden=true;else if(e.shiftKey||e.key==='Shift')selection(e)};
+}
+function reset(){root.onpointerup=root.onkeyup=null;observers.splice(0).forEach(o=>o.disconnect());root.replaceChildren()}
 function show(view){
   if(disposed)return;
   reset();
@@ -557,11 +616,21 @@ function show(view){
         part.classList.add('metrics');
         part.style.setProperty('--columns',b.items.length);
       }
-      if(b.title)part.append(el('h3','',b.title));
+      if(b.title){
+        const heading=el('h3');
+        const fold=button(b.title,()=>{
+          const content=part.lastElementChild;
+          content.hidden=!content.hidden;
+          fold.setAttribute('aria-expanded',String(!content.hidden));
+        },'fold');
+        fold.setAttribute('aria-expanded','true');
+        heading.append(fold);part.append(heading);
+      }
       if(!Object.hasOwn(kinds,b.type))throw Error();
       part.append(renderSpecial(b)??kinds[b.type](b));root.append(part);
     }
     if(view.footnote)root.append(el('footer','footnote',view.footnote));
+    reading(view);
     if(!embedded){
       let last=-1;
       const observer=new ResizeObserver(()=>{

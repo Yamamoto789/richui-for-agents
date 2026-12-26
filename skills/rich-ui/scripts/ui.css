@@ -225,3 +225,15 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 
 #rich-ui .deck .tile.emphasis{background:var(--ru-soft);box-shadow:inset 3px 0 var(--ru-hue)}
 #rich-ui[data-theme=consulting] .metrics .tile.emphasis{background:var(--ru-soft)}
+
+#rich-ui .readingBar{gap:10px;margin:8px 0;flex-wrap:wrap}
+#rich-ui .readingBar button{font-size:13px;padding:4px 10px;min-height:30px}
+#rich-ui .quoteAction{position:absolute;z-index:12;background:var(--ru-hue);color:var(--ru-bg);box-shadow:0 3px 12px #0002}
+#rich-ui .quoteDraft:empty{display:none}
+#rich-ui .quoteDraft>div{padding:12px;border-left:3px solid var(--ru-hue);background:var(--ru-fill)}
+#rich-ui .readingText{max-width:72ch;line-height:1.8;white-space:pre-wrap}
+#rich-ui .readingText p+p{margin-top:.45em}
+#rich-ui .sourceInfo summary{font-size:12px;cursor:pointer;color:var(--ru-dim)}
+#rich-ui h3 button.fold{background:none;border:none;color:inherit;font:inherit;padding:0;min-height:0;text-align:left;white-space:normal;user-select:text}
+#rich-ui .fold::after{content:'⌄';margin-left:8px;color:var(--ru-dim)}
+#rich-ui .fold[aria-expanded=false]::after{content:'›'}

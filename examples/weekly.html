@@ -319,6 +319,18 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 
 #rich-ui .deck .tile.emphasis{background:var(--ru-soft);box-shadow:inset 3px 0 var(--ru-hue)}
 #rich-ui[data-theme=consulting] .metrics .tile.emphasis{background:var(--ru-soft)}
+
+#rich-ui .readingBar{gap:10px;margin:8px 0;flex-wrap:wrap}
+#rich-ui .readingBar button{font-size:13px;padding:4px 10px;min-height:30px}
+#rich-ui .quoteAction{position:absolute;z-index:12;background:var(--ru-hue);color:var(--ru-bg);box-shadow:0 3px 12px #0002}
+#rich-ui .quoteDraft:empty{display:none}
+#rich-ui .quoteDraft>div{padding:12px;border-left:3px solid var(--ru-hue);background:var(--ru-fill)}
+#rich-ui .readingText{max-width:72ch;line-height:1.8;white-space:pre-wrap}
+#rich-ui .readingText p+p{margin-top:.45em}
+#rich-ui .sourceInfo summary{font-size:12px;cursor:pointer;color:var(--ru-dim)}
+#rich-ui h3 button.fold{background:none;border:none;color:inherit;font:inherit;padding:0;min-height:0;text-align:left;white-space:normal;user-select:text}
+#rich-ui .fold::after{content:'⌄';margin-left:8px;color:var(--ru-dim)}
+#rich-ui .fold[aria-expanded=false]::after{content:'›'}
 </style></head>
 <body><main id="rich-ui"></main>
 <script type="application/json" id="rich-data">{"title":"每週訂單走勢","description":"示範資料 · 最近七天","locale":"zh-Hant","blocks":[{"type":"cards","items":[{"title":"本週訂單","value":"864 筆"},{"title":"每日平均","value":"123.4 筆"},{"title":"單日最高","value":"168 筆","detail":"週六"}]},{"type":"line","labels":["週一","週二","週三","週四","週五","週六","週日"],"values":[92,114,98,120,136,168,136],"unit":" 筆"},{"type":"form","title":"選擇想追查的項目","fields":[{"type":"choice","label":"分析方向","options":["週末與平日差異","尖峰時段人力需求","銷售渠道分布"],"required":true},{"type":"text","label":"補充條件"}]}]}</script>
@@ -562,7 +574,11 @@ function cards(b){
   return box('deck',...b.items.map(item=>caption(item)));
 }
 function sources(b){
-  return box('',...b.items.map((it,i)=>box('source',el('span','badge',i+1),caption(it,true))));
+  return box('stack',...b.items.map((it,i)=>{
+    const info=el('details','sourceInfo');
+    info.append(el('summary','',new URL(it.url).hostname),el('p','hint',it.url));
+    return box('source',el('span','badge',i+1),box('',caption(it,true),info));
+  }));
 }
 // All coordinates refer to the original image, including while zoomed.
 function gallery(b,demo=false){
@@ -871,7 +887,81 @@ function playground(){
     box('stack',el('p','hint',tr('示範資料 · 不會修改原回答。可複製提示詞給 Agent。','Sample data · Your answer stays intact. Copy a prompt to try with your agent.','示例数据 · 不会修改原回答。可复制提示词给 Agent。')),
       menu,stage,prompt,box('row',copy,hint)));
 }
-function reset(){observers.splice(0).forEach(o=>o.disconnect());root.replaceChildren()}
+function summary(view,full=false){
+  const en=view.locale==='en';
+  const lines=full?[]:[view.eyebrow,view.title,view.description];
+  for(const b of view.blocks){
+    if(b.title) lines.push(b.title);
+    if(b.quotes)for(const q of normalizeQuotes(b))lines.push([q.title,q.source,q.currency,q.total===null?'listed '+q.listed+' (fees unknown)':'total '+q.total,q.rating10===null?'':q.rating10+'/10',q.distance===null?'':q.distance+' km',q.policy,q.asOf,q.url].filter(Boolean).join(' | '));
+    if(b.criteria)lines.push(b.criteria.map(c=>c.label).join(' | '),...b.options.map(o=>[o.title,...o.metrics,o.source,o.detail,o.url].filter(x=>x!==undefined).join(' | ')));
+    if(b.values) lines.push(...b.labels.map((l,i)=>l+' · '+b.values[i]+(b.unit||'')));
+    if(b.rows){
+      lines.push(b.columns.join(' | '),...(full?b.rows:b.rows.slice(0,12)).map(row=>row.join(' | ')));
+      if(!full&&b.rows.length>12) lines.push(en?'First 12 of '+b.rows.length+' rows':'顯示前 12 列，共 '+b.rows.length+' 列');
+    }
+    if(b.items) for(const a of b.items) lines.push([a.title,a.value,a.detail,...(a.points||[]).map(p=>p.label+' · '+p.detail),a.lat!==undefined?[a.lat,a.lon].join(', '):'',a.url].filter(Boolean).join(' · '));
+    if(b.fields) for(const f of b.fields) lines.push(f.label+(f.required?' *':'')+(f.options?' ('+f.options.join(' / ')+')':''));
+    if(b.text) lines.push(b.text);
+  }
+  if(view.footnote)lines.push(view.footnote);
+  const result=lines.filter(Boolean).join('\n');
+  return !full&&result.length>6000?result.slice(0,5960)+(en?'\n… (summary truncated)':'\n…（摘要已截短）'):result;
+}
+// Keep the interactive DOM alive while reading the original answer as text.
+function reading(view){
+  const original=[...root.children].slice(1);
+  const plain=el('div','readingText');
+  plain.hidden=true;
+  const toggle=button('',()=>{
+    const reading=plain.hidden;
+    if(reading&&!plain.childElementCount){
+      for(const line of summary(view,true).split('\n'))plain.append(el('p','',line));
+    }
+    for(const node of original)node.hidden=reading;
+    plain.hidden=!reading;
+    toggle.textContent=reading?tr('回到互動版','Interactive view','返回交互版'):label;
+    ask.hidden=true;
+  });
+  const label=tr('純文字','Read as text','纯文本');
+  toggle.textContent=label;
+  const draft=box('stack quoteDraft');
+  const ask=button(tr('引用追問','Ask about selection','引用追问'),()=>{
+    const title=tr('引用追問','Ask about selection','引用追问');
+    const text=view.title+'\n'+quote.split('\n').map(line=>'> '+line).join('\n')+'\n\n'+tr('請解釋這一段。','Please explain this passage.','请解释这一段。');
+    const entry=box('stack',response({type:'editor',title,text}));
+    entry.prepend(box('row',el('strong','',title),button(tr('關閉','Close','关闭'),()=>{entry.remove();toggle.focus()})));
+    draft.append(entry);
+    ask.hidden=true;
+    entry.querySelector('textarea').focus();
+  },'quoteAction');
+  let quote='';
+  ask.hidden=true;
+  const bar=box('row readingBar',toggle,el('small','',tr('選取文字即可追問','Select text to ask a question','选中文字即可追问')));
+  root.firstElementChild.after(bar,draft,plain);
+  root.append(ask);
+  function selection(e){
+    if(ask.contains(e.target)||draft.contains(e.target))return;
+    ask.hidden=true;
+    const s=getSelection();
+    if(!s?.rangeCount||s.isCollapsed)return;
+    const range=s.getRangeAt(0);
+    const node=range.commonAncestorContainer;
+    const block=(node.parentElement&&node.nodeType===3?node.parentElement:node).closest?.('header,section,.readingText,footer');
+    if(!block||!root.contains(block)||block.closest('.playground,.quoteDraft'))return;
+    if([...block.querySelectorAll('form')].some(f=>range.intersectsNode(f)))return;
+    quote=s.toString().trim();
+    if(!quote)return;
+    ask.hidden=false;
+    ask.disabled=quote.length>4000;
+    ask.textContent=ask.disabled?tr('請縮短選取範圍','Select a shorter passage','请缩短选区'):tr('引用追問','Ask about selection','引用追问');
+    const rect=range.getBoundingClientRect();
+    ask.style.top=(rect.bottom+window.scrollY+4)+'px';
+    ask.style.left=Math.max(0,Math.min(rect.left,doc.clientWidth-ask.offsetWidth-6))+'px';
+  }
+  root.onpointerup=selection;
+  root.onkeyup=e=>{if(e.key==='Escape')ask.hidden=true;else if(e.shiftKey||e.key==='Shift')selection(e)};
+}
+function reset(){root.onpointerup=root.onkeyup=null;observers.splice(0).forEach(o=>o.disconnect());root.replaceChildren()}
 function show(view){
   if(disposed)return;
   reset();
@@ -891,11 +981,21 @@ function show(view){
         part.classList.add('metrics');
         part.style.setProperty('--columns',b.items.length);
       }
-      if(b.title)part.append(el('h3','',b.title));
+      if(b.title){
+        const heading=el('h3');
+        const fold=button(b.title,()=>{
+          const content=part.lastElementChild;
+          content.hidden=!content.hidden;
+          fold.setAttribute('aria-expanded',String(!content.hidden));
+        },'fold');
+        fold.setAttribute('aria-expanded','true');
+        heading.append(fold);part.append(heading);
+      }
       if(!Object.hasOwn(kinds,b.type))throw Error();
       part.append(renderSpecial(b)??kinds[b.type](b));root.append(part);
     }
     if(view.footnote)root.append(el('footer','footnote',view.footnote));
+    reading(view);
     if(!embedded){
       let last=-1;
       const observer=new ResizeObserver(()=>{

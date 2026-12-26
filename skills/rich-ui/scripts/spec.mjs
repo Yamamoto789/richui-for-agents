@@ -129,7 +129,7 @@ export function describe(schema){
   if(kinds.includes('table'))hints.push('Use strings for table cells.');
   if(kinds.includes('map'))hints.push('Include lat and lon for each location.');
   if(kinds.includes('gallery'))hints.push('Use embedded images. Gallery: use host illustration tools for concepts or verified photos with credit and source links. Mark AI illustrations. Use steps, layers, split or wipe (last two require two images). Optional points: x,y percentages from top left, label, detail.');
-  return 'Present supplied data as an interactive answer. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Choose from '+
+  return 'Present supplied data as an interactive answer. Skip this tool for conversation, plain text requests and simple explanations. Use it when interaction saves effort or a figure clarifies the answer. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Choose from '+
     kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).join(', ')+')').join(', ')+
     '. '+hints.join(' ');
 }
@@ -250,17 +250,17 @@ export function validate(doc,schema=extendedSchema){
   });
   return doc;
 }
-export function summary(view){
+export function summary(view,full=false){
   const en=view.locale==='en';
-  const lines=[view.eyebrow,view.title,view.description];
+  const lines=full?[]:[view.eyebrow,view.title,view.description];
   for(const b of view.blocks){
     if(b.title) lines.push(b.title);
     if(b.quotes)for(const q of normalizeQuotes(b))lines.push([q.title,q.source,q.currency,q.total===null?'listed '+q.listed+' (fees unknown)':'total '+q.total,q.rating10===null?'':q.rating10+'/10',q.distance===null?'':q.distance+' km',q.policy,q.asOf,q.url].filter(Boolean).join(' | '));
     if(b.criteria)lines.push(b.criteria.map(c=>c.label).join(' | '),...b.options.map(o=>[o.title,...o.metrics,o.source,o.detail,o.url].filter(x=>x!==undefined).join(' | ')));
     if(b.values) lines.push(...b.labels.map((l,i)=>l+' · '+b.values[i]+(b.unit||'')));
     if(b.rows){
-      lines.push(b.columns.join(' | '),...b.rows.slice(0,12).map(row=>row.join(' | ')));
-      if(b.rows.length>12) lines.push(en?'First 12 of '+b.rows.length+' rows':'顯示前 12 列，共 '+b.rows.length+' 列');
+      lines.push(b.columns.join(' | '),...(full?b.rows:b.rows.slice(0,12)).map(row=>row.join(' | ')));
+      if(!full&&b.rows.length>12) lines.push(en?'First 12 of '+b.rows.length+' rows':'顯示前 12 列，共 '+b.rows.length+' 列');
     }
     if(b.items) for(const a of b.items) lines.push([a.title,a.value,a.detail,...(a.points||[]).map(p=>p.label+' · '+p.detail),a.lat!==undefined?[a.lat,a.lon].join(', '):'',a.url].filter(Boolean).join(' · '));
     if(b.fields) for(const f of b.fields) lines.push(f.label+(f.required?' *':'')+(f.options?' ('+f.options.join(' / ')+')':''));
@@ -268,11 +268,12 @@ export function summary(view){
   }
   if(view.footnote)lines.push(view.footnote);
   const result=lines.filter(Boolean).join('\n');
-  return result.length>6000?result.slice(0,5960)+(en?'\n… (summary truncated)':'\n…（摘要已截短）'):result;
+  return !full&&result.length>6000?result.slice(0,5960)+(en?'\n… (summary truncated)':'\n…（摘要已截短）'):result;
 }
 
 // The server, local CLI and offline viewer share the same HTML serialization.
 export function viewHtml(view,css,script,license){
+  script=script.replace('/* READING_SUMMARY */',()=>summary.toString());
   const lang=view?.locale||'zh-Hant';
   const json=view!==undefined?JSON.stringify(validate(view)).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'):'null';
   return `<!doctype html>
