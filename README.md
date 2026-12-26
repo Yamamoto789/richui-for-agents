@@ -27,6 +27,10 @@ In the 2.1 preview, select a passage in a RichUI answer and choose **Ask about s
 
 **Read as text** shows the original data, including every table row. Switch back to recover filters, drafts and chart selections within the same view. Click a section heading to collapse it or expand a source domain to inspect its URL. The host controls conversation history and permissions.
 
+**History & reading** in the [demo](https://yamamoto789.github.io/richui-for-agents/#en-network) lets you compare session branches, save a style and opt into reading position memory. Use **Edit & branch** on a message to start a new version. You can also quote the assistant’s prose. For another device, copy a reading link. It excludes messages and form entries.
+
+Figures use thin leaders with names in the margins. Narrow screens can switch to a numbered key. Charts label values directly when space allows. [Host integration, source previews and TikZ export](docs/interaction.md) · [Print sample](assets/figures/leader-example.pdf)
+
 ## One answer, different goals
 
 The model chooses a style from the purpose of the question. For the same latency figures, it can teach percentiles, present a capacity recommendation or investigate slow requests. Select an image to try the style menu. The offline demo uses preselected examples.

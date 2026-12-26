@@ -5,11 +5,12 @@ const record = (properties, ...required) => ({type:'object', properties, require
 const choice = (...values) => ({type:'string', enum:values});
 const number = {type:'number'};
 const item = record({
+  preview:string(24000,'Optional host-supplied readable source text. Requires url.'),
   emphasis:{type:'boolean',description:'Cards only. Highlight a key fact.'},
   title:string(160), value:string(80), detail:string(1500),
   url:string(2048, 'Public HTTPS link, opened on user click.'),
   image:string(500000, 'Embedded PNG, JPEG or WebP data URL. Use the local renderer for files.'),
-  points:list(record({x:number,y:number,label:string(72),detail:string(600)},'x','y','label','detail'),12),
+  points:list(record({x:number,y:number,labelY:{type:'number',description:'Optional outer label height in percent, measured from top. Use to avoid crossing important content.'},label:string(72),detail:string(600)},'x','y','label','detail'),12),
   lat:number, lon:number
 }, 'title');
 const field = record({
@@ -229,11 +230,12 @@ export function validate(doc,schema=extendedSchema){
     if(['split','wipe'].includes(b.mode))check(b.items.length===2,'Use two images for split or wipe');
     b.items?.forEach((a,j)=>{
       const q=p+'.items['+j+']';
+      if(a.preview)check(a.url,q+' preview needs url');
       if(a.url) check(publicLink(a.url),q+' requires HTTPS without credentials');
       if(a.image) check(raster(a.image),q+' requires an embedded PNG, JPEG or WebP');
       if(a.emphasis!==undefined)check(b.type==='cards',q+' emphasis requires cards');
       if(a.points){
-        check(b.type==='gallery' && a.points.every(p=>p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100),q+' needs gallery points in 0–100%');
+        check(b.type==='gallery' && a.points.every(p=>p.x>=0&&p.x<=100&&p.y>=0&&p.y<=100&&(p.labelY===undefined||p.labelY>=0&&p.labelY<=100)),q+' needs gallery points in 0–100%');
       }
       if(b.type==='gallery') check(a.image,q+' needs image');
       if(b.type==='sources') check(a.url,q+' needs url');

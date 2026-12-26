@@ -131,7 +131,8 @@ function graph(b){
     const ticks=Array.from({length:Math.min(10,last-first+1)},(_,i)=>(first+i)*tick);
     const axisLabel=n=>Math.abs(n)>0 && Math.abs(n)<.001 ? n.toExponential(1) : axis.format(n);
     const left=Math.max(36,...ticks.map(v=>axisLabel(v).length*8+14));
-    const right=width-15,top=12,bottom=179,step=(right-left)/(mode==='bar'?count:Math.max(1,count-1));
+    const exhibit=root.dataset.theme==='consulting';
+    const right=width-15,top=exhibit?24:12,bottom=179,step=(right-left)/(mode==='bar'?count:Math.max(1,count-1));
     const x=i=>left+step*(mode==='bar'?i+.5:i);
     const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
     for(const v of ticks){
@@ -159,8 +160,22 @@ function graph(b){
       if(min<0 && max>0)shape('line',{x1:left,x2:right,y1:y(0),y2:y(0),stroke:'var(--ru-dim)'});
       values.forEach((v,i)=>shape('rect',{x:x(i)-size/2,y:Math.min(y(v),y(0)),width:size,height:Math.abs(y(v)-y(0)),
         rx:Math.min(4,size/5),fill:'var(--ru-hue)',opacity:i===selected?1:.55}));
+      if(exhibit)values.forEach((v,i)=>{
+        const label=fmt(v);
+        if(label.length*8+6<=step)shape('text',{class:'amount',x:x(i),y:y(v)+(v<0?-5:-7),'text-anchor':'middle'},label);
+      });
     }else{
       shape('polyline',{points:values.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'var(--ru-hue)','stroke-width':2.5,'stroke-linejoin':'round'});
+      if(exhibit){
+        let edge=-1;
+        values.forEach((v,i)=>{
+          const label=fmt(v),half=label.length*4+2,at=Math.min(width-half,Math.max(left+half,x(i)));
+          if(at-half>edge+5&&at+half<=width){
+            shape('text',{class:'amount',x:at,y:y(v)-10,'text-anchor':'middle'},label);
+            edge=at+half;
+          }
+        });
+      }
       shape('line',{x1:x(selected),x2:x(selected),y1:top,y2:bottom,stroke:'var(--ru-dim)','stroke-dasharray':'3 4'});
       values.forEach((v,i)=>shape('circle',{cx:x(i),cy:y(v),r:i===selected?5:count>18?1.5:3,fill:'var(--ru-hue)'}));
     }
@@ -187,6 +202,8 @@ function graph(b){
   }
   const watch=new ResizeObserver(draw);
   watch.observe(graphic);observers.push(watch);
+  const themeWatch=new MutationObserver(draw);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});observers.push(themeWatch);
   append(node,box('row apart',data,tabs),plot,sheet);
   change();
   return node;
@@ -221,18 +238,27 @@ function caption(item,source=false){
   card.append(el('span',item.value?'hint':'',item.title));
   if(item.value)card.append(el('strong','',item.value));
   if(item.detail)card.append(el('p','hint',item.detail));
-  if(item.url)card.append(external(item.url,new URL(item.url).hostname));
+  if(item.url){
+    const info=el('details','sourceInfo');
+    const name=new URL(item.url).hostname;
+    info.append(el('summary','',name+' ↗'),el('p','hint',item.url));
+    if(item.preview){
+      info.append(el('div','sourceText',item.preview));
+      let pinned=false;
+      info.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')info.open=true});
+      info.addEventListener('pointerleave',()=>{if(!pinned&&!info.matches(':focus-within'))info.open=false});
+      info.querySelector('summary').onclick=e=>{e.preventDefault();pinned=!pinned;info.open=pinned};
+    }
+    info.append(external(item.url,tr('開啟原文','Open original','打开原文')));
+    card.append(info);
+  }
   return card;
 }
 function cards(b){
   return box('deck',...b.items.map(item=>caption(item)));
 }
 function sources(b){
-  return box('stack',...b.items.map((it,i)=>{
-    const info=el('details','sourceInfo');
-    info.append(el('summary','',new URL(it.url).hostname),el('p','hint',it.url));
-    return box('source',el('span','badge',i+1),box('',caption(it,true),info));
-  }));
+  return box('stack',...b.items.map((it,i)=>box('source',el('span','badge',i+1),caption(it,true))));
 }
 // All coordinates refer to the original image, including while zoomed.
 function gallery(b,demo=false){
@@ -293,41 +319,76 @@ function gallery(b,demo=false){
     img.addEventListener('click',e=>{
       const r=img.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
       zoom.click();
-      viewport.scrollLeft=plane.offsetWidth*x-viewport.clientWidth/2;
-      viewport.scrollTop=plane.offsetHeight*y-viewport.clientHeight/2;
+      if(a.points)layout();
+      viewport.scrollLeft=img.offsetLeft+img.offsetWidth*x-viewport.clientWidth/2;
+      viewport.scrollTop=img.offsetTop+img.offsetHeight*y-viewport.clientHeight/2;
     });
     const labels=box('row landmarks'),pins=[];
     detail.classList.add('reading');
     detail.id='point-note-'+(++uid);
-    const callout=el('span','callout');
-    callout.setAttribute('aria-hidden','true');
-    plane.append(callout);
+    // Image coordinates stay independent of the margin labels, including at 2x.
+    const leaders=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    leaders.classList.add('leaders');leaders.setAttribute('aria-hidden','true');
+    plane.append(leaders);
+    function layout(){
+      const bounds=plane.getBoundingClientRect(),w=bounds.width;
+      if(!w||!img.naturalWidth||!a.points?.length)return;
+      const sides=[[],[]];
+      a.points.forEach((p,i)=>sides[Number(p.x>=50)].push(i));
+      const rows=Math.max(...sides.map(side=>side.length));
+      const rail=w<360?34:Math.min(122,w*.21,Math.max(66,...a.points.map(p=>12+Array.from(p.label).reduce((n,c)=>n+(c.charCodeAt(0)>127?16:9),0))));
+      plane.style.paddingInline=rail+'px';
+      plane.style.minHeight=rows*36+'px';
+      const rect=img.getBoundingClientRect(),h=plane.getBoundingClientRect().height;
+      const gap=Math.min(46,h/rows);
+      leaders.replaceChildren();
+      sides.forEach((side,right)=>{
+        let previous=-gap;
+        side.sort((i,j)=>a.points[i].y-a.points[j].y).forEach((i,k)=>{
+          const p=a.points[i],pin=pins[i][0];
+          const x=rect.left-bounds.left+rect.width*p.x/100;
+          const y=rect.top-bounds.top+rect.height*p.y/100;
+          const preferred=rect.top-bounds.top+rect.height*(p.labelY??p.y)/100;
+          const v=Math.max(18,previous+gap,Math.min(preferred,h-18-(side.length-k-1)*gap));
+          previous=v;
+          pin.style.top=v+'px';
+          pin.style[right?'right':'left']='0';
+          pin.style.textAlign=right?'left':'right';
+          pin.style.width=rail+'px';
+          pin.textContent=p.label;
+          if(pin.scrollWidth>pin.clientWidth||rail<45)pin.textContent=number(i);
+          const end=right?w-rail:rail;
+          const elbow=end+(right?-1:1)*Math.max(0,Math.abs(end-x)-Math.abs(y-v));
+          const line=document.createElementNS(leaders.namespaceURI,'polyline');
+          line.setAttribute('points',[x,y,elbow,v,end,v].join(' '));
+          leaders.append(line);
+        });
+      });
+    }
     for(const [i,p] of (a.points||[]).entries()){
       const select=()=>{
         focus=p.label;
         detail.replaceChildren(el('span','index',number(i)),box('explanation',el('strong','',p.label),el('p','',p.detail)));
-        callout.textContent=p.label;
-        callout.style.top=pin.style.top;
-        callout.classList.toggle('below',p.y<50);
-        callout.style.left=pin.style.left;
-        callout.classList.toggle('west',p.x>50);
         labels.scrollLeft=label.offsetLeft+(label.offsetWidth-labels.clientWidth)/2;
         for(const [j,pair] of pins.entries())for(const n of pair)n.setAttribute('aria-pressed',String(i===j));
-        viewport.scrollLeft=plane.offsetWidth*p.x/100-viewport.clientWidth/2;
-        viewport.scrollTop=plane.offsetHeight*p.y/100-viewport.clientHeight/2;
+        viewport.scrollLeft=img.offsetLeft+img.offsetWidth*p.x/100-viewport.clientWidth/2;
+        viewport.scrollTop=img.offsetTop+img.offsetHeight*p.y/100-viewport.clientHeight/2;
       };
-      const pin=button(i+1,select,'pin'),label=button('',select);
+      const pin=button(number(i),select,'pin'),label=button('',select);
       label.append(el('span','ordinal',number(i)),el('span','stepName',p.label));
       for(const control of [pin,label]){
         control.setAttribute('aria-pressed','false');
         control.setAttribute('aria-controls',detail.id);
       }
       pin.setAttribute('aria-label',p.label);
-      pin.style.left='clamp(15px,'+p.x+'%,100% - 15px)';pin.style.top='clamp(15px,'+p.y+'%,100% - 15px)';
-      pin.classList.toggle('below',p.y<50);
       pins.push([pin,label]);plane.append(pin);labels.append(label);
     }
-    if(pins.length)pins[0][0].click();
+    if(pins.length){
+      pins[0][0].click();
+      const watcher=new ResizeObserver(layout);
+      plane.classList.add('annotated');
+      watcher.observe(plane);watcher.observe(img);plane.cleanup=()=>watcher.disconnect();
+    }
     if(pins.length===1)labels.hidden=true;
     const ask=button(tr('針對此圖追問','Ask about figure','针对此图追问'),()=>{
       const subject=[b.title,a.title,focus].filter(Boolean).join(' · ');
@@ -339,6 +400,7 @@ function gallery(b,demo=false){
   }
   function draw(){
     for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode));
+    stage.querySelectorAll(".plane").forEach(p=>p.cleanup?.());
     stage.replaceChildren();actions.replaceChildren();notes.replaceChildren();
     actions.classList.remove('timeline');
     actions.removeAttribute('role');actions.removeAttribute('aria-label');
@@ -596,7 +658,7 @@ function reading(view){
   root.onpointerup=selection;
   root.onkeyup=e=>{if(e.key==='Escape')ask.hidden=true;else if(e.shiftKey||e.key==='Shift')selection(e)};
 }
-function reset(){root.onpointerup=root.onkeyup=null;observers.splice(0).forEach(o=>o.disconnect());root.replaceChildren()}
+function reset(){root.querySelectorAll('.plane').forEach(p=>p.cleanup?.());root.onpointerup=root.onkeyup=null;observers.splice(0).forEach(o=>o.disconnect());root.replaceChildren()}
 function show(view){
   if(disposed)return;
   reset();

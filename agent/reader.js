@@ -1,0 +1,100 @@
+// Session-only branches. No prompt, reply or form content goes into a bookmark.
+const sessions=[];
+let active,editing=null,restore=null;
+const stream=$('stream');
+const prefsKey='richui.reading.v1';
+const styles=['learning','consulting','engineering','plain','auto'];
+function preference(){
+  try{return JSON.parse(localStorage.getItem(prefsKey))||{}}catch{return {}}
+}
+function position(){
+  return Math.max(0,Math.min(1000,Math.round(1000*stream.scrollTop/Math.max(1,stream.scrollHeight-stream.clientHeight))));
+}
+function savePosition(){
+  if(!active||restore!==null||!preference().resume)return;
+  try{localStorage.setItem(prefsKey+lang+current,String(position()))}catch{}
+}
+stream.addEventListener('scroll',savePosition);
+function bookmark(){
+  const loc=new URL(location.href);
+  loc.hash=lang+'-'+current+'~'+position()+'~'+active.style;
+  const link=el('input');link.readOnly=true;link.value=loc.href;
+  const note=el('p','',t('Copy this link to resume the example on another device. No chat text included.','複製連結，跨裝置接續閱讀範例。連結不含對話文字。','复制链接，跨设备接续阅读示例。链接不含对话文字。'));
+  $('readerBody').append(note,link);link.select();
+}
+function openReader(){
+  const body=$('readerBody');body.replaceChildren();
+  const options=el('select');
+  const labels=[t('Learning','教學','教学'),t('Consulting','顧問','顾问'),t('Engineering','工程'),t('Plain','中性'),t('Automatic','自動','自动')];
+  options.add(new Option(t('Use agent choice','依模型選擇','依模型选择'),''));
+  styles.forEach((s,i)=>options.add(new Option(labels[i],s)));
+  const pref=preference();options.value=pref.style||'';
+  const label=el('label','',t('Default style ','預設風格 ','默认风格 '));label.append(options);
+  const check=el('input');check.type='checkbox';check.checked=!!pref.resume;
+  const remember=el('label');remember.append(check,t(' Resume scrolling on this device',' 在本機記住閱讀位置',' 在本机记住阅读位置'));
+  body.append(label,remember,action(t('Save preferences','儲存偏好','保存偏好'),()=>{
+    try{
+      localStorage.setItem(prefsKey,JSON.stringify({resume:check.checked,style:options.value}));
+      if(!check.checked)for(const key of Object.keys(localStorage))if(key.startsWith(prefsKey)&&key!==prefsKey)localStorage.removeItem(key);
+    }catch{body.append(el('p','',t('Storage unavailable','無法寫入儲存空間','无法写入存储空间')));return}
+    if(active){
+      const picker=document.querySelector('.styles select');
+      picker.value=options.value||active.defaultStyle;picker.onchange();savePosition();
+    }
+    $('reader').close();
+  }));
+  if(active)body.append(action(t('Create reading link','建立閱讀連結','创建阅读链接'),bookmark));
+  body.append(el('h3','',t('Branches · this session','對話分支 · 本次工作階段','对话分支 · 本次会话')));
+  const compare=el('div','versions');
+  for(const [i,session] of sessions.entries()){
+    const row=el('section');
+    const name=el('strong','','V'+(i+1)+' · '+session.query);
+    row.append(name,el('p','',session.intro),el('p','',session.summary));
+    for(const turn of session.turns)row.append(el('strong','',turn.text),el('p','',turn.reply));
+    const load=action(t('Open','開啟','打开'),()=>{
+      $('reader').close();lang=session.locale;stories=storybook();start(session.key,session.query,session);
+    });
+    load.disabled=active===session;
+    row.append(load);compare.append(row);
+  }
+  body.append(compare);
+  $('reader').showModal();
+}
+function editTurn(text,index){
+  const bubble=el('div','mine',text);
+  const edit=action(t('Edit & branch','編輯並分支','编辑并分支'),()=>{
+    editing={session:active,index};
+    prompt.value=text;prompt.oninput();prompt.focus();
+    $('cancelEdit').hidden=false;
+  });
+  edit.className='editTurn';bubble.append(edit);thread.append(bubble);
+}
+function cancelEdit(){
+  editing=null;$('cancelEdit').hidden=true;
+}
+function submitTurn(text){
+  if(!editing)return answer(text);
+  const {session,index}=editing;cancelEdit();
+  const key=Object.keys(stories).find(k=>stories[k][5].test(text));
+  if(index<0||key&&key!==session.key)return start(key||session.key,text);
+  const branch={...session,turns:session.turns.slice(0,index)};
+  sessions.push(branch);start(branch.key,branch.query,branch);answer(text,true);
+}
+function bindQuotes(container,composer){
+  const quote=action('',()=>{
+    composer.value=(composer.value+'\n> '+quote.dataset.quote.replaceAll('\n','\n> ')+'\n').trimStart();
+    composer.oninput();composer.focus();quote.remove();
+  });
+  quote.className='quoteNative';
+  container.addEventListener('pointerdown',e=>{if(!quote.contains(e.target))quote.remove()});
+  bindAnswerSelection(container,'.reply>p',({message:p,text:value,event})=>{
+    if(quote.contains(event.target))return;
+    if(value.length+composer.value.length+4>composer.maxLength)return;
+    quote.textContent=t('Quote & ask','引用追問','引用追问');
+    quote.dataset.quote=value;p.after(quote);
+  });
+}
+bindQuotes(thread,prompt);
+$('readerOpen').onclick=openReader;
+$('cancelEdit').onclick=()=>{cancelEdit();prompt.value='';prompt.oninput()};
+$('readerClose').onclick=()=>$('reader').close();

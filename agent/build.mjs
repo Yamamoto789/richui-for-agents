@@ -16,5 +16,5 @@ for(const lang of ['en','zh-Hant','zh-Hans']){
   }
 }
 const frame=render(undefined,{extended:true}).replace('</style>','#rich-ui>.playground{display:none}#rich-ui>section:first-of-type{margin-top:0}.wipe{max-width:480px}#rich-ui .viewport{max-height:520px}</style>');
-const code='const {docs,media,frame}='+JSON.stringify({docs,media,frame})+';\n'+resolveTheme.toString()+'\n'+read('brief.js')+'\n'+read('app.js');
+const code='const {docs,media,frame}='+JSON.stringify({docs,media,frame})+';\n'+resolveTheme.toString()+'\n'+read('brief.js')+'\n'+read('../skills/rich-ui/scripts/host.mjs')+'\n'+'\n'+read('app.js').replace('/* READER */',()=>read('reader.js'));
 writeFileSync(new URL('../agent.html',import.meta.url),read('template.html').replace('/* APP */',()=>code.replace(/<\/script/gi,'<\\/script')));

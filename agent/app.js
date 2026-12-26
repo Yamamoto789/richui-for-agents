@@ -19,10 +19,11 @@ function icon(key){
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('stroke-linecap','round');
  path.setAttribute('d',paths[key]);svg.append(path);return svg;
 }
-const route=location.hash.slice(1).match(/^(zh-Hant|zh-Hans|en)(?:-([a-z]+))?$/);
+const route=location.hash.slice(1).match(/^(zh-Hant|zh-Hans|en)(?:-([a-z]+))?(?:~(\d{1,4})~([a-z]+))?$/);
 let lang=route?.[1]||(navigator.language.startsWith('zh')?'zh-Hant':'en'),current=null,stories;
 const t=(en,tw,cn=tw)=>lang==='en'?en:lang==='zh-Hans'?cn:tw;
 const thread=$('thread'),prompt=$('prompt'),frames=new Map();
+/* READER */
 function storybook(){
  return {
  aral:[t('The vanishing lake','消失的湖泊'),t('How much of the Aral Sea disappeared? Show me the same place years apart.','鹹海到底縮小了多少？可以給我看同一個地方不同年份的照片嗎？','咸海到底缩小了多少？可以给我看同一个地方不同年份的照片吗？'),t('Watch the water east of the long island. Drag the divider between 2000 and 2014. The dry basin is visible, but measuring area would require calibrated maps.','請看長島東側。拖動分隔線，比較 2000 和 2014 年的衛星影像。可以看出湖盆乾涸的範圍，但要算出面積，還需要校準過的地圖。','请看长岛东侧。拖动分隔线，比较 2000 和 2014 年的卫星影像。可以看出湖盆干涸的范围，但要算出面积，还需要校准过的地图。'),t('Why did it shrink?','為什麼會萎縮？','为什么会萎缩？'),t('Diversion of river water for irrigation reduced inflow. NASA also describes reduced snow and rainfall before the 2014 observation. The two images alone cannot establish the causes.','灌溉引水減少了入湖水量。NASA 也提到 2014 年觀測前，上游降雪與降雨減少。單看這兩張照片無法判定原因。','灌溉引水减少了入湖水量。NASA 也提到 2014 年观测前，上游降雪与降雨减少。单看这两张照片无法判定原因。'),/aral|湖|鹹海|咸海|衛星|卫星/i],
@@ -50,7 +51,9 @@ function choices(target){
 function reset(){
  frames.clear();thread.replaceChildren();prompt.value='';prompt.oninput();document.body.classList.remove('open');
 }
-function start(key,question){
+function start(key,question,existing){
+ const initial=!sessions.length;
+ cancelEdit();active=null;restore=null;
  reset();current=key;translate();$('stream').scrollTo(0,0);
  if(!key){
    thread.append(el('h2','',t('What would you like to explore?','想探索什麼？','想探索什么？')));choices(thread);prompt.focus();return;
@@ -58,7 +61,7 @@ function start(key,question){
  const [,query,intro,follow]=stories[key];
  const view=structuredClone(docs[lang][key]);
  for(const b of view.blocks)for(const a of b.items||[])if(Number.isInteger(a.image))a.image=media[a.image];
- thread.append(el('div','mine',question||query));
+ editTurn(question||query,-1);
  const reply=agent(intro),panel=el('div','panel'),app=el('iframe');
 
  app.title=view.title;app.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox');
@@ -69,6 +72,13 @@ function start(key,question){
    panel.classList.add('report');
  }
  view.theme=key==='network'?'engineering':report?'consulting':'learning';
+ const prefs=preference();
+ const chosen=initial&&styles.includes(route?.[4])?route[4]:prefs.style;
+ active=existing||{key,query:question||query,intro,locale:lang,defaultStyle:view.theme,style:styles.includes(chosen)?chosen:view.theme,turns:[],summary:view.title};
+ if(!existing)sessions.push(active);
+ view.theme=active.style;
+ if(initial&&route?.[3])restore=Math.min(1000,+route[3]);
+ else if(prefs.resume)try{restore=Number(localStorage.getItem(prefsKey+lang+key))||0}catch{}
  const page=frame;
  const preview=page.replace(/<\/script>(?=<\/body>)/,()=>`
  addEventListener('message',event=>{
@@ -84,7 +94,7 @@ function start(key,question){
  for(const [value,label] of Object.entries(choicesByStyle))picker.add(new Option(label,value));
  picker.value=view.theme;
  picker.onchange=()=>{
-   view.theme=picker.value;
+   active.style=view.theme=picker.value;
    app.contentWindow.postMessage({type:'preview-theme',theme:picker.value},'*');
  };
  const styleRow=el('label','styles',t('Answer style','回答風格','回答风格'));
@@ -92,6 +102,7 @@ function start(key,question){
  reply.append(panel);
  const next=el('div','next');next.append(action(follow,()=>answer(follow)),action(t('Show other examples','其他範例','其他示例'),()=>{choices(reply);next.remove();scroll()}));reply.append(next);
  frames.set(app,{view,key,page});app.srcdoc=preview;
+ for(const turn of active.turns){editTurn(turn.text,active.turns.indexOf(turn));agent(turn.reply)}
 }
 function answer(text,fromFigure=false){
  if(!text.trim())return;
@@ -100,13 +111,14 @@ function answer(text,fromFigure=false){
  const point=view?.blocks.flatMap(b=>b.items?.flatMap(a=>a.points||[])||[]).find(p=>text.includes(p.label));
  const known=current&&stories[current];
  if(!fromFigure&&!point&&match&&match!==current){start(match,text);return}
- thread.append(el('div','mine',text));
+ if(active)editTurn(text,active.turns.length);else thread.append(el('div','mine',text));
  const show=known&&text===known[3];
  if(point)agent(point.detail);
  else if(show)agent(known[4]);
  else if(fromFigure&&view)agent(view.blocks.flatMap(b=>b.items||[]).find(i=>text.includes(i.title))?.detail||known[2]);
  else if(match)agent(stories[match][2]);
  else choices(agent(t('This offline demo can replay the examples below. Copy your question into a connected agent for a live answer.','離線示範可以重播下列對話。若要即時回答，請將問題交給已連線的 Agent。','离线演示可以重播以下对话。要获取实时回答，请将问题交给已连接的 Agent。')));
+ if(active)active.turns.push({text,reply:thread.lastElementChild.querySelector('.reply p')?.textContent||''});
  scroll();
 }
 window.addEventListener('message',event=>{
@@ -116,7 +128,16 @@ window.addEventListener('message',event=>{
  const post=m=>app.contentWindow.postMessage({jsonrpc:'2.0',...m},'*');
  if(method==='ui/initialize')post({id,result:{protocolVersion:params.protocolVersion,hostCapabilities:{message:{text:{}},openLinks:{}},hostContext:{displayMode:'fullscreen',theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}}});
  else if(method==='ui/notifications/initialized')post({method:'ui/notifications/tool-result',params:{structuredContent:{view}}});
- else if(method==='ui/notifications/size-changed'&&Number.isFinite(params.height))app.style.height=Math.max(80,Math.min(20000,params.height+4))+'px';
+ else if(method==='ui/notifications/size-changed'&&Number.isFinite(params.height)){
+   app.style.height=Math.max(80,Math.min(20000,params.height+4))+'px';
+   if(restore!==null){
+     clearTimeout(app.restoreTimer);
+     app.restoreTimer=setTimeout(()=>{
+       if(!frames.has(app)||restore===null)return;
+       stream.scrollTop=restore/1000*(stream.scrollHeight-stream.clientHeight);restore=null;
+     },200);
+   }
+ }
  else if(method==='ui/open-link'){
    const url=params?.url;
    const allowed=view.blocks.some(b=>b.items?.some(a=>a.url&&new URL(a.url).href===url));
@@ -129,9 +150,7 @@ window.addEventListener('message',event=>{
    post({id,result:{isError:!allowed}});
  }
  else if(method==='ui/message'){
-   const text=params.content?.[0]?.text;
-   if(typeof text==='string'&&text.trim())answer(text,true);
-   post({id,result:{}});
+   acceptReply(event,app,text=>answer(text,true));
  }else if(id!==undefined)post({id,error:{code:-32601,message:'Unavailable'}});
 });
 function translate(){
@@ -141,6 +160,8 @@ function translate(){
    if(key==='aral'||key==='products')nav.append(el('small','',key==='aral'?t('VISUAL EXPLANATIONS','圖解對話','图解对话'):t('DATA & DECISIONS','資料與決策','数据与决策')));
    const tab=action(name,()=>start(key));tab.dataset.key=key;tab.prepend(icon(key));tab.setAttribute('aria-current',String(key===current));nav.append(tab);
  }
+ $('readerOpen').textContent=t('History & reading','歷史與閱讀','历史与阅读');
+ $('cancelEdit').textContent=t('Cancel edit','取消編輯','取消编辑');
  $('topic').textContent=stories[current]?.[0]||'RichUI';
  const labels={new:t('New chat','新對話','新对话'),lab:t('JSON playground','JSON 編輯器','JSON 编辑器'),export:t('Save answer','儲存回答','保存回答'),prompts:t('Examples','範例','示例')};
  for(const [key,name] of Object.entries(labels))$(key).replaceChildren(icon(key),el('span','',name));
@@ -168,6 +189,6 @@ $('shade').onclick=$('close').onclick=()=>document.body.classList.remove('open')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('close').click()});
 prompt.oninput=()=>{$('send').disabled=!prompt.value.trim();prompt.style.height='auto';prompt.style.height=prompt.scrollHeight+'px'};
 prompt.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();prompt.form.requestSubmit()}};
-prompt.form.onsubmit=e=>{e.preventDefault();const text=prompt.value.trim();prompt.value='';prompt.oninput();answer(text)};
+prompt.form.onsubmit=e=>{e.preventDefault();const text=prompt.value.trim();prompt.value='';prompt.oninput();submitTurn(text)};
 $('send').append(icon('send'));document.querySelector('.brand .mark').append(icon('logo'));
 stories=storybook();start(Object.hasOwn(stories,route?.[2])?route[2]:'aral');

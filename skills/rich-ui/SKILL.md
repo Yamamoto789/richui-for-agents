@@ -92,3 +92,6 @@ For a gallery, choose mode "steps" for ordered frames, "layers" for alternative 
     {"image":"photo","title":"Moon and Earth","points":[{"x":75,"y":59,"label":"Earth","detail":"Contrast draws the eye here."}]}
 
 The host may use prepareIllustrations with its own generate, search and review callbacks and pass approved images to createAdapter. For standard MCP use embedded image data, never file paths or unregistered IDs. For web images include value (credit) and url (original page). For synthetic figures set value to a localized AI illustration label. A figure follow-up is editable text, not an automatic image upload. Only explicitly reviewed text can be sent to a capable host.
+
+## Figure design
+Use a finding, exhibit number, measure, unit and source for quantitative exhibits. Give tables real values. Never infer error bars or significance from an image. Use verified host figures for grouped data, molecular structures or anatomy, and directional diagrams for mechanisms, workflows or graphical abstracts. Pick a concise label for each feature. Anchor x and y in percent of the image from the top left. Use labelY to route a leader past neighboring text. Avoid baked-in pins and decorative badges. Provide optional preview text only for source material the user can view and you may reproduce. Do not fetch pages inside the renderer.

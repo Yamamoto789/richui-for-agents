@@ -122,8 +122,6 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .viewport{overflow:auto;max-height:560px;border-radius:var(--ru-round);background:var(--ru-fill)}
 #rich-ui .plane{position:relative;margin:auto;overflow:hidden}
 #rich-ui .plane .photo{width:100%;height:auto;max-width:none;display:block;border-radius:0;cursor:zoom-in}
-#rich-ui .plane .pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;min-height:28px;width:28px;color:white;background:#194774;border:2px solid white;box-shadow:0 1px 5px #0008}
-#rich-ui .plane .pin:hover:enabled{background:#122b41}
 #rich-ui .wipe{touch-action:pan-y;cursor:ew-resize;border-radius:var(--ru-round);user-select:none}
 #rich-ui .wipe .photo{pointer-events:none}
 #rich-ui .wipe .photo:nth-child(2){position:absolute;inset:0;height:100%;object-fit:contain;background:var(--ru-bg)}
@@ -154,28 +152,10 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .landmarks button{flex:none;display:flex;align-items:center;gap:7px;max-width:100%;padding:5px 11px 5px 6px;border-radius:22px;color:var(--ru-dim)}
 #rich-ui .landmarks .ordinal{width:23px;height:23px;box-shadow:none}
 #rich-ui .landmarks button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
-#rich-ui .plane button.pin{background:#102a30db;box-shadow:0 2px 8px #0005;backdrop-filter:blur(5px);font:650 13px/1 system-ui;transition:box-shadow .16s}
-#rich-ui .plane button.pin:is([aria-pressed=true],:hover:enabled){background:#00765f;color:white;box-shadow:0 0 0 5px #ffffffe0,0 0 0 8px #00846766,0 3px 14px #0006;z-index:2}
-#rich-ui .callout{position:absolute;transform:translate(23px,-50%);pointer-events:none;background:#082a29e8;color:white;font-weight:600;font-size:12px;padding:4px 9px;border-radius:6px;max-width:calc(50% - 28px);text-overflow:ellipsis;white-space:nowrap;overflow:hidden;box-shadow:0 1px 5px #0003}
-#rich-ui .callout.west{transform:translate(calc(-100% - 23px),-50%)}
-#rich-ui .callout:empty{display:none}
 #rich-ui .reading{display:flex;gap:12px;align-items:baseline;background:var(--wash);color:var(--ru-ink);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:11px 14px;font-size:14px}
 #rich-ui .reading .index{font:600 12px ui-monospace,monospace;color:var(--accent)}
 #rich-ui .reading p{margin-top:3px;color:var(--ru-dim)}
 @container (max-width:440px){#rich-ui .timeline .milestone{flex-basis:83px}#rich-ui .twins .callout{display:none}#rich-ui .viewModes button{font-size:12px;padding-inline:7px}}
-
-/* Keep the target visible under its numbered callout. */
-#rich-ui .plane .pin,#rich-ui .plane .callout{margin-top:-42px}
-#rich-ui .plane .below{margin-top:42px}
-#rich-ui .plane .pin::before,#rich-ui .plane .pin::after{content:'';position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
-#rich-ui .plane .pin::before{background:#fff;box-shadow:0 0 2px #0009;top:100%;width:2px;height:30px}
-#rich-ui .plane .pin::after{background:#00765f;border:2px solid white;box-shadow:0 1px 4px #0006;width:5px;height:5px;border-radius:50%;top:calc(50% + 37.5px)}
-#rich-ui .plane .pin.below::before{top:auto;bottom:100%}
-#rich-ui .plane .pin.below::after{top:calc(50% - 46.5px)}
-@container (max-width:460px){
- #rich-ui .twins .plane .pin{margin-top:0}
- #rich-ui .twins .plane .pin::before,#rich-ui .twins .plane .pin::after{display:none}
-}
 
 /* Presentation follows intent, independently of the host's light/dark scheme. */
 #rich-ui .eyebrow{display:block;font-size:12px;font-weight:650;letter-spacing:.06em;color:var(--ru-hue);margin-bottom:6px}
@@ -237,3 +217,29 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui h3 button.fold{background:none;border:none;color:inherit;font:inherit;padding:0;min-height:0;text-align:left;white-space:normal;user-select:text}
 #rich-ui .fold::after{content:'⌄';margin-left:8px;color:var(--ru-dim)}
 #rich-ui .fold[aria-expanded=false]::after{content:'›'}
+
+/* Side labels follow the original image, with a contrast underlay on dark photos. */
+#rich-ui .plane.annotated{display:flex;align-items:center;background:var(--ru-bg)}
+#rich-ui .annotated img.photo{min-width:0;flex:1;background:transparent}
+#rich-ui svg.leaders{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#rich-ui .leaders polyline{stroke:var(--ru-ink);stroke-width:1.25;fill:none;filter:drop-shadow(0 0 1px var(--ru-bg)) drop-shadow(0 0 1px var(--ru-bg))}
+#rich-ui .plane.annotated button.pin{transform:translateY(-50%);background:none;box-shadow:none;border:none;border-radius:0;min-width:0;min-height:36px;padding:0 5px;line-height:1.2;font-size:clamp(12px,2vw,15px);font-weight:620;color:var(--ru-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:lining-nums tabular-nums}
+#rich-ui .plane.annotated button.pin:is(:hover,[aria-pressed=true]){color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+#rich-ui .landmarks button,#rich-ui .landmarks button[aria-pressed=true]{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:6px 10px}
+#rich-ui .landmarks button[aria-pressed=true]{border-color:var(--accent)}
+#rich-ui .landmarks button .ordinal,#rich-ui .landmarks [aria-pressed=true] .ordinal{width:auto;box-shadow:none;background:none;color:inherit;border:0;font:600 12px/1 system-ui;font-variant-numeric:tabular-nums}
+#rich-ui .sourceText{white-space:pre-wrap;line-height:1.65;overflow:auto;max-height:50vh;padding:12px;background:var(--ru-fill)}
+#rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck .tile strong{font-family:Arial,system-ui,sans-serif;font-weight:700;line-height:1.22;letter-spacing:-.025em;white-space:nowrap}
+#rich-ui[data-theme=consulting] .tile{min-width:0}
+#rich-ui[data-theme=consulting] .metrics .tile strong{margin-top:auto}
+#rich-ui[data-theme=consulting] .chart .amount{fill:var(--ru-ink);font:bold 12px Arial,sans-serif;paint-order:stroke;stroke:var(--ru-bg);stroke-width:3px}
+#rich-ui[data-theme=consulting] .eyebrow{font-variant-numeric:lining-nums tabular-nums}
+#rich-ui[data-theme=consulting] h3{font-weight:700}
+#rich-ui[data-theme=consulting] .numeric{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){#rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck{grid-template-columns:1fr}#rich-ui[data-theme=consulting] :is(.metrics,.equity) .tile{display:flex;align-items:baseline;flex-flow:row wrap;justify-content:space-between;border-left:0;padding:8px 10px}}
+/* Steps are navigation, not image markers. Keep the heading and ordinal together. */
+#rich-ui .timeline .milestone{display:flex;align-items:baseline;justify-content:center;gap:7px;flex-basis:125px;border-radius:0;border-bottom:1px solid var(--ru-line);padding:8px 6px}
+#rich-ui .timeline .milestone::before{display:none}
+#rich-ui .timeline .milestone[aria-current]{border-bottom:2px solid var(--accent)}
+#rich-ui .timeline .milestone .ordinal{display:inline;width:auto;height:auto;border:0;box-shadow:none;background:none;color:inherit;font:600 12px/1.35 system-ui;font-variant-numeric:tabular-nums}
+#rich-ui .timeline .stepName{white-space:normal;text-align:start}

@@ -28,3 +28,28 @@ test('reading mode includes every source row while MCP stays concise',()=>{
   assert.ok(!summary(data).includes('14 | v'));
   assert.ok(summary(data).length<=6000);
 });
+
+import {acceptReply} from '../skills/rich-ui/scripts/host.mjs';
+import {tikzFigure} from '../skills/rich-ui/scripts/tikz.mjs';
+test('host accepts only reviewed text from its own registered window',async()=>{
+  const replies=[],messages=[],frame={contentWindow:{postMessage:m=>replies.push(m)}};
+  const data={method:'ui/message',id:1,jsonrpc:'2.0',params:{role:'user',content:[{type:'text',text:'Follow up'}]}};
+  const send=source=>acceptReply({source,data},frame,text=>messages.push(text));
+  assert.equal(await send({}),false);
+  await send(frame.contentWindow);
+  data.params.role='assistant';
+  await send(frame.contentWindow);
+  assert.deepEqual(messages,['Follow up']);
+  assert.equal(replies[1].error.code,-32602);
+});
+test('source preview and label routing use validated, literal data',()=>{
+  const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const point={x:22,y:57,labelY:71,label:'\\input{file}',detail:'text'};
+  const doc={title:'Preview',blocks:[{type:'gallery',items:[{title:'A',image,points:[point]}]}]};
+  validate(doc);
+  const tex=tikzFigure([point]);
+  assert.ok(tex.includes('(0.22,0.43)')&&!tex.includes('\\input'));
+  point.labelY=101;
+  assert.throws(()=>validate(doc));assert.throws(()=>tikzFigure([point]));
+  assert.throws(()=>validate({title:'x',blocks:[{type:'cards',items:[{title:'x',preview:'unknown'}]}]}));
+});
