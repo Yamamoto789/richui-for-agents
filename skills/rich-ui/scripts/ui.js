@@ -97,6 +97,8 @@ function graph(b){
   sheet.hidden=true;
   let mode=b.type,selected=b.type==='bar'?values.indexOf(Math.max(...values)):count-1,frame=0;
   const plot=box('stack',graphic,slider);
+  const prefix='ru-plot-'+(++uid)+'-';
+  const ranks=[...new Set(values.map(Math.abs))].sort((a,b)=>b-a);
   const controls=['bar','line','table'].map((kind,i)=>{
     const btn=button([tr('長條','Bars','柱状'),tr('折線','Line','折线'),tr('明細','Data','明细')][i],()=>{mode=kind;change()});
     if(kind==='line' && count<2)btn.disabled=true;
@@ -119,6 +121,7 @@ function graph(b){
       for(const [key,v] of Object.entries(attrs))q.setAttribute(key,String(v));
       if(text!==undefined)q.textContent=text;
       g.append(q);
+      return q;
     }
     const low=Math.min(...values),high=Math.max(...values),spread=high-low||Math.abs(high)||1;
     const start=mode==='bar'?Math.min(low,0):low-spread*.05;
@@ -129,9 +132,23 @@ function graph(b){
     const first=Math.floor(start/tick),last=Math.max(first+1,Math.ceil(end/tick));
     const min=first*tick,max=last*tick;
     const ticks=Array.from({length:Math.min(10,last-first+1)},(_,i)=>(first+i)*tick);
-    const axisLabel=n=>Math.abs(n)>0 && Math.abs(n)<.001 ? n.toExponential(1) : axis.format(n);
+    const axisLabel=n=>b.finance?(b.unit==='%'?fmt(n)+'%':fmt(n)):Math.abs(n)>0 && Math.abs(n)<.001 ? n.toExponential(1) : axis.format(n);
     const left=Math.max(36,...ticks.map(v=>axisLabel(v).length*8+14));
     const exhibit=root.dataset.theme==='consulting';
+    const sky='var(--sky)',ink='var(--ru-hue)';
+    const series=exhibit&&b.finance&&b.unit==='%'?sky:ink;
+    function ramp(key,from,to,opacity=1,endOpacity=1){
+      const id=prefix+key;
+      const grad=shape('linearGradient',{id,x1:0,y1:0,x2:0,y2:1});
+      for(const [offset,color,alpha] of [[0,from,opacity],[1,to,endOpacity]]){
+        const stop=document.createElementNS(g.namespaceURI,'stop');
+        stop.setAttribute('offset',offset);
+        stop.style.stopColor=color;
+        stop.style.stopOpacity=alpha;
+        grad.append(stop);
+      }
+      return 'url(#'+id+')';
+    }
     const right=width-15,top=exhibit?24:12,bottom=179,step=(right-left)/(mode==='bar'?count:Math.max(1,count-1));
     const x=i=>left+step*(mode==='bar'?i+.5:i);
     const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
@@ -158,26 +175,48 @@ function graph(b){
     if(mode==='bar'){
       const size=Math.min(64,step*.69);
       if(min<0 && max>0)shape('line',{x1:left,x2:right,y1:y(0),y2:y(0),stroke:'var(--ru-dim)'});
-      values.forEach((v,i)=>shape('rect',{x:x(i)-size/2,y:Math.min(y(v),y(0)),width:size,height:Math.abs(y(v)-y(0)),
-        rx:Math.min(4,size/5),fill:'var(--ru-hue)',opacity:i===selected?1:.55}));
+      // Keep the magnitude scale stable on hover. Equal values share a shade.
+      values.forEach((v,i)=>{
+        let fill=ink;
+        if(exhibit){
+          const weight=100*ranks.indexOf(Math.abs(v))/Math.max(1,ranks.length-1);
+          const tone='color-mix(in srgb,var(--pale) '+weight+'%, '+ink+')';
+          fill=ramp(i,tone,'color-mix(in srgb,'+tone+' 87%,var(--ru-bg))');
+        }
+        shape('rect',{x:x(i)-size/2,y:Math.min(y(v),y(0)),width:size,height:Math.abs(y(v)-y(0)),
+          rx:Math.min(4,size/5),fill,opacity:exhibit||i===selected?1:.55});
+        if(exhibit&&i===selected&&v!==0)shape('line',{x1:x(i)-size/2,x2:x(i)+size/2,y1:y(v),y2:y(v),stroke:sky,'stroke-width':2});
+      });
       if(exhibit)values.forEach((v,i)=>{
         const label=fmt(v);
         if(label.length*8+6<=step)shape('text',{class:'amount',x:x(i),y:y(v)+(v<0?-5:-7),'text-anchor':'middle'},label);
       });
     }else{
-      shape('polyline',{points:values.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'var(--ru-hue)','stroke-width':2.5,'stroke-linejoin':'round'});
+      const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
       if(exhibit){
-        let edge=-1;
-        values.forEach((v,i)=>{
-          const label=fmt(v),half=label.length*4+2,at=Math.min(width-half,Math.max(left+half,x(i)));
-          if(at-half>edge+5&&at+half<=width){
-            shape('text',{class:'amount',x:at,y:y(v)-10,'text-anchor':'middle'},label);
-            edge=at+half;
-          }
-        });
+        const base=y(Math.min(max,Math.max(min,0)));
+        const fill=high<=0?ramp('area',series,series,0,.2):ramp('area',series,series,.14,0);
+        shape('polygon',{points:x(0)+','+base+' '+points+' '+x(count-1)+','+base,fill});
+      }
+      shape('polyline',{points,fill:'none',stroke:series,'stroke-width':2.5,'stroke-linejoin':'round'});
+      if(exhibit){
+        // Reserve space for the end point and extremes before filling gaps.
+        const occupied=[];
+        const order=new Set([count-1,values.indexOf(low),values.indexOf(high),0,...values.keys()]);
+        for(const i of order){
+          const v=values[i];
+          if(i<count-1&&v===values[i+1])continue;
+          const label=b.finance&&b.unit==='%'?fmt(Number(v.toFixed(2)))+'%':fmt(v);
+          const half=label.length*4+2,at=Math.min(width-half,Math.max(left+half,x(i)));
+          if(at-half<left-1||occupied.some(([a,b])=>at+half+6>a&&at-half-6<b))continue;
+          const trough=i<count-1&&v<values[i+1]&&(i===0||v<values[i-1]);
+          const baseline=trough&&y(v)+16<bottom+8?y(v)+16:y(v)-11;
+          shape('text',{class:'amount',x:at,y:baseline,'text-anchor':'middle'},label);
+          occupied.push([at-half,at+half]);
+        }
       }
       shape('line',{x1:x(selected),x2:x(selected),y1:top,y2:bottom,stroke:'var(--ru-dim)','stroke-dasharray':'3 4'});
-      values.forEach((v,i)=>shape('circle',{cx:x(i),cy:y(v),r:i===selected?5:count>18?1.5:3,fill:'var(--ru-hue)'}));
+      values.forEach((v,i)=>shape('circle',{cx:x(i),cy:y(v),r:i===selected?5:count>18?1.5:3,fill:exhibit&&i===selected?(series===sky?ink:sky):series}));
     }
     function point(event){
       const offset=event.clientX-graphic.getBoundingClientRect().left;
