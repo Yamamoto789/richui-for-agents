@@ -80,8 +80,11 @@ function cancelEdit(){
 function submitTurn(text){
   if(!editing)return answer(text);
   const {session,index}=editing;cancelEdit();
-  const key=Object.keys(stories).find(k=>stories[k][5].test(text));
-  if(index<0||key&&key!==session.key)return start(key||session.key,text);
+  if(index<0){
+    // Changing a topic requires an exact example name or shortcut.
+    const key=Object.keys(stories).find(k=>[k,stories[k][0],stories[k][1],k==='products'?'sales':''].some(name=>name.toLowerCase()===text.toLowerCase()));
+    return start(key||session.key,text);
+  }
   const branch={...session,draft:'',turns:session.turns.slice(0,index)};
   sessions.push(branch);start(branch.key,branch.query,branch);answer(text,true);
 }

@@ -19,8 +19,8 @@ function icon(key){
  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('stroke-linecap','round');
  path.setAttribute('d',paths[key]);svg.append(path);return svg;
 }
-const route=location.hash.slice(1).match(/^(zh-Hant|zh-Hans|en)(?:-([a-z]+))?(?:~(\d{1,4})~([a-z]+))?$/);
-let lang=route?.[1]||(navigator.language.startsWith('zh')?'zh-Hant':'en'),current=null,stories;
+const readRoute=()=>location.hash.slice(1).match(/^(zh-Hant|zh-Hans|en)(?:-([a-z]+))?(?:~(\d{1,4})~([a-z]+))?$/);
+let lang=readRoute()?.[1]||(navigator.language.startsWith('zh')?'zh-Hant':'en'),current=null,stories;
 const t=(en,tw,cn=tw)=>lang==='en'?en:lang==='zh-Hans'?cn:tw;
 const thread=$('thread'),prompt=$('prompt'),frames=new Map();
 /* READER */
@@ -51,13 +51,14 @@ function choices(target){
 function reset(){
  frames.clear();thread.replaceChildren();prompt.value='';prompt.oninput();document.body.classList.remove('open');
 }
-function start(key,question,existing){
+function start(key,question,existing,route=null){
  const initial=!sessions.length;
  cancelEdit();
  if(active)active.draft=prompt.value;
  active=null;restore=null;
  reset();current=key;translate();$('stream').scrollTo(0,0);
  if(!key){
+   if(location.protocol!=='about:')history[route?'replaceState':'pushState'](null,'','#'+lang);
    thread.append(el('h2','',t('What would you like to explore?','想探索什麼？','想探索什么？')));choices(thread);prompt.focus();return;
  }
  const [,query,intro,follow]=stories[key];
@@ -75,12 +76,19 @@ function start(key,question,existing){
  }
  view.theme=key==='network'?'engineering':report?'consulting':'learning';
  const prefs=preference();
- const chosen=initial&&styles.includes(route?.[4])?route[4]:prefs.style;
+ const chosen=styles.includes(route?.[4])?route[4]:prefs.style;
  active=existing||{key,query:question||query,intro,locale:lang,defaultStyle:view.theme,style:styles.includes(chosen)?chosen:view.theme,turns:[],summary:view.title};
  if(!existing)sessions.push(active);
+ else Object.assign(active,{intro,locale:lang,summary:view.title,query:question||query});
+ if(styles.includes(route?.[4]))active.style=chosen;
+ if(location.protocol!=='about:'){
+   const hash='#'+lang+'-'+key+(route?.[3]&&styles.includes(route[4])?'~'+route[3]+'~'+route[4]:'');
+   const method=initial||route||location.hash===hash?'replaceState':'pushState';
+   history[method]({branch:sessions.indexOf(active)},'',hash);
+ }
  prompt.value=active.draft||'';prompt.oninput();
  view.theme=active.style;
- if(initial&&route?.[3])restore=Math.min(1000,+route[3]);
+ if(route?.[3])restore=Math.min(1000,+route[3]);
  else if(prefs.resume)try{restore=Number(localStorage.getItem(prefsKey+lang+key))||0}catch{}
  const page=frame;
  const preview=page.replace(/<\/script>(?=<\/body>)/,()=>`
@@ -111,16 +119,25 @@ function answer(text,fromFigure=false){
  if(!text.trim())return;
  const match=Object.keys(stories).find(k=>stories[k][5].test(text));
  const view=[...frames.values()][0]?.view;
- const point=view?.blocks.flatMap(b=>b.items?.flatMap(a=>a.points||[])||[]).find(p=>text.includes(p.label));
  const known=current&&stories[current];
- if(!fromFigure&&!point&&match&&match!==current){start(match,text);return}
+ if(!active&&match){start(match,text);return}
  if(active)editTurn(text,active.turns.length);else thread.append(el('div','mine',text));
- const show=known&&text===known[3];
- if(point)agent(point.detail);
- else if(show)agent(known[4]);
- else if(fromFigure&&view)agent(view.blocks.flatMap(b=>b.items||[]).find(i=>text.includes(i.title))?.detail||known[2]);
- else if(match)agent(stories[match][2]);
- else choices(agent(t('This offline demo can replay the examples below. Copy your question into a connected agent for a live answer.','離線示範可以重播下列對話。若要即時回答，請將問題交給已連線的 Agent。','离线演示可以重播以下对话。要获取实时回答，请将问题交给已连接的 Agent。')));
+ let reply=known&&text===known[3]?known[4]:null;
+ for(const block of view?.blocks||[])for(const item of block.items||[]){
+   for(const point of item.points||[]){
+     const subject=[block.title,item.title,point.label].filter(Boolean).join(' · ');
+     if(text===point.label||fromFigure&&text===t('Explain “'+subject+'” in more detail.','請進一步解釋「'+subject+'」。','请进一步解释「'+subject+'」。'))reply=point.detail;
+   }
+ }
+ if(reply)agent(reply);
+ else{
+   const hint=agent(t('This offline demo has no scripted answer for that question. Ask a connected agent for a live answer.','離線示範沒有這題的預設回覆。請將問題交給已連線的 Agent。','离线演示没有这道题的预设回复。请将问题交给已连接的 Agent。'));
+   if(match&&match!==current){
+     const row=el('div','next');
+     row.append(action(t('Open example · ','開啟範例 · ','打开示例 · ')+stories[match][0],()=>start(match)));
+     hint.append(row);
+   }else choices(hint);
+ }
  if(active)active.turns.push({text,reply:thread.lastElementChild.querySelector('.reply p')?.textContent||''});
  scroll();
 }
@@ -176,7 +193,7 @@ function translate(){
  prompt.setAttribute('aria-label',prompt.placeholder);
  $('send').setAttribute('aria-label',t('Send','送出','发送'));$('menu').setAttribute('aria-label',t('Open menu','選單','菜单'));
  $('lab').href='viewer.html#'+lang;
- if(location.protocol!=='about:')location.hash=lang+(current?'-'+current:'');
+
 }
 $('export').onclick=()=>{
  const {view,page}=[...frames.values()][0]||{};if(!view)return;
@@ -186,7 +203,13 @@ $('export').onclick=()=>{
 };
 $('new').onclick=()=>start(null);
 $('prompts').onclick=()=>{choices(thread);scroll()};
-$('locale').onchange=e=>{lang=e.target.value;stories=storybook();start(current)};
+$('locale').onchange=e=>{
+ const query=active?.query===stories[current]?.[1]?undefined:active?.query;
+ const pos=position(),draft=prompt.value;
+ lang=e.target.value;stories=storybook();
+ start(current,query,active,[null,lang,current,String(pos),active?.style]);
+ if(!active){prompt.value=draft;prompt.oninput()}
+};
 $('menu').onclick=()=>document.body.classList.add('open');
 $('shade').onclick=$('close').onclick=()=>document.body.classList.remove('open');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('close').click()});
@@ -194,4 +217,16 @@ prompt.oninput=()=>{$('send').disabled=!prompt.value.trim();prompt.style.height=
 prompt.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();prompt.form.requestSubmit()}};
 prompt.form.onsubmit=e=>{e.preventDefault();const text=prompt.value.trim();prompt.value='';prompt.oninput();submitTurn(text)};
 $('send').append(icon('send'));document.querySelector('.brand .mark').append(icon('logo'));
-stories=storybook();start(Object.hasOwn(stories,route?.[2])?route[2]:'aral');
+function navigate(){
+ const route=readRoute();
+ lang=route?.[1]||lang;stories=storybook();
+ const key=route&&!route[2]?null:Object.hasOwn(stories,route?.[2])?route[2]:'aral';
+ const saved=sessions[history.state?.branch];
+ const existing=saved&&saved.key===key&&saved.locale===lang?saved:undefined;
+ start(key,existing?.query,existing,route);
+}
+window.addEventListener('popstate',navigate);
+window.addEventListener('hashchange',()=>{
+ if(!history.state&&location.hash!=='#'+lang)navigate();
+});
+navigate();

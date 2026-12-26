@@ -12,7 +12,8 @@ const requests=[
 const run=spawnSync(process.execPath,[server],{input:requests+'\n',encoding:'utf8'});
 if(run.status!==0) throw Error(run.stderr);
 const [,page,call]=run.stdout.trim().split('\n').map(line=>JSON.parse(line).result);
-const frame=page.contents[0].text;
+// Shorten only the simulated host timeout in this fixture.
+const frame=page.contents[0].text.replace('},12000);','},300);');
 const esc=data=>JSON.stringify(data).replaceAll('<','\\u003c');
 console.log(`<!doctype html><html><head><meta charset="utf-8"></head><body>
 <div id="status">Waiting for handshake</div><iframe style="width:100%;border:0" id="app"></iframe>
@@ -67,14 +68,36 @@ addEventListener('message',e=>{
     setTimeout(()=>{if(state===3){state=4;send.click();send.click()}},0);
   }else if(method==='ui/message'){
     const answer=params.content[0].text;
-    if(state!==4||params.role!=='user'||!answer.includes('亞麻襯衫')||!answer.includes('胸圍')||answer.includes('袖長')){
+    if(![4,41,42,43].includes(state)||params.role!=='user'||!answer.includes('亞麻襯衫')||!answer.includes('胸圍')||answer.includes('袖長')){
       state=-1;return say('FAIL unexpected form event');
     }
-    post({id,result:{}});state=5;
-    post({id:'close',method:'ui/resource-teardown',params:{}});
+    const form=frame.contentDocument.querySelector('section[data-kind=form] form');
+    const send=form.querySelector('button[type=button].primary');
+    const step=state;
+    state=40;
+    const changes=new MutationObserver(()=>{
+      if(step===43){
+        if(!form.textContent.includes('已送回對話'))return;
+        changes.disconnect();
+        if(!send.disabled)return say('FAIL duplicate submission');
+        state=5;
+        post({id:'close',method:'ui/resource-teardown',params:{}});
+        return;
+      }
+      if(send.disabled)return;
+      changes.disconnect();
+      if(step===42?send.textContent!=='仍要重送':!form.textContent.includes('未接受'))return say('FAIL retry status');
+      state=step===4?41:step+1;
+      send.click();send.click();
+    });
+    changes.observe(form,{attributes:true,subtree:true,childList:true});
+    if(step===4)post({id,result:{isError:true}});
+    if(step===41)post({id,error:{code:-32603,message:'Rejected'}});
+    // Step 42 drops the reply. Only an explicit retry should produce step 43.
+    if(step===43)post({id,result:{}});
   }else if(id==='close' && state===5){
     state=6;
-    say(frame.contentDocument.querySelector('form')?'FAIL cleanup':'PASS MCP Apps handshake, rendering, validation, review, single confirmed reply, teardown');
+    say(frame.contentDocument.querySelector('form')?'FAIL cleanup':'PASS MCP Apps handshake, rendering, validation, review, rejection, timeout, single confirmed reply, teardown');
   }
 });
 frame.srcdoc=${esc(frame)};

@@ -925,35 +925,43 @@ function response(b,demo=false){
     const r=document.createRange();r.selectNodeContents(out);
     const s=getSelection();s.removeAllRanges();s.addRange(r);
   });
-  let sentText=null;
-  const send=button(tr('送回這段對話','Send to chat','发送到当前对话'),async()=>{
-    if(!canSend()||send.disabled||preview.hidden||!out.textContent)return;
-    send.disabled=true;
+  const canSend=()=>!demo && !embedded && !!capabilities.message?.text;
+  const label=tr('送回這段對話','Send to chat','发送到当前对话');
+  let pendingSend=false,sentText=null,uncertain=null;
+  const send=button(label,async()=>{
+    if(!canSend()||pendingSend||send.disabled||preview.hidden||!out.textContent)return;
     const text=out.textContent;
-    sentText=text;
+    pendingSend=send.disabled=true;
     try{
       const delivered=await call('ui/message',{role:'user',content:[{type:'text',text}]});
       if(delivered?.isError)throw Error();
-      if(out.textContent===text)report.textContent=tr('已送回對話','Sent to chat','已发送到对话');
-    }catch{
-      if(out.textContent===text)report.textContent=tr('無法確認傳送結果，請先查看對話。','Check the conversation before retrying.','无法确认发送结果，请先查看对话。');
+      sentText=text;
+      if(uncertain===text)uncertain=null;
+    }catch(error){
+      if(error.name==='TimeoutError')uncertain=text;
+      else if(out.textContent===text)report.textContent=tr('宿主未接受訊息，可再試一次。','Host rejected the message. Try again.','宿主未接受消息，可重试。');
+    }finally{
+      pendingSend=false;
+      if(!preview.hidden)update(out.textContent!==text);
     }
   },'primary');
-  const canSend=()=>!demo && !embedded && !!capabilities.message?.text;
   const preview=box('stack',out,box('row',select,send),report);
+  function update(fresh){
+    const text=out.textContent;
+    send.hidden=!canSend();
+    send.disabled=pendingSend||sentText===text;
+    send.textContent=uncertain===text?tr('仍要重送','Resend anyway','仍要重发'):label;
+    if(sentText===text)report.textContent=tr('已送回對話','Sent to chat','已发送到对话');
+    else if(uncertain===text)report.textContent=tr('未確認送達，重送前請先查看對話。','Delivery unknown. Check the conversation before resending.','未确认送达，重发前请先查看对话。');
+    else if(fresh)report.textContent=canSend()?tr('只有按下送出才會分享上方內容。','Only the text above will be sent.','仅在点击发送后分享以上内容。'):
+      tr('內容只在本機顯示，可選取後貼回對話。','Local preview only. Copy the text into the conversation.','内容仅在本机显示，可选取后粘贴到对话。');
+  }
   preview.hidden=true;
   form.addEventListener('input',()=>{preview.hidden=true;out.textContent='';report.textContent=''});
   form.addEventListener('submit',e=>{
     e.preventDefault();
     out.textContent=values.map(f=>f()).join('\n');
-    if(!preview.hidden && sentText===out.textContent)return;
-    preview.hidden=false;send.hidden=!canSend();send.disabled=sentText===out.textContent;
-    if(send.disabled){
-      report.textContent=tr('已嘗試傳送相同內容，請先查看對話。','Already submitted. Check the conversation.','已尝试发送相同内容，请先查看对话。');
-      return;
-    }
-    report.textContent=canSend()?tr('只有按下送出才會分享上方內容。','Only the text above will be sent.','仅在点击发送后分享以上内容。'):
-      tr('內容只在本機顯示，可選取後貼回對話。','Local preview only. Copy the text into the conversation.','内容仅在本机显示，可选取后粘贴到对话。');
+    preview.hidden=false;update(true);
   });
   return append(form,fields,box('row',review,el('small','hint',tr('請勿填入密碼或金鑰','Keep passwords and keys out','请勿填写密码或密钥'))),preview);
 }
@@ -1143,7 +1151,7 @@ function notify(method,params={}){post({method,params})}
 function call(method,params){
   return new Promise((resolve,reject)=>{
     const id=++uid;
-    const timer=setTimeout(()=>{pending.delete(id);reject(Error('No host response'))},12000);
+    const timer=setTimeout(()=>{pending.delete(id);reject(new DOMException('No host response','TimeoutError'))},12000);
     pending.set(id,msg=>{
       clearTimeout(timer);
       if(msg.error)reject(Error('Host rejected request'));else resolve(msg.result);
