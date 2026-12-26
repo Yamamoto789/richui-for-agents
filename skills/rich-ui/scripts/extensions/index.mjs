@@ -28,6 +28,9 @@ export async function loadExtensions(flags,tool,info){
     }}
   });
   async function prices(args){
+    if(args?.source==='binance'&&process.env.RICHUI_BINANCE!=='python'){
+      return (await import('./binance.mjs')).binance(args);
+    }
     const {execFile}=await import('node:child_process');
     const {fileURLToPath}=await import('node:url');
     return new Promise((resolve,reject)=>{
@@ -36,7 +39,7 @@ export async function loadExtensions(flags,tool,info){
         try{
           if(error)throw error;
           resolve(JSON.parse(out));
-        }catch{reject(Error('Market data unavailable. Check source, symbol, provider access and RICHUI_PYTHON.'))}
+        }catch{reject(Error('Market data unavailable. Check symbol, access and RICHUI_PYTHON (Python 3.10+, Yahoo needs yfinance in the selected venv).'))}
       });
       child.stdin.on('error',()=>{});
       child.stdin.end(JSON.stringify(args));

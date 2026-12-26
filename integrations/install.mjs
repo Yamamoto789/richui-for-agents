@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import {mkdtempSync,accessSync,constants,existsSync,cpSync,mkdirSync,readFileSync,realpathSync} from 'node:fs';
+import {readdirSync,lstatSync,renameSync,rmSync,mkdtempSync,accessSync,constants,existsSync,cpSync,mkdirSync,readFileSync,realpathSync} from 'node:fs';
 import {delimiter,join} from 'node:path';
-import {tmpdir,homedir} from 'node:os';
+import {homedir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -15,10 +15,11 @@ if(!args.length || (args.every(a=>['--extended','--compare','--library','--route
   const {manage}=await import('./manage.mjs');
   await manage(args);
 }else{
-  install(args);
+  const {runtimeFiles}=await import('./runtime-files.mjs');
+  install(args,runtimeFiles);
 }
 
-function install(args){
+function install(args,runtimeFiles){
   const home=homedir();
   function find(name){
     for(const dir of (process.env.PATH||'').split(delimiter).filter(Boolean)){
@@ -45,18 +46,41 @@ function install(args){
     const dest=join(home,'.local','share','richui-for-agents',version);
     const source=join(root,'skills/rich-ui');
     mkdirSync(dest,{recursive:true,mode:0o700});
-    for(const f of ['LICENSE','scripts/server.mjs','scripts/extensions/index.mjs','scripts/extensions/views.js','scripts/extensions/market.py','scripts/extensions/offers.mjs','scripts/extensions/compare.mjs','scripts/extensions/search.mjs','scripts/spec.mjs','scripts/ui.js','scripts/ui.css','scripts/render.mjs']){
+    for(const f of runtimeFiles){
       const file=join(dest,f),src=join(source,f);
       if(!existsSync(file))cpSync(src,file,{force:false,errorOnExist:true});
       if(!readFileSync(file).equals(readFileSync(src)))throw Error('Existing file differs: '+file);
     }
-    execFileSync(cli,['mcp','add','--scope','user','rich-ui','--',process.execPath,join(dest,'scripts/server.mjs')],{stdio:'inherit'});
+    // Keep the stable Homebrew link only when it resolves to this exact runtime.
+    const brew=process.execPath.match(/^(.*)\/Cellar\/(node(?:@\d+)?)\/[^/]+\/bin\/node$/);
+    const stable=brew&&join(brew[1],'opt',brew[2],'bin/node');
+    const node=stable&&existsSync(stable)&&realpathSync(stable)===process.execPath?stable:process.execPath;
+    execFileSync(cli,['mcp','add','--scope','user','rich-ui','--',node,join(dest,'scripts/server.mjs')],{stdio:'inherit'});
   }else if(target==='antigravity'){
     if(!agy)throw Error('Missing agy CLI');
-    const dir=mkdtempSync(join(tmpdir(),'richui-plugin-'));
-    cpSync(join(root,'integrations/antigravity'),dir,{recursive:true});
-    cpSync(join(root,'skills/rich-ui'),join(dir,'skills/rich-ui'),{recursive:true});
-    cpSync(join(root,'LICENSE'),join(dir,'LICENSE'));
+    // A host can retain its plugin source. Reuse one immutable directory per release.
+    const base=join(home,'.local','share','richui-for-agents','antigravity');
+    const dir=join(base,JSON.parse(readFileSync(join(root,'package.json'))).version);
+    mkdirSync(base,{recursive:true,mode:0o700});
+    const stage=mkdtempSync(join(base,'.stage-'));
+    try{
+      cpSync(join(root,'integrations/antigravity'),stage,{recursive:true});
+      cpSync(join(root,'skills/rich-ui'),join(stage,'skills/rich-ui'),{recursive:true});
+      cpSync(join(root,'LICENSE'),join(stage,'LICENSE'));
+      if(existsSync(dir)){
+        const verify=(src,dest)=>{
+          if(!lstatSync(dest).isDirectory())throw Error('Unexpected plugin directory');
+          const files=readdirSync(src);
+          if(files.length!==readdirSync(dest).length)throw Error('Existing plugin differs');
+          for(const file of files){
+            const from=join(src,file),to=join(dest,file);
+            if(lstatSync(from).isDirectory())verify(from,to);
+            else if(!lstatSync(to).isFile()||!readFileSync(from).equals(readFileSync(to)))throw Error('Existing plugin differs: '+to);
+          }
+        };
+        verify(stage,dir);
+      }else renameSync(stage,dir);
+    }finally{rmSync(stage,{recursive:true,force:true})}
     execFileSync(agy,['plugin','validate',dir,'--strict'],{stdio:'inherit'});
     execFileSync(agy,['plugin','install',dir],{stdio:'inherit'});
   }else{
