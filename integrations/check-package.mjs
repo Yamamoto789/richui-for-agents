@@ -1,0 +1,40 @@
+// Test the archive outside the source checkout. Emit only pack metadata on stdout.
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const run=(bin,args,opts={})=>execFileSync(bin,args,{encoding:'utf8',timeout:60000,...opts});
+const [tar]=JSON.parse(run('npm',['pack','--ignore-scripts','--json','--pack-destination','dist']));
+assert.deepEqual(tar.files.map(f=>f.path).sort(),JSON.parse(readFileSync('integrations/npm-files.json')));
+assert(tar.size<=200000,'Package exceeds 200 kB: '+tar.size);
+const home=mkdtempSync(join(tmpdir(),'richui-check-'));
+try{
+  run('tar',['-xzf','dist/'+tar.filename,'-C',home]);
+  const cwd=join(home,'package');
+  const env={...process.env,HOME:home,USERPROFILE:home,npm_config_cache:join(home,'cache')};
+  const options={cwd,env};
+  const pkg=JSON.parse(readFileSync(join(cwd,'package.json')));
+  for(const key of ['dependencies','optionalDependencies','peerDependencies'])assert.equal(Object.keys(pkg[key]||{}).length,0);
+  assert.match(run('npm',['run','demo'],options),/<html/);
+  for(const lang of ['en','zh-Hant','zh-Hans']){
+    const input=readFileSync(join(cwd,'examples/products.'+lang+'.json'));
+    assert.match(run(process.execPath,['skills/rich-ui/scripts/render.mjs'],{...options,input}),/<html/);
+  }
+  for(const command of ['setup','doctor','link-skill','uninstall'])run(process.execPath,['integrations/install.mjs',command],options);
+  run(process.execPath,['install-skill.mjs','--install'],options);
+  const input=JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{
+    name:'rich_ui_render',arguments:JSON.parse(readFileSync(join(cwd,'examples/report.json')))}});
+  const entries=[join(home,'.agents/skills/rich-ui/scripts/server.mjs')];
+  for(const [bundle,entry] of [['richui.mcpb','server'],['richui-antigravity.zip','skills/rich-ui']]){
+    const dir=join(home,bundle);
+    run('unzip',['-q','dist/'+bundle,'-d',dir]);
+    entries.push(join(dir,entry,'scripts/server.mjs'));
+  }
+  for(const entry of entries){
+    const result=JSON.parse(run(process.execPath,[entry],{cwd:home,env:{...env,PATH:''},input})).result;
+    assert.deepEqual(result.structuredContent.view,JSON.parse(input).params.arguments);
+  }
+  run(process.execPath,['tests/interop.mjs',join(cwd,'integrations/install.mjs')],{env,stdio:['ignore',2,2]});
+  console.log(JSON.stringify(tar));
+}finally{rmSync(home,{recursive:true,force:true})}

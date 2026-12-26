@@ -1,6 +1,6 @@
 {
   "name": "richui-for-agents",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -29,23 +29,16 @@
   "files": [
     "skills/rich-ui",
     "integrations/install.mjs",
-    "integrations/runtime-files.mjs",
     "integrations/antigravity",
-    "dist/*.zip",
-    "dist/*.mcpb",
+    "dist/richui.mcpb",
     "LICENSE",
     "server.json",
-    "docs",
-    "viewer.html",
-    "agent.html",
-    "examples/*.json",
-    "examples/illustrations.mjs",
-    "assets",
-    "CONTRIBUTING.md",
     "provider-tools.mjs",
     "install-skill.mjs",
     "integrations/manage.mjs",
-    "examples/compare.html"
+    "examples/report.json",
+    "examples/products.*.json",
+    "integrations/runtime-files.mjs"
   ],
   "mcpName": "io.github.Yamamoto789/richui-for-agents",
   "publishConfig": {

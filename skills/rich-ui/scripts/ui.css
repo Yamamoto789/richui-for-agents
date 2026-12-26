@@ -176,17 +176,19 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui[data-theme=engineering] :is(td,th){font-size:12px;padding:7px 10px}
 #rich-ui[data-theme=engineering] :is(th,textarea){background:var(--ru-soft)}
 #rich-ui[data-theme=engineering] .chart{background:linear-gradient(90deg,var(--ru-fill) 1px,transparent 1px) 0 0/32px 100%}
-#rich-ui[data-theme=consulting]{--navy:light-dark(#071d61,#dbe6ff);
+#rich-ui[data-theme=consulting]{--navy:var(--ru-ink);
   --ru-hue:light-dark(#102775,#9fbaff);
   --sky:light-dark(#00a9e0,#46d5ff);
-  --pale:light-dark(#a3adcc,#50649a);
+  --rank1:light-dark(#061f58,#78e0f6);--rank2:light-dark(#1747ac,#52b9ee);
+  --rank3:light-dark(#087cca,#4197ed);--rank4:light-dark(#0087bd,#487ddb);
+  --rank5:light-dark(#3196b4,#5872c6);
   --ru-round:2px;--ru-line:light-dark(#dce0e7,#38435c);--ru-soft:light-dark(#f0f4fb,#1c2a43);font-variant-numeric:tabular-nums}
-#rich-ui[data-theme=consulting]>header{border-top:4px solid var(--navy);padding:15px 0 4px}
+#rich-ui[data-theme=consulting]>header{border-top:0;padding:6px 0 0}
 #rich-ui[data-theme=consulting]>header .eyebrow{text-transform:uppercase;letter-spacing:.09em;color:var(--ru-hue);font-size:12px;font-weight:700}
-#rich-ui[data-theme=consulting] h2{font-family:Georgia,"Songti TC","Songti SC",serif;line-height:1.24;font-weight:650;letter-spacing:-.025em;font-size:clamp(22px,4.4vw,32px);margin:9px 0;color:var(--navy)}
-#rich-ui[data-theme=consulting] header p{font-size:12px;margin:10px 0 13px}
-#rich-ui[data-theme=consulting] section+section{margin-top:24px}
-#rich-ui[data-theme=consulting] h3{border-top:1px solid var(--navy);padding:10px 0 3px;color:var(--navy);font-size:15px}
+#rich-ui[data-theme=consulting] h2{font-family:Arial,"PingFang TC","Microsoft Yahei",sans-serif;line-height:1.29;font-weight:650;letter-spacing:-.02em;font-size:clamp(21px,4vw,30px);margin:9px 0;color:var(--navy)}
+#rich-ui[data-theme=consulting] header p{font-size:14px;line-height:1.6;margin:8px 0 12px}
+#rich-ui[data-theme=consulting] section+section{margin-top:16px}
+#rich-ui[data-theme=consulting] h3{border:0;padding:0;color:var(--navy);font-size:16px}
 #rich-ui[data-theme=consulting] .metrics>.deck,#rich-ui[data-theme=consulting] .equity .deck{display:grid;grid-template-columns:repeat(var(--columns,3),minmax(0,1fr));gap:0;border-block:1px solid var(--ru-line);margin-bottom:14px}
 #rich-ui[data-theme=consulting] .deck .tile{padding:11px 5%;gap:3px;background:transparent;line-height:1.3}
 #rich-ui[data-theme=consulting] .tile+.tile{border-left:1px solid var(--ru-line)}
@@ -209,7 +211,7 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 @media(max-width:330px){#rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck .tile strong{font-size:12px}}
 
 #rich-ui .deck .tile.emphasis{background:var(--ru-soft);box-shadow:inset 3px 0 var(--ru-hue)}
-#rich-ui[data-theme=consulting] .metrics .tile.emphasis{background:var(--ru-soft)}
+#rich-ui[data-theme=consulting] .metrics .tile.emphasis{background:transparent;box-shadow:none;color:var(--ru-hue)}
 
 #rich-ui .readingBar{gap:10px;margin:8px 0;flex-wrap:wrap}
 #rich-ui .readingBar button{font-size:13px;padding:4px 10px;min-height:30px}
@@ -275,3 +277,37 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui[data-theme=consulting] .versionGrid>section+section{margin-top:0}
 #rich-ui .revision .versionGrid:has(>section[hidden]){grid-template-columns:minmax(0,1fr)}
 #rich-ui .versionGrid>*{min-width:0}
+
+/* Inherit the host colour scheme, including live MCP theme changes. */
+#rich-ui[data-theme=consulting] section:is([data-kind=bar],[data-kind=line],[data-kind=table]){
+  --ru-bg:light-dark(#fff,#111d2a);--ru-ink:light-dark(#121923,#eef4fc);
+  --navy:light-dark(#051c2c,#f2f7ff);--ru-dim:light-dark(#4c5d6b,#aec0d4);
+  --ru-line:light-dark(#dce3e8,#304155);--ru-soft:light-dark(#e3f5ff,#1b405d);
+  --ru-fill:light-dark(#f4f7fa,#172637);--ru-hue:light-dark(#103783,#90c8ff);
+  --sky:light-dark(#00a9e0,#50e1ed);
+  accent-color:var(--ru-hue);
+  color:var(--ru-ink);background:var(--ru-bg);padding:14px clamp(14px,3vw,25px);border-radius:var(--radius,3px);
+  font-family:Arial,"PingFang TC",sans-serif
+}
+#rich-ui[data-theme=consulting] .metrics .tile.emphasis strong{color:var(--ru-hue)}
+#rich-ui[data-theme=consulting] .readingBar button,
+#rich-ui[data-theme=consulting] .revisions button{border:0;color:var(--ru-hue);background:none;padding:4px 6px}
+#rich-ui[data-theme=consulting] :is(.readingBar,.revisions) button:hover{background:var(--ru-soft)}
+#rich-ui[data-theme=consulting] .group{background:none;padding:0}
+#rich-ui[data-theme=consulting] .group button[aria-pressed=true],
+#rich-ui[data-theme=consulting] .revisions button[aria-pressed=true]{background:var(--ru-soft);color:var(--ru-hue);border-color:transparent}
+#rich-ui[data-theme=consulting] .data strong{font:500 19px Arial,sans-serif;color:var(--ru-hue)}
+#rich-ui[data-theme=consulting] .index::-webkit-slider-runnable-track{height:2px}
+#rich-ui[data-theme=consulting] .index::-webkit-slider-thumb{width:10px;height:10px;margin-top:-4px}
+#rich-ui[data-theme=consulting] .chart .amount{font-size:13px}
+#rich-ui[data-theme=consulting] th{background:transparent;border-bottom:1px solid var(--navy)}
+#rich-ui[data-theme=consulting] .revision .versionGrid{gap:10px}
+@media(max-width:550px){#rich-ui[data-theme=consulting] .revision .versionGrid{grid-template-columns:minmax(0,1fr)}}
+#rich-ui[data-theme=consulting] .chart .range{opacity:.18}
+#rich-ui[data-theme=consulting] .chart .edge{stroke:var(--sky)}
+#rich-ui[data-theme=consulting] .chart .selectionBand{stroke:light-dark(#021323,#ecfdff);filter:drop-shadow(0 1px 0 var(--ru-bg))}
+#rich-ui input::placeholder{color:var(--ru-dim);opacity:1}
+@media print{
+  :root,#rich-ui{color-scheme:light!important}
+  #rich-ui{--ru-bg:#fff;--ru-ink:#121923;--ru-dim:#425162;--ru-line:#ced4de;--ru-fill:#f4f7fa;--ru-soft:#edf5fc;--ru-hue:#103783}
+}

@@ -34,16 +34,22 @@ addEventListener('message',e=>{
     post({method:'ui/notifications/tool-input',params:{arguments:result.structuredContent.view}});
     post({method:'ui/notifications/tool-result',params:result});
   }else if(method==='ui/notifications/size-changed'&&state===2){
+    if(frame.contentDocument.documentElement.style.colorScheme!==frame.contentDocument.querySelector('#rich-ui').style.colorScheme)return say('FAIL frame canvas theme');
+    if(frame.contentDocument.querySelector('#rich-ui').style.colorScheme!=='light')return say('FAIL initial theme');
     state=20;
-    post({method:'ui/notifications/host-context-changed',params:{containerDimensions:{maxHeight:120}}});
+    post({method:'ui/notifications/host-context-changed',params:{theme:"dark",styles:{variables:{"--color-background-primary":"#fff"}},containerDimensions:{maxHeight:120}}});
   }else if(method==='ui/notifications/size-changed'&&state===20){
     if(params.height!==120)return say('FAIL height limit');
+    if(frame.contentDocument.documentElement.style.colorScheme!==frame.contentDocument.querySelector('#rich-ui').style.colorScheme)return say('FAIL frame canvas theme');
+    if(frame.contentDocument.querySelector('#rich-ui').style.colorScheme!=='dark')return say('FAIL explicit theme priority');
     state=21;
-    post({method:'ui/notifications/host-context-changed',params:{displayMode:'fullscreen',containerDimensions:{}}});
+    post({method:'ui/notifications/host-context-changed',params:{theme:'auto',styles:{variables:{'--color-background-primary':null}},displayMode:'fullscreen',containerDimensions:{}}});
   }else if(method==='ui/notifications/size-changed'&&state===21){
     if(params.height<=120)return say('FAIL fullscreen resize');
     frame.height=String(params.height);
     const dom=frame.contentDocument,form=dom.querySelector('form');
+    if(dom.documentElement.style.colorScheme)return say('FAIL restoring auto theme');
+    if(dom.documentElement.style.getPropertyValue('--color-background-primary'))return say('FAIL stale background');
     if(!form || !dom.querySelector('svg')||!dom.querySelector('h2').textContent.includes('退貨'))return say('FAIL render');
     const choices=dom.querySelectorAll('.choices button');
     if(choices.length!==9)return say('FAIL component count');

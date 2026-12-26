@@ -33,3 +33,23 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run interop
+      - name: Verify packed distribution and SDK clients
+        if: matrix.node == 24
+        run: |
+          node integrations/build.mjs
+          node integrations/check-package.mjs
+  portability:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        node: [20, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: node --test tests/core.test.mjs tests/market.test.mjs tests/publishing.test.mjs

@@ -168,6 +168,11 @@ function answer(text,fromFigure=false){
  if(active)active.turns.push({text,reply:thread.lastElementChild.querySelector('.reply p')?.textContent||''});
  scroll();
 }
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',event=>{
+ for(const app of frames.keys())app.contentWindow.postMessage({
+   jsonrpc:'2.0',method:'ui/notifications/host-context-changed',params:{theme:event.matches?'dark':'light'}
+ },'*');
+});
 window.addEventListener('message',event=>{
  const pair=[...frames].find(([f])=>event.source===f.contentWindow);
  if(!pair||event.data?.jsonrpc!=='2.0')return;

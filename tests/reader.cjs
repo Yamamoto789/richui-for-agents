@@ -215,7 +215,28 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  assert.match(excerpt,/D21/)
  assert.match(excerpt,/D25/)
  assert.match(excerpt,/Drawdown/)
+ // Host colours can disagree with OS appearance. Detect changes without remounting.
+ await live.emulateMedia({colorScheme:'light'})
+ const surface=live.locator('#rich-ui')
+ await live.evaluate(()=>document.documentElement.style.setProperty('--background','oklch(22% 0.03 245)'))
+ assert.equal(await surface.evaluate(n=>getComputedStyle(n).colorScheme),'dark')
+ await live.emulateMedia({colorScheme:'dark'})
+ await live.evaluate(()=>document.documentElement.style.setProperty('--background','#fafcff'))
+ assert.equal(await surface.evaluate(n=>getComputedStyle(n).colorScheme),'light')
+ await live.evaluate(()=>document.documentElement.style.removeProperty('--background'))
+ assert.equal(await live.locator('section[data-kind=line]').first().evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(17, 29, 42)')
+ assert.equal(await equity.locator('.contextDrafts textarea').inputValue(),excerpt)
  await live.close()
+ // Palette variables must also reach samples outside the report sections.
+ await p.goto(base+'examples/weekly.html')
+ await p.locator('details.playground summary').first().click()
+ await p.locator('.stage rect').first().waitFor()
+ for(const colorScheme of ['light','dark']){
+   await p.emulateMedia({colorScheme})
+   const colors=await p.locator('.stage stop').evaluateAll(stops=>stops.map(n=>getComputedStyle(n).stopColor))
+   assert(new Set(colors).size>=3)
+   assert(!colors.includes('rgb(0, 0, 0)'))
+ }
  const doc=figures('en').roots
  const item=doc.blocks[0].items[0]
  doc.blocks[0].items.push(figures('en').network.blocks[0].items[0])
