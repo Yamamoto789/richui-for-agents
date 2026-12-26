@@ -26,7 +26,7 @@
 PATH 需有 Node 20 以上版本和 npm。執行一次 setup，在各個 stdio 客戶端填入命令 `node`，將輸出的 launcher 絕對路徑和 `serve` 分成兩個參數，選用旗標接在後面。重新啟動客戶端。多個宿主可共用同一入口。既有固定路徑、MCPB、外掛及 Skill 副本不會自行遷移。Windows 可繼續使用固定版本的 npx。
 
 ```sh
-npx -y richui-for-agents@2.3.0 setup
+npx -y richui-for-agents@2.3.1 setup
 node ~/.richui/launcher.mjs status
 node ~/.richui/launcher.mjs doctor
 node ~/.richui/launcher.mjs check-update

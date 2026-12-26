@@ -17,7 +17,7 @@
 
 **[打开 Agent 对话演示](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [各平台安装指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hans.md) · [完整相容性表](#clients)
 
-> RichUI 2.3.0 · 演示使用预先编写的回复。以下 npm 命令指定 2.3.0。GitHub 直接下载与 MCP Registry 安装包分别发布。
+> RichUI 2.3.1 · 演示使用预先编写的回复。以下 npm 命令指定 2.3.1。GitHub 直接下载与 MCP Registry 安装包分别发布。
 
 **让模型把回答呈现成互动界面。** 模型决定要说什么、用哪种组件。Agent 的执行环境（harness）提供工具与权限，让模型取得并核对数据。RichUI 验证模型输出的 JSON，将它呈现为互动界面。宿主决定在哪里显示。
 
@@ -53,15 +53,15 @@ v1 受管理安装请依次执行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `n
 
 | 用途 | 指令 |
 | --- | --- |
-| 检测客户端 | `npx -y richui-for-agents@2.3.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.3.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui.mcpb) | `npx -y richui-for-agents@2.3.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.3.0 install antigravity` |
-| 启动 MCP 服务 | `npx -y richui-for-agents@2.3.0` |
+| 检测客户端 | `npx -y richui-for-agents@2.3.1 detect` |
+| Claude Code | `npx -y richui-for-agents@2.3.1 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui.mcpb) | `npx -y richui-for-agents@2.3.1 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui-antigravity.zip) | `npx -y richui-for-agents@2.3.1 install antigravity` |
+| 启动 MCP 服务 | `npx -y richui-for-agents@2.3.1` |
 
 Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 指令在 macOS 开启未签名的 MCPB，需手动确认。其他系统可点表格中的下载链接。Antigravity 需要 agy CLI。
 
-**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.3.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
+**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.3.1` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
 
 [npm 软件包](https://www.npmjs.com/package/richui-for-agents) 可启动服务。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收录 MCPB 安装包，识别名称为 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -112,14 +112,7 @@ node install-skill.mjs --install
 
 ## 选择接入方式
 
-| 使用环境 | 操作方式 |
-| --- | --- |
-| 支持 MCP Apps 和本机 stdio 的客户端 | 注册下方的 MCP 服务，客户端可在对话中载入互动组件。 |
-| 只显示文字的 MCP 客户端 | 读取工具返回的文字摘要。长表格和过长的摘要会截短。 |
-| 自己开发的 API 客户端 | 加入工具定义，处理模型的工具调用，将产生的 HTML 放入隔离的 iframe。 |
-| 只能输出文字的模型 | 复制查看器里的提示词给模型，再把回复的 JSON 贴回查看器。 |
-
-模型能否调用工具、客户端能否显示互动内容、表单能否传回对话，需要分别确认。单靠 API 密钥无法让 IDE 多出显示互动组件的界面。
+[接入方式、本机验证、常见问题与开发计划](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hans.md#integration-guide)
 
 ### 产生独立文件
 
@@ -176,52 +169,11 @@ node skills/rich-ui/scripts/render.mjs --schema
 
 在 main 的服务器指令后加上 `--extended`，即可用现有数据呈现 `comparison`、`decision` 与金融格式，无须开启任何数据工具。使用这些栏位的旧 MCP 设定请加上此参数。离线查看器与本机 HTML 指令仍可直接读取旧文件。完整体验页包含 19 种组件。
 
-优先使用 Agent 既有的数据来源。旧参数 `--market`、`--compare`、`--offers`、`--routes` 与 `--library` 也会载入扩充视图。请按需启用。查询外部供应商可能送出输入内容，收藏功能会写入本机文件。`--management` 可另行开启版本查询与更新检查。
+[Binance · Yahoo Finance · USD · MCP](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hans.md)
 
-**[多来源商品与旅宿比价](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-comparison)** · [查询与汇入报价](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/comparison.zh-Hans.md) · 美元示范 · 含税总价、距离最近、评分最高
-
-**[试用五种决策情境](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-decision)** · [版本更新与数据来源](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/decisions.zh-Hans.md) · [美元比价原型](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/compare.html)
-
-### [可选小时行情 · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.zh-Hans.md)
-
-用 `npx -y richui-for-agents@2.3.0 --market` 启用小时行情。离线查看器不会自行取价。
-
-2.3.0 源码中的 Binance 直接使用 Node。可选 Yahoo 需要 Python 3.10+ 和 `yfinance==1.9.0`。
-
-### [美元投资组合示例](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-finance)
-
-选择最近 5 笔、20 笔或全部 25 笔，切换净值和回撤。每个区间重新计算前高。持仓表固定显示最后一天，点击损益列可按正负数值排序。
-
-美元折线图使用没有外部资金进出的正净值序列。区间变化比较期末与期初，回撤是相对区间内历史高点的跌幅。表格输入纯数字字符串，负损益用括号表示。
-
-[JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.zh-Hans.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
-
-macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@2.3.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
+macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@2.3.1 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
 
 **[将既有安装切换至自动更新](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.zh-Hans.md)**
-
-## 本机验证
-
-```sh
-npm run build
-npm test
-```
-
-构建会重新产生查看器、周报示例及 Skill 内的授权副本。测试涵盖数据验证、画面产生、离线导出、销售数字、MCP 消息及四种模拟 API 工具调用格式。选用的 SDK 互通测试需要 Node.js 22.12 或更新版本，请执行 `npm ci --ignore-scripts` 再执行 `npm run interop`。用 `node tests/interactions.mjs > controls.html` 与 `node tests/bridge.mjs > bridge.html` 产生两个浏览器测试页，打开后可在主控台查看结果。后者使用模拟主机。
-
-尚未逐一验证所有模型或 IDE。
-
-## 常见问题
-
-**为什么只看到文字？** 请先确认客户端列出 `rich_ui_render` 且能载入 MCP Apps 资源。也可以直接打开 HTML。安装 Skill 后仍须另外注册 MCP。
-
-**可以离线使用吗？** 先下载查看器。示例操作、验证 JSON 和导出都在本机进行。调用远端模型或打开外部链接需要网络。
-
-**如何升级？** 安装程序会保留不同内容的文件。先将现有 Skill 备份到技能搜索目录外，比对个人修改，再安装至空目录。重新启动 MCP 服务并开新对话。
-
-## 开发计划与参与方式
-
-候选项目包含按版本记录客户端测试、多数列图表、通用组件连动筛选。尚未排定交付日期。欢迎依[贡献指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/CONTRIBUTING.md)提供可重现的示例。
 
 ## 授权
 

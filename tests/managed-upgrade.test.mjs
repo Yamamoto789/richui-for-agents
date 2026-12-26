@@ -190,7 +190,8 @@ managed('setup migrates the launcher and version installed by 2.0.0',t=>{
   box.ok(old,'setup');
   const saved=join(box.base,'library/items.json');
   fs.mkdirSync(dirname(saved));fs.writeFileSync(saved,'{"keep":true}');
-  box.configure({extra:'kept'});
+  // Keep legacy serve from spawning a detached registry check that races setup for .lock.
+  box.configure({extra:'kept',checked:Date.now()});
   assert.equal(box.serve(),'2.0.0');
   const {err}=box.ok(next,'setup'),backup=err.match(/Previous file saved to (.+)/)[1];
   assert.deepEqual(fs.readFileSync(backup),legacy);

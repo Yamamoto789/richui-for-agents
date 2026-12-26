@@ -47,3 +47,59 @@ const { html, reply } = renderCall('responses', call)
 | `chat` | Chat Completions 的一筆工具呼叫 | 工具訊息 |
 | `claude` | `tool_use` 區塊 | `tool_result` 區塊 |
 | `gemini` | 包含 `functionCall` 的 Part | 包含 `functionResponse` 的 Part |
+
+### 交付到宿主
+
+`deliverToHost(view, host)` 依應用程式的顯示能力交付畫面，也接受含有 `structuredContent.view` 的 MCP 成功回應。回呼須由宿主應用程式提供。MCP 只回傳資料，無法主動操控宿主，因此工具呼叫成功不代表使用者已看到畫面。
+
+```js
+import { writeFile } from 'node:fs/promises'
+import { createAdapter } from './provider-tools.mjs'
+const { deliverToHost } = createAdapter()
+const view = {
+  title: 'Tests', locale: 'zh-Hant',
+  blocks: [{ type: 'bar', labels: ['Passed', 'Failed'], values: [42, 2] }]
+}
+const result = await deliverToHost(view, {
+  async saveHtml({ html }) {
+    await writeFile('answer.html', html)
+    return { path: 'answer.html' }
+  }
+})
+if (result.status === 'text') console.log(result.text)
+```
+
+RichUI 依下列順序採用第一個可用的顯示方式。
+
+| 宿主提供 | 適用情境 | 必須回傳 |
+| --- | --- | --- |
+| `displayed: true` | 畫面已顯示 | 無，不執行任何回呼 |
+| `showView(view)` | 原生結構化介面 | `{displayed: true}` |
+| `html_preview({html})` 與 `html_render({html, height, title})` | T3 原始工具，兩者皆須提供 | 先回傳 `contentHeight`，再回傳 `htmlRender.attachmentId` |
+| `showHtml({html, title})` | IDE 沙箱框架 | `{displayed: true}` |
+| `saveHtml({html, title})` | CLI 檔案 | `{path: '...'}` |
+| 以上皆無 | 文字備援 | 無 |
+
+#### T3 Code
+
+以原名傳入兩個 T3 工具。RichUI 產生 T3 版面，用 `html_preview` 量測高度，再將相同的 HTML 和高度交給 `html_render`。未收到 `htmlRender.attachmentId` 時，不會回報為已顯示。
+
+```js
+// mcpResult: rich_ui_render 的回應
+// callTool: 宿主執行 T3 工具的函式
+async function showInT3(mcpResult, callTool) {
+  return deliverToHost(mcpResult, {
+    html_preview: args => callTool('html_preview', args),
+    html_render: args => callTool('html_render', args)
+  })
+}
+```
+
+| `status` | 意義 |
+| --- | --- |
+| `displayed` | 宿主已確認顯示。`route` 為 `native`、`t3` 或 `html`，T3 另附 `attachmentId` |
+| `saved` | 檔案已存到 `path`，請告知使用者位置 |
+| `text` | 將 `text` 顯示給使用者 |
+| `already-displayed` | 無須再處理 |
+
+顯示回呼失敗或未回傳確認時，RichUI 不會再嘗試其他顯示方式，以免畫面重複，而是改用 `saveHtml`，最後採用文字。畫面資料無效或 MCP 回應失敗時會拋出錯誤。比較、決策等擴充畫面請使用 `createAdapter({ extended: true })`。

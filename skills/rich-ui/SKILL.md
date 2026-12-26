@@ -52,6 +52,14 @@ For fictional prices, sales or finance demos, use USD. Keep the currency of supp
 
 ## Delivery
 
+**T3 Code** — If both native HTML tools are available, finish delivery in this turn. A successful MCP call alone only confirms data delivery. Skip these steps if the host already showed the interactive view.
+
+1. Take `structuredContent.view` from `rich_ui_render` or the original validated view. Pass only its JSON through stdin to `node "$SKILL_DIR/scripts/render.mjs" --t3`. Preserve the data and do not send the MCP envelope.
+2. Call `html_preview` with the absolute file path where allowed, otherwise pass the complete HTML inline (up to 512,000 characters). Use file or text fallback for oversized views. Check errors, layout and contentHeight. If needed, fix and preview again.
+3. Call `html_render` once with the same unchanged HTML or path, title and measured height within host limits. Confirm the returned display receipt. If unavailable or rejected, provide the file or text fallback and state the limitation. Never start a server.
+
+### Other hosts
+
 1. When an MCP Apps host exposes `rich_ui_render` (possibly with a prefix), pass the view object as the tool arguments. A model may need to search the available tools for that name. Follow any host requirement to use its native renderer first. Do not display duplicate copies.
 2. If the host requires its own HTML display tool or the MCP response was text only, run the local renderer below. Use the host’s preview and display tools when available. Do not start a web server.
 3. If the client only supports files, share the standalone HTML where allowed. If there is no rendering or file support, give the key findings and a readable text version. Never tell the user an interactive view appeared based only on a text result.

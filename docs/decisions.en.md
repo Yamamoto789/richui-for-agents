@@ -26,7 +26,7 @@ These searches are separate and limited. No booking, payment or order. Other sou
 Node 20+ and npm must be on PATH. Run setup once. Configure a stdio client with command `node` and the absolute launcher path printed by setup followed by `serve` as two arguments. Optional flags follow serve. Restart the client. Use the same launcher in each managed host. Existing fixed commands, imported MCPB files, plugins and Skill copies are independent and will not migrate automatically. Windows clients can continue to use fixed npx versions.
 
 ```sh
-npx -y richui-for-agents@2.3.0 setup
+npx -y richui-for-agents@2.3.1 setup
 node ~/.richui/launcher.mjs status
 node ~/.richui/launcher.mjs doctor
 node ~/.richui/launcher.mjs check-update

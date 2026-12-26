@@ -235,7 +235,7 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .landmarks button,#rich-ui .landmarks button[aria-pressed=true]{border:0;font-weight:400;border-radius:0;background:none;padding:6px 10px}
 #rich-ui .landmarks button[aria-pressed=true]{color:var(--accent);background:var(--wash)}
 #rich-ui .landmarks button .ordinal,#rich-ui .landmarks [aria-pressed=true] .ordinal{width:auto;box-shadow:none;background:none;color:inherit;border:0;font:400 12px/1 system-ui;font-variant-numeric:tabular-nums}
-#rich-ui .sourceText{white-space:pre-wrap;line-height:1.65;overflow:auto;max-height:50vh;padding:12px;background:var(--ru-fill)}
+#rich-ui .sourceText{white-space:pre-wrap;line-height:1.65;overflow:auto;max-height:360px;padding:12px;background:var(--ru-fill)}
 #rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck .tile strong{font-family:Arial,system-ui,sans-serif;font-weight:700;line-height:1.22;letter-spacing:-.025em;white-space:nowrap}
 #rich-ui[data-theme=consulting] .tile{min-width:0}
 #rich-ui[data-theme=consulting] .metrics .tile strong{margin-top:auto}

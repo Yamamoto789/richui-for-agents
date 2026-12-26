@@ -47,3 +47,59 @@ const { html, reply } = renderCall('responses', call)
 | `chat` | Chat Completions 的一笔工具调用 | 工具消息 |
 | `claude` | `tool_use` 区块 | `tool_result` 区块 |
 | `gemini` | 包含 `functionCall` 的 Part | 包含 `functionResponse` 的 Part |
+
+### 交付到宿主
+
+`deliverToHost(view, host)` 根据应用程序的显示能力交付画面，也接受含有 `structuredContent.view` 的 MCP 成功响应。回调须由宿主应用程序提供。MCP 只返回数据，无法主动操控宿主，因此工具调用成功不代表用户已看到画面。
+
+```js
+import { writeFile } from 'node:fs/promises'
+import { createAdapter } from './provider-tools.mjs'
+const { deliverToHost } = createAdapter()
+const view = {
+  title: 'Tests', locale: 'zh-Hans',
+  blocks: [{ type: 'bar', labels: ['Passed', 'Failed'], values: [42, 2] }]
+}
+const result = await deliverToHost(view, {
+  async saveHtml({ html }) {
+    await writeFile('answer.html', html)
+    return { path: 'answer.html' }
+  }
+})
+if (result.status === 'text') console.log(result.text)
+```
+
+RichUI 按下列顺序采用第一个可用的显示方式。
+
+| 宿主提供 | 适用场景 | 必须返回 |
+| --- | --- | --- |
+| `displayed: true` | 画面已显示 | 无，不执行任何回调 |
+| `showView(view)` | 原生结构化界面 | `{displayed: true}` |
+| `html_preview({html})` 与 `html_render({html, height, title})` | T3 原始工具，两者均须提供 | 先返回 `contentHeight`，再返回 `htmlRender.attachmentId` |
+| `showHtml({html, title})` | IDE 沙箱框架 | `{displayed: true}` |
+| `saveHtml({html, title})` | CLI 文件 | `{path: '...'}` |
+| 以上均无 | 文字备用 | 无 |
+
+#### T3 Code
+
+以原名传入两个 T3 工具。RichUI 生成 T3 版面，用 `html_preview` 测量高度，再将相同的 HTML 和高度交给 `html_render`。未收到 `htmlRender.attachmentId` 时，不会报告为已显示。
+
+```js
+// mcpResult: rich_ui_render 的响应
+// callTool: 宿主执行 T3 工具的函数
+async function showInT3(mcpResult, callTool) {
+  return deliverToHost(mcpResult, {
+    html_preview: args => callTool('html_preview', args),
+    html_render: args => callTool('html_render', args)
+  })
+}
+```
+
+| `status` | 含义 |
+| --- | --- |
+| `displayed` | 宿主已确认显示。`route` 为 `native`、`t3` 或 `html`，T3 另附 `attachmentId` |
+| `saved` | 文件已保存到 `path`，请告知用户位置 |
+| `text` | 将 `text` 显示给用户 |
+| `already-displayed` | 无须再处理 |
+
+显示回调失败或未返回确认时，RichUI 不会再尝试其他显示方式，以免画面重复，而是改用 `saveHtml`，最后采用文字。画面数据无效或 MCP 响应失败时会抛出错误。比较、决策等扩展画面请使用 `createAdapter({ extended: true })`。

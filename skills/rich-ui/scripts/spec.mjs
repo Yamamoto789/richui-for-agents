@@ -159,6 +159,7 @@ export function describe(schema,mode='auto'){
   if(kinds.includes('table'))hints.push('Use sortable rows for work records and dated milestones.');
   if(kinds.includes('line'))hints.push('Use lines for ordered trends.');
   if(kinds.includes('bar'))hints.push('Use bars for categories and rankings.');
+  hints.push('In T3 Code with html_preview and html_render, structuredContent.view alone is not visible. Use local render.mjs --t3 or npx -y richui-for-agents render --t3 on that view, then html_preview and html_render with the same HTML. Confirm display before reporting success.');
   return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Choose from '+
     kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).join(', ')+')').join(', ')+
     '. '+hints.join(' ');

@@ -6,8 +6,21 @@ import {presentationGuide, describe, schemaFor, summary, validate} from './skill
 import {render} from './skills/rich-ui/scripts/render.mjs';
 
 const name='rich_ui_render';
+// Accept direct results and the structured or JSON text envelopes used by MCP tools.
+function receipt(result,key){
+  if(!result||result.isError)return;
+  if(result.structuredContent?.[key]!==undefined)return result.structuredContent[key];
+  if(result[key]!==undefined)return result[key];
+  for(const part of result.content??[]){
+    if(part.type!=='text')continue;
+    try{
+      const value=JSON.parse(part.text)?.[key];
+      if(value!==undefined)return value;
+    }catch{}
+  }
+}
 // Match the model's tool declaration to what the host can actually display.
-export function createAdapter({components,delivery='html',extended=false,images,presentation='auto'}={}){
+export function createAdapter({components,delivery='html',target='standalone',extended=false,images,presentation='auto'}={}){
   if(!['html','structured','text'].includes(delivery))throw Error('Unsupported delivery');
   const schema=schemaFor({components,extended});
   const inputSchema=structuredClone(schema);
@@ -44,9 +57,47 @@ export function createAdapter({components,delivery='html',extended=false,images,
   function deliver(view){
     if(delivery==='structured')return {view};
     if(delivery==='text')return {text:summary(view)};
-    return {html:render(view,{extended})};
+    return {html:render(view,{extended,target})};
   }
   const present=args=>deliver(resolveView(args));
+  // Host callbacks are trusted application code. Never obtain them from a model response.
+  async function deliverToHost(input,host={}){
+    if(input?.isError)throw Error('MCP rendering failed');
+    const view=structuredClone(input?.structuredContent ? validate(input.structuredContent.view,schema) : resolveView(input));
+    if(host.displayed===true)return {status:'already-displayed'};
+    const has=k=>typeof host[k]==='function';
+    const page=target=>({title:view.title,html:render(view,{extended,target})});
+    let route;
+    try{
+      if(has('showView')){
+        route='native';
+        if(receipt(await host.showView(structuredClone(view)),'displayed')===true)return {status:'displayed',route};
+      }else if(has('html_preview')&&has('html_render')){
+        route='t3';
+        const {title,html}=page('t3');
+        if(html.length>512000)throw Error('T3 size limit');
+        const preview=await host.html_preview({html});
+        if(receipt(preview,'consoleMessages')?.some(m=>m.level==='error'))throw Error('Preview error');
+        const height=receipt(preview,'contentHeight');
+        if(!Number.isFinite(height)||height<=0)throw Error('Invalid preview');
+        const result=await host.html_render({html,title,height:Math.max(80,Math.min(2000,Math.ceil(height)))});
+        const id=receipt(result,'htmlRender')?.attachmentId;
+        if(typeof id==='string'&&id.trim())return {status:'displayed',route,attachmentId:id};
+      }else if(has('showHtml')){
+        route='html';
+        if(receipt(await host.showHtml(page(target)),'displayed')===true)return {status:'displayed',route};
+      }
+    }catch{
+      // A host may have shown the view before failing. Avoid a second inline copy.
+    }
+    if(has('saveHtml')){
+      try{
+        const path=(await host.saveHtml(page('standalone')))?.path;
+        if(typeof path==='string'&&path.trim())return {status:'saved',path};
+      }catch{}
+    }
+    return {status:'text',text:summary(view)};
+  }
   const base={name,description:instructions};
   const fn={...base,parameters:inputSchema,strict:false};
   const tools={
@@ -78,9 +129,10 @@ export function createAdapter({components,delivery='html',extended=false,images,
     }[provider];
     return {...output,reply};
   }
-  return {tools,renderCall,present,presentation,instructions:presentationGuide(presentation)};
+  return {tools,renderCall,present,deliverToHost,presentation,instructions:presentationGuide(presentation)};
 }
 export const {tools,renderCall,present}=createAdapter();
+export const {deliverToHost}=createAdapter({extended:true});
 
 // The caller owns provider selection, permissions, inspection and thumbnailing.
 // Never execute unreviewed model requests here. Only approved assets enter the view.

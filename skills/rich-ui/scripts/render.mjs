@@ -11,9 +11,17 @@ export function runtime(extended){
   return script.replace('/* OPTIONAL_VIEWS */',()=>views);
 }
 // Standalone files can explicitly request legacy views through their data.
-export function render(view,{extended=view?.blocks?.some?.(b=>b&&
+// T3 supplies the outer gutter, background and frame height.
+const t3CSS=`
+html,body,#rich-ui{background:transparent;border:0;height:auto;max-height:none}
+body,#rich-ui{margin:0;padding:0}
+#rich-ui>.playground{display:none}
+#rich-ui .scroll,#rich-ui .matrix{max-width:100%;overflow-x:auto}
+`;
+export function render(view,{target='standalone',extended=view?.blocks?.some?.(b=>b&&
   (['comparison','decision'].includes(b.type)||b.equity||b.formats))}={}){
-  return viewHtml(view,css,runtime(extended),license);
+  if(!['standalone','t3'].includes(target))throw Error('Unknown render target');
+  return viewHtml(view,target==='t3'?css+t3CSS:css,runtime(extended),license);
 }
 
 // Local CLI only. MCP requests can never select files or pass a directory.
@@ -32,16 +40,24 @@ function attach(doc,dir){
     item.image='data:image/'+type+';base64,'+readFileSync(target).toString('base64');
   }
 }
-if(process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href===import.meta.url){
+export function renderCLI(args){
   try{
-    const [mode,dir]=process.argv.slice(2);
+    args=[...args];
+    const target=args.includes('--t3')?'t3':'standalone';
+    if(target==='t3')args.splice(args.indexOf('--t3'),1);
+    const [mode,dir]=args;
+    if(args.length>2||mode==='--schema'&&dir!==undefined)throw Error('Unexpected renderer arguments');
     if(mode==='--schema') console.log(JSON.stringify(inputSchema,null,2));
     else{
-      if(mode && (!dir || mode!=='--images')) throw Error('Usage: node render.mjs [--images DIRECTORY] < view.json > view.html');
+      if(mode && (!dir || mode!=='--images')) throw Error('Usage: node render.mjs [--t3] [--images DIRECTORY] < view.json > view.html');
       const view=JSON.parse(readFileSync(0,'utf8'));
       if(!view) throw Error('Expected a view');
       if(dir) attach(view,dir);
-      process.stdout.write(render(view));
+      process.stdout.write(render(view,{target}));
     }
   }catch(err){console.error(err instanceof SyntaxError?'Invalid JSON':err.message);process.exitCode=1}
+}
+
+if(process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href===import.meta.url){
+  renderCLI(process.argv.slice(2));
 }

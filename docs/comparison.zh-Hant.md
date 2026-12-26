@@ -7,8 +7,8 @@
 ## 按需開啟工具
 
 ```sh
-npx -y richui-for-agents@2.3.0 --compare
-npx -y richui-for-agents@2.3.0 --offers --routes --library
+npx -y richui-for-agents@2.3.1 --compare
+npx -y richui-for-agents@2.3.1 --offers --routes --library
 node ~/.richui/launcher.mjs serve --offers --routes --library
 ```
 
