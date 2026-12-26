@@ -1,9 +1,7 @@
 // Build once. Publish the exact smoke-tested tarball and bundle.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const run=(bin,args,opts={})=>execFileSync(bin,args,{encoding:'utf8',...opts});
 const read=p=>JSON.parse(readFileSync(p));
@@ -11,18 +9,14 @@ const pkg=read('package.json'),server=read('server.json');
 assert.equal(pkg.version,server.version);
 assert.match(pkg.version,/^\d+\.\d+\.\d+$/);
 const tag='v'+pkg.version;
+assert.equal(run('git',['status','--porcelain']).trim(),'','Release requires a clean checkout');
+assert.equal(run('git',['rev-parse','HEAD']),run('git',['rev-parse',tag+'^{commit}']),'Tag does not match HEAD');
 run('npm',['run','bundle'],{stdio:'inherit'});
 run('npm',['test'],{stdio:'inherit'});
-run('git',['diff','--exit-code','--','viewer.html','agent.html','examples/weekly.html']);
-const [tar]=JSON.parse(run('npm',['pack','--ignore-scripts','--json','--pack-destination','dist']));
-const paths=tar.files.map(f=>f.path);
-for(const file of ['agent.html','examples/illustrations.mjs','assets/figures/earth.jpg','dist/richui.mcpb','dist/richui-antigravity.zip','integrations/manage.mjs','skills/rich-ui/scripts/extensions/index.mjs','skills/rich-ui/scripts/extensions/views.js','skills/rich-ui/scripts/extensions/market.py','skills/rich-ui/scripts/extensions/offers.mjs','skills/rich-ui/scripts/extensions/compare.mjs','skills/rich-ui/scripts/extensions/search.mjs'])assert(paths.includes(file));
-assert(!paths.some(p=>/\.env|\.npmrc|\.DS_Store|node_modules|\.bak$/.test(p)));
-const tmp=mkdtempSync(join(tmpdir(),'richui-release-'));
-try{
-  run('tar',['-xzf','dist/'+tar.filename,'-C',tmp]);
-  run(process.execPath,['tests/interop.mjs',join(tmp,'package/integrations/install.mjs')],{stdio:'inherit'});
-}finally{rmSync(tmp,{recursive:true,force:true})}
+assert.equal(run('git',['status','--porcelain']).trim(),'','Generated files differ');
+const tar=JSON.parse(run(process.execPath,['integrations/check-package.mjs'],{stdio:['ignore','pipe','inherit']}));
+for(const name of ['viewer.html','examples/sales.html'])writeFileSync('dist/'+name.split('/').pop(),readFileSync(name));
+for(const name of ['dist/richui-antigravity.zip','agent.html','examples/illustrations.mjs','assets/figures/earth.jpg'])assert(readFileSync(name).length);
 const bundle='richui.mcpb',fileSha256=createHash('sha256').update(readFileSync('dist/'+bundle)).digest('hex');
 server.packages=[{registryType:'mcpb',identifier:server.repository.url+'/releases/download/'+tag+'/'+bundle,fileSha256,transport:{type:'stdio'}}];
 writeFileSync('dist/registry-bundle.json',JSON.stringify(server,null,2)+'\n');

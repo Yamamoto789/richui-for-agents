@@ -11,10 +11,7 @@ for(const [file,lang] of [['README.md','en'],['README.zh-Hant.md','zh-Hant'],['R
     assert.ok(body.includes('](https://www.npmjs.com/package/'+name+')'));
     assert.ok(body.includes('](https://registry.modelcontextprotocol.io/v0.1/servers/'+encodeURIComponent(mcpName)+'/versions/latest)'));
     assert.ok(body.includes('](#clients)') && body.includes('<a id="clients"></a>'));
-    // Preview builds can lead the public installation instructions.
-    const published='2.0.0';
-    if(version!==published)assert.ok(body.includes(version) && body.includes(published));
-    const spec=name+'@'+published;
+    const spec=name+'@'+version;
     for(const action of ['detect','install claude-code','install claude-desktop','install antigravity']){
       const command='npx -y '+spec+' '+action;
       assert.ok(body.includes(command) && guide.includes(command),command);
@@ -34,3 +31,15 @@ for(const [file,lang] of [['README.md','en'],['README.zh-Hant.md','zh-Hant'],['R
     assert.ok(config.mcpServers['rich-ui'].args[0].endsWith('/server.mjs'));
   });
 }
+
+test('lightweight distribution keeps every local README download and command input',()=>{
+  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  const files=new Set(JSON.parse(read('integrations/npm-files.json')));
+  for(const file of ['README.md','README.zh-Hant.md','README.zh-Hans.md']){
+    const body=read(file);
+    for(const [,path] of body.matchAll(/\]\(([^)#]+)\)/g)){
+      if(!path.startsWith('https://'))assert.ok(files.has(path),path);
+    }
+    for(const [,path] of body.matchAll(/< (examples\/products\.\S+\.json)/g))assert.ok(files.has(path),path);
+  }
+});

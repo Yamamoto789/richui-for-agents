@@ -29,6 +29,9 @@ jobs:
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
           curl -fsSL --retry 3 "$base/registry-bundle.json" -o registry-bundle.json
           curl -fsSL --retry 3 "$base/richui.mcpb" -o richui.mcpb
+          for asset in richui-antigravity.zip viewer.html sales.html; do
+            curl -fsSIL --retry 3 "$base/$asset" >/dev/null
+          done
           sha=$(sha256sum richui.mcpb | cut -d' ' -f1)
           jq -e --arg sha "$sha" --arg v "${TAG#v}" --arg url "$base/richui.mcpb" '
             .name=="io.github.Yamamoto789/richui-for-agents" and .version==$v and

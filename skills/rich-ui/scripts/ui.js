@@ -159,6 +159,7 @@ function paintTable(b,demo=false){
   const node=box('stack'),wrap=box('scroll'),table=el('table'),header=el('tr'),body=el('tbody');
   const input=el('input'),report=status(),limit=8;
   const order=new Intl.Collator(lang,{numeric:true,sensitivity:'base'});
+  const percentages=b.columns.map((_,i)=>b.rows.every(row=>/^[+-]?(?:\d+\.?\d*|\.\d+)%$/.test(row[i])));
   const numeric=b.columns.map((_,i)=>b.rows.every(row=>row[i].trim()!=='' && Number.isFinite(Number(row[i]))));
   let sort=-1,dir=1,page=0,matches=[],visible=[];
   const pager=navigatorRow(d=>{page+=d;draw()});
@@ -172,7 +173,7 @@ function paintTable(b,demo=false){
       format==='usd'?dollars.format(v):value;
   };
   const headers=b.columns.map((label,i)=>{
-    const th=el('th',numeric[i]?'numeric':'');
+    const th=el('th',numeric[i]||percentages[i]?'numeric':'');
     th.scope='col';
     const control=button(label,()=>{
       dir=i===sort?-dir:1;sort=i;page=0;draw();
@@ -184,7 +185,7 @@ function paintTable(b,demo=false){
   input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';
   input.addEventListener('input',()=>{page=0;draw()});
   function arrange(rows){
-    if(sort>=0) rows.sort((a,c)=>dir*(numeric[sort]?Number(a[sort])-Number(c[sort]):order.compare(a[sort],c[sort])));
+    if(sort>=0) rows.sort((a,c)=>dir*(percentages[sort]?parseFloat(a[sort])-parseFloat(c[sort]):numeric[sort]?Number(a[sort])-Number(c[sort]):order.compare(a[sort],c[sort])));
     return rows;
   }
   const {ask,drafts}=followup(b,()=>{
@@ -265,7 +266,7 @@ function paintTable(b,demo=false){
         const format=b.formats?.[i],v=Number(value);
         const delta=format==='changeUSD'||format==='changePct';
         const sign=delta&&v!==0?(v>0?' gain':' loss'):'';
-        line.append(el('td',(numeric[i]?'numeric':'')+sign,display(value,i)));
+        line.append(el('td',(numeric[i]||percentages[i]?'numeric':'')+sign,display(value,i)));
       });
       body.append(line);
     }
@@ -354,7 +355,12 @@ function graph(b,demo=false){
     const first=Math.floor(start/tick),last=Math.max(first+1,Math.ceil(end/tick));
     const min=first*tick,max=last*tick;
     const ticks=Array.from({length:Math.min(10,last-first+1)},(_,i)=>(first+i)*tick);
-    const axisLabel=n=>b.finance?(b.unit==='%'?fmt(n)+'%':fmt(n)):Math.abs(n)>0 && Math.abs(n)<.001 ? n.toExponential(1) : axis.format(n);
+    const fullAxis=root.dataset.theme==='consulting'&&Math.max(Math.abs(min),Math.abs(max))<1e6;
+    const axisLabel=n=>{
+      if(b.finance)return fmt(n)+(b.unit==='%'?'%':'');
+      if(n!==0&&Math.abs(n)<.001)return n.toExponential(1);
+      return fullAxis?fmt(n):axis.format(n);
+    };
     const left=Math.max(36,...ticks.map(v=>axisLabel(v).length*8+14));
     const exhibit=root.dataset.theme==='consulting';
     const sky='var(--sky)',ink='var(--ru-hue)';
@@ -408,29 +414,35 @@ function graph(b,demo=false){
         let fill=ink;
         if(exhibit){
           const weight=100*ranks.indexOf(Math.abs(v))/Math.max(1,ranks.length-1);
-          const tone='color-mix(in srgb,var(--pale) '+weight+'%, '+ink+')';
-          fill=ramp(i,tone,'color-mix(in srgb,'+tone+' 87%,var(--ru-bg))');
+          const stops=['var(--rank1)','var(--rank2)','var(--rank3)','var(--rank4)','var(--rank5)'];
+          const slot=Math.min(3,Math.floor(weight/25));
+          const tone='color-mix(in srgb,'+stops[slot+1]+' '+((weight-slot*25)*4)+'%, '+stops[slot]+')';
+          fill=ramp(i,tone,'color-mix(in srgb,'+tone+' 95%,var(--ru-bg))');
         }
         shape('rect',{x:x(i)-size/2,y:Math.min(y(v),y(0)),width:size,height:Math.abs(y(v)-y(0)),
           rx:Math.min(4,size/5),fill,opacity:exhibit||i===selected?1:.55});
-        if(exhibit&&i===selected&&v!==0)shape('line',{x1:x(i)-size/2,x2:x(i)+size/2,y1:y(v),y2:y(v),stroke:sky,'stroke-width':2});
+        if(exhibit&&i===selected&&v!==0)shape('line',{class:'selectionBand',x1:x(i)-size/2,x2:x(i)+size/2,y1:y(v),y2:y(v),stroke:sky,'stroke-width':2});
       });
       if(exhibit)values.forEach((v,i)=>{
         const label=fmt(v);
-        if(label.length*8+6<=step)shape('text',{class:'amount',x:x(i),y:y(v)+(v<0?-5:-7),'text-anchor':'middle'},label);
+        const size=Math.min(13,Math.floor((step-3)/(label.length*.6)));
+        if(size>=10){
+          const text=shape('text',{class:'amount',x:x(i),y:y(v)+(v<0?-5:-7),'text-anchor':'middle'},label);
+          text.style.fontSize=size+'px';
+        }
       });
     }else{
       const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
       if(exhibit){
         const base=y(Math.min(max,Math.max(min,0)));
-        const fill=high<=0?ramp('area',series,series,0,.2):ramp('area',series,series,.14,0);
+        const fill=high<=0?ramp('area',series,series,0,.2):ramp('area',sky,sky,.12,0);
         shape('polygon',{points:x(0)+','+base+' '+points+' '+x(count-1)+','+base,fill});
       }
       shape('polyline',{points,fill:'none',stroke:series,'stroke-width':2.5,'stroke-linejoin':'round'});
       if(exhibit){
         // Reserve space for the end point and extremes before filling gaps.
         const occupied=[];
-        const order=new Set([count-1,values.indexOf(low),values.indexOf(high),0,...values.keys()]);
+        const order=new Set([values.indexOf(high),values.indexOf(low),selected,0,count-1]);
         for(const i of order){
           const v=values[i];
           if(i<count-1&&v===values[i+1])continue;
@@ -444,7 +456,7 @@ function graph(b,demo=false){
         }
       }
       shape('line',{x1:x(selected),x2:x(selected),y1:top,y2:bottom,stroke:'var(--ru-dim)','stroke-dasharray':'3 4'});
-      values.forEach((v,i)=>shape('circle',{cx:x(i),cy:y(v),r:i===selected?5:count>18?1.5:3,fill:exhibit&&i===selected?(series===sky?ink:sky):series}));
+      values.forEach((v,i)=>shape('circle',{cx:x(i),cy:y(v),r:i===selected?5:exhibit?2:count>18?1.5:3,fill:exhibit&&i===selected?(series===sky?ink:sky):series}));
     }
     function point(event){
       const offset=event.clientX-graphic.getBoundingClientRect().left;
@@ -1162,16 +1174,64 @@ function call(method,params){
     post({id,method,params});
   });
 }
+// Read host colours without inspecting parent documents or sampling the screen.
+let hostScheme=null;
+const prefersDark=matchMedia('(prefers-color-scheme: dark)');
+function backgroundScheme(){
+  const probe=el('span');
+  probe.hidden=true;
+  document.body.append(probe);
+  try{
+    const style=getComputedStyle(document.body),html=getComputedStyle(doc);
+    const colors=[style.getPropertyValue('--color-background-primary'),style.getPropertyValue('--background'),
+      style.backgroundColor,html.backgroundColor];
+    for(const color of colors){
+      if(!CSS.supports('color',color))continue;
+      probe.style.color=color;
+      // Use the browser's sRGB conversion for hex, HSL, OKLCH and display-p3.
+      const canvas=el('canvas');
+      canvas.width=canvas.height=1;
+      const ctx=canvas.getContext('2d');
+      if(!ctx)break;
+      ctx.fillStyle=getComputedStyle(probe).color;
+      ctx.fillRect(0,0,1,1);
+      const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;
+      if(a<230)continue;
+      const linear=n=>n<=10?n/3294.6:((n/255+.055)/1.055)**2.4;
+      const luminance=.2126*linear(r)+.7152*linear(g)+.0722*linear(b);
+      return luminance<.179?'dark':'light';
+    }
+  }catch{}finally{probe.remove()}
+  return null;
+}
+function syncAppearance(){
+  if(disposed)return;
+  // A cross-document frame can paint its own canvas behind transparent content.
+  // Keep it in sync with explicit host themes, without retriggering the observer.
+  if(!embedded&&doc.style.colorScheme!==(hostScheme||''))doc.style.colorScheme=hostScheme||'';
+  const declared=getComputedStyle(document.body).colorScheme;
+  const scheme=hostScheme||backgroundScheme()||(declared==='normal'?'light dark':'');
+  if(root.style.colorScheme!==scheme)root.style.colorScheme=scheme;
+}
+const appearanceObserver=new MutationObserver(syncAppearance);
+for(const node of [doc,document.body])appearanceObserver.observe(node,{
+  attributes:true,attributeFilter:['style','class','data-theme','data-color-mode','data-appearance']
+});
+prefersDark.addEventListener('change',syncAppearance);
 let maxHeight=Infinity;
 function theme(ctx){
   const limit=ctx?.containerDimensions?.maxHeight;
   if(ctx&&Object.hasOwn(ctx,'containerDimensions'))maxHeight=Number.isFinite(limit)&&limit>0?limit:Infinity;
   if(ctx?.displayMode)doc.dataset.mode=ctx.displayMode;
   reportHeight?.();
-  if(['light','dark'].includes(ctx?.theme))doc.style.colorScheme=ctx.theme;
+  if(['light','dark'].includes(ctx?.theme))hostScheme=ctx.theme;
+  else if(ctx?.theme==='auto')hostScheme=null;
   for(const [name,value] of Object.entries(ctx?.styles?.variables||{})){
-    if(/^--color-(background-primary|text-(primary|info)|border-tertiary)$/.test(name)&&CSS.supports('color',value))doc.style.setProperty(name,value);
+    if(!/^--color-(background-primary|text-(primary|info)|border-tertiary)$/.test(name))continue;
+    if(value===null||value==='')doc.style.removeProperty(name);
+    else if(typeof value==='string'&&CSS.supports('color',value))doc.style.setProperty(name,value);
   }
+  syncAppearance();
 }
 async function connect(){
   root.append(el('p','hint','RichUI …'));
@@ -1182,6 +1242,8 @@ async function connect(){
     if(!m.method && pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);return}
     if(m.method==='ui/resource-teardown'){
       post({id:m.id,result:{}});disposed=true;
+      appearanceObserver.disconnect();
+      prefersDark.removeEventListener('change',syncAppearance);
       for(const finish of pending.values())finish({error:true});
       pending.clear();reset();return;
     }
@@ -1202,7 +1264,7 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.1.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.1.1'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
     doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));
@@ -1210,6 +1272,7 @@ async function connect(){
 }
 if(embedded){
   if(getComputedStyle(doc).getPropertyValue('--background').trim())doc.setAttribute('data-embedded','');
+  syncAppearance();
   show(embedded);
 }else connect();
 })();

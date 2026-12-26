@@ -4,12 +4,14 @@
 
 **支援的 Agent** · T3 Code（互動 HTML）、Claude Code（MCP 連線）、Codex CLI（MCP）、Antigravity CLI（外掛安裝）。**桌面整合** · Claude Desktop 與 Antigravity App 已提供安裝包，對話內顯示待實測。Codex Desktop 僅驗證本機預覽。
 
+使用 Node.js 20+ 即可離線渲染已有資料。核心零 npm 執行時依賴，免 Python、免 API 金鑰。首次 npx 下載需要網路。收件人用瀏覽器即可開啟自包含 HTML。
+
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
-**[開啟 Agent 對話示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-aral)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [各平台安裝指南](docs/agents.zh-Hant.md) · [完整相容性表](#clients)
+**[開啟 Agent 對話示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-aral)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [各平台安裝指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hant.md) · [完整相容性表](#clients)
 
-> GitHub 預覽版 2.1.0 已加入圖解對話。示範在瀏覽器內執行，使用預先編寫的回覆。npm、MCP Registry 和公開安裝包仍為 2.0.0。
+> RichUI 2.1.1 · 示範使用預先編寫的回覆。以下 npm 指令指定 2.1.1。GitHub 直接下載與 MCP Registry 安裝包分別發布。
 
 **讓模型把回答呈現成互動介面。** 模型決定要說什麼、用哪種元件。Agent 的執行環境（harness）提供工具與權限，讓模型取得並核對資料。RichUI 驗證模型輸出的 JSON，將它呈現為互動介面。宿主決定在哪裡顯示。
 
@@ -35,14 +37,14 @@ v1 受管理安裝請依序執行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `n
 
 切換語言會保留目前的對話與草稿。追問中的關鍵字只會建議其他範例，不會自動切換。宿主明確拒絕後可以直接重送。若逾時，請先查看對話，避免重複送出。
 
-圖解用細引線將名稱放在圖外，空間不足時用編號搭配圖例。圖表在空間允許時直接標出數值。[宿主整合、來源預覽與 TikZ 匯出](docs/interaction.md) · [印刷樣張](assets/figures/leader-example.pdf)
+圖解用細引線將名稱放在圖外，空間不足時用編號搭配圖例。圖表在空間允許時直接標出數值。[宿主整合、來源預覽與 TikZ 匯出](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/interaction.md) · [印刷樣張](https://github.com/Yamamoto789/richui-for-agents/blob/main/assets/figures/leader-example.pdf)
 
 ## 在同一份回答中繼續探索
 
 1. 在[銷售表現](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-products)橫向拖選圖表，或指定起點和終點。勾選獨立表格的資料列，按「合併選取追問」，編輯並預覽後再決定是否送出。在[投資組合](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)切換淨值與回撤時，選取範圍跟著日期保留。回撤以顯示期間內的前高計算。
 2. 修改後可「撤銷」與「重做」。各元件保留初始狀態及最近 30 次變更，依元件涵蓋區間、篩選、排序、選列、權重與收藏。還原後再修改會清除重做紀錄。歷史僅在目前開啟的回答內有效，無法撤回已送出的訊息。
 3. 「對照版本」列出原始、相鄰及最新可用的快照，點版本即可還原。可在[方案評估](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-decision)試調距離權重。
-4. 在銷售回答下方按「改看訂單數量」，只更新圖表。可並排對照原圖，表格篩選仍會保留。[宿主整合](docs/interaction.md#reviseblock)需重用同一個顯示框架才能原地更新。
+4. 在銷售回答下方按「改看訂單數量」，只更新圖表。可並排對照原圖，表格篩選仍會保留。[宿主整合](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/interaction.md#reviseblock)需重用同一個顯示框架才能原地更新。
 5. 「只看重點」收合首區之後有標題的區塊，可逐一打開或全部展開，保留原有操作。
 6. 在示範頁「歷史與閱讀」儲存緊湊間距、單色圖表、數字標註、預先展開區間追問、先顯示重點、風格與閱讀位置等本機偏好。
 
@@ -52,17 +54,17 @@ v1 受管理安裝請依序執行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `n
 
 同一份延遲數據，解釋百分位數時用教學圖解，評估擴容時用顧問簡報，追查慢請求時用工程工作台。點圖進入離線示範，可用「回答風格」切換並比較。示範採用預先選定的風格。
 
-[![顧問簡報](assets/consulting.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-products)
+[![顧問簡報](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/consulting.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-products)
 
 | 教學圖解 | 工程工作台 |
 | --- | --- |
-| [![教學圖解](assets/learning.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-roots) | [![工程工作台](assets/engineering.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-network) |
+| [![教學圖解](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/learning.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-roots) | [![工程工作台](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/engineering.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-network) |
 
 依使用者目的選擇頂層 `theme`。教學解說用 `learning`，商業分析與取捨用 `consulting`，架構與除錯用 `engineering`，中性排版用 `plain`。使用者指定時優先採用。省略或填 `auto` 時依元件組合判斷。可加 `eyebrow` 標題前綴與 `footnote` 註腳，重點卡片可加 `emphasis: true`。
 
 ## 圖解回答 · 2.1
 
-開啟 [Agent 對話示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-aral)，或查看[範例資料](examples/illustrations.mjs)與[圖片出處](assets/figures/README.md)。滑動比較 NASA 的兩期鹹海衛星影像、點選《地出》的構圖標註、逐步追蹤網路請求，或探索植物繁殖的 AI 示意圖。選擇標註後可編輯追問。支援的宿主可在預覽確認後傳送，其他環境可複製文字。追問不會上傳圖片。
+開啟 [Agent 對話示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-aral)，或查看[範例資料](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/illustrations.mjs)與[圖片出處](https://github.com/Yamamoto789/richui-for-agents/blob/main/assets/figures/README.md)。滑動比較 NASA 的兩期鹹海衛星影像、點選《地出》的構圖標註、逐步追蹤網路請求，或探索植物繁殖的 AI 示意圖。選擇標註後可編輯追問。支援的宿主可在預覽確認後傳送，其他環境可複製文字。追問不會上傳圖片。
 
 輪播的 `mode` 支援步驟 `steps`、切換圖層 `layers`、並排 `split`、滑動比較 `wipe`。後兩者限兩張圖片，滑動比較前請對齊畫面。每張圖最多 12 個 `points`，x、y 為從左上角算起的百分比。完整文件上限 640,000 位元組。JS 輔助函式使用宿主提供的工具和審核回呼。若 `missing` 列出未取得或未通過審核的圖片，請改用來源連結或文字。
 
@@ -89,15 +91,15 @@ async function answer({ generate, search, review }) {
 
 | 用途 | 指令 |
 | --- | --- |
-| 偵測客戶端 | `npx -y richui-for-agents@2.0.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.0.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui.mcpb) | `npx -y richui-for-agents@2.0.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.0.0 install antigravity` |
-| 啟動 MCP 服務 | `npx -y richui-for-agents@2.0.0` |
+| 偵測客戶端 | `npx -y richui-for-agents@2.1.1 detect` |
+| Claude Code | `npx -y richui-for-agents@2.1.1 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui.mcpb) | `npx -y richui-for-agents@2.1.1 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.1.1 install antigravity` |
+| 啟動 MCP 服務 | `npx -y richui-for-agents@2.1.1` |
 
 Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 指令在 macOS 開啟未簽章的 MCPB，需手動確認。其他系統可點表格中的下載連結。Antigravity 需要 agy CLI。
 
-**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@2.0.0` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
+**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@2.1.1` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
 
 [npm 套件](https://www.npmjs.com/package/richui-for-agents) 可啟動服務。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收錄 MCPB 安裝包，識別名稱為 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -124,19 +126,19 @@ node install-skill.mjs --install
 
 在核心版回答中展開 **試用 9 種元件**。點選元件即可操作並複製提示詞。輪播提示詞需搭配兩張圖片。示範表單只在本機預覽。
 
-[![長條圖、折線圖、表格、資訊卡、圖片輪播、來源、位置圖、表單與草稿](assets/components.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-roots)
+[![長條圖、折線圖、表格、資訊卡、圖片輪播、來源、位置圖、表單與草稿](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/components.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-roots)
 
 ## 先試一個問題
 
-下載 [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html)，或從本機專案開啟[同名檔案](viewer.html)。使用支援 JavaScript 的瀏覽器，即可在頁首切換繁中、簡中或英文，不需要安裝套件、啟動伺服器或輸入 API 金鑰。
+下載 [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html)，或從本機專案開啟[同名檔案](https://github.com/Yamamoto789/richui-for-agents/blob/main/viewer.html)。使用支援 JavaScript 的瀏覽器，即可在頁首切換繁中、簡中或英文，不需要安裝套件、啟動伺服器或輸入 API 金鑰。
 
 1. **哪款商品賣得最好？** 範例彙整了 163 筆虛構訂單。看銷售額，亞麻襯衫以 US$3,927 排第一。
 2. 在下方表格按兩次 **訂單數**。帆布提袋以 41 筆排到第一。搜尋「提袋」就只會留下這一列。切換檢視、搜尋與排序都在本機完成，不必再問模型。
 3. 展開 **查看 JSON 或換成自己的資料**。直接修改範例，或複製提示詞給模型，再貼回模型產生的 JSON。按 **套用資料**，就能 **匯出互動 HTML**。
 
-![範例先顯示銷售額最高的襯衫，按兩次訂單數後提袋排到第一，接著搜尋提袋。](assets/demo.zh-Hant.gif)
+![範例先顯示銷售額最高的襯衫，按兩次訂單數後提袋排到第一，接著搜尋提袋。](https://github.com/Yamamoto789/richui-for-agents/blob/main/assets/demo.zh-Hant.gif)
 
-另可下載[進階銷售報表](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/sales.html)，收錄 42 天共 [307 筆虛構訂單](examples/sales-sample.csv)，預設顯示相同的 21 天。這份[客製範例](examples/sales.html)另寫了跨區塊篩選、前期比較、點商品看訂單及匯出 CSV 的程式。離線檢視器示範的是通用元件。
+另可下載[進階銷售報表](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/sales.html)，收錄 42 天共 [307 筆虛構訂單](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/sales-sample.csv)，預設顯示相同的 21 天。這份[客製範例](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/sales.html)另寫了跨區塊篩選、前期比較、點商品看訂單及匯出 CSV 的程式。離線檢視器示範的是通用元件。
 
 <a id="clients"></a>
 
@@ -332,13 +334,15 @@ const { html, reply } = renderCall('responses', call)
 
 優先使用 Agent 既有的資料來源。舊參數 `--market`、`--compare`、`--offers`、`--routes` 與 `--library` 也會載入擴充視圖。請按需啟用。查詢外部供應商可能送出輸入內容，收藏功能會寫入本機檔案。`--management` 可另行開啟版本查詢與更新檢查。
 
-**[多來源商品與旅宿比價](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-comparison)** · [查詢與匯入報價](docs/comparison.zh-Hant.md) · 美元示範 · 含稅總價、距離最近、評分最高
+**[多來源商品與旅宿比價](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-comparison)** · [查詢與匯入報價](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/comparison.zh-Hant.md) · 美元示範 · 含稅總價、距離最近、評分最高
 
-**[試用五種決策情境](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-decision)** · [版本更新與資料來源](docs/decisions.zh-Hant.md) · [美元比價原型](examples/compare.html)
+**[試用五種決策情境](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-decision)** · [版本更新與資料來源](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/decisions.zh-Hant.md) · [美元比價原型](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/compare.html)
 
-### [選用小時行情 · Binance / yfinance](docs/market.zh-Hant.md)
+### [選用小時行情 · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.zh-Hant.md)
 
-用 `npx -y richui-for-agents@2.0.0 --market` 啟用小時行情。需安裝 Python 3.10 以上版本，Yahoo Finance 另需 yfinance。離線檢視器不會自行取價。
+用 `npx -y richui-for-agents@2.1.1 --market` 啟用小時行情。離線檢視器不會自行取價。
+
+2.1.1 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
 
 ### [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
 
@@ -346,11 +350,11 @@ const { html, reply } = renderCall('responses', call)
 
 美元折線圖使用沒有外部資金進出的正淨值序列。顯示期間變動比較期末與期初，回撤是相對顯示期間內歷史高點的跌幅。表格輸入純數字字串，負損益以括號表示。
 
-[JSON](examples/finance.zh-Hant.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
+[JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.zh-Hant.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
-macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@2.0.0 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
+macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@2.1.1 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
 
-**[將既有安裝切換至自動更新](docs/migrate.zh-Hant.md)**
+**[將既有安裝切換至自動更新](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.zh-Hant.md)**
 
 ## 本機驗證
 
@@ -373,7 +377,7 @@ npm test
 
 ## 開發計畫與參與方式
 
-候選項目包含按版本記錄客戶端測試、多數列圖表、通用元件連動篩選。尚未排定交付日期。歡迎依[貢獻指南](CONTRIBUTING.md)提供可重現的範例。
+候選項目包含按版本記錄客戶端測試、多數列圖表、通用元件連動篩選。尚未排定交付日期。歡迎依[貢獻指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/CONTRIBUTING.md)提供可重現的範例。
 
 ## 授權
 

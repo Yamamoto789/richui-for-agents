@@ -4,12 +4,14 @@
 
 **Supported agents** · T3 Code (interactive HTML), Claude Code (MCP connection), Codex CLI (MCP) and Antigravity CLI (plugin installation). **Desktop packages** · Claude Desktop and Antigravity App. Their in-chat UI still needs a live check. Codex Desktop was tested in local preview only.
 
+Render supplied data offline with Node.js 20+. Zero runtime npm dependencies, no Python or API keys for rendering. The first npx download needs internet access. Open a self-contained report in a browser without installing RichUI.
+
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
-**[Open the Agent demo](https://yamamoto789.github.io/richui-for-agents/#en-aral)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Agent setup](docs/agents.en.md) · [All clients](#clients)
+**[Open the Agent demo](https://yamamoto789.github.io/richui-for-agents/#en-aral)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Agent setup](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md) · [All clients](#clients)
 
-> GitHub preview · 2.1.0 includes illustrated conversations. The demo runs locally with scripted replies. npm, MCP Registry and downloadable packages remain at 2.0.0.
+> RichUI 2.1.1 · The demo uses scripted replies. The npm commands below target 2.1.1. Direct GitHub downloads and MCP Registry bundles have separate release schedules.
 
 **RichUI helps models present answers as interactive interfaces.** The model chooses what to show. The agent runtime (harness) supplies tools, permissions and verified data. RichUI validates the model’s JSON and renders it. The host decides where it appears.
 
@@ -35,14 +37,14 @@ In the offline demo, enter an exact example name, prompt or shortcut such as `sa
 
 Switching languages keeps the current conversation and draft. Follow-up keywords can suggest another example without opening it. If the host rejects a message, you can retry directly. After a timeout, check the conversation before resending to avoid duplicates.
 
-Figures use thin leaders with names in the margins. Narrow screens can switch to a numbered key. Charts label values directly when space allows. [Host integration, source previews and TikZ export](docs/interaction.md) · [Print sample](assets/figures/leader-example.pdf)
+Figures use thin leaders with names in the margins. Narrow screens can switch to a numbered key. Charts label values directly when space allows. [Host integration, source previews and TikZ export](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/interaction.md) · [Print sample](https://github.com/Yamamoto789/richui-for-agents/blob/main/assets/figures/leader-example.pdf)
 
 ## Keep exploring the same answer
 
 1. In [Sales performance](https://yamamoto789.github.io/richui-for-agents/#en-products), drag across a chart or choose **From** and **To**. Check rows in the separate table, then choose **Ask across selections**. Review and edit the combined draft before sending. In [Portfolio review](https://yamamoto789.github.io/richui-for-agents/#en-finance), the selection follows dates across equity and drawdown views. Drawdown uses the peak in the displayed period.
 2. **Undo** and **Redo** appear after a change. Each component remembers its baseline and up to 30 recent states, including range, filter, sort, row selection, weights or saved choices where applicable. Changing a restored version clears redo. History stays in this open view and cannot recall sent messages.
 3. **Compare versions** shows the baseline, adjacent and latest available snapshots. Select a version to restore it. Try changing distance weight in [Weighted choices](https://yamamoto789.github.io/richui-for-agents/#en-decision).
-4. Choose **Compare order counts instead** below the sales answer. Only the chart changes. Compare it with your original chart while keeping the table filter. [Host integration](docs/interaction.md#reviseblock) requires an existing frame for in-place updates.
+4. Choose **Compare order counts instead** below the sales answer. Only the chart changes. Compare it with your original chart while keeping the table filter. [Host integration](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/interaction.md#reviseblock) requires an existing frame for in-place updates.
 5. **Key results** folds titled sections after the first. Open one section or expand all without resetting controls.
 6. In **History & reading**, save compact spacing, monochrome charts, numbered labels, expanded range controls, initial focus, style and reading position on this device. These preferences belong to the demo host.
 
@@ -52,17 +54,17 @@ Standalone tables retain checked rows across pages and filters. The draft report
 
 The model chooses a style from the purpose of the question. For the same latency figures, it can teach percentiles, present a capacity recommendation or investigate slow requests. Select an image to try the style menu. The offline demo uses preselected examples.
 
-[![Present a finding](assets/consulting.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-products)
+[![Present a finding](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/consulting.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-products)
 
 | Explain a concept | Trace a system |
 | --- | --- |
-| [![Explain a concept](assets/learning.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-roots) | [![Trace a system](assets/engineering.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-network) |
+| [![Explain a concept](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/learning.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-roots) | [![Trace a system](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/engineering.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-network) |
 
 Choose the top-level `theme` for the user’s goal. Use `learning` for teaching, `consulting` for findings and trade-offs, `engineering` for debugging or architecture, and `plain` for a neutral view. Respect explicit requests. Omit it or use `auto` to fall back to the block mix. Optional `eyebrow` and `footnote` provide context. Set `emphasis: true` on a key card.
 
 ## Illustrated answers · 2.1
 
-Try the [agent demo](https://yamamoto789.github.io/richui-for-agents/#en-aral) or inspect the [example requests](examples/illustrations.mjs) and [image credits](assets/figures/README.md). Compare two NASA Aral Sea observations with a slider, explore an Earthrise photograph with numbered points, trace a request through a network, or inspect an AI illustration of plant propagation. Select a point to draft a follow-up. Review before sending in supported hosts, or copy the text. Images are never sent with that question.
+Try the [agent demo](https://yamamoto789.github.io/richui-for-agents/#en-aral) or inspect the [example requests](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/illustrations.mjs) and [image credits](https://github.com/Yamamoto789/richui-for-agents/blob/main/assets/figures/README.md). Compare two NASA Aral Sea observations with a slider, explore an Earthrise photograph with numbered points, trace a request through a network, or inspect an AI illustration of plant propagation. Select a point to draft a follow-up. Review before sending in supported hosts, or copy the text. Images are never sent with that question.
 
 Gallery `mode` supports `steps`, `layers`, `split` and `wipe`. The last two need exactly two images. Align the pair before using the slider. Each item can have up to 12 `points` with x/y as percentages from the top left. Keep the entire view under 640,000 bytes. The optional JS helper accepts your own tools and approval callback. Missing or rejected images are returned in `missing`. Use a source link or text instead.
 
@@ -89,15 +91,15 @@ Choose one row. Detection only reports local candidates. A running stdio server 
 
 | Target | Command |
 | --- | --- |
-| Detect clients | `npx -y richui-for-agents@2.0.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.0.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui.mcpb) | `npx -y richui-for-agents@2.0.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.0.0 install antigravity` |
-| Start MCP over stdio | `npx -y richui-for-agents@2.0.0` |
+| Detect clients | `npx -y richui-for-agents@2.1.1 detect` |
+| Claude Code | `npx -y richui-for-agents@2.1.1 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui.mcpb) | `npx -y richui-for-agents@2.1.1 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.1.1 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@2.1.1` |
 
 Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
 
-**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.0.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.1.1` as separate arguments. Check for `rich_ui_render` after reconnecting.
 
 The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
 
@@ -124,19 +126,19 @@ Open a fresh session in a client that discovers Skills. To use MCP, register the
 
 Open **Try 9 components** in a core reply. Choose a component to see its controls and copy its prompt. Gallery prompts need two images. Demo forms stay local.
 
-[![Bar, line, table, cards, gallery, sources, locations, form and draft](assets/components.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-roots)
+[![Bar, line, table, cards, gallery, sources, locations, form and draft](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/components.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-roots)
 
 ## Try it without an account
 
-Download [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) or open the [copy in this repository](viewer.html) locally in a browser with JavaScript enabled. It opens with 163 simulated orders already summarized. No server, API key or Node.js installation is needed.
+Download [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html) or open the [copy in this repository](https://github.com/Yamamoto789/richui-for-agents/blob/main/viewer.html) locally in a browser with JavaScript enabled. It opens with 163 simulated orders already summarized. No server, API key or Node.js installation is needed.
 
 1. Which product sold best? The revenue chart puts the linen shirt first at US$3,927.
 2. Click **Orders** twice in the table. The canvas tote moves to first place with 41 orders. Search for **tote** to isolate the row.
 3. Expand **View JSON or use your own data**. Edit the example or copy the prompt for your model. Paste a valid response, press **Apply JSON**, then **Export HTML**. Sorting and searching work locally without another model call.
 
-![The sample reply first shows the highest revenue, then sorts by order count and searches for canvas totes.](assets/demo.en.gif)
+![The sample reply first shows the highest revenue, then sorts by order count and searches for canvas totes.](https://github.com/Yamamoto789/richui-for-agents/blob/main/assets/demo.en.gif)
 
-The [advanced dashboard](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/sales.html) is a separate [custom example](examples/sales.html) in Traditional Chinese. It contains [307 simulated orders](examples/sales-sample.csv) over 42 days and starts with the same 21-day period. Linked filters, product drill-down, comparisons with the previous period and CSV export come from that example’s own code. The offline viewer uses the standard blocks.
+The [advanced dashboard](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/sales.html) is a separate [custom example](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/sales.html) in Traditional Chinese. It contains [307 simulated orders](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/sales-sample.csv) over 42 days and starts with the same 21-day period. Linked filters, product drill-down, comparisons with the previous period and CSV export come from that example’s own code. The offline viewer uses the standard blocks.
 
 <a id="clients"></a>
 
@@ -332,13 +334,15 @@ On main, add `--extended` to the server command to render supplied `comparison`,
 
 Use the agent’s existing sources first. Legacy flags `--market`, `--compare`, `--offers`, `--routes` and `--library` also load extended views. Enable only the features you need. Provider queries can send inputs off-device and the library writes local files. `--management` adds status and update checks separately.
 
-**[Multi-source price comparison](https://yamamoto789.github.io/richui-for-agents/#en-comparison)** · [Compare live or supplied offers](docs/comparison.en.md) · USD samples · total cost, nearest, top rated
+**[Multi-source price comparison](https://yamamoto789.github.io/richui-for-agents/#en-comparison)** · [Compare live or supplied offers](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/comparison.en.md) · USD samples · total cost, nearest, top rated
 
-**[Try five decisions](https://yamamoto789.github.io/richui-for-agents/#en-decision)** · [Updates and data providers](docs/decisions.en.md) · [USD comparison prototype](examples/compare.html)
+**[Try five decisions](https://yamamoto789.github.io/richui-for-agents/#en-decision)** · [Updates and data providers](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/decisions.en.md) · [USD comparison prototype](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/compare.html)
 
-### [Optional hourly prices · Binance / yfinance](docs/market.en.md)
+### [Optional hourly prices · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.en.md)
 
-Run `npx -y richui-for-agents@2.0.0 --market` to enable hourly snapshots. Python 3.10+ is required, plus yfinance for Yahoo Finance. The offline viewer does not fetch quotes.
+Run `npx -y richui-for-agents@2.1.1 --market` for hourly snapshots. The offline viewer does not fetch quotes.
+
+In the 2.1.1 checkout, Binance runs directly on Node. The optional Yahoo adapter needs Python 3.10+ and `yfinance==1.9.0`.
 
 ### [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
 
@@ -346,11 +350,11 @@ Choose the last 5 or 20 observations, or all 25. Switch between equity and drawd
 
 USD line charts accept positive balances with no external cash flows. Change compares the last and first values. Drawdown is the percentage below the running high. Table formats use plain decimal strings. A negative USD change appears in parentheses.
 
-[JSON](examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
+[JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
-Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.0.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
+Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.1.1 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
 
-**[Migrate an existing installation to automatic updates](docs/migrate.en.md)**
+**[Migrate an existing installation to automatic updates](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.en.md)**
 
 ## Verify locally
 
@@ -373,7 +377,7 @@ These checks do not certify every model or IDE.
 
 ## Roadmap and contributions
 
-Proposed work includes versioned client tests, multi-series charts and linked filters for standard blocks. These are ideas without release dates. [Contribute a reproducible example](CONTRIBUTING.md).
+Proposed work includes versioned client tests, multi-series charts and linked filters for standard blocks. These are ideas without release dates. [Contribute a reproducible example](https://github.com/Yamamoto789/richui-for-agents/blob/main/CONTRIBUTING.md).
 
 ## License
 
