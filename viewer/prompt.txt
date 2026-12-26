@@ -13,3 +13,6 @@
 不要輸出圖片編碼或額外欄位。請保留資料的單位、時間和來源。
 
 依使用者目的選擇頂層 `theme`。教學解說用 `learning`，商業分析與取捨用 `consulting`，架構與除錯用 `engineering`，中性排版用 `plain`。使用者指定時優先採用。省略或填 `auto` 時依元件組合判斷。可加 `eyebrow` 標題前綴與 `footnote` 註腳，重點卡片可加 `emphasis: true`。
+
+用 research 呈現情境矩陣、預測區間與財務分析。用 consulting 並列趨勢與構成、比較同刻度分面圖或拆解堆疊貢獻。
+stacked、multiples、multiline 或 matrix 使用 labels 及 series [{name,values}]，matrix 另加數字 baseline。

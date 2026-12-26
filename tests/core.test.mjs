@@ -15,7 +15,7 @@ for(const extended of [false,true])test(extended?'extended views without connect
   const [list,page,call]=run.stdout.trim().split('\n').map(l=>JSON.parse(l).result);
   assert.deepEqual(list.tools.map(t=>t.name),['rich_ui_render']);
   const tool=list.tools[0];
-  assert.equal(tool.inputSchema.properties.blocks.items.properties.type.enum.length,extended?11:9);
+  assert.equal(tool.inputSchema.properties.blocks.items.properties.type.enum.length,extended?19:17);
   assert.equal(page.contents[0].text.includes('navigator.geolocation'),extended);
   if(extended)assert.deepEqual(call.structuredContent.view,decision);
   else{

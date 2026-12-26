@@ -2,7 +2,7 @@
 
 [English](market.en.md) · [繁體中文](market.zh-Hant.md) · [简体中文](market.zh-Hans.md)
 
-在 2.2.0 原始碼根目錄用 Node 20+ 執行 `node skills/rich-ui/scripts/server.mjs --market` 即可查 Binance。公開版 2.0.0 兩種來源仍需要 Python。企業代理環境可設定 HTTPS 代理、Python 3.10+ 及 `RICHUI_BINANCE=python`，或在支援環境代理的 Node 啟動前設定 `NODE_USE_ENV_PROXY=1`。原生路徑遇不支援的代理設定會停止請求。企業 CA 須在啟動前配置。
+在 2.3.0 原始碼根目錄用 Node 20+ 執行 `node skills/rich-ui/scripts/server.mjs --market` 即可查 Binance。公開版 2.0.0 兩種來源仍需要 Python。企業代理環境可設定 HTTPS 代理、Python 3.10+ 及 `RICHUI_BINANCE=python`，或在支援環境代理的 Node 啟動前設定 `NODE_USE_ENV_PROXY=1`。原生路徑遇不支援的代理設定會停止請求。企業 CA 須在啟動前配置。
 
 **選配 Yahoo Finance**（macOS/Linux，Python 3.10+）。請使用虛擬環境，因為 Python 隔離模式會忽略使用者套件目錄。
 

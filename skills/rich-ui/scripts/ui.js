@@ -899,7 +899,350 @@ function response(b,demo=false){
   });
   return append(form,fields,box('row',review,el('small','hint',tr('請勿填入密碼或金鑰','Keep passwords and keys out','请勿填写密码或密钥'))),preview);
 }
-const kinds={bar:graph,line:graph,table:paintTable,cards,gallery,form:response,editor:response,sources,map:coordinates};
+// Six business exhibits share one readout, one slider and one redraw path.
+function analytics(b){
+  const {type,labels,values,series}=b;
+  const bridge=type==='waterfall',stacked=type==='stacked',grid=type==='multiples',dots=type==='scatter',fan=type==='forecast';
+  const node=box('stack'),data=box('data'),graphic=box('chart'),slider=el('input','index');
+  // Keep the same series order in light and dark mode.
+  const tones=['#1d4fc4,#4a78ee','#0c9ac9,#12a5b8','#c43d63,#d9577c','#c77700,#bd8012','#7a4fc0,#9a70e0','#0a8268,#1a9a78'].map(c=>'light-dark('+c+')');
+  const tone=i=>tones[i]||'var(--ru-dim)';
+  const hue='var(--ru-hue)',ink='var(--ru-ink)',dim='var(--ru-dim)',rule='var(--ru-line)',soft='var(--ru-soft)',bg='var(--ru-bg)';
+  const strong={fill:ink,fontWeight:600,fontSize:'12px',paintOrder:'stroke',stroke:bg,strokeWidth:'3px'};
+  const spaced=u=>(u||'').replace(/^(?=[a-z])/i,' ');
+  const fmt=v=>v.toLocaleString(lang,{maximumSignificantDigits:15});
+  const amount=v=>fmt(v)+spaced(b.unit);
+  const signed=v=>(v>0?'+':'')+fmt(v);
+  // Add at the precision of the input, so 0.1 + 0.2 reads 0.3.
+  const total=list=>Number(list.reduce((a,v)=>a+v,0).toFixed(Math.min(100,Math.max(...list.map(v=>{
+    const [m,e=0]=String(v).split('e');
+    return Math.max(0,(m.split('.')[1]||'').length-e);
+  })))));
+  const run=bridge?values.map((_,i)=>total(values.slice(0,i+1))):[];
+  const names=bridge?[...labels,tr('終值','End','终值')]:labels,n=names.length;
+  if(bridge)run.push(run[n-2]);
+  const sums=stacked?labels.map((_,i)=>total(series.map(s=>s.values[i]))):[];
+  const known=fan?b.actualCount:n;
+  const bound=(list,i)=>list[i-n+list.length];
+  let selected=dots?values.indexOf(Math.max(...values)):n-1,frame=0,wide=0,tall=0,pick=()=>selected;
+
+  const size=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)>255?12:7),0);
+  function cut(s,w){
+    const a=[...s];
+    if(size(s)<=w)return s;
+    while(a.length>1&&size(a.join(''))+12>w)a.pop();
+    return a.join('')+'…';
+  }
+  const words=s=>s.match(/[!-~]+|[^]/gu)||[];
+  function wrap(s,w){
+    const out=[''],first=size(s)>w?Math.min(w,size(s)/2+7):w;
+    for(const t of words(s)){
+      const k=out.length-1;
+      if(!out[k]||k||size(out[k]+t)<=first)out[k]+=t;
+      else out.push(t.trim());
+    }
+    return out.map(t=>cut(t.trim(),w));
+  }
+  function scale(lo,hi,count=4){
+    const raw=(hi-lo||Math.abs(hi)||1)/count,p=10**Math.floor(Math.log10(raw));
+    const t=([1,2,2.5,5].find(k=>k*p>=raw)||10)*p,a=Math.floor(lo/t),z=Math.max(a+1,Math.ceil(hi/t));
+    const ticks=Array.from({length:Math.min(12,z-a+1)},(_,i)=>Number(((a+i)*t).toPrecision(12)));
+    const compact=new Intl.NumberFormat(lang,{notation:'compact',maximumSignificantDigits:4});
+    let text=ticks.map(v=>Math.abs(v)<1e5?fmt(v):compact.format(v));
+    if(new Set(text).size<ticks.length)text=ticks.map(fmt);
+    return {ticks,text,room:Math.max(...text.map(size))+12,map:(v,from,to)=>from+(v-a*t)/((z-a)*t)*(to-from)};
+  }
+
+  function draw(){
+    if(disposed||!graphic.isConnected)return;
+    const W=Math.floor(graphic.clientWidth),small=W<480;
+    if(W<=0)return;
+    const g=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const put=(tag,attrs,css,text)=>{
+      const q=document.createElementNS(g.namespaceURI,tag);
+      for(const k in attrs)q.setAttribute(k,attrs[k]);
+      Object.assign(q.style,css);
+      if(text!=null)q.textContent=text;
+      g.append(q);
+    };
+    const word=(x,y,text,anchor='middle',css)=>put('text',{x,y,'text-anchor':anchor},css,text);
+    const line=(x1,y1,x2,y2,stroke=rule)=>put('line',{x1,y1,x2,y2,stroke});
+    const rect=(x,y,width,height,fill,rx=0)=>put('rect',{x,y,width,height,fill,rx});
+    const path=(points,stroke,more)=>put('polyline',{points:points.join(' '),fill:'none',stroke,'stroke-width':2.25,'stroke-linejoin':'round','stroke-linecap':'round',...more});
+    const dot=(cx,cy,r,fill,more)=>put('circle',{cx,cy,r,fill,stroke:bg,'stroke-width':2,...more});
+    const head=b.unit||dots?20:0;
+    let H=small?250:290,left=0,right=W-6,top=head+22,bottom=H-34;
+    const rules=(s,y,x1,x2,label=true)=>s.ticks.forEach((v,i)=>{
+      line(x1,y(v),x2,y(v),v===0?dim:rule);
+      if(label)word(x1-8,y(v)+4,s.text[i],'end');
+    });
+    // Two-line labels, evenly thinned from the latest one when they cannot all fit.
+    const need=Math.min(84,8+Math.max(...names.map(s=>Math.max(size(s)*(size(s)<45?1:.6),...words(s).map(size)))));
+    const below=(x,step)=>{
+      if(!(step>0))return;
+      const stride=Math.max(1,Math.ceil(need/step)),room=Math.min(stride,n)*step-6;
+      H=bottom+24;
+      for(let i=n-1,edge=Infinity;i>=0;i-=stride){
+        const text=wrap(names[i],n>1?room:W),half=Math.max(...text.map(size))/2,at=Math.max(half,Math.min(W-half,x(i)));
+        if(at+half>edge)continue;
+        edge=at-half-3;
+        text.forEach((t,k)=>word(at,bottom+17+k*14,t));
+        if(text[1])H=bottom+38;
+      }
+    };
+    if(head)word(0,12,dots?'Y'+(b.unit?' · '+b.unit:''):tr('單位：','Unit: ','单位：')+b.unit,'start');
+
+    if(bridge){
+      const text=names.map((_,i)=>i&&i<n-1?signed(values[i]):fmt(run[i]));
+      const reach=Math.max(...text.map(size))+8,flat=Math.max(need,reach)>W/n;
+      const side=flat?Math.min(W*.36,Math.max(...names.map(size))+10):0,step=flat?34:W/n;
+      if(flat){H=head+n*step+4;top=head}
+      const lo=Math.min(0,...run),span=Math.max(0,...run)-lo||1,thick=flat?18:Math.min(56,step*.64);
+      const at=v=>flat?side+(v-lo)/span*(W-side-reach):bottom-(v-lo)/span*(bottom-top);
+      const mid=i=>(i+.5)*step+(flat?top:0);
+      if(flat)rect(0,mid(selected)-step/2,W,step,soft);
+      else rect(mid(selected)-step/2,head,step,bottom-head,soft);
+      if(flat)line(at(0),top,at(0),H-4,dim);
+      else line(0,at(0),W,at(0),dim);
+      names.forEach((name,i)=>{
+        const whole=!i||i===n-1,from=at(whole?0:run[i-1]),to=at(run[i]),c=mid(i);
+        const start=Math.min(from,to),length=Math.max(1.5,Math.abs(to-from)),fill=whole?hue:values[i]<0?tones[2]:tones[1];
+        if(flat){
+          rect(start,c-thick/2,length,thick,fill,1);
+          if(i<n-1)line(to,c+thick/2,to,c+step-thick/2,dim);
+          word(4,c+4,cut(name,side-10),'start',whole?strong:{});
+          word(start+length+5,c+4,text[i],'start',strong);
+        }else{
+          rect(c-thick/2,start,thick,length,fill,1);
+          if(i<n-1)line(c+thick/2,to,c+step-thick/2,to,dim);
+          word(c,start-6,text[i],'middle',strong);
+        }
+      });
+      if(!flat)below(mid,step);
+      pick=(x,y)=>Math.floor((flat?y-top:x)/step);
+    }else if(stacked){
+      const s=scale(0,Math.max(...sums)),y=v=>s.map(v,bottom,top);
+      left=Math.min(s.room,W*.35);
+      const step=(right-left)/n,thick=Math.min(60,step*.68),x=i=>left+(i+.5)*step;
+      rect(x(selected)-step/2,top-20,step,bottom-top+20,soft);
+      rules(s,y,left,right);
+      sums.forEach((sum,i)=>{
+        let base=0;
+        series.forEach((item,k)=>{
+          const v=item.values[i],y1=y(base+=v),h=y(base-v)-y1,label=fmt(v);
+          if(!v)return;
+          rect(x(i)-thick/2,y1,thick,Math.max(.5,h-1.5),tone(k));
+          if(h>18&&size(label)+4<=thick)word(x(i),y1+h/2+3.5,label,'middle',{fill:k===1||k===3||k>5?'#000c14':'light-dark(#fff,#000c14)',fontWeight:600});
+        });
+        if(size(fmt(sum))<=step-2)word(x(i),y(sum)-6,fmt(sum),'middle',strong);
+      });
+      below(x,step);
+      pick=x=>Math.floor((x-left)/step);
+    }else if(dots){
+      const xs=b.xValues,peak=Math.max(...(b.sizes||[1])),R=b.sizes?small?17:24:5;
+      const sx=scale(Math.min(...xs),Math.max(...xs),small?3:5),sy=scale(Math.min(...values),Math.max(...values));
+      left=sy.room;top=head+4;
+      const x=v=>sx.map(v,left+R,right-R),y=v=>sy.map(v,bottom-R,top+R);
+      rules(sy,y,left,right);
+      sx.ticks.forEach((v,i)=>{line(x(v),top,x(v),bottom);word(x(v),bottom+16,sx.text[i])});
+      word(right,bottom+33,'X'+(b.xUnit?' · '+b.xUnit:''),'end');
+      const at=labels.map((name,i)=>[x(xs[i]),y(values[i]),b.sizes?Math.max(2,R*Math.sqrt(b.sizes[i]/peak)):R]);
+      const order=labels.map((_,i)=>i).sort((i,j)=>at[j][2]-at[i][2]);
+      for(const i of order)dot(...at[i],hue,{'stroke-width':1.5,'fill-opacity':i===selected?1:.6});
+      dot(at[selected][0],at[selected][1],at[selected][2]+3,'none',{stroke:ink,'stroke-width':1.5});
+      // Name what fits, starting with the selection. The readout always has the rest.
+      const taken=at.map(([cx,cy,r])=>[cx-r,cy-r,cx+r,cy+r]);
+      for(const i of [selected,...order.filter(i=>i!==selected)]){
+        const [cx,cy,r]=at[i],text=cut(labels[i],small?90:130),w=size(text),gap=r+6;
+        const spots=[[cx+gap,cy-6],[cx-gap-w,cy-6],[cx-w/2,cy-gap-12],[cx-w/2,cy+gap]].filter(([a])=>a>=left&&a+w<=W);
+        const spot=spots.find(([a,t])=>t>=top&&t+12<=bottom&&!taken.some((q,j)=>j!==i&&a<q[2]&&a+w>q[0]&&t<q[3]&&t+12>q[1]))||i===selected&&spots[0];
+        if(!spot)continue;
+        taken.push([spot[0],spot[1],spot[0]+w,spot[1]+12]);
+        word(spot[0],spot[1]+10,text,'start',i===selected?strong:{...strong,fontWeight:400});
+      }
+      pick=(px,py)=>at.reduce((best,[cx,cy],i)=>Math.hypot(cx-px,cy-py)<Math.hypot(at[best][0]-px,at[best][1]-py)?i:best,0);
+    }else{
+      const lines=fan?[{values}]:series,ahead=labels.map((_,i)=>i).slice(known);
+      const all=lines.flatMap(s=>s.values).concat(fan?ahead.flatMap(i=>[bound(b.lower,i),bound(b.upper,i)]):[]);
+      const s=scale(Math.min(...all),Math.max(...all),grid?2:4);
+      left=Math.min(s.room,W*.35);
+      if(grid){
+        // One shared scale. Grey lines keep the other series as context.
+        const count=lines.length,gap=18,ph=136;
+        let cols=Math.min(count,Math.max(1,Math.floor((W-left)/(small?125:180))));
+        if(cols>2&&count%cols===1)cols--;
+        const pw=(W-left-gap*(cols-1)-6)/cols,step=pw/Math.max(1,n-1);
+        H=head+Math.ceil(count/cols)*ph;
+        lines.forEach((item,k)=>{
+          const x0=left+k%cols*(pw+gap),t=head+Math.floor(k/cols)*ph+28,bot=t+76;
+          const x=i=>n>1?x0+i*step:x0+pw/2,y=v=>s.map(v,bot,t),trace=q=>q.values.map((v,i)=>x(i)+','+y(v));
+          const value=fmt(item.values[selected]);
+          rules(s,y,x0,x0+pw,!(k%cols));
+          lines.forEach(q=>q!==item&&path(trace(q),dim,{'stroke-width':1,opacity:.3}));
+          line(x(selected),t,x(selected),bot,dim);
+          path(trace(item),hue);
+          dot(x(selected),y(item.values[selected]),4.5,hue);
+          word(x0,t-11,cut(item.name,pw-size(value)-10),'start',strong);
+          word(x0+pw,t-11,value,'end',strong);
+          word(x0,bot+16,cut(labels[0],pw/2-5),'start');
+          if(n>1)word(x0+pw,bot+16,cut(labels[n-1],pw/2-5),'end');
+        });
+        pick=x=>Math.round((x-left)%(pw+gap)/step);
+      }else{
+        const room=fan?0:Math.min(W*.27,Math.max(...lines.map(q=>size(q.name)))+18);
+        right-=room;
+        if(!fan)top=head+8;
+        const step=(right-left)/Math.max(1,n-1),x=i=>n>1?left+i*step:(left+right)/2,y=v=>s.map(v,bottom,top);
+        rules(s,y,left,right);
+        if(ahead.length){
+          const pivot=known-1,edge=(list,i)=>x(i)+','+y(i<known?values[i]:bound(list,i)),zone=[pivot,...ahead];
+          put('polygon',{points:[...zone.map(i=>edge(b.upper,i)),...zone.reverse().map(i=>edge(b.lower,i))].join(' '),fill:tones[1],opacity:.2});
+          line(x(pivot),top-16,x(pivot),bottom,dim);
+          word(x(pivot)-6,top-7,tr('實際','Actual','实际'),'end');
+          word(x(pivot)+6,top-7,tr('預測','Forecast','预测'),'start');
+        }
+        line(x(selected),top,x(selected),bottom,dim);
+        lines.forEach((item,k)=>{
+          const points=item.values.map((v,i)=>x(i)+','+y(v)),color=fan?hue:tone(k);
+          path(points.slice(0,known),color);
+          if(ahead.length)path(points.slice(known-1),color,{'stroke-dasharray':'5 5'});
+          dot(x(selected),y(item.values[selected]),5,color);
+        });
+        if(fan)word(x(n-1)-9,y(values[n-1])-9,fmt(values[n-1]),'end',strong);
+        else{
+          // Spread end labels apart, then tie each one back to its line.
+          const ends=lines.map((q,k)=>({k,name:q.name,from:y(q.values[n-1])})).sort((p,q)=>p.from-q.from);
+          let last=-99;
+          for(const e of ends)last=e.at=Math.max(last+15,e.from);
+          last=bottom+15;
+          for(const e of ends.reverse())last=e.at=Math.min(last-15,e.at);
+          for(const e of ends){
+            line(x(n-1)+4,e.from,x(n-1)+14,e.at,tone(e.k));
+            word(x(n-1)+18,e.at+4,cut(e.name,room-14),'start',{fill:ink});
+          }
+        }
+        below(x,step);
+        pick=x=>Math.round((x-left)/step);
+      }
+    }
+    g.setAttribute('viewBox','0 0 '+W+' '+H);
+    g.setAttribute('aria-hidden','true');
+    graphic.style.height=H+'px';
+    graphic.replaceChildren(g);
+  }
+
+  // An empty name marks the headline figure.
+  function facts(i){
+    if(bridge)return [['',i&&i<n-1?signed(values[i])+spaced(b.unit):amount(run[i])],...(i&&i<n-1?[[tr('累計','Running total','累计'),amount(run[i])]]:[])];
+    if(dots)return [['X',fmt(b.xValues[i])+spaced(b.xUnit)],['Y',amount(values[i])],...(b.sizes?[[tr('面積','Area','面积'),fmt(b.sizes[i])]]:[])];
+    if(fan)return [['',amount(values[i])],i<known?[tr('實際','Actual','实际'),'']:[tr('預測區間','Forecast range','预测区间'),fmt(bound(b.lower,i))+' – '+amount(bound(b.upper,i))]];
+    const list=series.map((s,k)=>[s.name,amount(s.values[i])+(stacked&&sums[i]?' ('+(s.values[i]/sums[i]*100).toFixed(1)+'%)':''),grid?'':tone(k)]);
+    return stacked?[['',amount(sums[i])],...list]:list;
+  }
+  function select(i){
+    selected=Math.max(0,Math.min(n-1,i));
+    const list=facts(selected);
+    slider.value=String(selected);
+    slider.setAttribute('aria-valuetext',[names[selected],...list.map(a=>(a[0]+' '+a[1]).trim())].join(' · '));
+    data.replaceChildren(el('span','',names[selected]),...(grid?[]:list).map(([name,value,color])=>{
+      if(!name)return el('strong','',value);
+      const item=el('span'),key=el('i'),figure=el('b','',value);
+      Object.assign(key.style,{display:'inline-block',width:'9px',height:'9px',marginRight:'5px',background:color});
+      figure.style.color=ink;
+      if(color)item.append(key);
+      return append(item,name+' ',figure);
+    }));
+    // Hold the tallest readout so the plot stays under the pointer.
+    if(data.offsetHeight>tall)data.style.minHeight=(tall=data.offsetHeight)+'px';
+    repaint();
+  }
+  function repaint(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
+  const aim=e=>{
+    const r=graphic.getBoundingClientRect(),i=pick(e.clientX-r.left,e.clientY-r.top);
+    if(Number.isFinite(i)&&i!==selected)select(i);
+  };
+  graphic.addEventListener('pointerdown',aim);
+  graphic.addEventListener('pointermove',aim);
+  graphic.style.touchAction='pan-y';
+  data.style.alignContent='start';
+  slider.type='range';slider.min='0';slider.max=String(n-1);slider.step='1';slider.hidden=n<2;
+  slider.setAttribute('aria-label',tr('選擇資料點','Select point','选择数据点'));
+  slider.addEventListener('input',()=>select(Number(slider.value)));
+  const watch=new ResizeObserver(()=>{
+    if(graphic.clientWidth===wide)return;
+    wide=graphic.clientWidth;tall=0;data.style.minHeight='';
+    select(selected);
+  });
+  watch.observe(graphic);
+  node.cleanup=()=>{
+    cancelAnimationFrame(frame);
+    watch.disconnect();
+    cleanups.delete(node.cleanup);
+  };
+  cleanups.add(node.cleanup);
+  append(node,data,graphic,slider);
+  if(b.sizes)node.append(el('small','',tr('圓點面積與數值成正比。','Dot area is proportional to size.','圆点面积与数值成正比。')));
+  select(selected);
+  return node;
+}
+
+// Scenario cells are supplied observations or estimates. Never interpolate missing scenarios.
+function scenarioGrid(b){
+  const out=el('output'),table=el('table'),unit=b.unit||'';
+  const head=el('tr'),body=el('tbody');
+  head.append(el('th','',unit),...b.labels.map(l=>el('th','',l)));
+  table.append(append(el('thead'),head),body);
+  const distance=Math.max(...b.series.flatMap(s=>s.values.map(v=>Math.abs(v-b.baseline))))||1;
+  let active;
+  for(const s of b.series){
+    const row=el('tr');
+    row.append(el('th','',s.name));
+    s.values.forEach((n,i)=>{
+      const diff=n-b.baseline,caption=s.name+' · '+b.labels[i]+' · '+n+unit;
+      const cell=button(String(n),()=>{
+        active?.setAttribute('aria-pressed','false');
+        active=cell;cell.setAttribute('aria-pressed','true');
+        out.textContent=caption+'　Δ '+(diff>0?'+':'')+Number(diff.toPrecision(10))+unit;
+      });
+      cell.setAttribute('aria-label',caption);
+      cell.setAttribute('aria-pressed','false');
+      cell.style.background='color-mix(in srgb, '+(diff<0?'var(--loss)':'var(--gain)')+' '+(Math.abs(diff)/distance*27)+'%, transparent)';
+      row.append(append(el('td'),cell));
+    });
+    body.append(row);
+  }
+  return box('stack',el('small','',tr('基準','Baseline','基准')+' '+b.baseline+unit+' · '+tr('選取格子查看差額','Select a cell for its difference','选取格子查看差额')),box('matrix',table),out);
+}
+function composite(b,demo){
+  const total=b.breakdown.reduce((s,d)=>s+d.value,0),side=box('stack');
+  side.append(el('small','',tr('合計','Total','合计')+' '+Number(total.toPrecision(12))+(b.unit||'')));
+  for(const d of b.breakdown){
+    const bar=el('div','share'),ratio=d.value/total;
+    bar.style.width=ratio*100+'%';
+    side.append(box('stack',el('span','',d.name+' · '+d.value+' ('+(ratio*100).toFixed(1)+'%)'),bar));
+  }
+  return box('pair',graph({...b,type:'line'},demo),side);
+}
+function exhibit(b){
+  const node=box('stack',analytics(b)),more=el('details');
+  const columns=[tr('項目','Item','项目')],rows=b.labels.map(label=>[label]);
+  function add(name,values){
+    columns.push(name);
+    rows.forEach((row,i)=>row.push(String(values[i])));
+  }
+  if(b.xValues)add('X '+(b.xUnit||''),b.xValues);
+  if(b.values)add((b.xValues?'Y ':'')+(b.unit||tr('數值','Value','数值')),b.values);
+  if(b.sizes)add(tr('面積','Area','面积'),b.sizes);
+  if(b.series)for(const s of b.series)add(s.name,s.values);
+  if(b.lower){
+    add(tr('下限','Low'),b.lower);add(tr('上限','High'),b.upper);
+    add(tr('類別','Period','类别'),b.labels.map((_,i)=>i<b.actualCount?tr('實際','Actual','实际'):tr('預測','Forecast','预测')));
+  }
+  if(b.type==='waterfall')rows.push([tr('合計','Total','合计'),String(b.values.reduce((a,v)=>a+v,0))]);
+  more.append(el('summary','',tr('資料明細','Data','数据明细')),paintTable({columns,rows},true));
+  return append(node,more);
+}
+const kinds={matrix:scenarioGrid,composite,waterfall:exhibit,stacked:exhibit,forecast:exhibit,scatter:exhibit,multiline:exhibit,multiples:exhibit,bar:graph,line:graph,table:paintTable,cards,gallery,form:response,editor:response,sources,map:coordinates};
 let renderSpecial=()=>null,extraSamples=()=>[];
 /* OPTIONAL_VIEWS */
 // Keep the user's answer intact while they try a separate, local example.
@@ -933,6 +1276,20 @@ function playground(){
     ...extraSamples(),
     [tr('草稿','Draft'),{type:'editor',text:tr('週二有 17 筆訂單，是這三天最多的一天。','Tuesday led the three days with 17 orders.','周二有 17 笔订单，是这三天最多的一天。')},tr('把「週二有 17 筆訂單」放入可編輯草稿。','Create an editable draft saying Tuesday had 17 orders.','把「周二有 17 笔订单」放入可编辑草稿。')]
   ];
+  const series=[{name:'A',values},{name:'B',values:[7,12,20]}];
+  for(const [name,type,props] of [
+    [tr('瀑布','Waterfall'),'waterfall',{values:[12,5,-3]}],
+    [tr('堆疊','Stacked','堆叠'),'stacked',{series}],
+    [tr('多線','Lines','多线'),'multiline',{series}],
+    [tr('分面','Panels'),'multiples',{series}],
+    [tr('情境','Matrix'),'matrix',{series,baseline:14}],
+    [tr('散點','Scatter','散点'),'scatter',{values,xValues:[1,3,4],sizes:[3,6,9]}],
+    [tr('預測','Forecast','预测'),'forecast',{values,lower:[12,17,9],upper:[12,17,19],actualCount:2}],
+    [tr('組合','Composite','组合'),'composite',{values,breakdown:[{name:'A',value:30},{name:'B',value:13}]}]
+  ]){
+    const block={type,labels,...props};
+    samples.push([name,block,tr('示範','Example','示例')+' '+JSON.stringify(block)]);
+  }
   const cache=new Map();
   function select(i){
     const [title,block,request]=samples[i];
@@ -1264,7 +1621,7 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.2.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.3.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
     doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

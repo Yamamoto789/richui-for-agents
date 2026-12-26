@@ -25,7 +25,7 @@ for(const [file,lang] of [['README.md','en'],['README.zh-Hant.md','zh-Hant'],['R
       if(target.startsWith('https://'))continue;
       assert.ok(existsSync(new URL('../'+target,import.meta.url)),target);
     }
-    for(const image of ['components','learning','consulting','engineering'])assert.ok(body.includes('assets/'+image+'.'+lang+'.png'));
+    for(const image of ['components','learning','consulting','engineering','research'])assert.ok(body.includes('assets/'+image+'.'+lang+'.png'));
     const [sample,config]=Array.from(body.matchAll(/```json\n([\s\S]*?)\n```/g),m=>JSON.parse(m[1]));
     assert.equal(validate(sample).locale,lang);
     assert.ok(config.mcpServers['rich-ui'].args[0].endsWith('/server.mjs'));

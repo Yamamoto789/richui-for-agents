@@ -15,7 +15,7 @@ for(const kind of ['antigravity','claude']){
     copyFileSync(join(root,'LICENSE'),join(dir,'LICENSE'));
     const name=kind==='claude'?'richui.mcpb':'richui-antigravity.zip';
     const file=join(dir,name);
-    execFileSync('zip',['-Xqr',file,'.'],{cwd:dir});
+    execFileSync('zip',['-X9qr',file,'.'],{cwd:dir});
     copyFileSync(file,join(out,name));
   }finally{rmSync(dir,{recursive:true,force:true})}
 }

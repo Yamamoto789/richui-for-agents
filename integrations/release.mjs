@@ -20,7 +20,7 @@ for(const name of ['dist/richui-antigravity.zip','agent.html','examples/illustra
 const bundle='richui.mcpb',fileSha256=createHash('sha256').update(readFileSync('dist/'+bundle)).digest('hex');
 server.packages=[{registryType:'mcpb',identifier:server.repository.url+'/releases/download/'+tag+'/'+bundle,fileSha256,transport:{type:'stdio'}}];
 writeFileSync('dist/registry-bundle.json',JSON.stringify(server,null,2)+'\n');
-for(const id of ['comparison.en','comparison.zh-Hant','comparison.zh-Hans','finance.zh-Hant','decision.zh-Hant','decision.en','decision.zh-Hans']){
+for(const id of ['research','comparison.en','comparison.zh-Hant','comparison.zh-Hans','finance.zh-Hant','decision.zh-Hant','decision.en','decision.zh-Hans']){
   writeFileSync('dist/'+id+'.html',run(process.execPath,['skills/rich-ui/scripts/render.mjs'],{input:readFileSync('examples/'+id+'.json')}));
 }
 console.log(tag,tar.filename,tar.integrity,fileSha256);
