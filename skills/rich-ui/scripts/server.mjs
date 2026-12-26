@@ -14,7 +14,10 @@ const info={name:'rich-ui',title:'RichUI',version:'2.1.0'};
 const capabilities={tools:{},resources:{}};
 const uri='ui://rich-ui/view-v1.html';
 const tool={
-  name:'rich_ui_render',title:'RichUI',description:instructions,inputSchema,
+  name:'rich_ui_render',title:'RichUI',description:instructions,
+  inputSchema:{...inputSchema,properties:{...inputSchema.properties,reviseBlock:{
+    type:'integer',minimum:0,description:'Optional zero-based block index. Send the complete view with only this block changed to revise an existing answer in a reused frame.'
+  }}},
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   _meta:{ui:{resourceUri:uri,visibility:['model']},'ui/resourceUri':uri}
 };
@@ -83,6 +86,12 @@ async function handle(line){
         }
         const panel=params.name===workspace.name;
         if(panel && (!record(args)||Object.keys(args).some(k=>k!=='view')))throw Error('Expected {view} or {}');
+        if(!panel&&record(args)&&Object.hasOwn(args,'reviseBlock')){
+          const {reviseBlock,...candidate}=args;
+          const view=validate(candidate,inputSchema);
+          if(!Number.isInteger(reviseBlock)||!view.blocks[reviseBlock])throw Error('Invalid reviseBlock index');
+          return done({content:[{type:'text',text:summary(view)}],structuredContent:{view,reviseBlock}});
+        }
         const view=validate(panel?(Object.hasOwn(args,'view')?args.view:sample):args,inputSchema);
         return done({content:[{type:'text',text:summary(view)}],structuredContent:{view}});
       }catch(err){

@@ -1,8 +1,22 @@
 function equity(b){
   const controls=box('row'),summary=box('deck'),plot=box('stack'),notes=el('p','hint');
-  const node=box('stack equity',controls,summary,plot,notes);
+  const node=box('stack equity',controls,summary,plot);
   const n=b.values.length;
-  let length=n,loss=false;
+  let length=n,loss=false,falls=[];
+  const basis=tr('回撤以顯示期間內的前高計算。','Drawdown uses the running peak within the displayed period.','回撤以当前显示期间内的前高计算。');
+  // The range belongs to the dates, so it survives period and metric changes.
+  const range=rangePicker(b,{
+    context:()=>tr('目前檢視 ','Current view: ','当前视图 ')+(loss?tr('回撤','Drawdown'):tr('淨值','Equity','净值'))+
+      ' · '+b.labels[range.first]+' → '+b.labels.at(-1)+(loss?' · '+basis:''),
+    point:i=>dollars.format(b.values[i])+' · '+tr('回撤 ','Drawdown ')+percent(falls[i-range.first]),
+    describe(a,z){
+      const part=falls.slice(a-range.first,z-range.first+1);
+      return dollars.format(b.values[a])+(z>a?' → '+dollars.format(b.values[z])+' · '+percent(100*(b.values[z]-b.values[a])/b.values[a]):'')+
+        ' · '+tr('最深回撤 ','Deepest drawdown ','最深回撤 ')+percent(Math.min(...part));
+    },
+    question:()=>loss?tr('請分析這段區間的回撤，並區分資料顯示的事實與推測。','Explain the drawdown over this range. Separate what the data shows from inference.','请分析这段区间的回撤，并区分数据显示的事实与推测。'):
+      tr('請分析這段區間的淨值變化，並區分資料顯示的事實與推測。','Explain the equity change over this range. Separate what the data shows from inference.','请分析这段区间的净值变化，并区分数据显示的事实与推测。')
+  });
   const periods=[...new Set([5,20,n].filter(x=>x<=n))];
   const options=periods.map(x=>{
     const btn=button(x===n?tr('全部','All'):tr('近 '+x+' 筆','Last '+x,'近 '+x+' 笔'),()=>{length=x;draw()});
@@ -21,18 +35,26 @@ function equity(b){
     const change=100*(values.at(-1)-values[0])/values[0];
     const tile=(label,value,style='')=>box('tile',el('span','hint',label),el('strong',style,value));
     summary.replaceChildren(tile(tr('期末淨值','Ending equity','期末净值'),dollars.format(values.at(-1))),
-      tile(tr('區間變動','Change','区间变动'),percent(change),change>0?'gain':change<0?'loss':''),
+      tile(tr('顯示期間變動','Period change','显示期间变动'),percent(change),change>0?'gain':change<0?'loss':''),
       tile(tr('最大回撤','Max drawdown'),percent(Math.min(...dd)),Math.min(...dd)<0?'loss':''));
-    notes.textContent=labels[0]+' → '+labels.at(-1)+' · '+tr('回撤以所選區間內的前高計算。','Drawdown uses the running peak within this window.','回撤以所选区间内的前高计算。');
+    notes.textContent=labels[0]+' → '+labels.at(-1)+' · '+basis;
     options.forEach((x,i)=>x.setAttribute('aria-pressed',String(periods[i]===length)));
     modes.forEach((x,i)=>x.setAttribute('aria-pressed',String(!!i===loss)));
     plot.firstElementChild?.cleanup();
-    plot.replaceChildren(graph({type:'line',values:loss?dd:values,labels,unit:loss?'%':' USD',finance:true}));
+    falls=dd;range.first=n-length;
+    plot.replaceChildren(graph({type:'line',values:loss?dd:values,labels,unit:loss?'%':' USD',finance:true,range}));
+    range.refresh();
   }
-  draw();return node;
+  const history=revisionControls(()=>({length,loss,span:range.values()}),state=>{
+    length=state.length;loss=state.loss;draw();range.restore(state.span);
+  },()=>[modes[Number(loss)].textContent,notes.textContent,summary.innerText,range.bounds()?.map(i=>b.labels[i]).join(' → ')].join('\n'));
+  node.append(range.node,notes,history.node);
+  draw();history.record();
+  controls.addEventListener('click',history.record);
+  range.node.addEventListener('change',history.record);
+  return node;
 }
-function decision({criteria,options,title},demo=false){
-  const index=root.querySelectorAll(':scope > section').length;
+function decision({criteria,options,title},demo=false,index=-1){
   const initial=!demo&&JSON.parse(document.getElementById('decision-state')?.textContent||'{}')[index];
   const change=status(),drafts=box('stack');
   let baseline,compareOpen=false,snapshot='';
@@ -71,12 +93,13 @@ function decision({criteria,options,title},demo=false){
     sort.selectedIndex=source.selectedIndex=0;only.checked=false;
     controls.forEach(({bound,weight},i)=>{bound.value='';weight.value=weights[i]});draw();
   });
-  function remember(){
-    if(demo)return;
-    const state={weights:controls.map(c=>c.weight.value),bounds:controls.map(c=>c.bound.value),
+  function capture(){
+    return {weights:controls.map(c=>c.weight.value),bounds:controls.map(c=>c.bound.value),
       saved:[...saved].map(o=>options.indexOf(o)),only:only.checked,sort:sort.selectedIndex,
       source:source.selectedIndex,open:panel.open,compareOpen};
-    document.dispatchEvent(new CustomEvent('decision-change',{detail:{index,state}}));
+  }
+  function remember(){
+    if(!demo)document.dispatchEvent(new CustomEvent('decision-change',{detail:{index,state:capture()}}));
   }
   panel.ontoggle=remember;
   function draw(){
@@ -108,7 +131,10 @@ function decision({criteria,options,title},demo=false){
       sort.value+' · '+source.value+(only.checked?' · '+tr('只看收藏','Saved only'):''),
       notice.textContent,...rows.slice(0,3).map(({o,score},i)=>(i+1)+'. '+o.title+' · '+(total?score.toFixed(1):'—')),
       '★ '+[...saved].map(o=>o.title).join(', ')].filter(Boolean).join('\n');
+    history.record();
     if(results.isConnected)remember();
+    const previousCompare=results.querySelector(':scope > details');
+    if(previousCompare)compareOpen=previousCompare.open;
     results.replaceChildren();
     if(!rows.length){results.append(el('p','hint',tr('沒有符合的選項','No matches','没有符合的选项')));return}
     rows.forEach(({o,score},i)=>{
@@ -137,15 +163,18 @@ function decision({criteria,options,title},demo=false){
     if(places.length)results.append(coordinates({items:places}));
   }
   sort.onchange=source.onchange=only.onchange=draw;
-  draw();
-  if(initial){
+  function restore(initial){
+    saved.clear();
     controls.forEach((c,i)=>{c.weight.value=initial.weights[i];c.bound.value=initial.bounds[i]});
     initial.saved.forEach(i=>saved.add(options[i]));
     only.checked=initial.only;sort.selectedIndex=initial.sort;source.selectedIndex=initial.source;
     panel.open=initial.open;compareOpen=initial.compareOpen;draw();
   }
+  const history=revisionControls(capture,restore,()=>snapshot);
+  draw();
+  if(initial)restore(initial);
   return box('stack decision',box('row sorters',sort,source),panel,
-    box('row apart',append(el('label','check'),only,tr('只看收藏','Saved only')),notice,reset),change,ask,drafts,results);
+    box('row apart',append(el('label','check'),only,tr('只看收藏','Saved only')),notice,reset),change,history.node,ask,drafts,results);
 }
 function comparison(b){
   const root=box('stack comparison'),rows=box('stack'),count=status(),saved=new Set();
@@ -209,6 +238,7 @@ function comparison(b){
   const confirmed=tr('已含全部費用','All charges included','已含全部费用');
   const terms=q=>[q.variant,q.condition,q.destination,q.checkIn,q.checkOut,q.guests&&q.guests+tr(' 人',' guests'),q.room,q.board,q.policy,q.detail].filter(Boolean).join(' · ');
   function draw(){
+    history.record();
     copy.disabled=!saved.size;preview.hidden=true;
     const groups=new Map();
     const quotes=normalizeQuotes({...b,origin});
@@ -256,8 +286,17 @@ function comparison(b){
     if(places.length)rows.append(coordinates({items:places}));
   }
   const note=tr('價格排序先列總價，* 或費用未齊者僅為標價，不納入預算。距離為直線。調整評分加入 20 筆 5/10 的基準。','Final totals first. * or incomplete prices are excluded from budget filters. Distances are straight-line. Adjusted scores add 20 baseline reviews of 5/10.','价格排序先列总价，* 或费用未齐者仅为标价，不纳入预算。距离为直线。调整评分加入 20 条 5/10 的基准。');
+  const filters=[sort,source,currency,limit,min,flexible,complete,only];
+  const history=revisionControls(()=>({
+    values:filters.map(c=>c.type==='checkbox'?c.checked:c.value),saved:[...saved],origin
+  }),state=>{
+    filters.forEach((c,i)=>{c[c.type==='checkbox'?'checked':'value']=state.values[i]});
+    saved.clear();state.saved.forEach(key=>saved.add(key));
+    origin=state.origin;gpsStatus.textContent='';draw();
+  },()=>[sort.value,source.value,currency.value,limit.placeholder+' '+(limit.value||'—'),min.placeholder+' '+(min.value||'—'),
+    ...filters.slice(5).filter(c=>c.checked).map(c=>c.parentElement?.textContent),'★ '+saved.size].join('\n'));
   draw();
-  return append(root,box('row sorters',sort,source,currency),box('row sorters',limit,min),
+  return append(root,history.node,box('row sorters',sort,source,currency),box('row sorters',limit,min),
     box('row',checkLabel(flexible,flexName),checkLabel(complete,tr('只看總價','Final totals only','只看总价')),checkLabel(only,tr('只看收藏','Saved only'))),
     box('row apart',count,copy,gps,reset),preview,gpsStatus,el('small','',note),rows);
 }

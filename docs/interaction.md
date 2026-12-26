@@ -46,3 +46,22 @@ writeFileSync('labels.tex',tikzFigure([{x:23,y:57,labelY:52,label:'Graft union'}
 
 座標從原圖左上角按百分比計算，labelY 控制引線末端的高度。印刷版可匯出 TikZ，中文請設定支援中文字形的字型。
 坐标从原图左上角按百分比计算，labelY 控制引线末端的高度。印刷版可导出 TikZ，中文请设置支持中文字形的字体。
+
+## reviseBlock
+
+For a follow-up, call `rich_ui_render` with the complete previous view, one block replaced and the optional zero-based `reviseBlock` at the top level. Route its tool result to the same answer frame. The renderer checks the unchanged blocks and document metadata, ignoring theme and key order. A mismatch leaves the answer intact. A fresh frame displays the complete new view. The original interactive block remains available beside the latest replacement. A subsequent revision replaces the latest copy. Only the current data is exported.
+
+追問時，傳入完整的上一份回答，只修改一個區塊，在最外層以從零開始的 `reviseBlock` 指定位置。宿主把工具結果交給同一個回答框架。其餘區塊或文件資訊不符時保留原回答，忽略風格及鍵的順序。新框架直接顯示完整新版。原始互動區塊可與最新版本對照，再次更新會替換最新版本。匯出只含目前資料。
+
+追问时，传入完整的上一份回答，只修改一个区块，在最外层以从零开始的 `reviseBlock` 指定位置。宿主把工具结果交给同一个回答框架。其余区块或文档信息不符时保留原回答，忽略风格和键的顺序。新框架直接显示完整新版。原始交互区块可与最新版本对照，再次更新会替换最新版本。导出只包含当前数据。
+
+```js
+const view = structuredClone(previousView)
+view.blocks[1] = {type: 'bar', title: 'Orders', labels: ['A','B'], values: [21,41]}
+const result = await client.callTool({name: 'rich_ui_render', arguments: {...view, reviseBlock: 1}})
+if (!result.isError) {
+  trustedFrame.contentWindow.postMessage({
+    jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: result
+  }, trustedOrigin)
+}
+```

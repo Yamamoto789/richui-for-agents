@@ -37,6 +37,17 @@ Switching languages keeps the current conversation and draft. Follow-up keywords
 
 Figures use thin leaders with names in the margins. Narrow screens can switch to a numbered key. Charts label values directly when space allows. [Host integration, source previews and TikZ export](docs/interaction.md) · [Print sample](assets/figures/leader-example.pdf)
 
+## Keep exploring the same answer
+
+1. In [Sales performance](https://yamamoto789.github.io/richui-for-agents/#en-products), drag across a chart or choose **From** and **To**. Check rows in the separate table, then choose **Ask across selections**. Review and edit the combined draft before sending. In [Portfolio review](https://yamamoto789.github.io/richui-for-agents/#en-finance), the selection follows dates across equity and drawdown views. Drawdown uses the peak in the displayed period.
+2. **Undo** and **Redo** appear after a change. Each component remembers its baseline and up to 30 recent states, including range, filter, sort, row selection, weights or saved choices where applicable. Changing a restored version clears redo. History stays in this open view and cannot recall sent messages.
+3. **Compare versions** shows the baseline, adjacent and latest available snapshots. Select a version to restore it. Try changing distance weight in [Weighted choices](https://yamamoto789.github.io/richui-for-agents/#en-decision).
+4. Choose **Compare order counts instead** below the sales answer. Only the chart changes. Compare it with your original chart while keeping the table filter. [Host integration](docs/interaction.md#reviseblock) requires an existing frame for in-place updates.
+5. **Key results** folds titled sections after the first. Open one section or expand all without resetting controls.
+6. In **History & reading**, save compact spacing, monochrome charts, numbered labels, expanded range controls, initial focus, style and reading position on this device. These preferences belong to the demo host.
+
+Standalone tables retain checked rows across pages and filters. The draft reports omitted rows for long selections. Reduce the selection if combined text exceeds 16,000 characters. The offline demo has scripted replies. A connected host must support messages to receive a reviewed question.
+
 ## One answer, different goals
 
 The model chooses a style from the purpose of the question. For the same latency figures, it can teach percentiles, present a capacity recommendation or investigate slow requests. Select an image to try the style menu. The offline demo uses preselected examples.

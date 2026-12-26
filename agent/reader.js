@@ -32,14 +32,27 @@ function openReader(){
   const label=el('label','',t('Default style ','預設風格 ','默认风格 '));label.append(options);
   const check=el('input');check.type='checkbox';check.checked=!!pref.resume;
   const remember=el('label');remember.append(check,t(' Resume scrolling on this device',' 在本機記住閱讀位置',' 在本机记住阅读位置'));
-  body.append(label,remember,action(t('Save preferences','儲存偏好','保存偏好'),()=>{
+  body.append(label,remember);
+  const flags={};
+  for(const [key,name] of [
+    ['compact',t('Compact spacing','緊湊間距','紧凑间距')],
+    ['numbered',t('Numbered figure labels','圖解使用數字標註','图解使用数字标注')],
+    ['monochrome',t('Monochrome charts','單色圖表','单色图表')],
+    ['ranges',t('Keep range controls open','預先展開區間追問','预先展开区间追问')],
+    ['focus',t('Start with key results','先顯示重點','先显示重点')]
+  ]){
+    const field=flags[key]=el('input');field.type='checkbox';field.name=key;field.checked=!!pref[key];
+    const row=el('label');row.append(field,' '+name);body.append(row);
+  }
+  body.append(action(t('Save preferences','儲存偏好','保存偏好'),()=>{
     try{
-      localStorage.setItem(prefsKey,JSON.stringify({resume:check.checked,style:options.value}));
+      localStorage.setItem(prefsKey,JSON.stringify({resume:check.checked,style:options.value,...Object.fromEntries(Object.entries(flags).map(([k,v])=>[k,v.checked]))}));
       if(!check.checked)for(const key of Object.keys(localStorage))if(key.startsWith(prefsKey)&&key!==prefsKey)localStorage.removeItem(key);
     }catch{body.append(el('p','',t('Storage unavailable','無法寫入儲存空間','无法写入存储空间')));return}
     if(active){
       const picker=document.querySelector('.styles select');
       picker.value=options.value||active.defaultStyle;picker.onchange();savePosition();
+      for(const app of frames.keys())app.contentWindow.postMessage({type:'reading-options',prefs:preference()},'*');
     }
     $('reader').close();
   }));

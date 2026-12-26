@@ -342,6 +342,33 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .timeline .milestone[aria-current]{background:var(--wash)}
 #rich-ui .timeline .milestone .ordinal{display:inline;width:auto;height:auto;border:0;box-shadow:none;background:none;color:inherit;font:400 12px/1.35 system-ui;font-variant-numeric:tabular-nums}
 #rich-ui .timeline .stepName{white-space:normal;text-align:start}
+#rich-ui .versionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:start}
+#rich-ui .versionText{white-space:pre-wrap;font-variant-numeric:tabular-nums;font-size:13px;max-height:22rem;overflow:auto;border-top:1px solid var(--ru-line);padding-top:9px}
+#rich-ui .revisions button{font-size:13px;padding:4px 10px}
+#rich-ui[data-compact] .stack{gap:5px}
+#rich-ui[data-compact] :is(td,th){padding-block:4px}
+#rich-ui[data-compact] > section{margin-top:8px}
+#rich-ui[data-monochrome] .chart svg{filter:grayscale(1)}
+
+/* Selected ranges and rows, with their follow-up drafts */
+#rich-ui details.context summary{cursor:pointer;width:fit-content;font-size:13px;font-weight:550;color:var(--ru-hue)}
+#rich-ui details.context>.stack{margin-top:8px}
+#rich-ui .row.ends{flex-wrap:nowrap}
+#rich-ui .contextDrafts:empty{display:none}
+#rich-ui .contextDrafts>.stack{padding:12px;border-left:3px solid var(--ru-hue);background:var(--ru-fill)}
+#rich-ui .contextDrafts>.stack>button{justify-self:start}
+#rich-ui .chart.ranged{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
+#rich-ui .chart .range{fill:var(--ru-hue);opacity:.12}
+#rich-ui .chart .edge{stroke:var(--ru-hue);stroke-width:1.5}
+#rich-ui :is(th,td).pick{width:38px;min-width:38px;padding:0}
+#rich-ui .pick label{flex-direction:row;padding:9px 6px 9px 10px}
+#rich-ui .pick input[type=checkbox]{margin:0}
+#rich-ui[data-compact] .pick label{padding-block:4px}
+#rich-ui[data-theme] tbody tr.picked.picked{background:var(--ru-soft)}
+@media (pointer:coarse){#rich-ui .pick label{min-width:44px;min-height:44px}}
+#rich-ui[data-theme=consulting] .versionGrid>section+section{margin-top:0}
+#rich-ui .revision .versionGrid:has(>section[hidden]){grid-template-columns:minmax(0,1fr)}
+#rich-ui .versionGrid>*{min-width:0}
 </style></head>
 <body><main id="rich-ui"></main>
 <script type="application/json" id="rich-data">{"title":"每週訂單走勢","description":"示範資料 · 最近七天","locale":"zh-Hant","blocks":[{"type":"cards","items":[{"title":"本週訂單","value":"864 筆"},{"title":"每日平均","value":"123.4 筆"},{"title":"單日最高","value":"168 筆","detail":"週六"}]},{"type":"line","labels":["週一","週二","週三","週四","週五","週六","週日"],"values":[92,114,98,120,136,168,136],"unit":" 筆"},{"type":"form","title":"選擇想追查的項目","fields":[{"type":"choice","label":"分析方向","options":["週末與平日差異","尖峰時段人力需求","銷售渠道分布"],"required":true},{"type":"text","label":"補充條件"}]}]}</script>
@@ -394,13 +421,140 @@ function navigatorRow(change){
 }
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const percent=v=>(v>0?'+':'')+v.toFixed(2)+'%';
-function paintTable(b){
+// Each history belongs to one component. Keep editing and network actions out of replay.
+function revisionControls(read,apply,describe){
+  const entries=[],bar=box('row revisions'),comparison=box('versionGrid');
+  let cursor=-1,replaying=false,prior=null,lastTime=0;
+  const undo=button(tr('撤銷','Undo','撤销'),()=>go(cursor-1));
+  const redo=button(tr('重做','Redo'),()=>go(cursor+1));
+  const compare=button(tr('對照版本','Compare versions','对照版本'),()=>{
+    comparison.hidden=!comparison.hidden;
+    refresh();
+  });
+  comparison.hidden=true;
+  bar.append(undo,redo,compare);
+  function refresh(){
+    bar.hidden=entries.length<2;
+    undo.disabled=cursor<1;redo.disabled=cursor===entries.length-1;
+    compare.setAttribute('aria-expanded',String(!comparison.hidden));
+    if(comparison.hidden)return;
+    const ids=[...new Set([0,Math.max(0,cursor-1),cursor,entries.length-1])];
+    comparison.replaceChildren(...ids.map(i=>{
+      const label=(i===0?tr('原始','Original'):tr('版本','Version')+' '+i)+(i===cursor?tr(' · 目前',' · Current',' · 当前'):'');
+      const choose=button(label,()=>go(i));
+      choose.disabled=i===cursor;
+      return box('stack',choose,el('div','versionText',entries[i].text));
+    }));
+  }
+  function go(i){
+    if(!entries[i])return;
+    prior=null;replaying=true;
+    try{apply(entries[i].data);cursor=i}finally{replaying=false}
+    refresh();
+  }
+  function record(){
+    if(replaying)return;
+    const data=read(),key=JSON.stringify(data);
+    if(entries[cursor]?.key===key)return;
+    const now=Date.now(),target=document.activeElement;
+    const merge=cursor>0&&cursor===entries.length-1&&target===prior&&target?.matches('input:not([type=checkbox])')&&now-lastTime<500;
+    prior=target;lastTime=now;
+    entries.splice(cursor+1);
+    if(merge)entries.pop();
+    entries.push({key,data,text:describe()});
+    if(entries.length>31)entries.splice(1,1);
+    cursor=entries.length-1;refresh();
+  }
+  return {node:box('stack',bar,comparison),record};
+}
+// Turn the current selection into an editable draft. Nothing is sent from here.
+function followup(b,compose,demo){
+  const drafts=box('stack contextDrafts'),open=new Map();
+  const ask=button(tr('針對選取內容追問','Ask about selection','针对选取内容追问'),()=>{
+    const title=[demo?'':root.querySelector(':scope > header h2')?.textContent,b.title].filter(Boolean).join(' · ');
+    const text=[title,...compose()].filter(v=>v!=null).join('\n').trim();
+    // The same selection returns to its draft, so edits are never overwritten.
+    if(!open.has(text)){
+      const entry=box('stack',response({type:'editor',title:title||ask.textContent,text},demo));
+      entry.prepend(button(tr('關閉','Close','关闭'),()=>{
+        entry.remove();open.delete(text);
+        (ask.disabled||ask.hidden?drafts.parentElement.querySelector('summary,input'):ask).focus();
+      }));
+      open.set(text,entry);drafts.prepend(entry);
+    }
+    open.get(text).querySelector('textarea').focus();
+  });
+  if(!demo)ask.selectionText=()=>[b.title,...compose()].filter(v=>v!=null).join('\n');
+  return {ask,drafts};
+}
+// State lives in two native selects. Reading never rewrites them, so history can restore either first.
+function rangePicker(b,{describe,point,question,context=()=>null},demo){
+  const {labels}=b,panel=el('details','context'),report=status();
+  const [from,to]=[tr('起點','From','起点'),tr('終點','To','终点')].map((name,i)=>{
+    const s=el('select'),empty=el('option','',name+' …');
+    s.setAttribute('aria-label',name);
+    empty.value='';s.append(empty);
+    labels.forEach((label,j)=>{const o=el('option','',label);o.value=String(j);s.append(o)});
+    if(!demo)s.dataset.context=i?'range-to':'range-from';
+    s.oninput=s.onchange=()=>range.refresh();
+    return s;
+  });
+  const heading=([a,z])=>labels[a]+(a===z?'':' → '+labels[z])+' ('+(z-a+1)+' / '+labels.length+')';
+  const {ask,drafts}=followup(b,()=>{
+    const [a,z]=range.bounds();
+    return [context(),tr('選取區間 ','Selected range: ','选取区间 ')+heading([a,z]),describe(a,z),'',
+      ...labels.slice(a,z+1).map((label,i)=>label+' · '+point(a+i)),'',question()];
+  },demo);
+  const clear=button(tr('清除','Clear','清除'),()=>{range.set();range.commit();panel.querySelector('summary').focus()});
+  let active=false;
+  const range={
+    node:box('stack',panel,drafts),paint(){},first:0,
+    // Indices refer to all labels. Points before the displayed window are left out.
+    bounds(){
+      if(!from.value&&!to.value)return null;
+      const a=Number(from.value||0),z=Number(to.value||labels.length-1);
+      const low=Math.max(range.first,Math.min(a,z)),high=Math.max(a,z);
+      return low<=high?[low,high]:null;
+    },
+    set(a='',z=a){
+      range.restore(a===''?['','']:[Math.min(a,z),Math.max(a,z)]);
+    },
+    values:()=>[from.value,to.value],
+    restore([a,z]){from.value=String(a);to.value=String(z);range.refresh()},
+    commit(){to.dispatchEvent(new Event('change',{bubbles:true}))},
+    refresh(){
+      const current=range.bounds(),filled=!!(from.value||to.value);
+      for(const s of [from,to])[...s.options].forEach((o,i)=>{o.disabled=i>0&&i-1<range.first});
+      ask.disabled=!current;clear.disabled=!filled;
+      report.textContent=current?heading(current)+' · '+describe(...current):
+        filled?tr('選取的區間不在目前顯示的期間','The selected range is outside the displayed period','选取的区间不在当前显示的期间'):
+        tr('也可在圖上橫向拖曳','Or drag across the chart','也可在图上横向拖动');
+      if(filled&&!active)panel.open=true;
+      active=filled;
+      range.paint();
+    }
+  };
+  panel.append(el('summary','',tr('選取區間追問','Ask about a range','选取区间追问')),
+    box('stack',box('row ends',from,el('span','hint','→'),to),report,box('row',ask,clear)));
+  range.refresh();
+  return range;
+}
+function paintTable(b,demo=false){
   const node=box('stack'),wrap=box('scroll'),table=el('table'),header=el('tr'),body=el('tbody');
   const input=el('input'),report=status(),limit=8;
   const order=new Intl.Collator(lang,{numeric:true,sensitivity:'base'});
   const numeric=b.columns.map((_,i)=>b.rows.every(row=>row[i].trim()!=='' && Number.isFinite(Number(row[i]))));
-  let sort=-1,dir=1,page=0;
+  let sort=-1,dir=1,page=0,matches=[],visible=[];
   const pager=navigatorRow(d=>{page+=d;draw()});
+  // Only standalone tables take selections. Chart data and shortlists have their own context.
+  const selectable=b.type==='table',picked=new Set();
+  const all=el('input'),chosen=el('input'),picks=status();
+  const display=(value,i)=>{
+    const format=b.formats?.[i],v=Number(value);
+    return format==='changePct'?percent(v):format==='changeUSD'?
+      (v<0?'('+dollars.format(-v)+')':(v>0?'+':'')+dollars.format(v)):
+      format==='usd'?dollars.format(v):value;
+  };
   const headers=b.columns.map((label,i)=>{
     const th=el('th',numeric[i]?'numeric':'');
     th.scope='col';
@@ -413,6 +567,64 @@ function paintTable(b){
   input.type='search';input.placeholder=tr('搜尋表格','Search rows','搜索表格');
   input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';
   input.addEventListener('input',()=>{page=0;draw()});
+  function arrange(rows){
+    if(sort>=0) rows.sort((a,c)=>dir*(numeric[sort]?Number(a[sort])-Number(c[sort]):order.compare(a[sort],c[sort])));
+    return rows;
+  }
+  const {ask,drafts}=followup(b,()=>{
+    const query=input.value.trim().slice(0,120),plain=v=>v.replace(/\s+/g,' ').trim();
+    const rows=arrange([...picked]),lines=[];
+    let size=0;
+    // Leave room in the editor. State any omission in the draft.
+    for(const row of rows){
+      const line=row.map((v,i)=>plain(display(v,i))||'—').join(' | ');
+      if(lines.length&&size+line.length>12000)break;
+      size+=line.length+1;lines.push(line);
+    }
+    const rest=rows.length-lines.length;
+    return [tr('已選 '+rows.length+' 列，全表 '+b.rows.length+' 列',rows.length+' of '+b.rows.length+' rows selected','已选 '+rows.length+' 行，全表 '+b.rows.length+' 行'),
+      query?tr('目前篩選 ','Current filter: ','当前筛选 ')+query:null,
+      sort>=0?tr('排序 ','Sorted by ','排序 ')+b.columns[sort]+(dir>0?' ↑':' ↓'):null,'',
+      b.columns.map(plain).join(' | '),...lines,
+      rest?tr('另有 '+rest+' 列因篇幅未列出',rest+' more selected rows omitted for length','另有 '+rest+' 行因篇幅未列出'):null,'',
+      tr('請分析這些資料列的差異與重點。','Explain the key differences between these rows.','请分析这些数据行的差异与重点。')];
+  },demo);
+  const clear=button(tr('清除','Clear','清除'),()=>{picked.clear();commit();input.focus()});
+  // One control holds the selection across pages, sorting and filters.
+  chosen.type='hidden';
+  if(selectable&&!demo)chosen.dataset.context='rows';
+  chosen.oninput=chosen.onchange=()=>{
+    picked.clear();
+    for(const i of chosen.value.split(','))if(i!==''&&b.rows[i])picked.add(b.rows[i]);
+    mark();
+  };
+  function commit(){
+    chosen.value=b.rows.flatMap((row,i)=>picked.has(row)?[i]:[]).join(',');
+    chosen.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function choose(rows,on){
+    for(const row of rows)if(on)picked.add(row);else picked.delete(row);
+    commit();
+  }
+  all.type='checkbox';
+  all.onchange=()=>choose(matches,all.checked);
+  // Update boxes in place so keyboard focus stays on the row.
+  function mark(){
+    if(!selectable)return;
+    for(const {row,line,check} of visible){
+      check.checked=picked.has(row);line.classList.toggle('picked',check.checked);
+    }
+    const shown=matches.filter(row=>picked.has(row)).length,away=picked.size-shown;
+    all.checked=shown>0&&shown===matches.length;
+    all.indeterminate=shown>0&&!all.checked;
+    all.disabled=!matches.length;
+    all.setAttribute('aria-label',tr('選取符合的 '+matches.length+' 列','Select all '+matches.length+' matching rows','选取符合的 '+matches.length+' 行'));
+    all.title=all.getAttribute('aria-label');
+    ask.hidden=clear.hidden=!picked.size;
+    picks.textContent=picked.size?tr('已選 '+picked.size+' 列',picked.size+' selected','已选 '+picked.size+' 行')+
+      (away?tr('，其中 '+away+' 列不在篩選結果',' · '+away+' outside the filter','，其中 '+away+' 行不在筛选结果'):''):
+      tr('勾選資料列即可追問','Select rows to ask about them','勾选数据行即可追问');
+  }
   function draw(){
     const query=input.value.trim().toLowerCase();
     const rows=b.rows.filter(row=>row.some(c=>c.toLowerCase().includes(query)));
@@ -420,32 +632,56 @@ function paintTable(b){
       th.setAttribute('aria-sort',i!==sort?'none':dir>0?'ascending':'descending');
       control.textContent=b.columns[i]+(i!==sort?' ↕':dir>0?' ↑':' ↓');
     });
-    if(sort>=0) rows.sort((a,c)=>dir*(numeric[sort]?Number(a[sort])-Number(c[sort]):order.compare(a[sort],c[sort])));
+    matches=arrange(rows);visible=[];
     const start=page*limit;
     body.replaceChildren();
     for(const row of rows.slice(start,start+limit)){
-      const tr=el('tr');
+      const line=el('tr');
+      if(selectable){
+        const check=el('input');
+        check.type='checkbox';
+        check.setAttribute('aria-label',tr('選取 ','Select ','选取 ')+(row.find(v=>v.trim())||b.rows.indexOf(row)+1));
+        check.onchange=()=>choose([row],check.checked);
+        line.append(append(el('td','pick'),append(el('label'),check)));
+        visible.push({row,line,check});
+      }
       row.forEach((value,i)=>{
         const format=b.formats?.[i],v=Number(value);
         const delta=format==='changeUSD'||format==='changePct';
         const sign=delta&&v!==0?(v>0?' gain':' loss'):'';
-        const display=format==='changePct'?percent(v):format==='changeUSD'?
-          (v<0?'('+dollars.format(-v)+')':(v>0?'+':'')+dollars.format(v)):
-          format==='usd'?dollars.format(v):value;
-        tr.append(el('td',(numeric[i]?'numeric':'')+sign,display));
+        line.append(el('td',(numeric[i]?'numeric':'')+sign,display(value,i)));
       });
-      body.append(tr);
+      body.append(line);
     }
+    mark();
     report.textContent=rows.length? (start+1)+'–'+Math.min(rows.length,start+limit)+' / '+rows.length :tr('找不到符合的資料','No matches','没有匹配结果');
     pager.node.hidden=rows.length<=limit;
     pager.update(page,Math.max(1,Math.ceil(rows.length/limit)));
   }
   append(wrap,append(table,append(el('thead'),header),body));
   append(node,input,wrap,box('row apart',report,pager.node));
+  if(selectable){
+    const th=el('th','pick');
+    th.scope='col';
+    header.prepend(append(th,append(el('label'),all)));
+    append(node,box('row context',picks,ask,clear,chosen),drafts);
+  }
   draw();
+  if(selectable&&!demo){
+    const history=revisionControls(()=>({sort,dir,page,filter:input.value,rows:chosen.value}),state=>{
+      ({sort,dir,page}=state);input.value=state.filter;chosen.value=state.rows;chosen.onchange();draw();
+    },()=>[input.value,sort<0?'':b.columns[sort]+(dir>0?' ↑':' ↓'),report.textContent,picks.textContent,
+      ...[...picked].slice(0,5).map(row=>row.join(' · '))].filter(Boolean).join('\n'));
+    node.append(history.node);
+    history.record();
+    chosen.addEventListener('change',history.record);
+    input.addEventListener('input',history.record);
+    header.addEventListener('click',history.record);
+    pager.node.addEventListener('click',history.record);
+  }
   return node;
 }
-function graph(b){
+function graph(b,demo=false){
   const node=box('stack'),graphic=box('chart'),data=box('data'),tabs=box('group'),slider=el('input','index');
   const labels=b.labels,values=b.values,count=labels.length;
   const fmt=(v)=>Number(v.toPrecision(12)).toLocaleString(lang,{maximumSignificantDigits:10});
@@ -453,6 +689,19 @@ function graph(b){
   const sheet=paintTable({columns:[tr('項目','Item','项目'),b.unit||tr('數值','Value','数值')],rows:values.map((v,i)=>[labels[i],String(v)])});
   sheet.hidden=true;
   let mode=b.type,selected=b.type==='bar'?values.indexOf(Math.max(...values)):count-1,frame=0;
+  const amount=v=>fmt(v)+(b.unit||'');
+  // Finance views pass their own range, which outlives this chart.
+  const range=b.range||(count>1?rangePicker(b,{
+    point:i=>amount(values[i]),
+    describe(a,z){
+      const part=values.slice(a,z+1);
+      return (b.type==='line'&&z>a?amount(values[a])+' → '+amount(values[z])+' · ':'')+
+        tr('最低 ','Min ')+amount(Math.min(...part))+' · '+tr('最高 ','Max ')+amount(Math.max(...part));
+    },
+    question:()=>b.type==='line'?tr('請分析這段區間的變化，並區分資料顯示的事實與推測。','Explain how the values change over this range. Separate what the data shows from inference.','请分析这段区间的变化，并区分数据显示的事实与推测。'):
+      tr('請比較這幾項的差異，並區分資料顯示的事實與推測。','Compare these items. Separate what the data shows from inference.','请比较这几项的差异，并区分数据显示的事实与推测。')
+  },demo):null);
+  let drag=null;
   const plot=box('stack',graphic,slider);
   const prefix='ru-plot-'+(++uid)+'-';
   const ranks=[...new Set(values.map(Math.abs))].sort((a,b)=>b-a);
@@ -509,6 +758,12 @@ function graph(b){
     const right=width-15,top=exhibit?24:12,bottom=179,step=(right-left)/(mode==='bar'?count:Math.max(1,count-1));
     const x=i=>left+step*(mode==='bar'?i+.5:i);
     const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
+    const span=range?.bounds()?.map(i=>i-range.first);
+    if(span){
+      const pad=mode==='bar'?step/2:Math.min(6,step/2),[x1,x2]=[x(span[0])-pad,x(span[1])+pad];
+      shape('rect',{class:'range',x:x1,y:top,width:x2-x1,height:bottom-top});
+      for(const edge of [x1,x2])shape('line',{class:'edge',x1:edge,x2:edge,y1:top,y2:bottom});
+    }
     for(const v of ticks){
       shape('line',{x1:left,y1:y(v),x2:right,y2:y(v),stroke:'var(--ru-line)'});
       shape('text',{x:left-8,y:y(v)+4,'text-anchor':'end'},axisLabel(v));
@@ -578,19 +833,43 @@ function graph(b){
     function point(event){
       const offset=event.clientX-graphic.getBoundingClientRect().left;
       const index=Math.round((offset-left)/step-(mode==='bar' ? 0.5 : 0));
-      select(Math.min(count-1,Math.max(0,index)));
+      return Math.min(count-1,Math.max(0,index));
     }
-    graphic.onpointermove=e=>{if(e.pointerType==='mouse')point(e)};
-    graphic.onclick=point;
+    graphic.onpointerdown=e=>{
+      if(!range||e.button||!e.isPrimary)return;
+      // Redrawing replaces the SVG, so the stable container owns the drag.
+      graphic.setPointerCapture(e.pointerId);
+      drag={start:point(e),x:e.clientX,moved:false,before:range.values()};
+    };
+    graphic.onpointermove=e=>{
+      const i=point(e);
+      if(drag&&(drag.moved||Math.abs(e.clientX-drag.x)>5&&i!==drag.start)){
+        drag.moved=true;
+        range.set(range.first+drag.start,range.first+i);
+      }
+      if(e.pointerType==='mouse'||drag?.moved)select(i);
+    };
+    graphic.onpointerup=()=>{
+      const done=drag;
+      drag=null;
+      if(done?.moved)range.commit();
+    };
+    graphic.onpointercancel=()=>{
+      const undone=drag;
+      drag=null;
+      if(undone?.moved)range.restore(undone.before);
+    };
+    graphic.onclick=e=>select(point(e));
     graphic.replaceChildren(g);
   }
   function select(i){
     selected=i;slider.value=String(i);
-    const value=b.finance?(b.unit==='%'?percent(values[i]):dollars.format(values[i])):fmt(values[i])+(b.unit||'');
+    const value=b.finance?(b.unit==='%'?percent(values[i]):dollars.format(values[i])):amount(values[i]);
     slider.setAttribute('aria-valuetext',labels[i]+' '+value);
     data.replaceChildren(el('span','',labels[i]),el('strong','',value));
-    cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);
+    repaint();
   }
+  function repaint(){cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)}
   function change(){
     sheet.hidden=mode!=='table';plot.hidden=!sheet.hidden;data.hidden=plot.hidden;
     controls.forEach((c,i)=>c.setAttribute('aria-pressed',String(mode===['bar','line','table'][i])));
@@ -608,6 +887,22 @@ function graph(b){
   };
   cleanups.add(node.cleanup);
   append(node,box('row apart',data,tabs),plot,sheet);
+  if(range){
+    range.paint=repaint;
+    graphic.classList.add('ranged');
+    if(!b.range){
+      node.append(range.node);
+      if(!demo){
+        const history=revisionControls(()=>({mode,span:range.values()}),state=>{
+          mode=state.mode;change();range.restore(state.span);
+        },()=>controls[['bar','line','table'].indexOf(mode)].textContent+' · '+(range.bounds()?.map(i=>labels[i]).join(' → ')||'—'));
+        range.node.append(history.node);
+        history.record();
+        range.node.addEventListener('change',history.record);
+        tabs.addEventListener('click',history.record);
+      }
+    }
+  }
   change();
   return node;
 }
@@ -764,7 +1059,7 @@ function gallery(b,demo=false){
           pin.style.textAlign=right?'left':'right';
           pin.style.width=rail+'px';
           pin.textContent=p.label;
-          if(pin.scrollWidth>pin.clientWidth||rail<45)pin.textContent=number(i);
+          if(root.hasAttribute('data-numbered')||pin.scrollWidth>pin.clientWidth||rail<45)pin.textContent=number(i);
           const end=right?w-rail:rail;
           const elbow=end+(right?-1:1)*Math.max(0,Math.abs(end-x)-Math.abs(y-v));
           const line=document.createElementNS(leaders.namespaceURI,'polyline');
@@ -797,7 +1092,9 @@ function gallery(b,demo=false){
       pins[0][0].click();
       const watcher=new ResizeObserver(layout);
       plane.classList.add('annotated');
-      watcher.observe(plane);watcher.observe(img);cleanups.add(()=>watcher.disconnect());
+      watcher.observe(plane);watcher.observe(img);
+      root.addEventListener('labels-changed',layout);
+      cleanups.add(()=>{watcher.disconnect();root.removeEventListener('labels-changed',layout)});
     }
     if(pins.length===1)labels.hidden=true;
     const ask=button(tr('針對此圖追問','Ask about figure','针对此图追问'),()=>{
@@ -1045,7 +1342,7 @@ function summary(view,full=false){
 }
 // Keep the interactive DOM alive while reading the original answer as text.
 function reading(view){
-  const original=[...root.children].slice(1);
+
   const plain=el('div','readingText');
   plain.hidden=true;
   const toggle=button('',()=>{
@@ -1053,7 +1350,10 @@ function reading(view){
     if(reading&&!plain.childElementCount){
       for(const line of summary(view,true).split('\n'))plain.append(el('p','',line));
     }
-    for(const node of original)node.hidden=reading;
+    for(const node of [...root.children]){
+      if(node.matches('header,.readingBar,.readingText,.quoteDraft,.quoteAction'))continue;
+      node.hidden=reading;
+    }
     plain.hidden=!reading;
     toggle.textContent=reading?tr('回到互動版','Interactive view','返回交互版'):label;
     ask.hidden=true;
@@ -1094,6 +1394,38 @@ function reading(view){
   cleanups.add(()=>document.removeEventListener('keydown',shortcut));
   ask.hidden=true;
   const bar=box('row readingBar',toggle,el('small','',tr('選取文字即可追問','Select text to ask a question','选中文字即可追问')));
+  const folds=()=>[...root.querySelectorAll('section .fold')].filter(f=>f.closest('section')!==root.querySelector('section'));
+  if(folds().length){
+    const focus=button('',()=>setFocus(focus.getAttribute('aria-pressed')!=='true'));
+    focus.className='focusReading';
+    function setFocus(on){
+      for(const fold of folds())if(fold.getAttribute('aria-expanded')===String(on))fold.click();
+      focus.setAttribute('aria-pressed',String(on));
+      focus.textContent=on?tr('展開全部','Expand all','展开全部'):tr('只看重點','Key results','只看重点');
+    }
+    setFocus(false);bar.append(focus);
+    toggle.addEventListener('click',()=>{focus.hidden=!plain.hidden});
+  }
+  if(view.blocks.filter(b=>['table','bar','line'].includes(b.type)).length>1){
+    const combined=button(tr('合併選取追問','Ask across selections','合并选取追问'),()=>{
+      const sources=[...root.querySelectorAll('section button')].filter(b=>b.selectionText&&!b.hidden&&!b.disabled&&!b.closest('section[hidden]'));
+      const parts=sources.map(b=>b.selectionText());
+      if(!parts.length){
+        info.textContent=tr('請先選取圖表區間或表格列。','Select a chart range or table rows first.','请先选取图表区间或表格行。');
+        return;
+      }
+      const text=[view.title,...parts].join('\n\n');
+      if(text.length>16000){
+        info.textContent=tr('請縮小選取範圍。','Reduce the selection to fit the editor.','请缩小选取范围。');return;
+      }
+      info.textContent='';
+      const entry=box('stack',response({type:'editor',title:combined.textContent,text}));
+      entry.prepend(button(tr('關閉','Close','关闭'),()=>{entry.remove();combined.focus()}));
+      draft.prepend(entry);entry.querySelector('textarea').focus();
+    });
+    const info=status();bar.append(combined,info);
+    toggle.addEventListener('click',()=>{combined.hidden=!plain.hidden});
+  }
   root.firstElementChild.after(bar,draft,plain);
   root.append(ask);
   function selection(e){
@@ -1121,10 +1453,69 @@ function reading(view){
 }
 let reportHeight;
 function reset(){
+  mounted=null;
   root.onpointerup=root.onkeyup=reportHeight=null;
   cleanups.forEach(cleanup=>cleanup());
   cleanups.clear();
   root.replaceChildren();
+}
+let mounted=null;
+function renderPart(b,index){
+  const part=el('section');
+  part.dataset.kind=b.type;
+  if(b.type==='cards'&&b.items.length<=3&&b.items.every(a=>a.value&&!a.image)){
+    part.classList.add('metrics');
+    part.style.setProperty('--columns',b.items.length);
+  }
+  if(b.title){
+    const heading=el('h3');
+    const fold=button(b.title,()=>{
+      const content=part.lastElementChild;
+      content.hidden=!content.hidden;
+      fold.setAttribute('aria-expanded',String(!content.hidden));
+    },'fold');
+    fold.setAttribute('aria-expanded','true');
+    heading.append(fold);part.append(heading);
+  }
+  if(!Object.hasOwn(kinds,b.type))throw Error();
+  const before=new Set(cleanups);
+  part.append(renderSpecial(b)??kinds[b.type](b,false,index));
+  const owned=[...cleanups].filter(c=>!before.has(c));
+  part.release=()=>owned.forEach(c=>{c();cleanups.delete(c)});
+  return part;
+}
+// Hosts opt in to revising one block of the same answer. Never infer identity from titles.
+function revise(view,index){
+  if(!mounted||!Number.isInteger(index)||!view?.blocks?.[index])return false;
+  const {current,originals,latest}=mounted;
+  const without=v=>JSON.stringify({...v,theme:undefined,blocks:v.blocks.map((b,i)=>i===index?null:b)},
+    (_,value)=>value&&typeof value==='object'&&!Array.isArray(value)
+      ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
+  if(!originals[index]||without(view)!==without(current))return false;
+  const first=originals[index],previous=latest[index];
+  const next=renderPart(view.blocks[index],index);
+  const holder=box('stack revision');
+  const tabs=box('row revisions');
+  const pair=box('versionGrid');
+  const original=tr('原始與我的調整','Original and my edits','原始与我的调整');
+  const updated=tr('更新結果','Updated result','更新结果');
+  function choose(mode){
+    first.hidden=mode===1;next.hidden=mode===0;
+    [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+  }
+  [original,updated,tr('並排對照','Compare side by side','并排对照')].forEach((name,i)=>tabs.append(button(name,()=>choose(i))));
+  const old=previous?.holder||first;
+  holder.hidden=old.hidden;
+  old.replaceWith(holder);
+  previous?.next.release();
+  pair.append(first,next);holder.append(tabs,pair);
+  choose(1);
+  latest[index]={holder,next};
+  current.blocks[index]=view.blocks[index];
+  const plain=root.querySelector('.readingText');
+  plain.replaceChildren();
+  if(!plain.hidden)for(const line of summary(current,true).split('\n'))plain.append(el('p','',line));
+  return true;
 }
 function show(view){
   if(disposed)return;
@@ -1138,26 +1529,11 @@ function show(view){
     top.append(el('h2','',view.title));
     if(view.description)top.append(el('p','hint',view.description));
     root.append(top,playground());
-    for(const b of view.blocks){
-      const part=el('section');
-      part.dataset.kind=b.type;
-      if(b.type==='cards'&&b.items.length<=3&&b.items.every(a=>a.value&&!a.image)){
-        part.classList.add('metrics');
-        part.style.setProperty('--columns',b.items.length);
-      }
-      if(b.title){
-        const heading=el('h3');
-        const fold=button(b.title,()=>{
-          const content=part.lastElementChild;
-          content.hidden=!content.hidden;
-          fold.setAttribute('aria-expanded',String(!content.hidden));
-        },'fold');
-        fold.setAttribute('aria-expanded','true');
-        heading.append(fold);part.append(heading);
-      }
-      if(!Object.hasOwn(kinds,b.type))throw Error();
-      part.append(renderSpecial(b)??kinds[b.type](b));root.append(part);
-    }
+    mounted={current:view,originals:[],latest:[]};
+    view.blocks.forEach((b,i)=>{
+      const part=renderPart(b,i);
+      mounted.originals.push(part);root.append(part);
+    });
     if(view.footnote)root.append(el('footer','footnote',view.footnote));
     reading(view);
     if(!embedded){
@@ -1218,7 +1594,13 @@ async function connect(){
     if(m.method==='ui/notifications/tool-input')initial=p.arguments;
     if(m.method==='ui/notifications/tool-result'){
       if(p.isError){reset();root.append(el('p','hint',p.content?.[0]?.text||'Invalid data'));return}
-      show(p.structuredContent?.view??initial);
+      const content=p.structuredContent;
+      if(mounted&&content?.reviseBlock!==undefined){
+        try{if(revise(content.view,content.reviseBlock))return}catch{}
+        root.querySelector('header')?.append(el('p','hint',tr('更新不符，已保留原回答。','Update did not match. Original retained.','更新不匹配，已保留原回答。')));
+        return;
+      }
+      show(content?.view??initial);
     }
     if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
   });

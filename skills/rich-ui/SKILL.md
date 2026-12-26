@@ -95,3 +95,7 @@ The host may use prepareIllustrations with its own generate, search and review c
 
 ## Figure design
 Use a finding, exhibit number, measure, unit and source for quantitative exhibits. Give tables real values. Never infer error bars or significance from an image. Use verified host figures for grouped data, molecular structures or anatomy, and directional diagrams for mechanisms, workflows or graphical abstracts. Pick a concise label for each feature. Anchor x and y in percent of the image from the top left. Use labelY to route a leader past neighboring text. Avoid baked-in pins and decorative badges. Provide optional preview text only for source material the user can view and you may reproduce. Do not fetch pages inside the renderer.
+
+## Continue an interactive answer
+
+Treat reviewed row and range selections as user-provided context. Check units, omitted rows and the displayed period before drawing conclusions. When the host reuses a frame and the tool advertises `reviseBlock`, return the full prior view with only one changed block and include its zero-based index as `reviseBlock` on the tool arguments. Keep unrelated blocks unchanged. Use a fresh view for unrelated requests or multiple changes. Never claim an in-place update or a sent message without host confirmation.

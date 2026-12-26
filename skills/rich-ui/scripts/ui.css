@@ -248,3 +248,30 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .timeline .milestone[aria-current]{background:var(--wash)}
 #rich-ui .timeline .milestone .ordinal{display:inline;width:auto;height:auto;border:0;box-shadow:none;background:none;color:inherit;font:400 12px/1.35 system-ui;font-variant-numeric:tabular-nums}
 #rich-ui .timeline .stepName{white-space:normal;text-align:start}
+#rich-ui .versionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:start}
+#rich-ui .versionText{white-space:pre-wrap;font-variant-numeric:tabular-nums;font-size:13px;max-height:22rem;overflow:auto;border-top:1px solid var(--ru-line);padding-top:9px}
+#rich-ui .revisions button{font-size:13px;padding:4px 10px}
+#rich-ui[data-compact] .stack{gap:5px}
+#rich-ui[data-compact] :is(td,th){padding-block:4px}
+#rich-ui[data-compact] > section{margin-top:8px}
+#rich-ui[data-monochrome] .chart svg{filter:grayscale(1)}
+
+/* Selected ranges and rows, with their follow-up drafts */
+#rich-ui details.context summary{cursor:pointer;width:fit-content;font-size:13px;font-weight:550;color:var(--ru-hue)}
+#rich-ui details.context>.stack{margin-top:8px}
+#rich-ui .row.ends{flex-wrap:nowrap}
+#rich-ui .contextDrafts:empty{display:none}
+#rich-ui .contextDrafts>.stack{padding:12px;border-left:3px solid var(--ru-hue);background:var(--ru-fill)}
+#rich-ui .contextDrafts>.stack>button{justify-self:start}
+#rich-ui .chart.ranged{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
+#rich-ui .chart .range{fill:var(--ru-hue);opacity:.12}
+#rich-ui .chart .edge{stroke:var(--ru-hue);stroke-width:1.5}
+#rich-ui :is(th,td).pick{width:38px;min-width:38px;padding:0}
+#rich-ui .pick label{flex-direction:row;padding:9px 6px 9px 10px}
+#rich-ui .pick input[type=checkbox]{margin:0}
+#rich-ui[data-compact] .pick label{padding-block:4px}
+#rich-ui[data-theme] tbody tr.picked.picked{background:var(--ru-soft)}
+@media (pointer:coarse){#rich-ui .pick label{min-width:44px;min-height:44px}}
+#rich-ui[data-theme=consulting] .versionGrid>section+section{margin-top:0}
+#rich-ui .revision .versionGrid:has(>section[hidden]){grid-template-columns:minmax(0,1fr)}
+#rich-ui .versionGrid>*{min-width:0}

@@ -36,3 +36,15 @@ test('a standalone core can start and render without any extension files',t=>{
   assert.equal(run.status,0,run.stderr);
   assert.deepEqual(JSON.parse(run.stdout).result.structuredContent.view,view);
 });
+
+test('render revisions require a complete valid view and an in-range index',()=>{
+  const view={title:'Quarter',blocks:[{type:'bar',labels:['A'],values:[10]}]};
+  const input=[0,-1,1,0.5,'0'].map((reviseBlock,id)=>JSON.stringify({
+    jsonrpc:'2.0',id,method:'tools/call',params:{name:'rich_ui_render',arguments:{...view,reviseBlock}}
+  })).join('\n')+'\n';
+  const run=spawnSync(process.execPath,['skills/rich-ui/scripts/server.mjs'],{input,encoding:'utf8'});
+  const [valid,...bad]=run.stdout.trim().split('\n').map(l=>JSON.parse(l).result);
+  assert.deepEqual(valid.structuredContent,{view,reviseBlock:0});
+  assert.equal(bad.length,4);
+  for(const result of bad)assert.equal(result.isError,true);
+});

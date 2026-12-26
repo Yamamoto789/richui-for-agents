@@ -94,7 +94,17 @@ function start(key,question,existing,route=null){
  const preview=withDecisions(page).replace(/<\/script>(?=<\/body>)/,()=>`
  document.addEventListener('decision-change',e=>parent.postMessage({jsonrpc:'2.0',method:'demo/decision',params:e.detail},'*'));
  addEventListener('message',event=>{
-   if(event.source!==parent||event.data?.type!=='preview-theme')return;
+   if(event.source!==parent)return;
+   if(event.data?.type==='reading-options'){
+     const root=document.getElementById('rich-ui'),prefs=event.data.prefs;
+     for(const key of ['compact','numbered','monochrome'])root.toggleAttribute('data-'+key,!!prefs[key]);
+     root.dispatchEvent(new Event('labels-changed'));
+     for(const range of root.querySelectorAll('details.context'))range.open=!!prefs.ranges;
+     const focus=root.querySelector('.focusReading');
+     if(focus&&focus.getAttribute('aria-pressed')!==String(!!prefs.focus))focus.click();
+     return;
+   }
+   if(event.data?.type!=='preview-theme')return;
    const value=event.data.theme;
    if(!['auto','learning','consulting','engineering','plain'].includes(value))return;
    document.getElementById('rich-ui').dataset.theme=value==='auto'?${JSON.stringify(resolveTheme({...view,theme:'auto'}))}:value;
@@ -113,6 +123,18 @@ function start(key,question,existing,route=null){
  styleRow.append(picker);panel.append(styleRow,app);
  reply.append(panel);
  const next=el('div','next');next.append(action(follow,()=>answer(follow)),action(t('Show other examples','其他範例','其他示例'),()=>{choices(reply);next.remove();scroll()}));reply.append(next);
+ if(key==='products'){
+   const update=action(t('Compare order counts instead','改看訂單數量','改看订单数量'),()=>{
+     const index=view.blocks.findIndex(b=>b.type==='bar');
+     const table=view.blocks.find(b=>b.type==='table');
+     const chart=view.blocks[index];
+     const rows=table.rows.slice().sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,5);
+     Object.assign(chart,{title:t('Top five by orders','訂單數前五名','订单数前五名'),unit:'',labels:rows.map(row=>row[0]),values:rows.map(row=>Number(row[1]))});
+     app.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{structuredContent:{view,reviseBlock:index}}},'*');
+     update.disabled=true;
+   });
+   update.className='reviseChart';next.prepend(update);
+ }
  frames.set(app,{view,key,page});app.srcdoc=preview;
  for(const [index,turn] of active.turns.entries()){editTurn(turn.text,index);agent(turn.reply)}
 }
@@ -156,7 +178,10 @@ window.addEventListener('message',event=>{
  }
  const post=m=>app.contentWindow.postMessage({jsonrpc:'2.0',...m},'*');
  if(method==='ui/initialize')post({id,result:{protocolVersion:params.protocolVersion,hostCapabilities:{message:{text:{}},openLinks:{}},hostContext:{displayMode:'fullscreen',theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}}});
- else if(method==='ui/notifications/initialized')post({method:'ui/notifications/tool-result',params:{structuredContent:{view}}});
+ else if(method==='ui/notifications/initialized'){
+   post({method:'ui/notifications/tool-result',params:{structuredContent:{view}}});
+   app.contentWindow.postMessage({type:'reading-options',prefs:preference()},'*');
+ }
  else if(method==='ui/notifications/size-changed'&&Number.isFinite(params.height)){
    app.style.height=Math.max(80,Math.min(20000,params.height+4))+'px';
    if(restore!==null){
