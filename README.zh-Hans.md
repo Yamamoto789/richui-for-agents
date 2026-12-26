@@ -4,14 +4,18 @@
 
 **支持的 Agent** · T3 Code（互动 HTML）、Claude Code（MCP 连线）、Codex CLI（MCP）、Antigravity CLI（插件安装）。**桌面整合** · Claude Desktop 与 Antigravity App 已提供安装包，对话内显示待实测。Codex Desktop 仅验证本机预览。
 
+**[自动呈现](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hans.md#presentation)** · 直接提问即可。Auto 会优先用交互界面展示趋势、排名和团队进度，简单问答保持文字。
+
 使用 Node.js 20+ 即可离线渲染已有数据。核心零 npm 运行时依赖，免 Python、免 API 密钥。首次 npx 下载需要网络。收件人用浏览器即可打开自包含 HTML。
+
+每份软件包都附有[自定义许可](LICENSE)，`SEE LICENSE IN LICENSE` 指向完整条款。MCPB 是另一种安装方式，Node 可直接执行随附源码。[安全边界与软件包验证](https://github.com/Yamamoto789/richui-for-agents/blob/main/SECURITY.md)
 
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
 **[打开 Agent 对话演示](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-aral)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [各平台安装指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hans.md) · [完整相容性表](#clients)
 
-> RichUI 2.1.1 · 演示使用预先编写的回复。以下 npm 命令指定 2.1.1。GitHub 直接下载与 MCP Registry 安装包分别发布。
+> RichUI 2.2.0 · 演示使用预先编写的回复。以下 npm 命令指定 2.2.0。GitHub 直接下载与 MCP Registry 安装包分别发布。
 
 **让模型把回答呈现成互动界面。** 模型决定要说什么、用哪种组件。Agent 的执行环境（harness）提供工具与权限，让模型取得并核对数据。RichUI 验证模型输出的 JSON，将它呈现为互动界面。宿主决定在哪里显示。
 
@@ -91,15 +95,15 @@ async function answer({ generate, search, review }) {
 
 | 用途 | 指令 |
 | --- | --- |
-| 检测客户端 | `npx -y richui-for-agents@2.1.1 detect` |
-| Claude Code | `npx -y richui-for-agents@2.1.1 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui.mcpb) | `npx -y richui-for-agents@2.1.1 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.1.1 install antigravity` |
-| 启动 MCP 服务 | `npx -y richui-for-agents@2.1.1` |
+| 检测客户端 | `npx -y richui-for-agents@2.2.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.2.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.2.0/richui.mcpb) | `npx -y richui-for-agents@2.2.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.2.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.2.0 install antigravity` |
+| 启动 MCP 服务 | `npx -y richui-for-agents@2.2.0` |
 
 Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 指令在 macOS 开启未签名的 MCPB，需手动确认。其他系统可点表格中的下载链接。Antigravity 需要 agy CLI。
 
-**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.1.1` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
+**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.2.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
 
 [npm 软件包](https://www.npmjs.com/package/richui-for-agents) 可启动服务。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收录 MCPB 安装包，识别名称为 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -340,9 +344,9 @@ const { html, reply } = renderCall('responses', call)
 
 ### [可选小时行情 · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.zh-Hans.md)
 
-用 `npx -y richui-for-agents@2.1.1 --market` 启用小时行情。离线查看器不会自行取价。
+用 `npx -y richui-for-agents@2.2.0 --market` 启用小时行情。离线查看器不会自行取价。
 
-2.1.1 源码中的 Binance 直接使用 Node。可选 Yahoo 需要 Python 3.10+ 和 `yfinance==1.9.0`。
+2.2.0 源码中的 Binance 直接使用 Node。可选 Yahoo 需要 Python 3.10+ 和 `yfinance==1.9.0`。
 
 ### [美元投资组合示例](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-finance)
 
@@ -352,7 +356,7 @@ const { html, reply } = renderCall('responses', call)
 
 [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.zh-Hans.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
-macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@2.1.1 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
+macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@2.2.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
 
 **[将既有安装切换至自动更新](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.zh-Hans.md)**
 

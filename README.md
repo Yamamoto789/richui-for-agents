@@ -4,14 +4,18 @@
 
 **Supported agents** · T3 Code (interactive HTML), Claude Code (MCP connection), Codex CLI (MCP) and Antigravity CLI (plugin installation). **Desktop packages** · Claude Desktop and Antigravity App. Their in-chat UI still needs a live check. Codex Desktop was tested in local preview only.
 
+**[Automatic presentation](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md#presentation)** · Ask naturally. Auto favors one useful view for trends, rankings and project reports, without a RichUI keyword. Simple questions stay conversational.
+
 Render supplied data offline with Node.js 20+. Zero runtime npm dependencies, no Python or API keys for rendering. The first npx download needs internet access. Open a self-contained report in a browser without installing RichUI.
+
+The [custom license](LICENSE) ships with every package. `SEE LICENSE IN LICENSE` points to its full terms. The MCPB is an alternative installer. Node runs the included source directly. [Security boundaries and package checks](https://github.com/Yamamoto789/richui-for-agents/blob/main/SECURITY.md)
 
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
 **[Open the Agent demo](https://yamamoto789.github.io/richui-for-agents/#en-aral)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Agent setup](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md) · [All clients](#clients)
 
-> RichUI 2.1.1 · The demo uses scripted replies. The npm commands below target 2.1.1. Direct GitHub downloads and MCP Registry bundles have separate release schedules.
+> RichUI 2.2.0 · The demo uses scripted replies. The npm commands below target 2.2.0. Direct GitHub downloads and MCP Registry bundles have separate release schedules.
 
 **RichUI helps models present answers as interactive interfaces.** The model chooses what to show. The agent runtime (harness) supplies tools, permissions and verified data. RichUI validates the model’s JSON and renders it. The host decides where it appears.
 
@@ -91,15 +95,15 @@ Choose one row. Detection only reports local candidates. A running stdio server 
 
 | Target | Command |
 | --- | --- |
-| Detect clients | `npx -y richui-for-agents@2.1.1 detect` |
-| Claude Code | `npx -y richui-for-agents@2.1.1 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui.mcpb) | `npx -y richui-for-agents@2.1.1 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.1.1 install antigravity` |
-| Start MCP over stdio | `npx -y richui-for-agents@2.1.1` |
+| Detect clients | `npx -y richui-for-agents@2.2.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.2.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.2.0/richui.mcpb) | `npx -y richui-for-agents@2.2.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.2.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.2.0 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@2.2.0` |
 
 Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
 
-**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.1.1` as separate arguments. Check for `rich_ui_render` after reconnecting.
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.2.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
 
 The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
 
@@ -340,9 +344,9 @@ Use the agent’s existing sources first. Legacy flags `--market`, `--compare`, 
 
 ### [Optional hourly prices · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.en.md)
 
-Run `npx -y richui-for-agents@2.1.1 --market` for hourly snapshots. The offline viewer does not fetch quotes.
+Run `npx -y richui-for-agents@2.2.0 --market` for hourly snapshots. The offline viewer does not fetch quotes.
 
-In the 2.1.1 checkout, Binance runs directly on Node. The optional Yahoo adapter needs Python 3.10+ and `yfinance==1.9.0`.
+In the 2.2.0 checkout, Binance runs directly on Node. The optional Yahoo adapter needs Python 3.10+ and `yfinance==1.9.0`.
 
 ### [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
 
@@ -352,7 +356,7 @@ USD line charts accept positive balances with no external cash flows. Change com
 
 [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
-Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.1.1 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
+Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.2.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
 
 **[Migrate an existing installation to automatic updates](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.en.md)**
 

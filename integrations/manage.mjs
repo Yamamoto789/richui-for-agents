@@ -16,7 +16,9 @@ const day=86400000,lockLimit=600000;
 // Launchers released before config.json recorded them. 1.5.0, 1.6.0 and 2.0.0 shipped the same file.
 const legacy=new Set(['c2f0029aa9bf656d67aff0ed7571e38d790d0acc857efb5d1f0cc98082596c5a']);
 const agentConfigs=[['Claude Code','.claude.json'],['Claude Desktop','Library/Application Support/Claude/claude_desktop_config.json'],['Codex','.codex/config.toml']];
-const commands=['setup','link-skill','channel','background','update','pin','rollback','prune','uninstall'];
+const commands=['setup','link-skill','channel','presentation','background','update','pin','rollback','prune','uninstall'];
+// When the server offers RichUI. The server resolves --presentation, RICHUI_PRESENTATION, then this saved choice.
+export const modes=['auto','rich','minimal','explicit'];
 let token;
 
 const file=p=>fs.lstatSync(p,{throwIfNoEntry:false});
@@ -39,6 +41,11 @@ function readConfig(){
   const {offline,...c}=json(config);
   if(offline&&c.channel==='pinned')c.channel='offline';
   return c;
+}
+function presentation(c){
+  const mode=c.presentation??'auto';
+  if(!modes.includes(mode))note('Unknown presentation '+JSON.stringify(mode)+' in '+config+'. The server rejects it. Run presentation with '+modes.join(', ')+'.');
+  return mode;
 }
 function save(c){
   owned();
@@ -158,7 +165,9 @@ function inspect(id){
 function probe(args,v){
   const request=(id,method,params={})=>JSON.stringify({jsonrpc:'2.0',id,method,params});
   const input=[request(1,'initialize'),request(2,'tools/call',{name:'rich_ui_render',arguments:{title:'Probe',blocks:[{type:'table',columns:['A'],rows:[['1']]}]}})].join('\n')+'\n';
-  const [init,call]=execFileSync(process.execPath,args,{timeout:7000,encoding:'utf8',input}).trim().split('\n').map(JSON.parse);
+  // A fixed mode keeps a mistyped preference from looking like a broken build, which would trigger a rollback.
+  const env={...process.env,RICHUI_PRESENTATION:'auto'};
+  const [init,call]=execFileSync(process.execPath,args,{timeout:7000,encoding:'utf8',input,env}).trim().split('\n').map(JSON.parse);
   check(init.result.serverInfo.version===v&&call.result.structuredContent.view.title==='Probe','MCP self-test failed');
 }
 function test(dir,v){
@@ -377,7 +386,7 @@ function agentVersions(){
 }
 function report(){
   const c=readConfig(),id=active();
-  console.log(JSON.stringify({installed:id&&number(id),build:id,files:id?inspect(id).state:undefined,previous:c.previous,channel:c.channel,launcher,launcherState:launcherState(c),skill:managedSkill(),agents:agentVersions(),latest:c.latest,checked:c.checked},null,2));
+  console.log(JSON.stringify({installed:id&&number(id),build:id,files:id?inspect(id).state:undefined,previous:c.previous,channel:c.channel,presentation:presentation(c),launcher,launcherState:launcherState(c),skill:managedSkill(),agents:agentVersions(),latest:c.latest,checked:c.checked},null,2));
 }
 function managedSkill(){return !!file(skill)?.isSymbolicLink()&&fs.readlinkSync(skill)===target}
 function doctor(){
@@ -477,6 +486,10 @@ export async function manage([cmd,...args]){
   if(cmd==='doctor')return doctor();
   if(cmd==='check-update'){console.log({installed:active()&&number(active()),latest:(await metadata()).version});return}
   if(cmd==='prune'&&!args.length)return prune(args);
+  if(cmd==='presentation'){
+    if(!args.length){console.log(presentation(readConfig()));return}
+    check(args.length===1&&modes.includes(arg),'Expected '+modes.join(', '));
+  }
   check(commands.includes(cmd),'Unknown management command');
   check(process.platform!=='win32','Managed links require macOS or Linux. Use npx on Windows.');
   const packaged=cmd==='setup'?source():null;
@@ -495,6 +508,11 @@ export async function manage([cmd,...args]){
       else if(arg!=='offline')delete c.pinned;
       c.channel=arg;c.checked=0;save(c);
       if(arg==='offline'&&launcherState(c)==='legacy')note('The installed launcher predates offline mode. Background checks are off, but its update and pin commands still use npm. Run setup to replace it.');
+    }else if(cmd==='presentation'){
+      c.presentation=arg;save(c);
+      const id=active();
+      if(id&&newer('2.2.0',number(id)))note('Saved. Installed '+number(id)+' ignores this setting. It applies from 2.2.0.');
+      else note('Saved. Restart agents to apply it to open sessions.');
     }else if(cmd==='background'){
       if(['pinned','offline'].includes(c.channel)||Date.now()-c.checked<day)return;
       c.checked=Date.now();save(c);

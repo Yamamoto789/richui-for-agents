@@ -7,11 +7,23 @@ import {execFileSync} from 'node:child_process';
 const root=fileURLToPath(new URL('../',import.meta.url));
 // npx with no arguments must start MCP without printing installer output on stdout.
 const args=process.argv.slice(2);
-if(!args.length || (args.every(a=>['--extended','--compare','--library','--routes','--market','--offers','--antigravity','--management'].includes(a)))){
+const chosen=[],rest=args.filter((a,i)=>{
+  if(a==='--presentation')chosen.push(args[i+1]);
+  else if(a.startsWith('--presentation='))chosen.push(a.slice(15));
+  else return args[i-1]!=='--presentation';
+});
+const unknown=rest.find(a=>!['--extended','--compare','--library','--routes','--market','--offers','--antigravity','--management'].includes(a));
+if(unknown===undefined || (chosen.length&&args[0].startsWith('--'))){
+  // Only checked here. server.mjs reads the same process.argv itself.
+  if(chosen.length){
+    const {modes}=await import('./manage.mjs');
+    if(chosen.length>1||!modes.includes(chosen[0]))throw Error('Expected one --presentation with '+modes.join(', '));
+    if(unknown!==undefined)throw Error('Unknown argument '+unknown);
+  }
   await import('../skills/rich-ui/scripts/server.mjs');
 }else if(args[0]==='--version'){
   console.log(JSON.parse(readFileSync(join(root,'package.json'))).version);
-}else if(['setup','serve','link-skill','channel','status','doctor','check-update','update','pin','rollback','prune','uninstall'].includes(args[0])){
+}else if(['setup','serve','link-skill','channel','presentation','status','doctor','check-update','update','pin','rollback','prune','uninstall'].includes(args[0])){
   const {manage}=await import('./manage.mjs');
   await manage(args);
 }else{

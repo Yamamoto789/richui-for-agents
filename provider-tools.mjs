@@ -2,18 +2,18 @@
  * No network or credentials. The caller displays html in a sandboxed frame
  * and returns the short tool result to the model after successful rendering.
  */
-import {describe, schemaFor, summary, validate} from './skills/rich-ui/scripts/spec.mjs';
+import {presentationGuide, describe, schemaFor, summary, validate} from './skills/rich-ui/scripts/spec.mjs';
 import {render} from './skills/rich-ui/scripts/render.mjs';
 
 const name='rich_ui_render';
 // Match the model's tool declaration to what the host can actually display.
-export function createAdapter({components,delivery='html',extended=false,images}={}){
+export function createAdapter({components,delivery='html',extended=false,images,presentation='auto'}={}){
   if(!['html','structured','text'].includes(delivery))throw Error('Unsupported delivery');
   const schema=schemaFor({components,extended});
   const inputSchema=structuredClone(schema);
   // Only the host sees the image bytes. Scope this map to one answer.
   const assets=new Map(Object.entries(images??{}));
-  let instructions=describe(inputSchema);
+  let instructions=describe(inputSchema,presentation);
   if(assets.size){
     const fields=inputSchema.properties.blocks.items.properties;
     const ids=[...assets.keys()];
@@ -78,7 +78,7 @@ export function createAdapter({components,delivery='html',extended=false,images}
     }[provider];
     return {...output,reply};
   }
-  return {tools,renderCall,present};
+  return {tools,renderCall,present,presentation,instructions:presentationGuide(presentation)};
 }
 export const {tools,renderCall,present}=createAdapter();
 

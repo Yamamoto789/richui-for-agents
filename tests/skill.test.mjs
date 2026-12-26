@@ -111,3 +111,12 @@ test('Antigravity plugin advertises distinct inline and workspace routes, includ
   assert.deepEqual(custom.structuredContent.view,sample);
   assert.ok(invalid.isError&&other.isError);
 });
+
+test('standalone reports restrict network access and retain embedded content',()=>{
+  const html=render(view({type:'editor',text:'Offline'}));
+  const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1].split('; ');
+  for(const rule of ["default-src 'none'","connect-src 'none'","base-uri 'none'","form-action 'none'","img-src data:"])assert.ok(policy.includes(rule));
+  assert.ok(html.indexOf('Content-Security-Policy')<html.indexOf('<script'));
+  assert.match(html,/Offline/);
+  assert.doesNotMatch(render(),/http-equiv="Content-Security-Policy"/);
+});
