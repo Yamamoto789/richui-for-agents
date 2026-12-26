@@ -3,7 +3,7 @@ const sessions=[];
 let active,editing=null,restore=null;
 const stream=$('stream');
 const prefsKey='richui.reading.v1';
-const styles=['learning','consulting','engineering','plain','auto'];
+const styles=['learning','consulting','engineering','plain','auto','research'];
 function preference(){
   try{return JSON.parse(localStorage.getItem(prefsKey))||{}}catch{return {}}
 }
@@ -25,7 +25,7 @@ function bookmark(){
 function openReader(){
   const body=$('readerBody');body.replaceChildren();
   const options=el('select');
-  const labels=[t('Learning','教學','教学'),t('Consulting','顧問','顾问'),t('Engineering','工程'),t('Plain','中性'),t('Automatic','自動','自动')];
+  const labels=[t('Learning','教學','教学'),t('Consulting','顧問','顾问'),t('Engineering','工程'),t('Plain','中性'),t('Automatic','自動','自动'),t('Research','研究報告','研究报告')];
   options.add(new Option(t('Use agent choice','依模型選擇','依模型选择'),''));
   styles.forEach((s,i)=>options.add(new Option(labels[i],s)));
   const pref=preference();options.value=pref.style||'';

@@ -6,7 +6,7 @@
 
 **[自動呈現](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hant.md#presentation)** · 直接提問即可。Auto 會優先用互動介面呈現趨勢、排名與團隊進度，簡單問答維持文字。
 
-用 research 呈現情境矩陣、預測區間與財務分析。用 consulting 並列趨勢與構成、比較同刻度分面圖或拆解堆疊貢獻。 [八種互動圖表](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/research.html) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+用 research 呈現情境矩陣、預測區間與財務分析。用 consulting 並列趨勢與構成、比較同刻度分面圖或拆解堆疊貢獻。 [八種互動圖表](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 使用 Node.js 20+ 即可離線渲染已有資料。核心零 npm 執行時依賴，免 Python、免 API 金鑰。首次 npx 下載需要網路。收件人用瀏覽器即可開啟自包含 HTML。
 
@@ -15,7 +15,7 @@
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
-**[開啟 Agent 對話示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-aral)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [各平台安裝指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hant.md) · [完整相容性表](#clients)
+**[開啟 Agent 對話示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-research)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [各平台安裝指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hant.md) · [完整相容性表](#clients)
 
 > RichUI 2.3.0 · 示範使用預先編寫的回覆。以下 npm 指令指定 2.3.0。GitHub 直接下載與 MCP Registry 安裝包分別發布。
 

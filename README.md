@@ -6,7 +6,7 @@
 
 **[Automatic presentation](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md#presentation)** · Ask naturally. Auto favors one useful view for trends, rankings and project reports, without a RichUI keyword. Simple questions stay conversational.
 
-Use research for scenario matrices, forecasts and financial exhibits. Use consulting for a trend with its breakdown, shared-scale panels or stacked contributions. [Eight interactive charts](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/research.html) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+Use research for scenario matrices, forecasts and financial exhibits. Use consulting for a trend with its breakdown, shared-scale panels or stacked contributions. [Eight interactive charts](https://yamamoto789.github.io/richui-for-agents/#en-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 Render supplied data offline with Node.js 20+. Zero runtime npm dependencies, no Python or API keys for rendering. The first npx download needs internet access. Open a self-contained report in a browser without installing RichUI.
 
@@ -15,7 +15,7 @@ The [custom license](LICENSE) ships with every package. `SEE LICENSE IN LICENSE`
 [![npm](https://img.shields.io/npm/v/richui-for-agents?logo=npm)](https://www.npmjs.com/package/richui-for-agents) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-087f5b)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest)
 [![Tests](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml/badge.svg)](https://github.com/Yamamoto789/richui-for-agents/actions/workflows/test.yml) [![Release](https://img.shields.io/github/v/release/Yamamoto789/richui-for-agents)](https://github.com/Yamamoto789/richui-for-agents/releases/latest) ![Node.js](https://img.shields.io/badge/Node.js-20%2B-357551) [![MITNC](https://img.shields.io/badge/source--available-MITNC--1.0-315c9c)](LICENSE)
 
-**[Open the Agent demo](https://yamamoto789.github.io/richui-for-agents/#en-aral)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Agent setup](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md) · [All clients](#clients)
+**[Open the Agent demo](https://yamamoto789.github.io/richui-for-agents/#en-research)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Agent setup](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md) · [All clients](#clients)
 
 > RichUI 2.3.0 · The demo uses scripted replies. The npm commands below target 2.3.0. Direct GitHub downloads and MCP Registry bundles have separate release schedules.
 
