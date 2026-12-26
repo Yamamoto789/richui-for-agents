@@ -309,6 +309,8 @@ managed('without a network the installed version runs and pin uses local files',
   box.fails(/Cannot reach the npm registry/,box.launcher,'check-update');
   box.fails(/Version 3\.0\.0 is not installed/,box.launcher,'pin','3.0.0');
   assert.deepEqual(box.tree(),before);
+  // Keep the unrelated background updater from racing the foreground pin.
+  box.configure({checked:Date.now()});
   assert.equal(box.serve(),'3.2.0');
   assert.match(box.ok(box.launcher,'pin','3.1.0').err,/Using installed 3\.1\.0/);
   assert.equal(box.serve(),'3.1.0');

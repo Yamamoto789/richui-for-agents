@@ -19,8 +19,17 @@ for(const app of [false,true]){
     assert.equal(client.getInstructions(),tool.description);
     assert.match(tool.description,/^RichUI presentation: (auto|rich|minimal|explicit)\./);
     const accepts=new Ajv({strict:true}).compile(tool.inputSchema);
-    assert.ok(accepts(testDoc));
-    assert.ok(!accepts({...testDoc,code:'test'}));
+    const chart={type:'line',labels:['A','B'],values:[0,-1]};
+    const sample={title:'Check',blocks:[chart]};
+    for(const [expected,docs] of [
+      [true,[testDoc,sample,{...sample,blocks:[{type:'editor',text:'Draft'}]}]],
+      [false,[{...testDoc,code:'test'},{...sample,title:''},{...sample,blocks:[]},
+        {...sample,blocks:[{...chart,values:['0','1']}]},{...sample,blocks:[{type:'unknown'}]}]]
+    ])for(const doc of docs){
+      assert.equal(accepts(doc),expected,JSON.stringify(accepts.errors));
+      const response=await client.callTool({name:tool.name,arguments:doc});
+      assert.equal(!response.isError,expected,JSON.stringify(doc));
+    }
     const {resources:[r]}=await client.listResources();
     assert.equal(r.uri,tool._meta.ui.resourceUri);
     const {contents:[page]}=await client.readResource({uri:r.uri});
@@ -30,6 +39,8 @@ for(const app of [false,true]){
     const [good,bad]=await Promise.all([testDoc,{title:'Bad input',blocks:[{type:'bar',labels:['A'],values:[1,2]}]}].map(args=>client.callTool({name:tool.name,arguments:args})));
     assert.deepEqual(good.structuredContent.view,testDoc);
     assert.ok(good.content[0].text.includes('亞麻襯衫'));
+    // Cross-field constraints are intentionally stricter at runtime.
+    assert.ok(accepts({title:'Bad input',blocks:[{type:'bar',labels:['A'],values:[1,2]}]}));
     assert.equal(bad.isError,true);
     await assert.rejects(client.readResource({uri:'ui://rich-ui/missing.html'}));
     console.log('MCP SDK client passed',app?'apps':'text',client.getServerVersion());
