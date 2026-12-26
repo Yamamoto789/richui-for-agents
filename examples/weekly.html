@@ -360,7 +360,7 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 const root=document.getElementById('rich-ui');
 const doc=document.documentElement;
 const embedded=JSON.parse(document.getElementById('rich-data').textContent);
-const observers=[];
+const cleanups=new Set();
 let lang='zh-Hant',capabilities={},uid=0,disposed=false;
 const pending=new Map();
 const tr=(z,en,s=z)=>lang==='en'?en:lang==='zh-Hans'?s:z;
@@ -597,9 +597,16 @@ function graph(b){
     select(selected);
   }
   const watch=new ResizeObserver(draw);
-  watch.observe(graphic);observers.push(watch);
+  watch.observe(graphic);
   const themeWatch=new MutationObserver(draw);
-  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});observers.push(themeWatch);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  node.cleanup=()=>{
+    cancelAnimationFrame(frame);
+    watch.disconnect();
+    themeWatch.disconnect();
+    cleanups.delete(node.cleanup);
+  };
+  cleanups.add(node.cleanup);
   append(node,box('row apart',data,tabs),plot,sheet);
   change();
   return node;
@@ -1073,7 +1080,14 @@ function reading(view){
   root.onpointerup=selection;
   root.onkeyup=e=>{if(e.key==='Escape')ask.hidden=true;else if(e.shiftKey||e.key==='Shift')selection(e)};
 }
-function reset(){root.querySelectorAll('.plane').forEach(p=>p.cleanup?.());root.onpointerup=root.onkeyup=null;observers.splice(0).forEach(o=>o.disconnect());root.replaceChildren()}
+let reportHeight;
+function reset(){
+  root.querySelectorAll('.plane').forEach(p=>p.cleanup?.());
+  root.onpointerup=root.onkeyup=reportHeight=null;
+  cleanups.forEach(cleanup=>cleanup());
+  cleanups.clear();
+  root.replaceChildren();
+}
 function show(view){
   if(disposed)return;
   reset();
@@ -1110,12 +1124,13 @@ function show(view){
     reading(view);
     if(!embedded){
       let last=-1;
-      const observer=new ResizeObserver(()=>{
+      reportHeight=()=>{
         const cap=doc.dataset.mode==='inline'?Math.min(780,maxHeight):maxHeight;
         const height=Math.min(cap,Math.ceil(root.getBoundingClientRect().height)+2);
         if(last!==height){last=height;notify('ui/notifications/size-changed',{height})}
-      });
-      observer.observe(root);observers.push(observer);
+      };
+      const observer=new ResizeObserver(reportHeight);
+      observer.observe(root);cleanups.add(()=>observer.disconnect());
     }
   }catch{
     reset();root.append(el('p','hint',tr('無法顯示，請檢查輸入資料。','Unable to render. Check the input.','无法显示，请检查输入数据。')));
@@ -1139,8 +1154,9 @@ function call(method,params){
 let maxHeight=Infinity;
 function theme(ctx){
   const limit=ctx?.containerDimensions?.maxHeight;
-  if(Number.isFinite(limit)&&limit>0)maxHeight=limit;
+  if(ctx&&Object.hasOwn(ctx,'containerDimensions'))maxHeight=Number.isFinite(limit)&&limit>0?limit:Infinity;
   if(ctx?.displayMode)doc.dataset.mode=ctx.displayMode;
+  reportHeight?.();
   if(['light','dark'].includes(ctx?.theme))doc.style.colorScheme=ctx.theme;
   for(const [name,value] of Object.entries(ctx?.styles?.variables||{})){
     if(/^--color-(background-primary|text-(primary|info)|border-tertiary)$/.test(name)&&CSS.supports('color',value))doc.style.setProperty(name,value);
@@ -1154,7 +1170,9 @@ async function connect(){
     if(disposed||e.source!==parent||m?.jsonrpc!=='2.0')return;
     if(!m.method && pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);return}
     if(m.method==='ui/resource-teardown'){
-      post({id:m.id,result:{}});disposed=true;reset();return;
+      post({id:m.id,result:{}});disposed=true;
+      for(const finish of pending.values())finish({error:true});
+      pending.clear();reset();return;
     }
     if(!ready)return;
     const p=m.params||{};

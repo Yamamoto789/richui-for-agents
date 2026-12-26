@@ -33,6 +33,14 @@ addEventListener('message',e=>{
     post({method:'ui/notifications/tool-input',params:{arguments:result.structuredContent.view}});
     post({method:'ui/notifications/tool-result',params:result});
   }else if(method==='ui/notifications/size-changed'&&state===2){
+    state=20;
+    post({method:'ui/notifications/host-context-changed',params:{containerDimensions:{maxHeight:120}}});
+  }else if(method==='ui/notifications/size-changed'&&state===20){
+    if(params.height!==120)return say('FAIL height limit');
+    state=21;
+    post({method:'ui/notifications/host-context-changed',params:{displayMode:'fullscreen',containerDimensions:{}}});
+  }else if(method==='ui/notifications/size-changed'&&state===21){
+    if(params.height<=120)return say('FAIL fullscreen resize');
     frame.height=String(params.height);
     const dom=frame.contentDocument,form=dom.querySelector('form');
     if(!form || !dom.querySelector('svg')||!dom.querySelector('h2').textContent.includes('退貨'))return say('FAIL render');

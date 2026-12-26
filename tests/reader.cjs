@@ -16,6 +16,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.locator('.quoteNative').click()
  assert((await p.locator('#prompt').inputValue()).startsWith('>'))
  await p.locator('.editTurn').first().click()
+ await p.fill('#prompt','temporary edit')
+ await p.click('#cancelEdit')
+ const original=await p.inputValue('#prompt')
+ assert(original.startsWith('> '))
+ await p.locator('.editTurn').first().click()
  await p.fill('#prompt','sales')
  await p.click('#send')
  await f.locator('.chart linearGradient').first().waitFor({state:'attached'})
@@ -36,12 +41,36 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  assert(url.endsWith('~plain')&&!url.includes('sales'))
  await p.locator('.versions button').first().click()
  await f.locator('.annotated').first().waitFor()
+ assert.equal(await p.inputValue('#prompt'),original)
  await p.goto('about:blank');await p.goto(url)
  await p.waitForTimeout(900)
  assert(Math.abs((await p.locator('#stream').evaluate(n=>n.scrollTop))-270)<4)
  assert((await p.locator('#stream').evaluate(n=>n.scrollTop))>0)
  const {render}=await import('../skills/rich-ui/scripts/render.mjs')
  const {figures}=await import('../examples/illustrations.mjs')
+ // Track live observers while replacing the chart, including repeated period changes.
+ const finance=JSON.parse(require('node:fs').readFileSync('examples/finance.en.json','utf8'))
+ const live=await b.newPage()
+ await live.setContent(render(finance).replace('<body>',`<body><script>
+ window.counts={}
+ for(const key of ['ResizeObserver','MutationObserver']){
+   counts[key]=0
+   window[key]=class extends window[key]{
+     observe(...args){if(!this.live)counts[key]++;this.live=true;super.observe(...args)}
+     disconnect(){if(this.live)counts[key]--;this.live=false;super.disconnect()}
+   }
+ }
+ </script>`))
+ const before=await live.evaluate(()=>window.counts)
+ assert(before.ResizeObserver>0&&before.MutationObserver>0)
+ await live.evaluate(()=>{
+   const buttons=document.querySelectorAll('.equity>.row button')
+   if(buttons.length<4)throw Error('Missing period or chart controls')
+   for(let n=0;n<8;n++)for(const btn of buttons)btn.click()
+ })
+ await live.locator('.equity svg polyline').waitFor()
+ assert.deepEqual(await live.evaluate(()=>window.counts),before)
+ await live.close()
  const doc=figures('en').roots
  const item=doc.blocks[0].items[0]
  item.points=Array.from({length:12},(_,i)=>({x:10+i*6,y:20+i*4,label:'A long label number '+i,detail:'test'}))
@@ -64,6 +93,22 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  }
  await p.locator('.sourceInfo summary').hover()
  assert.equal(await p.locator('.sourceText').innerText(),'<script>literal</script>')
+ // Run the standalone checks in the same browser suite, fail on errors or a missing PASS.
+ for(const file of ['interactions','bridge']){
+   const page=await b.newPage()
+   const checks=[]
+   page.on('pageerror',e=>errors.push(e.message))
+   page.on('console',msg=>{
+     if(/^FAIL/.test(msg.text()))errors.push(msg.text())
+     if(/^PASS/.test(msg.text()))checks.push(msg.text())
+   })
+   const source=require('node:child_process').execFileSync(process.execPath,['tests/'+file+'.mjs'],{encoding:'utf8'})
+   const done=page.waitForEvent('console',{predicate:msg=>/^(PASS|FAIL)/.test(msg.text()),timeout:7000})
+   await page.setContent(source)
+   await done
+   assert.equal(checks.length,1,errors.join('\n'))
+   console.log(checks[0]);await page.close()
+ }
  assert.deepEqual(errors,[])
  console.log('12 pins at 320px, 1x/2x, selection, compare, bookmark and preview passed',errors)
  }finally{await b.close()}

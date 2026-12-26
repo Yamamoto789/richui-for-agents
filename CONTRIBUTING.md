@@ -35,6 +35,9 @@ git diff --check
 # Optional SDK / Node.js 22.12+
 npm ci --ignore-scripts
 npm run interop
+
+# Optional browser suite · Playwright + Chromium (set CHROMIUM_PATH for a local binary)
+node tests/reader.cjs
 ```
 
 [Browser tests](README.md#verify-locally) · [瀏覽器測試](README.zh-Hant.md#本機驗證) · [浏览器测试](README.zh-Hans.md#本机验证)

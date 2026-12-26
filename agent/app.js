@@ -53,7 +53,9 @@ function reset(){
 }
 function start(key,question,existing){
  const initial=!sessions.length;
- cancelEdit();active=null;restore=null;
+ cancelEdit();
+ if(active)active.draft=prompt.value;
+ active=null;restore=null;
  reset();current=key;translate();$('stream').scrollTo(0,0);
  if(!key){
    thread.append(el('h2','',t('What would you like to explore?','想探索什麼？','想探索什么？')));choices(thread);prompt.focus();return;
@@ -76,6 +78,7 @@ function start(key,question,existing){
  const chosen=initial&&styles.includes(route?.[4])?route[4]:prefs.style;
  active=existing||{key,query:question||query,intro,locale:lang,defaultStyle:view.theme,style:styles.includes(chosen)?chosen:view.theme,turns:[],summary:view.title};
  if(!existing)sessions.push(active);
+ prompt.value=active.draft||'';prompt.oninput();
  view.theme=active.style;
  if(initial&&route?.[3])restore=Math.min(1000,+route[3]);
  else if(prefs.resume)try{restore=Number(localStorage.getItem(prefsKey+lang+key))||0}catch{}
@@ -102,7 +105,7 @@ function start(key,question,existing){
  reply.append(panel);
  const next=el('div','next');next.append(action(follow,()=>answer(follow)),action(t('Show other examples','其他範例','其他示例'),()=>{choices(reply);next.remove();scroll()}));reply.append(next);
  frames.set(app,{view,key,page});app.srcdoc=preview;
- for(const turn of active.turns){editTurn(turn.text,active.turns.indexOf(turn));agent(turn.reply)}
+ for(const [index,turn] of active.turns.entries()){editTurn(turn.text,index);agent(turn.reply)}
 }
 function answer(text,fromFigure=false){
  if(!text.trim())return;

@@ -2,7 +2,7 @@ function equity(b){
   const controls=box('row'),summary=box('deck'),plot=box('stack'),notes=el('p','hint');
   const node=box('stack equity',controls,summary,plot,notes);
   const n=b.values.length;
-  let length=n,loss=false,observer;
+  let length=n,loss=false;
   const periods=[...new Set([5,20,n].filter(x=>x<=n))];
   const options=periods.map(x=>{
     const btn=button(x===n?tr('全部','All'):tr('近 '+x+' 筆','Last '+x,'近 '+x+' 笔'),()=>{length=x;draw()});
@@ -26,9 +26,8 @@ function equity(b){
     notes.textContent=labels[0]+' → '+labels.at(-1)+' · '+tr('回撤以所選區間內的前高計算。','Drawdown uses the running peak within this window.','回撤以所选区间内的前高计算。');
     options.forEach((x,i)=>x.setAttribute('aria-pressed',String(periods[i]===length)));
     modes.forEach((x,i)=>x.setAttribute('aria-pressed',String(!!i===loss)));
-    if(observer){observer.disconnect();observers.splice(observers.indexOf(observer),1)}
+    plot.firstElementChild?.cleanup();
     plot.replaceChildren(graph({type:'line',values:loss?dd:values,labels,unit:loss?'%':' USD',finance:true}));
-    observer=observers.at(-1);
   }
   draw();return node;
 }

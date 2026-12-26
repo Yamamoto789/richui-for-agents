@@ -63,38 +63,46 @@ function openReader(){
 function editTurn(text,index){
   const bubble=el('div','mine',text);
   const edit=action(t('Edit & branch','編輯並分支','编辑并分支'),()=>{
-    editing={session:active,index};
+    editing={session:active,index,draft:editing?.draft??prompt.value};
     prompt.value=text;prompt.oninput();prompt.focus();
     $('cancelEdit').hidden=false;
   });
   edit.className='editTurn';bubble.append(edit);thread.append(bubble);
 }
 function cancelEdit(){
-  editing=null;$('cancelEdit').hidden=true;
+  if(editing){
+    prompt.value=editing.draft;
+    prompt.oninput();
+    editing=null;
+  }
+  $('cancelEdit').hidden=true;
 }
 function submitTurn(text){
   if(!editing)return answer(text);
   const {session,index}=editing;cancelEdit();
   const key=Object.keys(stories).find(k=>stories[k][5].test(text));
   if(index<0||key&&key!==session.key)return start(key||session.key,text);
-  const branch={...session,turns:session.turns.slice(0,index)};
+  const branch={...session,draft:'',turns:session.turns.slice(0,index)};
   sessions.push(branch);start(branch.key,branch.query,branch);answer(text,true);
 }
 function bindQuotes(container,composer){
   const quote=action('',()=>{
-    composer.value=(composer.value+'\n> '+quote.dataset.quote.replaceAll('\n','\n> ')+'\n').trimStart();
+    const next=composer.value+(composer.value?'\n':'')+quote.dataset.quote;
+    if(next.length>composer.maxLength)return;
+    composer.value=next;
     composer.oninput();composer.focus();quote.remove();
   });
   quote.className='quoteNative';
   container.addEventListener('pointerdown',e=>{if(!quote.contains(e.target))quote.remove()});
   bindAnswerSelection(container,'.reply>p',({message:p,text:value,event})=>{
     if(quote.contains(event.target))return;
-    if(value.length+composer.value.length+4>composer.maxLength)return;
+    const excerpt='> '+value.replaceAll('\n','\n> ')+'\n';
+    if(excerpt.length+composer.value.length+Number(!!composer.value)>composer.maxLength)return;
     quote.textContent=t('Quote & ask','引用追問','引用追问');
-    quote.dataset.quote=value;p.after(quote);
+    quote.dataset.quote=excerpt;p.after(quote);
   });
 }
 bindQuotes(thread,prompt);
 $('readerOpen').onclick=openReader;
-$('cancelEdit').onclick=()=>{cancelEdit();prompt.value='';prompt.oninput()};
+$('cancelEdit').onclick=()=>{cancelEdit();prompt.focus()};
 $('readerClose').onclick=()=>$('reader').close();
