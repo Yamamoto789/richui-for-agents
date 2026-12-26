@@ -86,4 +86,4 @@ launchctl bootout "gui/$(id -u)/$label" && mv -i "$plist" "$HOME/.richui/$label.
 
 2.1.1 CLI 会复用 `~/.local/share/richui-for-agents/antigravity/` 中的版本化插件来源。使用插件期间请保留该目录。已修改的文件不会被覆盖。
 
-2.1.1 发布后，使用 2.0.0 启动器的用户须执行一次 `npx -y richui-for-agents@2.3.0 setup`。用 `status` 查看快照 ID、文件完整性和启动器状态。若 ID 含 `+`，手动还原旧启动器前须先用 `rollback` 切回普通版本号。清理前请先重启所有 Agent，旧连接可能仍在使用先前的文件，并请核对自定义宿主路径。设置 HTTPS_PROXY 时，受管理更新器通过 npm 获取版本信息。离线模式只可固定已安装版本。Windows 请使用固定版本 npx。
+2.1.1 发布后，使用 2.0.0 启动器的用户须执行一次 `npx -y richui-for-agents@2.3.1 setup`。用 `status` 查看快照 ID、文件完整性和启动器状态。若 ID 含 `+`，手动还原旧启动器前须先用 `rollback` 切回普通版本号。清理前请先重启所有 Agent，旧连接可能仍在使用先前的文件，并请核对自定义宿主路径。设置 HTTPS_PROXY 时，受管理更新器通过 npm 获取版本信息。离线模式只可固定已安装版本。Windows 请使用固定版本 npx。

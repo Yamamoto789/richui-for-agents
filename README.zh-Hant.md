@@ -17,7 +17,7 @@
 
 **[開啟 Agent 對話示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-research)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [各平台安裝指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hant.md) · [完整相容性表](#clients)
 
-> RichUI 2.3.0 · 示範使用預先編寫的回覆。以下 npm 指令指定 2.3.0。GitHub 直接下載與 MCP Registry 安裝包分別發布。
+> RichUI 2.3.1 · 示範使用預先編寫的回覆。以下 npm 指令指定 2.3.1。GitHub 直接下載與 MCP Registry 安裝包分別發布。
 
 **讓模型把回答呈現成互動介面。** 模型決定要說什麼、用哪種元件。Agent 的執行環境（harness）提供工具與權限，讓模型取得並核對資料。RichUI 驗證模型輸出的 JSON，將它呈現為互動介面。宿主決定在哪裡顯示。
 
@@ -53,15 +53,15 @@ v1 受管理安裝請依序執行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `n
 
 | 用途 | 指令 |
 | --- | --- |
-| 偵測客戶端 | `npx -y richui-for-agents@2.3.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.3.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui.mcpb) | `npx -y richui-for-agents@2.3.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.3.0 install antigravity` |
-| 啟動 MCP 服務 | `npx -y richui-for-agents@2.3.0` |
+| 偵測客戶端 | `npx -y richui-for-agents@2.3.1 detect` |
+| Claude Code | `npx -y richui-for-agents@2.3.1 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui.mcpb) | `npx -y richui-for-agents@2.3.1 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui-antigravity.zip) | `npx -y richui-for-agents@2.3.1 install antigravity` |
+| 啟動 MCP 服務 | `npx -y richui-for-agents@2.3.1` |
 
 Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 指令在 macOS 開啟未簽章的 MCPB，需手動確認。其他系統可點表格中的下載連結。Antigravity 需要 agy CLI。
 
-**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@2.3.0` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
+**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@2.3.1` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
 
 [npm 套件](https://www.npmjs.com/package/richui-for-agents) 可啟動服務。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收錄 MCPB 安裝包，識別名稱為 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -176,27 +176,9 @@ node skills/rich-ui/scripts/render.mjs --schema
 
 在 main 的伺服器指令後加上 `--extended`，即可用現有資料呈現 `comparison`、`decision` 與金融格式，無須開啟任何資料工具。使用這些欄位的舊 MCP 設定請加上此參數。離線檢視器與本機 HTML 指令仍可直接讀取舊文件。完整體驗頁包含 19 種元件。
 
-優先使用 Agent 既有的資料來源。舊參數 `--market`、`--compare`、`--offers`、`--routes` 與 `--library` 也會載入擴充視圖。請按需啟用。查詢外部供應商可能送出輸入內容，收藏功能會寫入本機檔案。`--management` 可另行開啟版本查詢與更新檢查。
+[Binance · Yahoo Finance · USD · MCP](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hant.md)
 
-**[多來源商品與旅宿比價](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-comparison)** · [查詢與匯入報價](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/comparison.zh-Hant.md) · 美元示範 · 含稅總價、距離最近、評分最高
-
-**[試用五種決策情境](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-decision)** · [版本更新與資料來源](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/decisions.zh-Hant.md) · [美元比價原型](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/compare.html)
-
-### [選用小時行情 · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.zh-Hant.md)
-
-用 `npx -y richui-for-agents@2.3.0 --market` 啟用小時行情。離線檢視器不會自行取價。
-
-2.3.0 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
-
-### [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
-
-選取近 5 筆、20 筆或全部 25 筆，切換淨值和回撤。每個區間重新計算前高。持倉表固定顯示最後一天，點損益欄能按正負數值排序。
-
-美元折線圖使用沒有外部資金進出的正淨值序列。顯示期間變動比較期末與期初，回撤是相對顯示期間內歷史高點的跌幅。表格輸入純數字字串，負損益以括號表示。
-
-[JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.zh-Hant.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
-
-macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@2.3.0 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
+macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@2.3.1 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
 
 **[將既有安裝切換至自動更新](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.zh-Hant.md)**
 

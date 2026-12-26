@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {render} from '../skills/rich-ui/scripts/render.mjs';
+import {createAdapter,deliverToHost as deliverAny} from '../provider-tools.mjs';
+import {describe,inputSchema} from '../skills/rich-ui/scripts/spec.mjs';
+
+test('T3 delivery uses content height and preserves the complete validated view',()=>{
+  const input=readFileSync(new URL('../examples/research.json',import.meta.url));
+  const view=JSON.parse(input);
+  const page=execFileSync(process.execPath,['skills/rich-ui/scripts/render.mjs','--t3'],{input,encoding:'utf8'});
+  assert.equal(page,execFileSync(process.execPath,['integrations/install.mjs','render','--t3'],{input,encoding:'utf8'}));
+  assert.equal(page,render(view,{target:'t3'}));
+  assert.equal(page,createAdapter({target:'t3'}).present(view).html);
+  assert.deepEqual(JSON.parse(page.split('id="rich-data">')[1].split('</script>')[0]),view);
+  for(const html of [page,render(view),render()]){
+    const css=html.split('<style>')[1].split('</style>')[0];
+    assert.doesNotMatch(css,/\d(?:[lsd]?vh|vb|vmin|vmax)\b/i);
+    assert.match(css,/max-height:360px/);
+  }
+  assert.match(page,/html,body,#rich-ui\{background:transparent;border:0;height:auto/);
+  assert.doesNotMatch(render(view),/html,body,#rich-ui/);
+  assert.match(describe(inputSchema),/html_preview.*html_render/);
+  assert.throws(()=>render(view,{target:'custom'}));
+});
+
+const view={title:'Sample',locale:'en',blocks:[{type:'line',labels:['One','Two'],values:[1,2]}]};
+const {deliverToHost}=createAdapter();
+test('T3 measures and renders identical HTML, requiring a real receipt',async()=>{
+  for(const [contentHeight,expected] of [[37,80],[327.2,328],[3500,2000]]){
+    const calls=[];
+    const result=await deliverToHost({structuredContent:{view}},{
+      html_preview({html}){
+        calls.push(html);
+        return {content:[{type:'text',text:JSON.stringify({contentHeight})}]};
+      },
+      html_render({height,html,title}){
+        calls.push([height,html,title]);
+        return {structuredContent:{htmlRender:{attachmentId:'id'}}};
+      }
+    });
+    assert.deepEqual(result,{status:'displayed',route:'t3',attachmentId:'id'});
+    assert.deepEqual(calls,[render(view,{target:'t3'}),[expected,calls[0],view.title]]);
+  }
+});
+test('capability selection prioritizes existing or native UI, then T3, sandbox, file, text',async()=>{
+  const calls=[];
+  const host={showView(v){calls.push(v);return {displayed:true}},html_preview(){calls.push('preview')},
+    showHtml(){calls.push('sandbox');return {displayed:true}},saveHtml(){calls.push('save');return {path:'report.html'}}};
+  assert.equal((await deliverToHost(view,{...host,displayed:true})).status,'already-displayed');
+  assert.equal((await deliverToHost(view,host)).route,'native');
+  delete host.showView;
+  assert.equal((await deliverToHost(view,host)).route,'html');
+  delete host.showHtml;
+  assert.equal((await deliverToHost(view,host)).status,'saved');
+  assert.deepEqual(calls,[view,'sandbox','save']);
+  assert.match((await deliverToHost(view)).text,/Sample/);
+});
+test('failed or unconfirmed delivery never counts as displayed or retries inline',async()=>{
+  let renders=0;
+  for(const preview of [{isError:true,contentHeight:10},{contentHeight:0},{contentHeight:Infinity},{contentHeight:42,consoleMessages:[{level:'error'}]},{content:[]},{contentHeight:350}]){
+    const result=await deliverToHost(view,{
+      html_preview:()=>preview,html_render(){renders++;return {htmlRender:{}}},showHtml(){renders++},
+      saveHtml:()=>{throw Error('private')}
+    });
+    assert.equal(result.status,'text');
+    assert.doesNotMatch(result.text,/private/);
+  }
+  assert.equal(renders,1);
+  await assert.rejects(deliverToHost({isError:true,structuredContent:{view}}));
+  await assert.rejects(deliverToHost({...view,script:'bad'},{displayed:true}));
+  const result=await deliverToHost(view,{showView:()=>{throw Error()},saveHtml:()=>({path:'report.html'})});
+  assert.deepEqual(result,{status:'saved',path:'report.html'});
+});
+
+test('general delivery accepts extensions while configured adapters enforce their schema',async()=>{
+  const decision=JSON.parse(readFileSync(new URL('../examples/decision.en.json',import.meta.url)));
+  const input={structuredContent:{view:decision}};
+  await assert.rejects(deliverToHost(input));
+  const host={showHtml:()=>({structuredContent:{displayed:true}})};
+  assert.equal((await deliverAny(input,host)).status,'displayed');
+  assert.match(createAdapter({target:'t3'}).tools.responses[0].description,/html_preview/);
+});
+const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+test('MCP images are already resolved and still validated',async()=>{
+  const adapter=createAdapter({images:{diagram:{kind:'generated',data:png}},delivery:'structured'});
+  const structuredContent=adapter.present({...view,blocks:[{type:'gallery',items:[{title:'Sketch',image:'diagram'}]}]});
+  assert.equal((await adapter.deliverToHost({structuredContent})).status,'text');
+  structuredContent.view.blocks[0].items[0].image='invalid';
+  await assert.rejects(adapter.deliverToHost({structuredContent}));
+});

@@ -47,3 +47,59 @@ Include `declarations` in your model request. Pass only a completed `rich_ui_ren
 | `chat` | One Chat Completions tool call | Tool message |
 | `claude` | `tool_use` block | `tool_result` block |
 | `gemini` | Part containing `functionCall` | Part containing `functionResponse` |
+
+### Deliver to the host
+
+`deliverToHost(view, host)` hands a view to whatever your application can display. It also accepts a successful MCP response containing `structuredContent.view`. Your application must supply the callbacks. MCP returns data and cannot operate the host, so a successful tool call does not mean the user saw the view.
+
+```js
+import { writeFile } from 'node:fs/promises'
+import { createAdapter } from './provider-tools.mjs'
+const { deliverToHost } = createAdapter()
+const view = {
+  title: 'Tests', locale: 'en',
+  blocks: [{ type: 'bar', labels: ['Passed', 'Failed'], values: [42, 2] }]
+}
+const result = await deliverToHost(view, {
+  async saveHtml({ html }) {
+    await writeFile('answer.html', html)
+    return { path: 'answer.html' }
+  }
+})
+if (result.status === 'text') console.log(result.text)
+```
+
+RichUI uses the first display option available in this order.
+
+| Host provides | Suited to | Must return |
+| --- | --- | --- |
+| `displayed: true` | View already shown | Nothing, no callback runs |
+| `showView(view)` | Native structured UI | `{displayed: true}` |
+| `html_preview({html})` and `html_render({html, height, title})` | Original T3 tools, both required | `contentHeight`, then `htmlRender.attachmentId` |
+| `showHtml({html, title})` | Sandboxed frame in an IDE | `{displayed: true}` |
+| `saveHtml({html, title})` | CLI file | `{path: '...'}` |
+| None of these | Text fallback | Nothing |
+
+#### T3 Code
+
+Pass both T3 tools under their original names. RichUI renders the T3 layout, measures it with `html_preview`, then sends the same HTML and height to `html_render`. Without `htmlRender.attachmentId`, the view is not reported as displayed.
+
+```js
+// mcpResult: the rich_ui_render response
+// callTool: your host function that runs a T3 tool
+async function showInT3(mcpResult, callTool) {
+  return deliverToHost(mcpResult, {
+    html_preview: args => callTool('html_preview', args),
+    html_render: args => callTool('html_render', args)
+  })
+}
+```
+
+| `status` | Meaning |
+| --- | --- |
+| `displayed` | The host confirmed display. `route` is `native`, `t3` or `html`. T3 also returns `attachmentId` |
+| `saved` | File written to `path`. Tell the user where it is |
+| `text` | Show `text` to the user |
+| `already-displayed` | Nothing more to do |
+
+If a display callback fails or returns no confirmation, RichUI does not try another display method, which avoids duplicates. It moves to `saveHtml`, then text. An invalid view or a failed MCP response throws an error. For comparison, decision or other extended views, use `createAdapter({ extended: true })`.

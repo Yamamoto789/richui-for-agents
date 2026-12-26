@@ -17,7 +17,7 @@ The [custom license](LICENSE) ships with every package. `SEE LICENSE IN LICENSE`
 
 **[Open the Agent demo](https://yamamoto789.github.io/richui-for-agents/#en-research)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Agent setup](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md) · [All clients](#clients)
 
-> RichUI 2.3.0 · The demo uses scripted replies. The npm commands below target 2.3.0. Direct GitHub downloads and MCP Registry bundles have separate release schedules.
+> RichUI 2.3.1 · The demo uses scripted replies. The npm commands below target 2.3.1. Direct GitHub downloads and MCP Registry bundles have separate release schedules.
 
 **RichUI helps models present answers as interactive interfaces.** The model chooses what to show. The agent runtime (harness) supplies tools, permissions and verified data. RichUI validates the model’s JSON and renders it. The host decides where it appears.
 
@@ -53,15 +53,15 @@ Choose one row. Detection only reports local candidates. A running stdio server 
 
 | Target | Command |
 | --- | --- |
-| Detect clients | `npx -y richui-for-agents@2.3.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.3.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui.mcpb) | `npx -y richui-for-agents@2.3.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.3.0 install antigravity` |
-| Start MCP over stdio | `npx -y richui-for-agents@2.3.0` |
+| Detect clients | `npx -y richui-for-agents@2.3.1 detect` |
+| Claude Code | `npx -y richui-for-agents@2.3.1 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui.mcpb) | `npx -y richui-for-agents@2.3.1 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui-antigravity.zip) | `npx -y richui-for-agents@2.3.1 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@2.3.1` |
 
 Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
 
-**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.3.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.3.1` as separate arguments. Check for `rich_ui_render` after reconnecting.
 
 The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
 
@@ -176,27 +176,9 @@ For clients that load agent skills, see [SKILL.md](skills/rich-ui/SKILL.md). Run
 
 On main, add `--extended` to the server command to render supplied `comparison`, `decision` and financial data without enabling any data tools. The offline viewer and local HTML CLI still accept older documents. Existing MCP integrations using these fields should add this flag. The full playground includes 19 components.
 
-Use the agent’s existing sources first. Legacy flags `--market`, `--compare`, `--offers`, `--routes` and `--library` also load extended views. Enable only the features you need. Provider queries can send inputs off-device and the library writes local files. `--management` adds status and update checks separately.
+[Binance · Yahoo Finance · USD · MCP](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md)
 
-**[Multi-source price comparison](https://yamamoto789.github.io/richui-for-agents/#en-comparison)** · [Compare live or supplied offers](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/comparison.en.md) · USD samples · total cost, nearest, top rated
-
-**[Try five decisions](https://yamamoto789.github.io/richui-for-agents/#en-decision)** · [Updates and data providers](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/decisions.en.md) · [USD comparison prototype](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/compare.html)
-
-### [Optional hourly prices · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.en.md)
-
-Run `npx -y richui-for-agents@2.3.0 --market` for hourly snapshots. The offline viewer does not fetch quotes.
-
-In the 2.3.0 checkout, Binance runs directly on Node. The optional Yahoo adapter needs Python 3.10+ and `yfinance==1.9.0`.
-
-### [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
-
-Choose the last 5 or 20 observations, or all 25. Switch between equity and drawdown. Each window resets its running peak. The positions table stays on the final day. Sort by P&L to compare signed numeric values.
-
-USD line charts accept positive balances with no external cash flows. Change compares the last and first values. Drawdown is the percentage below the running high. Table formats use plain decimal strings. A negative USD change appears in parentheses.
-
-[JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
-
-Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.3.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
+Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.3.1 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
 
 **[Migrate an existing installation to automatic updates](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.en.md)**
 

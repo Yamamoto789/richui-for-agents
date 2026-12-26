@@ -11,7 +11,7 @@
 Use Node.js 20+. The installer checks PATH and macOS Applications. Detection only lists candidates. It never installs every client. The commands below target one client at a time.
 
 ```sh
-npx -y richui-for-agents@2.3.0 detect
+npx -y richui-for-agents@2.3.1 detect
 ```
 
 For T3 Code, set command and arguments separately. Clients that accept `mcpServers` can use this JSON.
@@ -21,41 +21,41 @@ For T3 Code, set command and arguments separately. Clients that accept `mcpServe
   "mcpServers": {
     "rich-ui": {
       "command": "npx",
-      "args": ["-y", "richui-for-agents@2.3.0"]
+      "args": ["-y", "richui-for-agents@2.3.1"]
     }
   }
 }
 ```
 
-Check for `rich_ui_render` after connecting. If npm is unavailable, substitute the [GitHub tarball URL](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui-for-agents-2.3.0.tgz) for the package name.
+Check for `rich_ui_render` after connecting. If npm is unavailable, substitute the [GitHub tarball URL](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui-for-agents-2.3.1.tgz) for the package name.
 
 ## Claude Code
 
 ```sh
-npx -y richui-for-agents@2.3.0 install claude-code
+npx -y richui-for-agents@2.3.1 install claude-code
 claude mcp get rich-ui
 ```
 
-Registers the stdio server at user scope using the Claude CLI. The local snapshot stays in ~/.local/share/richui-for-agents/2.3.0 even after the npx cache expires. If the name exists, inspect it before changing anything. To remove the registration run `claude mcp remove --scope user rich-ui`. The terminal can show text and link to a local HTML export. For the optional Skill use `node install-skill.mjs --install`.
+Registers the stdio server at user scope using the Claude CLI. The local snapshot stays in ~/.local/share/richui-for-agents/2.3.1 even after the npx cache expires. If the name exists, inspect it before changing anything. To remove the registration run `claude mcp remove --scope user rich-ui`. The terminal can show text and link to a local HTML export. For the optional Skill use `node install-skill.mjs --install`.
 
 ## Claude Desktop
 
-[Download the unsigned desktop bundle](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui.mcpb)
+[Download the unsigned desktop bundle](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui.mcpb)
 
 Open the MCPB with Claude Desktop or import it through Extensions. Review the source and permissions before confirming. On macOS the following command opens the installer. If organizational rules block unsigned packages, use the offline viewer. Remove the extension from Claude Desktop settings.
 
 ```sh
-npx -y richui-for-agents@2.3.0 install claude-desktop
+npx -y richui-for-agents@2.3.1 install claude-desktop
 ```
 
 ## Google Antigravity
 
-[Download plugin ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
+[Download plugin ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
 
 Install agy and put node on PATH. Choose the installer below or extract the ZIP into a new folder and run the two manual commands instead.
 
 ```sh
-npx -y richui-for-agents@2.3.0 install antigravity
+npx -y richui-for-agents@2.3.1 install antigravity
 
 # Manual / 手動 / 手动
 agy plugin validate ./richui-antigravity --strict
@@ -71,6 +71,14 @@ agy plugin install ./richui-antigravity
 ```
 
 ## T3 Code · Codex · Other clients
+
+For T3 Code, pipe the JSON from `structuredContent.view` into the command below. Pass the resulting HTML to `html_preview`, then the same HTML and measured height to `html_render`. Confirm the display receipt.
+
+```sh
+npx -y richui-for-agents@2.3.1 render --t3 < view.json > answer.html
+```
+
+`createAdapter({target:"t3"})`
 
 Use the MCP configuration in the README with absolute paths. T3 can show native HTML. In a terminal, save a standalone file with the command below. Claude Web cannot directly connect to this local stdio package. No public server or account is included.
 
@@ -100,17 +108,17 @@ MCP startup order is CLI, RICHUI_PRESENTATION, saved setting, then auto. Restart
 ### MCP · CLI
 
 ```sh
-npx -y richui-for-agents@2.3.0 --presentation rich
+npx -y richui-for-agents@2.3.1 --presentation rich
 ```
 
 ```json
-{"mcpServers":{"rich-ui":{"command":"npx","args":["-y","richui-for-agents@2.3.0"],"env":{"RICHUI_PRESENTATION":"minimal"}}}}
+{"mcpServers":{"rich-ui":{"command":"npx","args":["-y","richui-for-agents@2.3.1"],"env":{"RICHUI_PRESENTATION":"minimal"}}}}
 ```
 
 ### macOS / Linux · ~/.richui/config.json
 
 ```sh
-npx -y richui-for-agents@2.3.0 setup
+npx -y richui-for-agents@2.3.1 setup
 node ~/.richui/launcher.mjs presentation rich
 node ~/.richui/launcher.mjs presentation
 node ~/.richui/launcher.mjs presentation auto
@@ -124,3 +132,27 @@ const {instructions, tools} = createAdapter({presentation: 'auto'});
 ```
 
 [Model evaluation · 14 prompts](../eval/README.md)
+
+## Optional extensions and examples
+
+On main, add `--extended` to the server command to render supplied `comparison`, `decision` and financial data without enabling any data tools. The offline viewer and local HTML CLI still accept older documents. Existing MCP integrations using these fields should add this flag. The full playground includes 19 components.
+
+Use the agent’s existing sources first. Legacy flags `--market`, `--compare`, `--offers`, `--routes` and `--library` also load extended views. Enable only the features you need. Provider queries can send inputs off-device and the library writes local files. `--management` adds status and update checks separately.
+
+**[Multi-source price comparison](https://yamamoto789.github.io/richui-for-agents/#en-comparison)** · [Compare live or supplied offers](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/comparison.en.md) · USD samples · total cost, nearest, top rated
+
+**[Try five decisions](https://yamamoto789.github.io/richui-for-agents/#en-decision)** · [Updates and data providers](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/decisions.en.md) · [USD comparison prototype](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/compare.html)
+
+### [Optional hourly prices · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.en.md)
+
+Run `npx -y richui-for-agents@2.3.1 --market` for hourly snapshots. The offline viewer does not fetch quotes.
+
+In the 2.3.1 checkout, Binance runs directly on Node. The optional Yahoo adapter needs Python 3.10+ and `yfinance==1.9.0`.
+
+### [USD portfolio demo](https://yamamoto789.github.io/richui-for-agents/#en-finance)
+
+Choose the last 5 or 20 observations, or all 25. Switch between equity and drawdown. Each window resets its running peak. The positions table stays on the final day. Sort by P&L to compare signed numeric values.
+
+USD line charts accept positive balances with no external cash flows. Change compares the last and first values. Drawdown is the percentage below the running high. Table formats use plain decimal strings. A negative USD change appears in parentheses.
+
+[JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.en.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
