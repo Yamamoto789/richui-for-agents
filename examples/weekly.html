@@ -707,7 +707,12 @@ function gallery(b,demo=false){
     const tab=button(label,()=>{mode=key;draw()});
     tab.dataset.mode=key;tabs.append(tab);
   }
+  // Preserve the selected point, zoom and pending host response across view changes.
+  const figures=new Map();
   function figure(a){
+    if(figures.has(a))return figures.get(a);
+    const drafts=new Map();
+    let point=-1;
     const img=photo(a),plane=box('plane',img),viewport=box('viewport',plane);
     const detail=status(),follow=box('stack');
     let focus='',scale=1;
@@ -770,7 +775,9 @@ function gallery(b,demo=false){
     }
     for(const [i,p] of (a.points||[]).entries()){
       const select=()=>{
+        point=i;
         focus=p.label;
+        follow.replaceChildren(...(drafts.has(i)?[drafts.get(i)]:[]));
         detail.replaceChildren(el('span','index',number(i)),box('explanation',el('strong','',p.label),el('p','',p.detail)));
         labels.scrollLeft=label.offsetLeft+(label.offsetWidth-labels.clientWidth)/2;
         for(const [j,pair] of pins.entries())for(const n of pair)n.setAttribute('aria-pressed',String(i===j));
@@ -790,20 +797,22 @@ function gallery(b,demo=false){
       pins[0][0].click();
       const watcher=new ResizeObserver(layout);
       plane.classList.add('annotated');
-      watcher.observe(plane);watcher.observe(img);plane.cleanup=()=>watcher.disconnect();
+      watcher.observe(plane);watcher.observe(img);cleanups.add(()=>watcher.disconnect());
     }
     if(pins.length===1)labels.hidden=true;
     const ask=button(tr('針對此圖追問','Ask about figure','针对此图追问'),()=>{
       const subject=[b.title,a.title,focus].filter(Boolean).join(' · ');
       const text=tr('請進一步解釋「'+subject+'」。','Explain “'+subject+'” in more detail.','请进一步解释「'+subject+'」。');
-      follow.replaceChildren(response({type:'editor',text},demo));
+      if(!drafts.has(point))drafts.set(point,response({type:'editor',text,title:subject},demo));
+      follow.replaceChildren(drafts.get(point));
       follow.querySelector('textarea').focus();
     });
-    return box('stack',viewport,labels,detail,caption(a,true),box('row',zoom,ask),follow);
+    const panel=box('stack',viewport,labels,detail,caption(a,true),box('row',zoom,ask),follow);
+    figures.set(a,panel);
+    return panel;
   }
   function draw(){
     for(const tab of tabs.children)tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode));
-    stage.querySelectorAll(".plane").forEach(p=>p.cleanup?.());
     stage.replaceChildren();actions.replaceChildren();notes.replaceChildren();
     actions.classList.remove('timeline');
     actions.removeAttribute('role');actions.removeAttribute('aria-label');
@@ -1056,12 +1065,33 @@ function reading(view){
     const title=tr('引用追問','Ask about selection','引用追问');
     const text=view.title+'\n'+quote.split('\n').map(line=>'> '+line).join('\n')+'\n\n'+tr('請解釋這一段。','Please explain this passage.','请解释这一段。');
     const entry=box('stack',response({type:'editor',title,text}));
-    entry.prepend(box('row',el('strong','',title),button(tr('關閉','Close','关闭'),()=>{entry.remove();toggle.focus()})));
+    const origin=selected;
+    entry.prepend(box('row',el('strong','',title),button(tr('關閉','Close','关闭'),()=>{
+      entry.remove();
+      const node=origin.startContainer;
+      const anchor=node.nodeType===3?node.parentElement:node;
+      if(!anchor||!root.contains(anchor)||!origin.getClientRects().length)return toggle.focus();
+      if(!anchor.hasAttribute('tabindex'))anchor.tabIndex=-1;
+      anchor.focus({preventScroll:true});
+      const selection=getSelection();
+      selection.removeAllRanges();selection.addRange(origin);
+      const rect=origin.getBoundingClientRect();
+      window.scrollBy(0,rect.top+rect.height/2-innerHeight/2);
+    })));
     draft.append(entry);
     ask.hidden=true;
     entry.querySelector('textarea').focus();
   },'quoteAction');
-  let quote='';
+  let quote='',selected;
+  ask.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');
+  ask.title='Ctrl / ⌘ + Enter';
+  function shortcut(e){
+    if(ask.hidden||ask.disabled||e.key!=='Enter'||!(e.ctrlKey||e.metaKey)||e.target.closest?.('form,input,textarea,select,[contenteditable]'))return;
+    selection(e);
+    if(!ask.hidden&&!ask.disabled){e.preventDefault();ask.click()}
+  }
+  document.addEventListener('keydown',shortcut);
+  cleanups.add(()=>document.removeEventListener('keydown',shortcut));
   ask.hidden=true;
   const bar=box('row readingBar',toggle,el('small','',tr('選取文字即可追問','Select text to ask a question','选中文字即可追问')));
   root.firstElementChild.after(bar,draft,plain);
@@ -1078,6 +1108,7 @@ function reading(view){
     if([...block.querySelectorAll('form')].some(f=>range.intersectsNode(f)))return;
     quote=s.toString().trim();
     if(!quote)return;
+    selected=range.cloneRange();
     ask.hidden=false;
     ask.disabled=quote.length>4000;
     ask.textContent=ask.disabled?tr('請縮短選取範圍','Select a shorter passage','请缩短选区'):tr('引用追問','Ask about selection','引用追问');
@@ -1090,7 +1121,6 @@ function reading(view){
 }
 let reportHeight;
 function reset(){
-  root.querySelectorAll('.plane').forEach(p=>p.cleanup?.());
   root.onpointerup=root.onkeyup=reportHeight=null;
   cleanups.forEach(cleanup=>cleanup());
   cleanups.clear();

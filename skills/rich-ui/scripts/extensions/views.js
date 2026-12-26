@@ -31,7 +31,17 @@ function equity(b){
   }
   draw();return node;
 }
-function decision({criteria,options}){
+function decision({criteria,options,title},demo=false){
+  const index=root.querySelectorAll(':scope > section').length;
+  const initial=!demo&&JSON.parse(document.getElementById('decision-state')?.textContent||'{}')[index];
+  const change=status(),drafts=box('stack');
+  let baseline,compareOpen=false,snapshot='';
+  const ask=button(tr('用目前條件追問','Ask about these results','用当前条件追问'),()=>{
+    const entry=box('stack',response({type:'editor',title,text:snapshot},demo));
+    entry.prepend(button(tr('關閉','Close','关闭'),()=>{entry.remove();ask.focus()}));
+    drafts.prepend(entry);
+    entry.querySelector('textarea').focus();
+  });
   const weights=criteria.map(c=>c.weight??50),saved=new Set();
   const sort=el('select'),source=el('select'),panel=el('details'),results=box('stack'),notice=status();
   const scoreLabel=tr('綜合分數','Weighted score','综合分数');
@@ -61,6 +71,14 @@ function decision({criteria,options}){
     sort.selectedIndex=source.selectedIndex=0;only.checked=false;
     controls.forEach(({bound,weight},i)=>{bound.value='';weight.value=weights[i]});draw();
   });
+  function remember(){
+    if(demo)return;
+    const state={weights:controls.map(c=>c.weight.value),bounds:controls.map(c=>c.bound.value),
+      saved:[...saved].map(o=>options.indexOf(o)),only:only.checked,sort:sort.selectedIndex,
+      source:source.selectedIndex,open:panel.open,compareOpen};
+    document.dispatchEvent(new CustomEvent('decision-change',{detail:{index,state}}));
+  }
+  panel.ontoggle=remember;
   function draw(){
     const idx=sort.selectedIndex-1;
     let total=0;
@@ -81,6 +99,16 @@ function decision({criteria,options}){
     }
     rows.sort((a,b)=>idx<0?b.score-a.score:(controls[idx].low?1:-1)*(a.o.metrics[idx]-b.o.metrics[idx])||b.score-a.score);
     notice.textContent=rows.length+' / '+options.length+' · ★ '+saved.size+(!total?' · '+tr('無有效權重','No active weights','无有效权重'):'');
+    const first=rows[0]?.o.title||'—';
+    baseline??=first;
+    change.hidden=!(idx>=0||source.selectedIndex||only.checked||controls.some((c,i)=>c.bound.value||+c.weight.value!==weights[i]));
+    change.textContent=tr('已調整 · 排在最前','Adjusted · First shown','已调整 · 排在最前')+' · '+(baseline===first?'':baseline+' → ')+first;
+    snapshot=[title,tr('請分析目前的排序與取捨。','Explain the current order and trade-offs.','请分析当前的排序与取舍。'),
+      ...controls.map(c=>c.weight.getAttribute('aria-label')+' '+c.weight.value+(c.bound.value?(c.low?' ≤ ':' ≥ ')+c.bound.value:'')),
+      sort.value+' · '+source.value+(only.checked?' · '+tr('只看收藏','Saved only'):''),
+      notice.textContent,...rows.slice(0,3).map(({o,score},i)=>(i+1)+'. '+o.title+' · '+(total?score.toFixed(1):'—')),
+      '★ '+[...saved].map(o=>o.title).join(', ')].filter(Boolean).join('\n');
+    if(results.isConnected)remember();
     results.replaceChildren();
     if(!rows.length){results.append(el('p','hint',tr('沒有符合的選項','No matches','没有符合的选项')));return}
     rows.forEach(({o,score},i)=>{
@@ -99,7 +127,8 @@ function decision({criteria,options}){
     const shortlist=rows.filter(({o})=>saved.has(o));
     if(shortlist.length>=2){
       const compare=el('details');
-      compare.open=only.checked;
+      compare.open=only.checked||compareOpen;
+      compare.ontoggle=()=>{if(compare.isConnected){compareOpen=compare.open;remember()}};
       compare.append(el('summary','',tr('比較收藏','Compare saved','比较收藏')+' ('+shortlist.length+')'),
         paintTable({columns:[tr('方案','Choice'),...criteria.map(c=>c.label)],rows:shortlist.map(({o})=>[o.title,...o.metrics.map(String)])}));
       results.prepend(compare);
@@ -109,8 +138,14 @@ function decision({criteria,options}){
   }
   sort.onchange=source.onchange=only.onchange=draw;
   draw();
+  if(initial){
+    controls.forEach((c,i)=>{c.weight.value=initial.weights[i];c.bound.value=initial.bounds[i]});
+    initial.saved.forEach(i=>saved.add(options[i]));
+    only.checked=initial.only;sort.selectedIndex=initial.sort;source.selectedIndex=initial.source;
+    panel.open=initial.open;compareOpen=initial.compareOpen;draw();
+  }
   return box('stack decision',box('row sorters',sort,source),panel,
-    box('row apart',append(el('label','check'),only,tr('只看收藏','Saved only')),notice,reset),results);
+    box('row apart',append(el('label','check'),only,tr('只看收藏','Saved only')),notice,reset),change,ask,drafts,results);
 }
 function comparison(b){
   const root=box('stack comparison'),rows=box('stack'),count=status(),saved=new Set();

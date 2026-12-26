@@ -17,7 +17,7 @@ function brief(key,view){
   };
   const info=settings[key];if(!info)return;
   const [id,title,metrics,basis]=info;
-  view.title=title;
+  view.title=key==='decision'?t('Starting weights · ','初始權重下 · ','初始权重下 · ')+title:title;
   view.description=base+'   /   '+basis;
   if(key==='products'){
     view.blocks[0].title=t('Revenue by product, top five · USD','前五款商品營收 · 美元','前五款商品营收 · 美元');

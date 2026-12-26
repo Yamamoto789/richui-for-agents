@@ -91,7 +91,8 @@ function start(key,question,existing,route=null){
  if(route?.[3])restore=Math.min(1000,+route[3]);
  else if(prefs.resume)try{restore=Number(localStorage.getItem(prefsKey+lang+key))||0}catch{}
  const page=frame;
- const preview=page.replace(/<\/script>(?=<\/body>)/,()=>`
+ const preview=withDecisions(page).replace(/<\/script>(?=<\/body>)/,()=>`
+ document.addEventListener('decision-change',e=>parent.postMessage({jsonrpc:'2.0',method:'demo/decision',params:e.detail},'*'));
  addEventListener('message',event=>{
    if(event.source!==parent||event.data?.type!=='preview-theme')return;
    const value=event.data.theme;
@@ -115,12 +116,16 @@ function start(key,question,existing,route=null){
  frames.set(app,{view,key,page});app.srcdoc=preview;
  for(const [index,turn] of active.turns.entries()){editTurn(turn.text,index);agent(turn.reply)}
 }
+function exactStory(text){
+ return Object.keys(stories).find(k=>[k,stories[k][0],stories[k][1],k==='products'?'sales':null].some(name=>name?.toLowerCase()===text.trim().toLowerCase()));
+}
 function answer(text,fromFigure=false){
  if(!text.trim())return;
  const match=Object.keys(stories).find(k=>stories[k][5].test(text));
  const view=[...frames.values()][0]?.view;
  const known=current&&stories[current];
- if(!active&&match){start(match,text);return}
+ const exact=exactStory(text);
+ if(!active&&exact){start(exact,text);return}
  if(active)editTurn(text,active.turns.length);else thread.append(el('div','mine',text));
  let reply=known&&text===known[3]?known[4]:null;
  for(const block of view?.blocks||[])for(const item of block.items||[]){
@@ -145,6 +150,10 @@ window.addEventListener('message',event=>{
  const pair=[...frames].find(([f])=>event.source===f.contentWindow);
  if(!pair||event.data?.jsonrpc!=='2.0')return;
  const [app,{view}]=pair,{method,id,params}=event.data;
+ if(method==='demo/decision'&&active&&Number.isInteger(params?.index)&&view.blocks[params.index]?.type==='decision'){
+   (active.decisions??={})[params.index]=params.state;
+   return;
+ }
  const post=m=>app.contentWindow.postMessage({jsonrpc:'2.0',...m},'*');
  if(method==='ui/initialize')post({id,result:{protocolVersion:params.protocolVersion,hostCapabilities:{message:{text:{}},openLinks:{}},hostContext:{displayMode:'fullscreen',theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}}});
  else if(method==='ui/notifications/initialized')post({method:'ui/notifications/tool-result',params:{structuredContent:{view}}});
@@ -195,10 +204,15 @@ function translate(){
  $('lab').href='viewer.html#'+lang;
 
 }
+function withDecisions(page){
+ if(!active?.decisions)return page;
+ const state=JSON.stringify(active.decisions).replaceAll('<','\\u003c');
+ return page.replace('<body>',()=>'<body><script type="application/json" id="decision-state">'+state+'</script>');
+}
 $('export').onclick=()=>{
  const {view,page}=[...frames.values()][0]||{};if(!view)return;
  const json=JSON.stringify(view).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026');
- const output=page.replace('id="rich-data">null',()=> 'id="rich-data">'+json).replace('#rich-ui>.playground{display:none}','');
+ const output=withDecisions(page).replace('id="rich-data">null',()=> 'id="rich-data">'+json).replace('#rich-ui>.playground{display:none}','');
  const a=el('a');a.download='RichUI-'+current+'.html';a.href=URL.createObjectURL(new Blob([output],{type:'text/html'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 $('new').onclick=()=>start(null);

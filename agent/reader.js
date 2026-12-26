@@ -81,11 +81,12 @@ function submitTurn(text){
   if(!editing)return answer(text);
   const {session,index}=editing;cancelEdit();
   if(index<0){
-    // Changing a topic requires an exact example name or shortcut.
-    const key=Object.keys(stories).find(k=>[k,stories[k][0],stories[k][1],k==='products'?'sales':''].some(name=>name.toLowerCase()===text.toLowerCase()));
-    return start(key||session.key,text);
+    const key=exactStory(text);
+    if(key)return start(key,text);
+    start(null);
+    return answer(text);
   }
-  const branch={...session,draft:'',turns:session.turns.slice(0,index)};
+  const branch={...session,decisions:structuredClone(session.decisions),draft:'',turns:session.turns.slice(0,index)};
   sessions.push(branch);start(branch.key,branch.query,branch);answer(text,true);
 }
 function bindQuotes(container,composer){

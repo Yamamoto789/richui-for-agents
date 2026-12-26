@@ -27,6 +27,10 @@ In the 2.1 preview, select a passage in a RichUI answer and choose **Ask about s
 
 **Read as text** shows the original data, including every table row. Switch back to recover filters, drafts and chart selections within the same view. Click a section heading to collapse it or expand a source domain to inspect its URL. The host controls conversation history and permissions.
 
+Switch steps or annotations and return to resume a figure question. Each annotation keeps its own draft while the answer stays open. Select a passage and press Ctrl+Enter or ⌘+Enter to draft a question. Close it to return to the highlighted passage.
+
+In the offline demo, enter an exact example name, prompt or shortcut such as `sales` to open it. Other keywords only suggest examples. In Weighted choices, draft a question with current filters, weights, the top three and saved options. Switching languages or navigating back preserves decision settings during the session. Downloaded HTML includes these settings and saved options. Reading links omit them.
+
 **History & reading** in the [demo](https://yamamoto789.github.io/richui-for-agents/#en-network) lets you compare session branches, save a style and opt into reading position memory. Use **Edit & branch** on a message to start a new version. You can also quote the assistant’s prose. For another device, copy a reading link. It excludes messages and form entries. Cancel an edit to recover the draft you were writing. Each branch keeps its own unsent message until you reload the demo.
 
 Switching languages keeps the current conversation and draft. Follow-up keywords can suggest another example without opening it. If the host rejects a message, you can retry directly. After a timeout, check the conversation before resending to avoid duplicates.
