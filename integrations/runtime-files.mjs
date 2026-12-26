@@ -1,0 +1,16 @@
+// Shared by the direct Skill and Claude Code installers.
+export const runtimeFiles=[
+  'LICENSE',
+  'scripts/server.mjs',
+  'scripts/extensions/index.mjs',
+  'scripts/extensions/views.js',
+  'scripts/extensions/binance.mjs',
+  'scripts/extensions/market.py',
+  'scripts/extensions/offers.mjs',
+  'scripts/extensions/compare.mjs',
+  'scripts/extensions/search.mjs',
+  'scripts/spec.mjs',
+  'scripts/ui.js',
+  'scripts/ui.css',
+  'scripts/render.mjs'
+];
