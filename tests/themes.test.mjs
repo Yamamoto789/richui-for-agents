@@ -17,7 +17,7 @@ test('intent takes priority over structural fallback for the same content',()=>{
 });
 test('provider tools share theme choices and guidance',()=>{
   for(const schema of [tools.responses[0].parameters,tools.chat[0].function.parameters,tools.claude[0].input_schema,tools.gemini[0].functionDeclarations[0].parametersJsonSchema]){
-    assert.deepEqual(schema.properties.theme.enum,['auto','learning','consulting','engineering','plain']);
+    assert.deepEqual(schema.properties.theme.enum,['auto','learning','consulting','engineering','plain','research']);
     assert.match(schema.properties.theme.description,/user intent/);
   }
 });

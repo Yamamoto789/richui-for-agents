@@ -22,7 +22,7 @@ for(const app of [false,true]){
     const chart={type:'line',labels:['A','B'],values:[0,-1]};
     const sample={title:'Check',blocks:[chart]};
     for(const [expected,docs] of [
-      [true,[testDoc,sample,{...sample,blocks:[{type:'editor',text:'Draft'}]}]],
+      [true,[testDoc,JSON.parse(readFileSync(new URL('../examples/research.json',import.meta.url))),sample,{...sample,blocks:[{type:'editor',text:'Draft'}]}]],
       [false,[{...testDoc,code:'test'},{...sample,title:''},{...sample,blocks:[]},
         {...sample,blocks:[{...chart,values:['0','1']}]},{...sample,blocks:[{type:'unknown'}]}]]
     ])for(const doc of docs){

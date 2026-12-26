@@ -6,6 +6,8 @@
 
 **[自動呈現](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hant.md#presentation)** · 直接提問即可。Auto 會優先用互動介面呈現趨勢、排名與團隊進度，簡單問答維持文字。
 
+用 research 呈現情境矩陣、預測區間與財務分析。用 consulting 並列趨勢與構成、比較同刻度分面圖或拆解堆疊貢獻。 [八種互動圖表](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/research.html) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+
 使用 Node.js 20+ 即可離線渲染已有資料。核心零 npm 執行時依賴，免 Python、免 API 金鑰。首次 npx 下載需要網路。收件人用瀏覽器即可開啟自包含 HTML。
 
 每份套件都附有[自訂授權](LICENSE)，`SEE LICENSE IN LICENSE` 指向完整條款。MCPB 是另一種安裝方式，Node 可直接執行隨附原始碼。[安全邊界與套件驗證](https://github.com/Yamamoto789/richui-for-agents/blob/main/SECURITY.md)
@@ -15,13 +17,13 @@
 
 **[開啟 Agent 對話示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-aral)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [各平台安裝指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hant.md) · [完整相容性表](#clients)
 
-> RichUI 2.2.0 · 示範使用預先編寫的回覆。以下 npm 指令指定 2.2.0。GitHub 直接下載與 MCP Registry 安裝包分別發布。
+> RichUI 2.3.0 · 示範使用預先編寫的回覆。以下 npm 指令指定 2.3.0。GitHub 直接下載與 MCP Registry 安裝包分別發布。
 
 **讓模型把回答呈現成互動介面。** 模型決定要說什麼、用哪種元件。Agent 的執行環境（harness）提供工具與權限，讓模型取得並核對資料。RichUI 驗證模型輸出的 JSON，將它呈現為互動介面。宿主決定在哪裡顯示。
 
 例如，請 Codex 說明測試為什麼失敗。它可以讀取日誌，用圖表顯示失敗分布、用可搜尋的表格列出測試名稱，再附上一份可編輯的問題回報。同一組元件也能呈現銷售報表，兩者都不需要另寫應用程式或資料連接器。
 
-**RichUI 2.1** · 在專案根目錄用 Node.js 20+ 執行 `node skills/rich-ui/scripts/server.mjs`，預設只有一個 MCP 工具 `rich_ui_render` 和九種通用元件。渲染不需要 API 金鑰或網路。
+**RichUI 2.3** · 在專案根目錄用 Node.js 20+ 執行 `node skills/rich-ui/scripts/server.mjs`，預設只有一個 MCP 工具 `rich_ui_render` 和17 種通用元件。渲染不需要 API 金鑰或網路。
 
 v1 受管理安裝請依序執行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `node ~/.richui/launcher.mjs channel stable` 開啟 2.x 自動更新。舊版比價、決策與金融視圖請加上 `--extended`，然後重新啟動 MCP 宿主。
 
@@ -29,34 +31,13 @@ v1 受管理安裝請依序執行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `n
 
 同一段對話裡，你可能先討論觀點，再核對證據，最後比較方案。底層能力可以共用，互動方式應該隨目的改變。文字已經說得清楚時，直接回答。當圖解能幫助理解、表格能讓人自行驗證時，再加入互動。
 
-在 2.1 預覽版，選取 RichUI 回答中的一段文字，按「引用追問」，編輯草稿並預覽。只有你確認送出後，支援訊息回傳的宿主才會收到內容。其他環境可複製預覽文字。離線示範使用預先編寫的回覆。
-
-「純文字」顯示原始內容，包含表格的所有列。切回同一份互動回答可延續篩選、草稿和圖表選取。點段落標題可以收合，展開來源網域可以檢查完整網址。對話歷史和權限由宿主管理。
-
-同一份回答開啟期間，每個圖解標註都會保留各自的追問草稿，切換步驟後可回來續寫。選取原文後按 Ctrl+Enter 或 ⌘+Enter 即可起草追問，關閉後會回到選取的段落。
-
-離線示範可輸入完整範例名稱、原始問題或 `sales` 等捷徑直接開啟，其他關鍵字只會提供建議。「方案評估」可將目前篩選、權重、前三名及收藏帶入追問草稿。切換語言或返回上一頁時，本次工作階段會保留評估設定。下載的 HTML 包含這些設定與收藏，閱讀連結則不包含。
-
-在[示範頁](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-network)選「編輯並分支」可修改舊問題，選取助理文字可以引用追問。「歷史與閱讀」可並排查看本次對話的版本、儲存偏好風格、選擇是否記住閱讀位置。跨裝置可複製閱讀連結，不含訊息與表單內容。取消編輯可復原原本的草稿。各分支分別保留未送出的訊息，重新整理頁面後清除。
-
-切換語言會保留目前的對話與草稿。追問中的關鍵字只會建議其他範例，不會自動切換。宿主明確拒絕後可以直接重送。若逾時，請先查看對話，避免重複送出。
-
-圖解用細引線將名稱放在圖外，空間不足時用編號搭配圖例。圖表在空間允許時直接標出數值。[宿主整合、來源預覽與 TikZ 匯出](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/interaction.md) · [印刷樣張](https://github.com/Yamamoto789/richui-for-agents/blob/main/assets/figures/leader-example.pdf)
-
-## 在同一份回答中繼續探索
-
-1. 在[銷售表現](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-products)橫向拖選圖表，或指定起點和終點。勾選獨立表格的資料列，按「合併選取追問」，編輯並預覽後再決定是否送出。在[投資組合](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)切換淨值與回撤時，選取範圍跟著日期保留。回撤以顯示期間內的前高計算。
-2. 修改後可「撤銷」與「重做」。各元件保留初始狀態及最近 30 次變更，依元件涵蓋區間、篩選、排序、選列、權重與收藏。還原後再修改會清除重做紀錄。歷史僅在目前開啟的回答內有效，無法撤回已送出的訊息。
-3. 「對照版本」列出原始、相鄰及最新可用的快照，點版本即可還原。可在[方案評估](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-decision)試調距離權重。
-4. 在銷售回答下方按「改看訂單數量」，只更新圖表。可並排對照原圖，表格篩選仍會保留。[宿主整合](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/interaction.md#reviseblock)需重用同一個顯示框架才能原地更新。
-5. 「只看重點」收合首區之後有標題的區塊，可逐一打開或全部展開，保留原有操作。
-6. 在示範頁「歷史與閱讀」儲存緊湊間距、單色圖表、數字標註、預先展開區間追問、先顯示重點、風格與閱讀位置等本機偏好。
-
-獨立表格跨頁與篩選後保留勾選。資料太長時草稿會標明省略列數，合併超過 16,000 字元時請縮小範圍。離線示範播放預設回覆，送出追問需要支援訊息回傳的宿主。
+[選取追問、版本比較、閱讀設定及圖解](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/interaction.zh-Hant.md)
 
 ## 讓模型依回答目的選擇風格
 
 同一份延遲數據，解釋百分位數時用教學圖解，評估擴容時用顧問簡報，追查慢請求時用工程工作台。點圖進入離線示範，可用「回答風格」切換並比較。示範採用預先選定的風格。
+
+![毛利變化瀑布圖](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/research.zh-Hant.png)
 
 [![顧問簡報](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/consulting.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-products)
 
@@ -66,44 +47,21 @@ v1 受管理安裝請依序執行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `n
 
 依使用者目的選擇頂層 `theme`。教學解說用 `learning`，商業分析與取捨用 `consulting`，架構與除錯用 `engineering`，中性排版用 `plain`。使用者指定時優先採用。省略或填 `auto` 時依元件組合判斷。可加 `eyebrow` 標題前綴與 `footnote` 註腳，重點卡片可加 `emphasis: true`。
 
-## 圖解回答 · 2.1
-
-開啟 [Agent 對話示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-aral)，或查看[範例資料](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/illustrations.mjs)與[圖片出處](https://github.com/Yamamoto789/richui-for-agents/blob/main/assets/figures/README.md)。滑動比較 NASA 的兩期鹹海衛星影像、點選《地出》的構圖標註、逐步追蹤網路請求，或探索植物繁殖的 AI 示意圖。選擇標註後可編輯追問。支援的宿主可在預覽確認後傳送，其他環境可複製文字。追問不會上傳圖片。
-
-輪播的 `mode` 支援步驟 `steps`、切換圖層 `layers`、並排 `split`、滑動比較 `wipe`。後兩者限兩張圖片，滑動比較前請對齊畫面。每張圖最多 12 個 `points`，x、y 為從左上角算起的百分比。完整文件上限 640,000 位元組。JS 輔助函式使用宿主提供的工具和審核回呼。若 `missing` 列出未取得或未通過審核的圖片，請改用來源連結或文字。
-
-```js
-import { prepareIllustrations, createAdapter } from './provider-tools.mjs'
-async function answer({ generate, search, review }) {
-  const { images, missing } = await prepareIllustrations([
-    { id: 'coast', kind: 'web', prompt: 'NASA Aral Sea, August 2014' },
-    { id: 'sketch', kind: 'generated', prompt: 'Illustrate a watershed' }
-  ], { generate, search, review })
-  if (missing.length) return { missing }
-  return createAdapter({ images }).present({
-    title: 'Water', locale: 'en', blocks: [{ type: 'gallery', mode: 'steps', items: [
-      { image: 'coast', title: 'Observation', points: [{ x: 22, y: 52, label: 'West', detail: 'Water remains here.' }] },
-      { image: 'sketch', title: 'Concept' }
-    ] }]
-  })
-}
-```
-
 ## 一行指令安裝 · Node.js 20+
 
 依用途選一行即可。偵測只會列出本機候選程式。直接啟動的 stdio 服務會等待客戶端傳入訊息，終端機沒有歡迎文字是正常的。
 
 | 用途 | 指令 |
 | --- | --- |
-| 偵測客戶端 | `npx -y richui-for-agents@2.2.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.2.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.2.0/richui.mcpb) | `npx -y richui-for-agents@2.2.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.2.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.2.0 install antigravity` |
-| 啟動 MCP 服務 | `npx -y richui-for-agents@2.2.0` |
+| 偵測客戶端 | `npx -y richui-for-agents@2.3.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.3.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui.mcpb) | `npx -y richui-for-agents@2.3.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.3.0 install antigravity` |
+| 啟動 MCP 服務 | `npx -y richui-for-agents@2.3.0` |
 
 Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 指令在 macOS 開啟未簽章的 MCPB，需手動確認。其他系統可點表格中的下載連結。Antigravity 需要 agy CLI。
 
-**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@2.2.0` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
+**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@2.3.0` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
 
 [npm 套件](https://www.npmjs.com/package/richui-for-agents) 可啟動服務。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收錄 MCPB 安裝包，識別名稱為 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -111,7 +69,7 @@ Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 
 
 ## 30 秒快速上手
 
-開啟 [JSON 體驗頁](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hant)，展開 **試用 11 種元件**。選「表單」，挑一天並預覽，再選「表格」按訂單排序。按「複製提示詞」就能貼到 Agent 裡試用。示範使用本機範例，不會改動原回答。
+開啟 [JSON 體驗頁](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hant)，展開 **試用 19 種元件**。選「表單」，挑一天並預覽，再選「表格」按訂單排序。按「複製提示詞」就能貼到 Agent 裡試用。示範使用本機範例，不會改動原回答。
 
 如要安裝本機 Skill，請先準備 Git、Node.js 20+ 和支援符號連結的環境。最後一行會安裝，執行前先核對列出的路徑。渲染時無須額外安裝 npm 套件。
 
@@ -128,7 +86,7 @@ node install-skill.mjs --install
 
 ## 在 Agent 裡操作
 
-在核心版回答中展開 **試用 9 種元件**。點選元件即可操作並複製提示詞。輪播提示詞需搭配兩張圖片。示範表單只在本機預覽。
+在核心版回答中展開 **試用 17 種元件**。點選元件即可操作並複製提示詞。輪播提示詞需搭配兩張圖片。示範表單只在本機預覽。
 
 [![長條圖、折線圖、表格、資訊卡、圖片輪播、來源、位置圖、表單與草稿](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/components.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-roots)
 
@@ -148,81 +106,9 @@ node install-skill.mjs --install
 
 ## Agent 與客戶端相容性
 
+[完整相容清單、測試紀錄與呈現方式](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/clients.zh-Hant.md)
+
 平台連結指向各家文件。最後一欄記錄 RichUI 實測結果，包含先前版本。工具可用、對話內顯示、表單回傳需分別驗證。純文字客戶端可改用獨立 HTML。
-
-### Agent 開發環境（ADE）
-
-| 客戶端 | 接入方式 | RichUI 驗證進度 |
-| --- | --- | --- |
-| T3 Code | Skill + MCP + HTML | 互動 HTML 與 MCP 結構化資料通過 |
-| Codex Desktop | Skill + MCP | 本機預覽通過，內嵌待測 |
-| [Antigravity App](https://antigravity.google/docs/mcp-apps/) | 外掛提供內嵌、側欄及全頁入口 | 安裝包驗證通過，桌面畫面待測 |
-| [Conductor](https://www.conductor.build/docs/reference/mcp) | 依所選 Agent 的 MCP 設定接入 | 待實測 |
-| [OpenCode Desktop](https://opencode.ai/docs/mcp-servers/) | 本機 MCP 命令陣列 | 待實測 |
-
-### IDE 與編輯器
-
-| 客戶端 | 接入方式 | RichUI 驗證進度 |
-| --- | --- | --- |
-| [VS Code Copilot](https://code.visualstudio.com/docs/agents/run/manage-mcp-servers) | mcp.json · stdio | 僅驗證註冊及 SDK 重放 |
-| [Cursor](https://cursor.com/docs/context/mcp) / Windsurf | 先確認目前版本的本機 MCP 支援 | 待實測 |
-| [Zed](https://zed.dev/docs/ai/mcp) | `context_servers` · stdio | 待實測 |
-| [Kiro IDE](https://kiro.dev/docs/mcp/) | 本機 stdio | 待實測 |
-| [Cline](https://docs.cline.bot/mcp/mcp-overview) / [Continue](https://docs.continue.dev/customize/deep-dives/mcp) | 本機 stdio | 待實測 |
-
-**歷史平台** · [Roo Code](https://github.com/RooCodeInc/Roo-Code-Docs/blob/main/docs/sunset.md) 公告於 2026 年 5 月 15 日終止服務，已排除於現行支援目標。
-
-### CLI 與程式開發 Agent
-
-| 客戶端 | 接入方式 | RichUI 驗證進度 |
-| --- | --- | --- |
-| Claude Code | MCP / Skill | 服務連線通過 |
-| Codex CLI | MCP + HTML | 工具呼叫與資源讀取通過 |
-| Antigravity CLI | agy plugin | 嚴格驗證與隔離安裝通過 |
-| Cline CLI / Continue CLI | stdio | 已驗證工具探索，IDE 擴充另計 |
-| [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) / [OpenCode CLI](https://opencode.ai/docs/mcp-servers/) | 本機 stdio | 已驗證工具探索，內嵌介面待測 |
-| [Goose](https://goose-docs.ai/docs/tutorials/custom-extensions/) | MCP 擴充功能 | 已驗證工具探索，內嵌介面待測 |
-
-### 聊天客戶端與自架應用
-
-| 客戶端 | 接入方式 | RichUI 驗證進度 |
-| --- | --- | --- |
-| Claude Desktop | MCPB / stdio | 未簽章套件的格式驗證通過，內嵌待測 |
-| [Cherry Studio](https://github.com/CherryHQ/cherry-studio-docs/blob/main/i18n/english/advanced-basic/mcp/config.md) | 本機 stdio | 待實測 |
-| [Chatbox](https://releases.chatboxai.app/en/guide/work-mode/configuration) | 桌面版 Work Mode · stdio | 待實測 |
-| [LibreChat](https://www.librechat.ai/docs/configuration/librechat_yaml/object_structure/mcp_servers) | 在伺服器或容器內執行 npx | 待實測 |
-| [Open WebUI](https://docs.openwebui.com/features/tools/mcp/) | 需另設 Streamable HTTP 轉接服務 | 待實測 |
-| 自建 Agent | API + iframe | 模擬呼叫及本機 HTML 通過 |
-
-### 模型 API 格式
-
-| 模型系列 | 格式 | 驗證進度 |
-| --- | --- | --- |
-| GPT 與相容端點 | Responses 或 Chat Completions | 兩種格式皆已模擬，另有一次 T3 中的 GPT-6.3 Astra 真實工具呼叫 |
-| Claude | Messages | 模擬工具區塊 |
-| Gemini | Function calling | 模擬 Part |
-| 其他文字模型 | 把 JSON 貼進檢視器 | 需符合格式 |
-
-### 如何選擇顯示方式
-
-| 方式 | 適用場景 | 限制 |
-| --- | --- | --- |
-| Markdown | 簡短靜態回答 | 無本機篩選 |
-| RichUI | 跨客戶端重用互動回答 | 元件格式固定 |
-| 客製 HTML | 連動篩選或特殊視覺設計 | 需自行維護程式與隔離環境 |
-
-### 資料流程
-
-```mermaid
-flowchart LR
-  A["Model / Agent"] --> B["MCP · API · JSON"]
-  B --> C["驗證 JSON"]
-  C --> D["RichUI"]
-  D --> E["MCP Apps"]
-  D --> F["HTML / Viewer"]
-  C --> G["MCP 文字摘要"]
-```
-
 
 ## 選擇接入方式
 
@@ -275,57 +161,11 @@ node skills/rich-ui/scripts/render.mjs --schema
 
 ### 由應用程式處理 API 工具呼叫
 
-在 main 可依宿主能力調整模型看到的工具規格。工具宣告與執行驗證共用同一份元件清單。沙箱框架用 `html`，原生介面用 `structured`，終端摘要用 `text`。不支援工具呼叫的模型也能輸出 JSON，解析後直接交給 `present`。
-
-```js
-import { createAdapter } from './provider-tools.mjs'
-const ui = createAdapter({ components: ['bar', 'table'], delivery: 'structured' })
-const declarations = ui.tools.claude
-const { view } = ui.present({
-  title: 'Tests', locale: 'en',
-  blocks: [{ type: 'bar', labels: ['Passed', 'Failed'], values: [42, 2] }]
-})
-```
-
-圖解回答可由宿主為每次回答提供一組圖片，模型在輪播或卡片中指定圖片代號。RichUI 嵌入圖片並保留宿主標記的出處。原理可用生成圖，實物外觀請用已核實的照片，嵌入前先確認授權。此功能適用於 JS 轉接器，標準 MCP 仍使用內嵌圖片。
-
-```js
-function illustrate(diagramDataURL, photoDataURL, credit, sourcePage) {
-  return createAdapter({images:{
-    diagram:{kind:'generated', data:diagramDataURL},
-    photo:{kind:'web', data:photoDataURL, credit, url:sourcePage}
-  }})
-}
-// gallery item: {title:'Root formation', image:'diagram', detail:'…'}
-```
-
-[provider-tools.mjs](provider-tools.mjs) 匯出 `tools` 與 `renderCall`。以下示範使用完整的模擬呼叫，能在專案根目錄離線執行。
-
-```js
-import { tools, renderCall } from './provider-tools.mjs'
-const declarations = tools.responses
-const call = {
-  type: 'function_call', name: 'rich_ui_render', call_id: 'demo',
-  arguments: JSON.stringify({
-    title: '示範訂單', locale: 'zh-Hant',
-    blocks: [{ type: 'bar', labels: ['週一', '週二'], values: [12, 17] }]
-  })
-}
-const { html, reply } = renderCall('responses', call)
-```
-
-把 `declarations` 加入模型請求的工具清單，只處理名稱為 `rich_ui_render` 的完整呼叫。應用程式負責處理錯誤，將 `html` 放入隔離的 iframe，例如設定 `sandbox="allow-scripts"` 後指定 `srcdoc`，並依 API 格式把 `reply` 和所需的對話內容送入下一輪請求。
-
-| 格式 | 輸入 | 回傳 |
-| --- | --- | --- |
-| `responses` | Responses 的 function call | `function_call_output` |
-| `chat` | Chat Completions 的一筆工具呼叫 | 工具訊息 |
-| `claude` | `tool_use` 區塊 | `tool_result` 區塊 |
-| `gemini` | 包含 `functionCall` 的 Part | 包含 `functionResponse` 的 Part |
+[OpenAI · Claude · Gemini SDK](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/api.zh-Hant.md)
 
 ## 功能與資料範圍
 
-- 九種核心元件為長條圖、折線圖、表格、資訊卡、圖片輪播、來源清單、相對位置圖、表單和草稿編輯器。每張圖顯示一組數列。位置示意不含底圖。元件標籤支援繁中、簡中及英文。檢視器操作介面提供繁中、簡中與英文。
+- 原有九種元件為長條圖、折線圖、表格、資訊卡、圖片輪播、來源清單、相對位置圖、表單和草稿編輯器。位置示意不含底圖。元件標籤支援繁中、簡中及英文。檢視器操作介面提供繁中、簡中與英文。
 - 一份文件最多 8 個區塊，序列化後的 JSON 最多 640,000 位元組。每張圖最多 60 點，每張表最多 500 列、16 欄。詳細格式請見[驗證程式](skills/rich-ui/scripts/spec.mjs)。
 - 畫面使用內建程式，模型給的文字會當作資料處理。檢視器不會自行呼叫模型、下載資料或在背景連線。點選外部連結或把資料交給模型時，內容可能離開檢視器。
 - MCP 工具可接收已嵌入的 PNG、JPEG 或 WebP 圖片。只有命令列工具可用 `--images DIRECTORY` 讀取指定資料夾內的縮圖。
@@ -334,7 +174,7 @@ const { html, reply } = renderCall('responses', call)
 
 ## 選用模組與範例
 
-在 main 的伺服器指令後加上 `--extended`，即可用現有資料呈現 `comparison`、`decision` 與金融格式，無須開啟任何資料工具。使用這些欄位的舊 MCP 設定請加上此參數。離線檢視器與本機 HTML 指令仍可直接讀取舊文件。完整體驗頁包含 11 種元件。
+在 main 的伺服器指令後加上 `--extended`，即可用現有資料呈現 `comparison`、`decision` 與金融格式，無須開啟任何資料工具。使用這些欄位的舊 MCP 設定請加上此參數。離線檢視器與本機 HTML 指令仍可直接讀取舊文件。完整體驗頁包含 19 種元件。
 
 優先使用 Agent 既有的資料來源。舊參數 `--market`、`--compare`、`--offers`、`--routes` 與 `--library` 也會載入擴充視圖。請按需啟用。查詢外部供應商可能送出輸入內容，收藏功能會寫入本機檔案。`--management` 可另行開啟版本查詢與更新檢查。
 
@@ -344,9 +184,9 @@ const { html, reply } = renderCall('responses', call)
 
 ### [選用小時行情 · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.zh-Hant.md)
 
-用 `npx -y richui-for-agents@2.2.0 --market` 啟用小時行情。離線檢視器不會自行取價。
+用 `npx -y richui-for-agents@2.3.0 --market` 啟用小時行情。離線檢視器不會自行取價。
 
-2.2.0 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
+2.3.0 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
 
 ### [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
 
@@ -356,7 +196,7 @@ const { html, reply } = renderCall('responses', call)
 
 [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/finance.zh-Hant.json) · `equity: true` · `formats: ["text","usd","changeUSD","changePct"]`
 
-macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@2.2.0 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
+macOS / Linux 可選擇受管理安裝，執行 `npx -y richui-for-agents@2.3.0 setup`，共用啟動器可接收同主版本更新。原有固定安裝維持不變。
 
 **[將既有安裝切換至自動更新](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.zh-Hant.md)**
 

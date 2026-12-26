@@ -279,7 +279,7 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .versionGrid>*{min-width:0}
 
 /* Inherit the host colour scheme, including live MCP theme changes. */
-#rich-ui[data-theme=consulting] section:is([data-kind=bar],[data-kind=line],[data-kind=table]){
+#rich-ui[data-theme=consulting] section:is([data-kind=bar],[data-kind=line],[data-kind=table],[data-kind=stacked],[data-kind=waterfall],[data-kind=multiline],[data-kind=multiples],[data-kind=forecast],[data-kind=scatter],[data-kind=matrix],[data-kind=composite]){
   --ru-bg:light-dark(#fff,#111d2a);--ru-ink:light-dark(#121923,#eef4fc);
   --navy:light-dark(#051c2c,#f2f7ff);--ru-dim:light-dark(#4c5d6b,#aec0d4);
   --ru-line:light-dark(#dce3e8,#304155);--ru-soft:light-dark(#e3f5ff,#1b405d);
@@ -311,3 +311,21 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
   :root,#rich-ui{color-scheme:light!important}
   #rich-ui{--ru-bg:#fff;--ru-ink:#121923;--ru-dim:#425162;--ru-line:#ced4de;--ru-fill:#f4f7fa;--ru-soft:#edf5fc;--ru-hue:#103783}
 }
+
+/* Research exhibits */
+#rich-ui{--gain:light-dark(#006c76,#51dece);--loss:light-dark(#b84321,#ff9679);container-type:inline-size}
+#rich-ui[data-theme=research]{--ru-hue:light-dark(#104e97,#8abaff);font-variant-numeric:tabular-nums}
+#rich-ui[data-theme=research] h2{font-size:clamp(21px,4vw,29px);line-height:1.35}
+#rich-ui[data-theme=research] section{border-top:1px solid var(--ru-line);padding:14px 0;margin-top:12px}
+#rich-ui[data-theme=research] h3{font-size:16px;line-height:1.45}
+#rich-ui[data-theme=research] thead th,#rich-ui .matrix thead th{background:#114982;color:white}
+#rich-ui[data-theme=research] thead button{color:inherit}
+#rich-ui .matrix{overflow:auto}
+#rich-ui .matrix :is(th,td){text-align:right;white-space:nowrap;font-size:13px}
+#rich-ui .matrix td{padding:1px}
+#rich-ui .matrix button{border:0;border-radius:0;width:100%;color:inherit;text-align:right;font-variant-numeric:tabular-nums}
+#rich-ui .matrix button[aria-pressed=true]{outline:2px solid var(--ru-hue);outline-offset:-2px}
+#rich-ui .pair{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px}
+#rich-ui .pair>div+div{align-self:center;border-left:1px solid var(--ru-line);padding-left:16px;font-size:13px}
+#rich-ui .share{height:8px;background:linear-gradient(90deg,var(--ru-hue),var(--gain))}
+@container(max-width:560px){#rich-ui .pair{grid-template-columns:minmax(0,1fr)}#rich-ui .pair>div+div{padding:0;border:none}}

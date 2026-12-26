@@ -34,18 +34,24 @@ const block = record({
   ...quoteFields,
   criteria:list(record({label:string(70),direction:choice('min','max'),weight:number},'label','direction'),6),
   options:list(record({title:string(140),metrics:list(number,6),source:string(100),detail:string(400),url:string(2048),lat:number,lon:number},'title','metrics'),60),
-  type:choice('comparison','decision','bar','line','table','cards','gallery','sources','form','map','editor'),
+  type:choice('comparison','decision','bar','line','table','cards','gallery','sources','form','map','editor','waterfall','stacked','multiline','multiples','forecast','scatter','matrix','composite'),
   equity:{type:'boolean',description:'Line only. Positive USD equity observations, oldest first. Adds change and drawdown.'},
   formats:list(choice('text','usd','changeUSD','changePct'),16),
+  series:list(record({name:string(80),values:list(number,60)},'name','values'),6),
+  breakdown:list(record({name:string(80),value:number},'name','value'),12),
+  lower:list(number,60),upper:list(number,60),actualCount:number,
+  xValues:list(number,60),sizes:list(number,60),xUnit:string(24),baseline:number,
   title:string(120), unit:string(24), labels:list(string(100),60), values:list(number,60),
   columns:list(string(100),16),
   rows:list(list({type:'string',maxLength:600},16),500),
   mode:choice('steps','split','wipe','layers'),items:list(item,36), fields:list(field,16), text:string(16000)
 },'type');
-const themeHint='Select theme by user intent. Respect explicit preference. Use learning to explain concepts and steps, consulting for business findings and trade-offs, engineering for code, architectures and diagnostics, plain for simple tasks. Use auto when uncertain.';
+const themeHint='Select theme by user intent. Respect explicit preference. Use learning to explain concepts and steps, consulting for business findings and trade-offs, research for forecasts, scenarios and financial analysis, engineering for code, architectures and diagnostics, plain for simple tasks. Use auto when uncertain.';
 export function resolveTheme(view){
   if(view.theme && view.theme!=='auto')return view.theme;
   const blocks=view.blocks;
+  if(blocks.some(b=>['matrix','waterfall','forecast'].includes(b.type)))return 'research';
+  if(blocks.some(b=>['stacked','multiples','multiline','scatter','composite'].includes(b.type)))return 'consulting';
   if(blocks.some(b=>b.type==='decision'||b.type==='comparison'||b.equity))return 'consulting';
   if(blocks.some(b=>b.type==='gallery'&&b.mode==='layers'))return 'engineering';
   if(blocks.some(b=>b.type==='gallery'))return 'learning';
@@ -54,7 +60,7 @@ export function resolveTheme(view){
   return 'plain';
 }
 const fullSchema=record({
-  theme:{...choice('auto','learning','consulting','engineering','plain'),description:themeHint},
+  theme:{...choice('auto','learning','consulting','engineering','plain','research'),description:themeHint},
   eyebrow:string(100,'Optional short section or exhibit label.'),
   footnote:string(500,'Optional scope, source or method note. Use sources for links.'),
   title:string(140), description:string(500), locale:choice('zh-Hant','zh-Hans','en'),
@@ -102,11 +108,15 @@ export function raster(src){
     : type==='webp' && bytes.startsWith('RIFF') && bytes.slice(8,12)==='WEBP';
 }
 const properties={
+  stacked:['labels','series','unit'],multiples:['labels','series','unit'],multiline:['labels','series','unit'],
+  waterfall:['labels','values','unit'],forecast:['labels','values','lower','upper','actualCount','unit'],
+  scatter:['labels','values','xValues','sizes','xUnit','unit'],matrix:['labels','series','baseline','unit'],
+  composite:['labels','values','breakdown','unit'],
   comparison:['kind','origin','quotes'],decision:['criteria','options'],bar:['labels','values','unit'],line:['labels','values','unit','equity'],table:['columns','rows','formats'],
   cards:['items'],gallery:['items','mode'],sources:['items'],map:['items'],form:['fields'],editor:['text']
 };
 // Share one capability contract between tool discovery and runtime validation.
-export const coreComponents=Object.freeze(['bar','line','table','cards','gallery','sources','map','form','editor']);
+export const coreComponents=Object.freeze(['bar','line','table','cards','gallery','sources','map','form','editor','waterfall','stacked','multiline','multiples','forecast','scatter','matrix','composite']);
 export function schemaFor({extended=false,components=extended?block.properties.type.enum:coreComponents}={}){
   const supported=extended?block.properties.type.enum:coreComponents;
   if(!Array.isArray(components)||!components.length||new Set(components).size!==components.length||
@@ -138,6 +148,11 @@ export function describe(schema,mode='auto'){
   const kinds=schema.properties.blocks.items.properties.type.enum;
   const hints=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
   if(kinds.some(k=>k==='bar'||k==='line'))hints.push('Match labels to numeric values.');
+  if(kinds.includes('waterfall'))hints.push('Waterfall starts with an opening value then signed changes. Total is automatic.');
+  if(kinds.includes('matrix'))hints.push('Matrix labels are columns, series are rows, baseline is a numeric reference. Supply precomputed scenarios.');
+  if(kinds.includes('forecast'))hints.push('Forecast actualCount counts historical points. Include aligned lower and upper arrays for all points. State assumptions.');
+  if(kinds.includes('composite'))hints.push('Composite pairs a trend with a nonnegative breakdown in the same unit.');
+  if(kinds.includes('scatter'))hints.push('Scatter values are y. Optional sizes encode area.');
   if(kinds.includes('table'))hints.push('Use strings for table cells.');
   if(kinds.includes('map'))hints.push('Include lat and lon for each location.');
   if(kinds.includes('gallery'))hints.push('Use embedded images. Gallery: use host illustration tools for concepts or verified photos with credit and source links. Mark AI illustrations. Use steps, layers, split or wipe (last two require two images). Optional points: x,y percentages from top left, label, detail.');
@@ -198,7 +213,21 @@ export function validate(doc,schema=extendedSchema){
     for(const key of Object.keys(b)){
       check(['type','title',...allowed].includes(key),p+'.'+key+' does not apply to '+b.type);
     }
-    for(const k of allowed) if(!['mode','unit','equity','formats','origin'].includes(k)) check(Object.hasOwn(b,k),p+'.'+k+' is required');
+    for(const k of allowed) if(!['mode','unit','equity','formats','origin','sizes','xUnit'].includes(k)) check(Object.hasOwn(b,k),p+'.'+k+' is required');
+    if(b.series){
+      check(new Set(b.series.map(s=>s.name)).size===b.series.length,p+' duplicate series name');
+      for(const s of b.series){
+        check(s.values.length===b.labels.length,p+' align series with labels');
+        if(b.type==='stacked')check(s.values.every(n=>n>=0),p+' stacks require nonnegative values');
+      }
+    }
+    if(['waterfall','multiline','multiples','composite'].includes(b.type))check(b.labels.length>1,p+' needs two or more points');
+    if(b.breakdown)check(b.breakdown.every(d=>d.value>=0)&&b.breakdown.some(d=>d.value>0),p+' invalid breakdown');
+    if(b.xValues)check(b.xValues.length===b.labels.length&&(!b.sizes||b.sizes.length===b.labels.length&&b.sizes.every(n=>n>0)),p+' align X and positive sizes');
+    if(b.lower){
+      check(Number.isInteger(b.actualCount)&&b.actualCount>0&&b.actualCount<b.labels.length,p+' separate observations and forecast');
+      check([b.lower,b.upper].every(a=>a.length===b.labels.length)&&b.values.every((n,j)=>b.lower[j]<=n&&n<=b.upper[j]),p+' check forecast bounds');
+    }
     if(b.quotes){
       if(b.origin)check(validPoint(b.origin),p+' invalid origin');
       for(const q of b.quotes){
@@ -273,7 +302,15 @@ export function summary(view,full=false){
     if(b.title) lines.push(b.title);
     if(b.quotes)for(const q of normalizeQuotes(b))lines.push([q.title,q.source,q.currency,q.total===null?'listed '+q.listed+' (fees unknown)':'total '+q.total,q.rating10===null?'':q.rating10+'/10',q.distance===null?'':q.distance+' km',q.policy,q.asOf,q.url].filter(Boolean).join(' | '));
     if(b.criteria)lines.push(b.criteria.map(c=>c.label).join(' | '),...b.options.map(o=>[o.title,...o.metrics,o.source,o.detail,o.url].filter(x=>x!==undefined).join(' | ')));
-    if(b.values) lines.push(...b.labels.map((l,i)=>l+' · '+b.values[i]+(b.unit||'')));
+    if(b.series)lines.push(b.labels.join(' | '),...b.series.map(s=>s.name+' · '+s.values.join(' | ')+(b.unit||'')));
+    if(b.type==='matrix')lines.push((en?'Baseline ':'基準 ')+b.baseline);
+    if(b.values)for(const [i,n] of b.values.entries()){
+      const x=b.xValues?'X '+b.xValues[i]+(b.xUnit||'')+' · Y ':'';
+      const forecast=b.lower&&i>=b.actualCount?(en?'Forecast ':'預測 ')+b.lower[i]+'–'+b.upper[i]+' · ':'';
+      lines.push(b.labels[i]+' · '+forecast+x+n+(b.unit||'')+(b.sizes?' · '+b.sizes[i]:''));
+    }
+    if(b.type==='waterfall')lines.push((en?'Total ':'合計 ')+b.values.reduce((a,b)=>a+b,0)+(b.unit||''));
+    if(b.breakdown)for(const d of b.breakdown)lines.push(d.name+' · '+d.value+(b.unit||''));
     if(b.rows){
       lines.push(b.columns.join(' | '),...(full?b.rows:b.rows.slice(0,12)).map(row=>row.join(' | ')));
       if(!full&&b.rows.length>12) lines.push(en?'First 12 of '+b.rows.length+' rows':'顯示前 12 列，共 '+b.rows.length+' 列');

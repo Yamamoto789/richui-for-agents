@@ -1,4 +1,4 @@
 interface:
   display_name: "RichUI for Agents"
   short_description: "Automatically present trends, rankings and reports · 自動呈現分析"
-  default_prompt: "Use $rich-ui to show a sample chart and sortable table in my language. Show me how to try all nine components."
+  default_prompt: "Use $rich-ui to show a sample chart and sortable table in my language. Show me how to try all 17 components."

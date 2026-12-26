@@ -13,3 +13,6 @@ Choose 1 to 8 blocks. Each may have a title. Set locale to en, zh-Hant or zh-Han
 Keep units, time ranges, and sources. Do not generate image data or extra fields.
 
 Choose the top-level `theme` for the user’s goal. Use `learning` for teaching, `consulting` for findings and trade-offs, `engineering` for debugging or architecture, and `plain` for a neutral view. Respect explicit requests. Omit it or use `auto` to fall back to the block mix. Optional `eyebrow` and `footnote` provide context. Set `emphasis: true` on a key card.
+
+Use research for scenario matrices, forecasts and financial exhibits. Use consulting for a trend with its breakdown, shared-scale panels or stacked contributions.
+Use labels and series [{name,values}] for stacked, multiples, multiline or matrix (add numeric baseline).

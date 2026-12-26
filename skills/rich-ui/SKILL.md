@@ -24,6 +24,7 @@ Set the top-level `theme` from the user's purpose. Honor explicit style requests
 
 - `learning` for understanding a concept, identifying parts or following a procedure. Start with an intuitive title, order the steps and use a gallery or short explanatory sections.
 - `consulting` for evaluating results, trade-offs or business priorities. Put a supported finding in title, scope and units in description, then evidence. Prefer up to three metric cards with one emphasis:true when justified. Use eyebrow for an exhibit label and footnote for the source or method. Identify baseline findings that filters could change.
+- `research` for financial attribution, forecasts or scenarios. State units and periods, label estimates and disclose assumptions. Choose only exhibits that support the finding.
 - `engineering` for debugging, architecture, implementation details and logs. Start with the observed behavior, separate evidence from hypotheses, and preserve exact identifiers in tables or drafts.
 - `plain` for a simple form, draft or neutral display. Use `auto` if purpose is unclear. Component hints are only a fallback.
 
@@ -45,7 +46,7 @@ When a spatial relationship, mechanism or visible difference is hard to explain 
 
 ## Agent interface
 
-When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 9 components** / **試用 9 種元件** / **试用 9 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
+When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 17 components** / **試用 17 種元件** / **试用 17 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
 
 For fictional prices, sales or finance demos, use USD. Keep the currency of supplied data. On Antigravity use `rich_ui_render` inline, or `rich_ui_workspace` with `{"view":...}` for an explicitly requested side panel. The full-page menu opens a sample. Claude Code can use the local renderer when the terminal returns text only.
 
@@ -76,6 +77,8 @@ If the host supports composing tool calls in JavaScript, capture the renderer's 
 Use 1–8 blocks with an optional title each. Set locale to zh-Hant, zh-Hans or en. Only supply applicable properties.
 
 - bar or line uses matching labels and numeric values with optional unit. Lines need two or more points. Both include a data view. Choose bars for categories and lines for ordered observations.
+- Use labels plus series [{name,values}] aligned with labels for multiline trends, stacked nonnegative contributions and multiples with shared axes. For matrix supply these series as scenario rows plus a numeric baseline for differences.
+- Use labels and values for waterfall (opening, then signed changes, omit total), composite (also provide breakdown [{name,value}] in the same unit), scatter (add xValues, optional xUnit and positive sizes for area) and forecast (add actualCount and aligned lower/upper including actuals). Never invent missing bounds.
 - table uses columns and rows of equal-length string arrays. Keep numeric cells plain for sorting, with units in column headings. Maximum 500 rows, 16 columns.
 - cards uses items with title and optional value, detail, image and HTTPS url. This also works for sourced forecasts and comparisons.
 - sources uses items with title, HTTPS url and optional detail. Keep the client's required citations in your answer.
