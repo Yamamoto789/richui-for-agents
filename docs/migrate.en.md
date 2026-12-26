@@ -73,3 +73,17 @@ label=io.github.Yamamoto789.richui.update
 plist="$HOME/Library/LaunchAgents/$label.plist"
 launchctl bootout "gui/$(id -u)/$label" && mv -i "$plist" "$HOME/.richui/$label.plist.disabled"
 ```
+
+## 2.1.1 checkout · managed upgrades
+
+The commands above target the public npm release. For an isolated preview use `node integrations/install.mjs` directly in the checkout. Running `node integrations/install.mjs setup` instead changes the shared installation. Preview snapshots must stay separate from public releases. The managed installer accepts stable x.y.z versions only.
+
+Run setup from the new package to migrate a recognized old launcher. It backs up the previous launcher under `~/.richui/backups` and refuses unknown changes. The old launcher alone cannot upgrade its own code. Use `doctor` to check integrity and `rollback` to switch back to the previous snapshot. Restart managed hosts after a change. A direct Skill installation protects conflicting files. Back up and move your own copy before linking a managed Skill.
+
+Use `node ~/.richui/launcher.mjs channel offline` to stop network access by the updater. This does not disable network tools you explicitly enable or npm downloads. Use `channel stable` to resume automatic updates. A first launch on stable can download a same-major update.
+
+Run `node ~/.richui/launcher.mjs prune` to preview unused snapshots. Only after review use `prune <id>` with an exact listed ID. `prune --all` targets verified unused copies. Keep unverified backups and preserve `~/.richui/library`. Removing RichUI does not erase shared npm caches.
+
+The 2.1.1 CLI reuses a versioned Antigravity source under `~/.local/share/richui-for-agents/antigravity/`. Keep it while the plugin is installed. Changed files are preserved.
+
+After 2.1.1 is published, users of the 2.0.0 launcher must run `npx -y richui-for-agents@2.1.1 setup` once. Check `status` for build ID, file integrity and launcher state. If an ID contains `+`, switch back to a plain version with `rollback` before manually restoring a legacy launcher. Restart every agent before pruning. An open session may still depend on older files. Check custom host paths yourself. With HTTPS_PROXY set, the managed updater uses npm for registry metadata. The offline channel permits local pins only. Windows uses fixed npx installations.

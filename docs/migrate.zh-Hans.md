@@ -73,3 +73,17 @@ label=io.github.Yamamoto789.richui.update
 plist="$HOME/Library/LaunchAgents/$label.plist"
 launchctl bootout "gui/$(id -u)/$label" && mv -i "$plist" "$HOME/.richui/$label.plist.disabled"
 ```
+
+## 2.1.1 源码版的受管理升级
+
+上方命令使用 npm 公开版。预览时从源码目录直接执行 `node integrations/install.mjs`。加上 `setup` 会改动共享安装。预览应与正式安装分开，受管理安装只接受 x.y.z 稳定版号。
+
+请从新版包执行 setup，让安装器识别旧启动器并先备份至 `~/.richui/backups`。遇到未知修改会停止。旧启动器无法自行取得这项修正。用 `doctor` 核对完整性，必要时用 `rollback` 切回上一份快照，然后重启受管理的宿主。独立 Skill 遇到冲突会保留旧文件，切换链接前请先备份并移开自定义副本。
+
+使用 `node ~/.richui/launcher.mjs channel offline` 关闭更新器联网。另行启用的网络工具与 npm 下载不受影响。用 `channel stable` 恢复自动更新，首次启动就可能下载同主版本更新。
+
+用 `node ~/.richui/launcher.mjs prune` 预览闲置快照。核对后才用 `prune <id>` 指定清单中的完整 ID。`prune --all` 只处理可验证的闲置副本。请保留无法验证的备份与 `~/.richui/library`。卸载不会清空共享 npm 缓存。
+
+2.1.1 CLI 会复用 `~/.local/share/richui-for-agents/antigravity/` 中的版本化插件来源。使用插件期间请保留该目录。已修改的文件不会被覆盖。
+
+2.1.1 发布后，使用 2.0.0 启动器的用户须执行一次 `npx -y richui-for-agents@2.1.1 setup`。用 `status` 查看快照 ID、文件完整性和启动器状态。若 ID 含 `+`，手动还原旧启动器前须先用 `rollback` 切回普通版本号。清理前请先重启所有 Agent，旧连接可能仍在使用先前的文件，并请核对自定义宿主路径。设置 HTTPS_PROXY 时，受管理更新器通过 npm 获取版本信息。离线模式只可固定已安装版本。Windows 请使用固定版本 npx。
