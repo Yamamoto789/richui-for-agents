@@ -38,7 +38,7 @@ const instructions=describe(inputSchema,mode);
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'2.6.0'};
+const info={name:'rich-ui',title:'RichUI',version:'2.7.0'};
 const capabilities={tools:{},resources:{}};
 // Hosts may cache an MCP App by URI across process restarts and local rebuilds.
 const html=render(undefined,{extended});
@@ -63,7 +63,7 @@ const workspace={
 };
 const tools=process.argv.includes('--antigravity')?[tool,workspace]:[tool];
 const extensions=modules||flags.includes('--management')
-  ?await (await import('./extensions/index.mjs')).loadExtensions(flags,tool,info):null;
+  ?await (await import('./extensions/index.mjs')).loadExtensions(flags,tool,info,true):null;
 if(extensions)tools.push(...extensions.tools);
 const sample={title:'RichUI · USD',description:'Illustrative data · 示範資料',locale:'en',blocks:[
   {type:'line',title:'Revenue',labels:['Jan','Feb','Mar'],values:[1250,980,1440],unit:' USD'},

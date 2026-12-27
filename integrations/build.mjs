@@ -3,6 +3,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
+import {runtimeFiles} from './runtime-files.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=join(root,'dist');
 mkdirSync(out,{recursive:true});
@@ -14,8 +15,8 @@ for(const kind of ['antigravity','claude']){
     // Desktop loads the manifest and server. Skill metadata stays in npm and Antigravity.
     const skill=join(root,'skills/rich-ui');
     if(kind==='claude'){
-      cpSync(join(skill,'scripts'),join(target,'scripts'),{recursive:true});
-      copyFileSync(join(skill,'LICENSE'),join(target,'LICENSE'));
+      // The MCPB executes the same runtime as a direct Skill install.
+      for(const file of runtimeFiles)cpSync(join(skill,file),join(target,file));
     }else cpSync(skill,target,{recursive:true});
     copyFileSync(join(root,'LICENSE'),join(dir,'LICENSE'));
     const name=kind==='claude'?'richui.mcpb':'richui-antigravity.zip';

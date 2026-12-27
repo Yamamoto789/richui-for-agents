@@ -29,6 +29,7 @@
   "skills/rich-ui/scripts/extensions/offers.mjs",
   "skills/rich-ui/scripts/extensions/search.mjs",
   "skills/rich-ui/scripts/extensions/views.js",
+  "skills/rich-ui/scripts/extensions/worker.mjs",
   "skills/rich-ui/scripts/host.mjs",
   "skills/rich-ui/scripts/render.mjs",
   "skills/rich-ui/scripts/server.mjs",
