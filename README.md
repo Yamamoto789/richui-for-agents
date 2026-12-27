@@ -21,7 +21,9 @@ The [custom license](LICENSE) ships with every package. `SEE LICENSE IN LICENSE`
 
 Optional view fields control layout independently of the theme. Use `density` (compact, normal, comfortable), `contrast` (auto, normal, high) and `interaction` (minimal, standard, rich). Minimal hides follow-up controls. Charts still respond to input.
 
-> RichUI 2.5.0 · The demo uses scripted replies. The npm commands below target 2.5.0. Direct GitHub downloads and MCP Registry bundles have separate release schedules.
+Hosts can restrict inline HTML and JavaScript, request a theme, or disable follow-up controls through [host capabilities](https://github.com/Yamamoto789/richui-for-agents/blob/main/CONTRIBUTING.md#delivery--宿主交付).
+
+> RichUI 2.6.0 · The demo uses scripted replies. The npm commands below target 2.6.0. Direct GitHub downloads and MCP Registry bundles have separate release schedules.
 
 **RichUI helps models present answers as interactive interfaces.** The model chooses what to show. The agent runtime (harness) supplies tools, permissions and verified data. RichUI validates the model’s JSON and renders it. The host decides where it appears.
 
@@ -57,15 +59,15 @@ Choose one row. Detection only reports local candidates. A running stdio server 
 
 | Target | Command |
 | --- | --- |
-| Detect clients | `npx -y richui-for-agents@2.5.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.5.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.5.0/richui.mcpb) | `npx -y richui-for-agents@2.5.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.5.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.5.0 install antigravity` |
-| Start MCP over stdio | `npx -y richui-for-agents@2.5.0` |
+| Detect clients | `npx -y richui-for-agents@2.6.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.6.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.6.0/richui.mcpb) | `npx -y richui-for-agents@2.6.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.6.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.6.0 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@2.6.0` |
 
 Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
 
-**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.5.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.6.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
 
 The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
 
@@ -175,7 +177,7 @@ On main, add `--extended` to the server command to render supplied `comparison`,
 
 [Binance · Yahoo Finance · USD · MCP](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md)
 
-Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.5.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
+Optional managed installation on macOS/Linux runs `npx -y richui-for-agents@2.6.0 setup` and uses the shared launcher for same-major updates. Existing fixed installs stay fixed.
 
 **[Migrate an existing installation to automatic updates](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.en.md)**
 

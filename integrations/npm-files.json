@@ -21,6 +21,7 @@
   "skills/rich-ui/LICENSE",
   "skills/rich-ui/SKILL.md",
   "skills/rich-ui/agents/openai.yaml",
+  "skills/rich-ui/scripts/delivery.mjs",
   "skills/rich-ui/scripts/extensions/binance.mjs",
   "skills/rich-ui/scripts/extensions/compare.mjs",
   "skills/rich-ui/scripts/extensions/index.mjs",
@@ -32,6 +33,7 @@
   "skills/rich-ui/scripts/render.mjs",
   "skills/rich-ui/scripts/server.mjs",
   "skills/rich-ui/scripts/spec.mjs",
+  "skills/rich-ui/scripts/targets.mjs",
   "skills/rich-ui/scripts/tikz.mjs",
   "skills/rich-ui/scripts/ui.css",
   "skills/rich-ui/scripts/ui.js"

@@ -2,6 +2,7 @@
 export const runtimeFiles=[
   'LICENSE',
   'scripts/server.mjs',
+  'scripts/targets.mjs',
   'scripts/extensions/index.mjs',
   'scripts/extensions/views.js',
   'scripts/extensions/binance.mjs',

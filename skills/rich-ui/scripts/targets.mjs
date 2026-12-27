@@ -1,0 +1,27 @@
+// T3 supplies the outer gutter, background and frame height.
+const t3CSS=`
+html,body,#rich-ui{background:transparent;border:0;height:auto;max-height:none}
+body,#rich-ui{margin:0;padding:0}
+#rich-ui>.playground{display:none}
+#rich-ui .scroll,#rich-ui .matrix{max-width:100%;overflow-x:auto}
+`;
+
+export const t3Limits=Object.freeze({html:512000,result:256000,minHeight:80,maxHeight:2000});
+export function targetCSS(target){
+  if(target==='standalone')return '';
+  if(target==='t3')return t3CSS;
+  throw Error('Unknown render target');
+}
+export function isT3(name){
+  return typeof name==='string'&&/^t3[ _-]?code\b/i.test(name);
+}
+// Only trusted host callbacks establish capabilities. A model cannot grant them.
+export function hostCapabilities(host={}){
+  const has=k=>typeof host[k]==='function';
+  const inline=host.capabilities?.inlineHtml!==false&&host.capabilities?.javascript!==false;
+  const route=host.displayed===true?'existing':has('showView')?'native':
+    inline&&has('html_preview')&&has('html_render')?'t3':inline&&has('showHtml')?'html':'text';
+  const prefs=host.capabilities??{};
+  const theme=['light','dark'].includes(prefs.theme)?prefs.theme:null;
+  return Object.freeze({route,theme,followUp:prefs.supportsFollowUp!==false,canSave:has('saveHtml'),contentHeight:route==='t3'||host.capabilities?.viewportHeightUnits===false});
+}
