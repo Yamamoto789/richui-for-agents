@@ -1,8 +1,6 @@
 // Run from the repository root with Playwright and Chromium. The iframe URL is intercepted locally.
-const {chromium}=require('playwright'),assert=require('node:assert/strict')
-;(async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
- try{
+const assert=require('node:assert/strict')
+require('./browser/run.cjs')('appearance',async b=>{
  const {render}=await import(process.cwd()+'/skills/rich-ui/scripts/render.mjs')
  const html=render(undefined,{extended:true})
  const view={title:'Test report',blocks:[{type:'bar',title:'Sales',labels:['A','B','C','D','E'],values:[2450,476,276,228,199]}]}
@@ -40,5 +38,4 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.emulateMedia({media:'print'})
  assert.equal(await p.locator('h2').evaluate(n=>getComputedStyle(n).color),'rgb(18, 25, 35)')
  console.log('PASS mobile labels, five distinct ranks, print')
- }finally{await b.close()}
-})()
+})

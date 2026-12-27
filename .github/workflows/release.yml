@@ -1,0 +1,233 @@
+name: Release RichUI
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact version from main (vX.Y.Z)
+        type: string
+        required: true
+      operation:
+        description: Rehearse, prepare draft + stage, retry staging, publish after npm approval, or verify
+        type: choice
+        options: [rehearse, prepare, stage, publish, verify]
+        default: rehearse
+        required: true
+
+permissions:
+  contents: read
+concurrency:
+  group: richui-release
+  cancel-in-progress: false
+env:
+  TAG: ${{ inputs.tag }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  gate:
+    if: github.repository == 'Yamamoto789/richui-for-agents' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require the tested main commit and its package version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$TAG" = "v$(jq -r .version package.json)"
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "repos/$GH_REPO/actions/workflows/test.yml/runs?event=push&branch=main&head_sha=$GITHUB_SHA" |
+            jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | .head_sha == $sha and .conclusion == "success"'
+
+  build:
+    needs: gate
+    if: inputs.operation == 'prepare' || inputs.operation == 'rehearse'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - id: pack
+        name: Build once and test the release outside the checkout
+        env:
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          if [[ "$OPERATION" == rehearse ]]; then
+            node integrations/release.mjs --rehearse
+          else
+            git tag "$TAG" "$GITHUB_SHA"
+            node integrations/release.mjs
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.sha }}
+          path: ${{ steps.pack.outputs.directory }}
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  draft:
+    needs: [gate, build]
+    if: >-
+      always() && !cancelled() && needs.gate.result == 'success' &&
+      (inputs.operation == 'stage' || (inputs.operation == 'prepare' && needs.build.result == 'success'))
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.operation == 'prepare'
+        with:
+          name: release-${{ github.sha }}
+          path: release
+      - name: Create a draft without replacing an existing release or tag
+        if: inputs.operation == 'prepare'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node integrations/release-assets.mjs release
+          gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" |
+            jq -e --arg tag "refs/tags/$TAG" 'all(.[]; .ref != $tag)'
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --generate-notes --title "RichUI $TAG" release/*
+      - name: Check draft files using the release account
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash integrations/fetch-release.sh draft
+          if [[ -f release/SHA256SUMS ]]; then cmp release/SHA256SUMS downloaded/SHA256SUMS; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: checked-${{ github.sha }}
+          path: downloaded
+          if-no-files-found: error
+          retention-days: 2
+          overwrite: true
+
+  stage:
+    needs: draft
+    if: always() && !cancelled() && needs.draft.result == 'success'
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: checked-${{ github.sha }}
+          path: downloaded
+      - run: node integrations/release-assets.mjs downloaded
+      - name: Stage only, maintainer approval required
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund npm@11.15.0
+          "$RUNNER_TEMP/cli/node_modules/.bin/npm" stage publish \
+            "./downloaded/richui-for-agents-${TAG#v}.tgz" --access public --tag latest --ignore-scripts --registry=https://registry.npmjs.org/
+          echo "Approve $TAG in npm Staged Packages with 2FA, then run publish on this commit." >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: gate
+    if: inputs.operation == 'publish'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Publish only after npm latest matches the exact tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash integrations/fetch-release.sh either
+          node integrations/release-assets.mjs downloaded npm
+          if [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" == true ]]; then
+            gh release edit "$TAG" --draft=false --latest
+          fi
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+
+  registry:
+    needs: publish
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/registry.yml
+    with:
+      tag: ${{ inputs.tag }}
+
+  pages:
+    needs: publish
+    permissions:
+      contents: write
+      pages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Refresh only the three published HTML files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash integrations/fetch-release.sh public
+          gh auth setup-git
+          git clone --depth=1 --branch gh-pages "https://github.com/$GH_REPO.git" "$RUNNER_TEMP/demo"
+          cp downloaded/agent.html "$RUNNER_TEMP/demo/index.html"
+          cp downloaded/{viewer,compare}.html "$RUNNER_TEMP/demo/"
+          cd "$RUNNER_TEMP/demo"
+          git add -- index.html viewer.html compare.html
+          if ! git diff --cached --quiet; then
+            git -c 'user.name=github-actions[bot]' -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh RichUI $TAG"
+            git push origin HEAD:gh-pages
+          fi
+          gh api --method POST "repos/$GH_REPO/pages/builds"
+
+  verify:
+    needs: [gate, pages, registry]
+    if: >-
+      always() && !cancelled() && needs.gate.result == 'success' &&
+      (inputs.operation == 'verify' || (needs.registry.result == 'success' && needs.pages.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash integrations/fetch-release.sh public
+          for attempt in {1..12}; do
+            if node integrations/release-assets.mjs downloaded all; then exit 0; fi
+            sleep 15
+          done
+          exit 1

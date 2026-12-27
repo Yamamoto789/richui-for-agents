@@ -2,11 +2,19 @@ name: Publish verified MCP bundle
 on:
   release:
     types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       tag:
         description: Published release tag
         required: true
+concurrency:
+  group: registry-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
 permissions:
   contents: read
   id-token: write
@@ -43,4 +51,17 @@ jobs:
       - name: Publish through GitHub OIDC
         run: |
           ./mcp-publisher login github-oidc
-          ./mcp-publisher publish --retry-timeout 1m registry-bundle.json
+          ./mcp-publisher publish --skip-existing --retry-timeout 2m registry-bundle.json
+      - name: Confirm the public version and exact MCPB
+        run: |
+          set -euo pipefail
+          endpoint="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/${TAG#v}"
+          for attempt in {1..8}; do
+            if curl -fsSL --max-time 15 "$endpoint" | jq -e --slurpfile expected registry-bundle.json '
+              .server as $s | $expected[0] as $e |
+              $s.name == $e.name and $s.version == $e.version and
+              $s.packages[0].identifier == $e.packages[0].identifier and
+              $s.packages[0].fileSha256 == $e.packages[0].fileSha256'; then exit 0; fi
+            sleep 5
+          done
+          exit 1

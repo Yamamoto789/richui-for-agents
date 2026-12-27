@@ -8,13 +8,19 @@ on:
 permissions:
   contents: read
 
+# A new push replaces the running check of the same pull request. Runs on main always finish.
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
-        node: [20, 24]
+        node: [20, 22, 24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,7 +46,9 @@ jobs:
           node integrations/check-package.mjs
   portability:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
         node: [20, 24]
@@ -53,3 +61,72 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: node --test tests/core.test.mjs tests/market.test.mjs tests/publishing.test.mjs tests/presentation.test.mjs tests/research.test.mjs tests/t3.test.mjs tests/reliability.test.mjs
+  macos-upgrade:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install, switch, upgrade and roll back in temporary home folders
+        run: node --test tests/install.test.mjs tests/manage.test.mjs tests/managed-upgrade.test.mjs tests/presentation-management.test.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install the locked Playwright and its headless Chromium
+        working-directory: tests/browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps --only-shell chromium
+      - name: Install and verify Chinese fonts
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          for lang in zh-tw zh-cn; do
+            fc-match "sans-serif:lang=$lang"
+            test -n "$(fc-list ":lang=$lang")"
+          done
+      - name: Run every browser suite
+        timeout-minutes: 8
+        shell: bash
+        env:
+          BROWSER_ARTIFACTS: ${{ runner.temp }}/browser
+        run: |
+          mkdir -p "$BROWSER_ARTIFACTS"
+          failed=0
+          for suite in reader appearance reliability; do
+            echo "== $suite"
+            node "tests/$suite.cjs" 2>&1 | tee "$BROWSER_ARTIFACTS/$suite.log" || failed=1
+          done
+          exit "$failed"
+      - name: Keep screenshots and logs of the synthetic pages
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-diagnostics-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/browser
+          retention-days: 7
+  ci-ok:
+    if: always()
+    needs: [test, portability, macos-upgrade, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require success from every job
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'length == 4 and all(.[]; .result == "success")' <<< "$NEEDS"

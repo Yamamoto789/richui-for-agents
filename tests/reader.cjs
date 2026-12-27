@@ -1,8 +1,6 @@
 // Optional browser regression suite. Run from the project root with Playwright and Chromium installed.
-const {chromium}=require('playwright'),assert=require('node:assert/strict')
-;(async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true})
- try{
+const assert=require('node:assert/strict')
+require('./browser/run.cjs')('reader',async b=>{
  const p=await b.newPage({viewport:{width:1120,height:1060}}),errors=[]
  p.setDefaultTimeout(3500);p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
  const f=p.frameLocator('iframe'),base='file://'+process.cwd()+'/'
@@ -306,5 +304,4 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  }
  assert.deepEqual(errors,[])
  console.log('12 pins at 320px, 1x/2x, selection, compare, bookmark and preview passed',errors)
- }finally{await b.close()}
-})()
+})

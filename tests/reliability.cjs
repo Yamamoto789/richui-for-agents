@@ -1,9 +1,7 @@
 // Optional Playwright checks. No network, live account or persistent profile.
-const {chromium}=require('playwright'),assert=require('node:assert/strict');
-(async()=>{
+const assert=require('node:assert/strict');
+require('./browser/run.cjs')('reliability',async b=>{
  const {render}=await import('../skills/rich-ui/scripts/render.mjs');
- const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
- try{
   const p=await b.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(3000);
   const view={title:'Review',locale:'en',theme:'consulting',blocks:[
@@ -61,5 +59,4 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     assert.equal(await editor.inputValue(),'keep this draft');
   }
   assert.deepEqual(errors,[]);console.log('PASS sorting, filtered drafts, charts, 8 layouts and failed/cancelled MCP revisions');
- }finally{await b.close()}
-})();
+});
