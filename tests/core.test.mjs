@@ -27,7 +27,7 @@ for(const extended of [false,true])test(extended?'extended views without connect
 test('a standalone core can start and render without any extension files',t=>{
   const tmp=mkdtempSync(join(tmpdir(),'richui-core-'));
   t.after(()=>rmSync(tmp,{recursive:true,force:true}));
-  for(const file of ['LICENSE','scripts/server.mjs','scripts/spec.mjs','scripts/render.mjs','scripts/ui.js','scripts/ui.css']){
+  for(const file of ['LICENSE','scripts/server.mjs','scripts/targets.mjs','scripts/spec.mjs','scripts/render.mjs','scripts/ui.js','scripts/ui.css']){
     cpSync(new URL('../skills/rich-ui/'+file,import.meta.url),join(tmp,file));
   }
   const view={title:'Test run',blocks:[{type:'table',columns:['Suite'],rows:[['Core']]}]};

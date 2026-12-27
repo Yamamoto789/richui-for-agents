@@ -70,3 +70,9 @@ Edit [the registry](src/components.mjs) and the source modules under `src/`. Run
 請在 `src/components.mjs` 登記欄位、範例、提示、渲染函式和文字摘要，再到 `src/` 修改對應模組。執行 `npm run build` 後再測試及提交產物。多元件共用的 Schema 只宣告共同必填欄位，各類型另由驗證器檢查。繪圖函式在建置時共用繪圖環境，選配檢視放在 `src/extensions/`。
 
 Do not hand-edit generated `spec.mjs`, `ui.js` or `extensions/views.js`. They stay in the Skill so a user can run the checked-out files without build tools. CI rebuilds them and checks for drift.
+
+## Delivery · 宿主交付
+
+`hostCapabilities(host)` in `provider-tools.mjs` reports the inline route and whether a file can be saved. Supply callbacks on the trusted host only. Set `host.capabilities` to restrict `inlineHtml`, `javascript`, `viewportHeightUnits` or `supportsFollowUp`, or to request a light or dark `theme`. Only an explicit receipt confirms display. After an uncertain inline attempt the adapter tries a standalone file or text without displaying another copy.
+
+宿主用 `host.capabilities` 限制內嵌 HTML、JavaScript、視窗高度單位或追問工具，也可指定亮暗色。只有收到顯示回執才回報成功。未能確認時，改為獨立檔案或文字，避免重複顯示。檔案保留原始回答的偏好。

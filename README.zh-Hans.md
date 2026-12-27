@@ -21,7 +21,9 @@
 
 可在回答顶层设置 `density`（compact、normal、comfortable）、`contrast`（auto、normal、high）与 `interaction`（minimal、standard、rich）。三者独立于主题，minimal 隐藏追问工具并保留图表操作。
 
-> RichUI 2.5.0 · 演示使用预先编写的回复。以下 npm 命令指定 2.5.0。GitHub 直接下载与 MCP Registry 安装包分别发布。
+[宿主能力设置](https://github.com/Yamamoto789/richui-for-agents/blob/main/CONTRIBUTING.md#delivery--宿主交付) 可限制内嵌 HTML、JavaScript 和追问工具，并指定明暗配色。
+
+> RichUI 2.6.0 · 演示使用预先编写的回复。以下 npm 命令指定 2.6.0。GitHub 直接下载与 MCP Registry 安装包分别发布。
 
 **让模型把回答呈现成互动界面。** 模型决定要说什么、用哪种组件。Agent 的执行环境（harness）提供工具与权限，让模型取得并核对数据。RichUI 验证模型输出的 JSON，将它呈现为互动界面。宿主决定在哪里显示。
 
@@ -57,15 +59,15 @@ v1 受管理安装请依次执行 `node ~/.richui/launcher.mjs pin 2.0.0` 和 `n
 
 | 用途 | 指令 |
 | --- | --- |
-| 检测客户端 | `npx -y richui-for-agents@2.5.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.5.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.5.0/richui.mcpb) | `npx -y richui-for-agents@2.5.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.5.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.5.0 install antigravity` |
-| 启动 MCP 服务 | `npx -y richui-for-agents@2.5.0` |
+| 检测客户端 | `npx -y richui-for-agents@2.6.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.6.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.6.0/richui.mcpb) | `npx -y richui-for-agents@2.6.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.6.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.6.0 install antigravity` |
+| 启动 MCP 服务 | `npx -y richui-for-agents@2.6.0` |
 
 Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 指令在 macOS 开启未签名的 MCPB，需手动确认。其他系统可点表格中的下载链接。Antigravity 需要 agy CLI。
 
-**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.5.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
+**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.6.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
 
 [npm 软件包](https://www.npmjs.com/package/richui-for-agents) 可启动服务。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收录 MCPB 安装包，识别名称为 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -175,7 +177,7 @@ node skills/rich-ui/scripts/render.mjs --schema
 
 [Binance · Yahoo Finance · USD · MCP](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hans.md)
 
-macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@2.5.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
+macOS / Linux 可选择受管理安装，执行 `npx -y richui-for-agents@2.6.0 setup`，共用启动器可接收同主版本更新。原有固定安装维持不变。
 
 **[将既有安装切换至自动更新](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/migrate.zh-Hans.md)**
 

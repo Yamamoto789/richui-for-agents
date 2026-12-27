@@ -1,3 +1,4 @@
+import {isT3,t3Limits} from './targets.mjs';
 import {readFileSync,realpathSync,statSync} from 'node:fs';
 import {basename,dirname,join,resolve} from 'node:path';
 import {homedir} from 'node:os';
@@ -37,7 +38,7 @@ const instructions=describe(inputSchema,mode);
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'2.5.0'};
+const info={name:'rich-ui',title:'RichUI',version:'2.6.0'};
 const capabilities={tools:{},resources:{}};
 // Hosts may cache an MCP App by URI across process restarts and local rebuilds.
 const html=render(undefined,{extended});
@@ -130,7 +131,7 @@ async function handle(line){
   if(current && (version!==modern || !record(params._meta?.['io.modelcontextprotocol/clientCapabilities'])))
     return problem(id,-32602,'Expected protocolVersion and clientCapabilities in _meta');
   const done=result=>{
-    if(t3&&result.structuredContent&&Buffer.byteLength(JSON.stringify(result))>256000){
+    if(t3&&result.structuredContent&&Buffer.byteLength(JSON.stringify(result))>t3Limits.result){
       result={isError:true,content:[{type:'text',text:'RichUI result exceeds the T3 inline budget. Split the view or use richui-for-agents render with the original view JSON to save an HTML file. No rows were silently removed.'}]};
     }
     const old=['tools/call','resources/read'].includes(method)&&replaced();
@@ -145,7 +146,7 @@ async function handle(line){
   };
   switch(method){
     case 'initialize':
-      t3 ||= /^t3[ _-]?code\b/i.test(params.clientInfo?.name||'');
+      t3 ||= isT3(params.clientInfo?.name);
       return done({protocolVersion:legacy.includes(params.protocolVersion)?params.protocolVersion:legacy[0],
         capabilities,serverInfo:info,instructions});
     case 'server/discover':

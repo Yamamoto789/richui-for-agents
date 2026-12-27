@@ -1,3 +1,4 @@
+import {targetCSS} from './targets.mjs';
 import {readFileSync,realpathSync,statSync} from 'node:fs';
 import {basename,dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -11,17 +12,10 @@ export function runtime(extended){
   return script.replace('/* OPTIONAL_VIEWS */',()=>views);
 }
 // Standalone files can explicitly request legacy views through their data.
-// T3 supplies the outer gutter, background and frame height.
-const t3CSS=`
-html,body,#rich-ui{background:transparent;border:0;height:auto;max-height:none}
-body,#rich-ui{margin:0;padding:0}
-#rich-ui>.playground{display:none}
-#rich-ui .scroll,#rich-ui .matrix{max-width:100%;overflow-x:auto}
-`;
-export function render(view,{target='standalone',extended=view?.blocks?.some?.(b=>b&&
+export function render(view,{target='standalone',scheme,extended=view?.blocks?.some?.(b=>b&&
   (['comparison','decision'].includes(b.type)||b.equity||b.formats))}={}){
-  if(!['standalone','t3'].includes(target))throw Error('Unknown render target');
-  return viewHtml(view,target==='t3'?css+t3CSS:css,runtime(extended),license);
+  const override=scheme==='light'||scheme==='dark'?'@media screen{:root,#rich-ui{color-scheme:'+scheme+'!important}}':'';
+  return viewHtml(view,css+targetCSS(target)+override,runtime(extended),license);
 }
 
 // Local CLI only. MCP requests can never select files or pass a directory.

@@ -90,3 +90,26 @@ test('MCP images are already resolved and still validated',async()=>{
   structuredContent.view.blocks[0].items[0].image='invalid';
   await assert.rejects(adapter.deliverToHost({structuredContent}));
 });
+
+test('host policies restrict HTML even when callbacks exist, without suppressing native output',async()=>{
+  for(const capabilities of [{javascript:false},{inlineHtml:false}]){
+    let count=0;
+    const host={capabilities,html_preview(){count++},html_render(){count++},showHtml(){count++}};
+    assert.equal((await deliverToHost(view,host)).status,'text');
+    assert.equal(count,0);
+    host.showView=()=>({displayed:true});
+    assert.equal((await deliverToHost(view,host)).route,'native');
+  }
+});
+test('host appearance constraints stay out of standalone exports and cannot inject CSS',async()=>{
+  const pages=[];
+  const host={capabilities:{theme:'dark',supportsFollowUp:false,viewportHeightUnits:false},
+    showHtml(page){pages.push(page)},saveHtml(page){pages.push(page);return {path:'report.html'}}};
+  const result=await deliverToHost(view,host);
+  assert.equal(result.status,'saved');
+  assert.match(pages[0].html,/color-scheme:dark!important/);
+  assert.match(pages[0].html,/html,body,#rich-ui/);
+  assert.match(pages[0].html,/"interaction":"minimal"/);
+  assert.equal(pages[1].html,render(view));
+  assert.equal(render(view,{scheme:'</style>bad'}),render(view));
+});
