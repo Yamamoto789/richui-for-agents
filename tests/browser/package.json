@@ -1,0 +1,8 @@
+{
+  "name": "richui-browser-tests",
+  "private": true,
+  "description": "Pinned browser for the optional Chromium suite. Not part of the published package.",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

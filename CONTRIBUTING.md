@@ -37,6 +37,9 @@ npm ci --ignore-scripts
 npm run interop
 
 # Optional browser suite · Playwright + Chromium (set CHROMIUM_PATH for a local binary)
+npm ci --prefix tests/browser --ignore-scripts
+# Without CHROMIUM_PATH, install the Playwright browser first
+(cd tests/browser && npx --no-install playwright install --only-shell chromium)
 node tests/reader.cjs
 node tests/reliability.cjs
 node tests/appearance.cjs
@@ -44,8 +47,18 @@ node tests/appearance.cjs
 
 [Browser tests](docs/agents.en.md#verify-locally) · [瀏覽器測試](docs/agents.zh-Hant.md#本機驗證) · [浏览器测试](docs/agents.zh-Hans.md#本机验证)
 
-## Release verification
+## Releases · 發布 · 发布
 
-Update package, lockfile, server, manifests, UI, CLI examples and guides together. Run `npm ci --ignore-scripts`, then `npm run build` and review generated changes. Packaging needs Git, tar, zip and unzip. Run the optional Python adapter tests with Python 3.10+. For an untagged check run `npm run bundle && node integrations/check-package.mjs`. Review the 200,000-byte budget and exact manifest in `integrations/npm-files.json`. After committing and creating the matching local vX.Y.Z tag, run `node integrations/release.mjs` on the clean release commit. This builds the archives, tests SDK interop against the packed npm artifact and generates the MCPB registry descriptor. Keep these exact bytes for publication.
+The eight original checks keep their names. `ci-ok` checks every matrix, macOS upgrade and Chromium result, including cancellations and skipped jobs. Enable it as a required check after its first green PR. The three browser suites use synthetic data. Failed runs retain screenshots and logs for seven days. Use `BROWSER_ARTIFACTS` to capture them locally.
 
-After CI passes, attach the tarball, MCPB, plugin ZIP, registry-bundle.json, viewer and examples to the matching GitHub Release. Publication triggers the registry workflow. It verifies the publisher archive and the release bundle digest before authenticating with GitHub OIDC. Publish the same tarball with npm 2FA. Check the public version and integrity against the local pack output. Never commit credentials.
+Run **Release RichUI** from the tested tip of main with the exact package tag (vX.Y.Z). Finish a release before merging unrelated changes to main. Use Node 24, npm 11.15.0 or later and a clean checkout for local checks. The publisher needs Git, tar, zip and unzip. Update all manifests, lockfile, UI, CLI and translations together. Use `npm ci --ignore-scripts` followed by `node integrations/release.mjs --rehearse` to build without a tag. Only use the newly printed directory, never the contents of dist as a whole.
+
+1. **rehearse** rebuilds, tests, validates the packed SDK and uploads an isolated artifact. It cannot publish.
+2. **prepare** builds once, creates a draft targeting this commit, compares the downloaded checksums and uses npm OIDC to stage exactly that tarball. Configure the [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for Yamamoto789/richui-for-agents and `release.yml` with stage permission only. No publish token is needed. Review the draft and add translated notes before publication.
+3. **stage** retries the npm step from an existing draft. Check for an existing stage first. If OIDC is unavailable, verify the downloaded draft against SHA256SUMS and stage its tarball with `npm stage publish ./richui-for-agents-X.Y.Z.tgz --ignore-scripts --access public`. Review it in [Staged Packages](https://docs.npmjs.com/staged-publishing/) and approve with 2FA.
+4. **publish** requires matching npm latest and SHA-512. It publishes the draft, calls the Registry workflow explicitly and updates the three gh-pages files. If interrupted after publication, retry publish for the same commit. The Registry accepts an identical active entry on retry. Never replace files on a published release. Bump the version for changed bytes.
+5. **verify** checks the new release format against the public tarball integrity, MCPB digest, Registry and demo. Use it after CDN propagation. Older releases made before this workflow lack agent.html and use different metadata.
+
+**繁體中文**　主線測試通過後，從 main 執行 Release RichUI 並輸入套件標籤。先用 rehearse 演練。prepare 建立草稿並以 OIDC 暫存 npm 套件。核對摘要和多語說明後，在 npm 用 2FA 核准，再執行 publish 同步 GitHub、Registry 與 Pages，最後用 verify 回讀。只需重試暫存時用 stage。發布期間請保留相同主線提交，已發布附件有誤請改發新版。
+
+**简体中文**　主线测试通过后，从 main 执行 Release RichUI 并输入包标签。先用 rehearse 演练。prepare 创建草稿并以 OIDC 暂存 npm 包。核对摘要和多语言说明后，在 npm 用 2FA 批准，再执行 publish 同步 GitHub、Registry 与 Pages，最后用 verify 回读。只需重试暂存时用 stage。发布期间请保留相同主线提交，已发布附件有误请改发新版。
