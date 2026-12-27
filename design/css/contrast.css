@@ -1,0 +1,7 @@
+/* & is the root in high contrast. The build emits this once per trigger. */
+&,& section[data-kind]{/* @tokens contrast */}
+& .illustrations{--accent:var(--ru-hue)}
+& .tile{outline:1px solid var(--ru-line);outline-offset:-1px}
+& :is([aria-pressed=true],[aria-current]):not(:focus-visible){outline:2px solid;outline-offset:-2px}
+& a{text-decoration-color:currentColor}
+& button:disabled{opacity:.7}

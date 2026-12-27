@@ -3,7 +3,7 @@ function analytics(b){
   const bridge=type==='waterfall',stacked=type==='stacked',grid=type==='multiples',dots=type==='scatter',fan=type==='forecast';
   const node=box('stack'),data=box('data'),graphic=box('chart'),slider=el('input','index');
   // Keep the same series order in light and dark mode.
-  const tones=['#1d4fc4,#4a78ee','#0c9ac9,#12a5b8','#c43d63,#d9577c','#c77700,#bd8012','#7a4fc0,#9a70e0','#0a8268,#1a9a78'].map(c=>'light-dark('+c+')');
+  const tones=Array.from({length:6},(_,i)=>'var(--ru-tone-'+(i+1)+')');
   const tone=i=>tones[i]||'var(--ru-dim)';
   const hue='var(--ru-hue)',ink='var(--ru-ink)',dim='var(--ru-dim)',rule='var(--ru-line)',soft='var(--ru-soft)',bg='var(--ru-bg)';
   const strong={fill:ink,fontWeight:600,fontSize:'12px',paintOrder:'stroke',stroke:bg,strokeWidth:'3px'};

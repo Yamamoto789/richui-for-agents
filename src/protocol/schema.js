@@ -32,6 +32,9 @@ const block = record({
   mode:choice('steps','split','wipe','layers'),items:list(item,36), fields:list(field,16), text:string(16000)
 },'type');
 const fullSchema=record({
+  density:choice('normal','compact','comfortable'),
+  contrast:choice('auto','normal','high'),
+  interaction:choice('standard','minimal','rich'),
   theme:{...choice('auto','learning','consulting','engineering','plain','research'),description:themeHint},
   eyebrow:string(100,'Optional short section or exhibit label.'),
   footnote:string(500,'Optional scope, source or method note. Use sources for links.'),

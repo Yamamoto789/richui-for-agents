@@ -53,3 +53,10 @@ test('source preview and label routing use validated, literal data',()=>{
   assert.throws(()=>validate(doc));assert.throws(()=>tikzFigure([point]));
   assert.throws(()=>validate({title:'x',blocks:[{type:'cards',items:[{title:'x',preview:'unknown'}]}]}));
 });
+
+test('appearance preferences are independent, optional and closed',()=>{
+  for(const [key,values] of Object.entries({density:['normal','compact','comfortable'],contrast:['auto','normal','high'],interaction:['standard','minimal','rich']})){
+    for(const value of values)assert.equal(validate({...view,[key]:value},inputSchema)[key],value);
+    assert.throws(()=>validate({...view,[key]:'unknown'},inputSchema));
+  }
+});

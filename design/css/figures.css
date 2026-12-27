@@ -1,0 +1,25 @@
+/* Figure navigation and linked annotations */
+#rich-ui .illustrations{--accent:light-dark(#086b59,#78debf);--wash:color-mix(in srgb,var(--accent) 9%,var(--ru-bg));container-type:inline-size}
+#rich-ui .viewModes{width:fit-content;max-width:100%;padding:3px;background:var(--ru-fill);border-radius:12px;gap:2px}
+#rich-ui .viewModes button{background:transparent;border:0;font-weight:550;color:var(--ru-dim);padding:6px 10px}
+#rich-ui .viewModes button[aria-pressed=true]{background:var(--ru-bg);color:var(--accent);box-shadow:0 1px 4px #0002}
+#rich-ui :is(.timeline,.landmarks){position:relative;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:0;align-items:stretch;padding:4px 0}
+#rich-ui .timeline .milestone{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;flex:1 0 100px;background:none;border:none;padding:4px 6px;color:var(--ru-dim);font-size:var(--ru-text-xs)}
+#rich-ui .milestone::before{content:'';position:absolute;top:18px;left:0;width:100%;height:2px;background:var(--ru-line)}
+#rich-ui .milestone:first-child::before{left:50%;width:50%}
+#rich-ui .milestone:last-child::before{width:50%}
+#rich-ui .ordinal{position:relative;display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;font:650 11px/1 ui-monospace,monospace;color:var(--ru-dim);background:var(--ru-bg);border:1px solid var(--ru-line);box-shadow:0 0 0 4px var(--ru-bg)}
+#rich-ui .milestone[aria-current=step],#rich-ui .milestone:hover:enabled{font-weight:400;color:var(--accent)}
+#rich-ui .milestone[aria-current] .ordinal,#rich-ui .landmarks [aria-pressed=true] .ordinal{background:var(--accent);color:var(--ru-bg);border-color:var(--accent);box-shadow:0 0 0 4px var(--wash)}
+#rich-ui .milestone:focus-visible,#rich-ui .landmarks button:focus-visible{outline-offset:-2px}
+#rich-ui .stepName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;min-width:0}
+#rich-ui .milestone{grid-template-columns:minmax(0,1fr)}
+#rich-ui .landmarks{gap:6px}
+#rich-ui .landmarks button{flex:none;display:flex;align-items:center;gap:7px;max-width:100%;padding:5px 11px 5px 6px;border-radius:22px;color:var(--ru-dim)}
+#rich-ui .landmarks .ordinal{width:23px;height:23px;box-shadow:none}
+#rich-ui .landmarks button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+#rich-ui .reading{display:flex;gap:12px;align-items:baseline;background:var(--wash);color:var(--ru-ink);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:11px 14px;font-size:var(--ru-text-md)}
+#rich-ui .reading .index{font:400 12px ui-monospace,monospace;color:var(--accent)}
+#rich-ui .reading strong{font-weight:400}
+#rich-ui .reading p{margin-top:3px;color:var(--ru-dim)}
+@container (max-width:440px){#rich-ui .timeline .milestone{flex-basis:83px}#rich-ui .twins .callout{display:none}#rich-ui .viewModes button{font-size:12px;padding-inline:7px}}

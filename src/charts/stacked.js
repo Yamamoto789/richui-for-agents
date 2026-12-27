@@ -10,7 +10,7 @@
           const v=item.values[i],y1=y(base+=v),h=y(base-v)-y1,label=fmt(v);
           if(!v)return;
           rect(x(i)-thick/2,y1,thick,Math.max(.5,h-1.5),tone(k));
-          if(h>18&&size(label)+4<=thick)word(x(i),y1+h/2+3.5,label,'middle',{fill:k===1||k===3||k>5?'#000c14':'light-dark(#fff,#000c14)',fontWeight:600});
+          if(h>18&&size(label)+4<=thick)word(x(i),y1+h/2+3.5,label,'middle',{fill:k===1||k===3||k>5?'var(--ru-on-tone-alt)':'var(--ru-on-tone)',fontWeight:600});
         });
         if(size(fmt(sum))<=step-2)word(x(i),y(sum)-6,fmt(sum),'middle',strong);
       });
