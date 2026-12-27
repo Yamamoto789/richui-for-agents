@@ -11,7 +11,12 @@ for(const kind of ['antigravity','claude']){
   try{
     cpSync(join(root,'integrations',kind),dir,{recursive:true});
     const target=join(dir,kind==='claude'?'server':'skills/rich-ui');
-    cpSync(join(root,'skills/rich-ui'),target,{recursive:true});
+    // Desktop loads the manifest and server. Skill metadata stays in npm and Antigravity.
+    const skill=join(root,'skills/rich-ui');
+    if(kind==='claude'){
+      cpSync(join(skill,'scripts'),join(target,'scripts'),{recursive:true});
+      copyFileSync(join(skill,'LICENSE'),join(target,'LICENSE'));
+    }else cpSync(skill,target,{recursive:true});
     copyFileSync(join(root,'LICENSE'),join(dir,'LICENSE'));
     const name=kind==='claude'?'richui.mcpb':'richui-antigravity.zip';
     const file=join(dir,name);

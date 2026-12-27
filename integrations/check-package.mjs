@@ -1,7 +1,7 @@
 // Test the archive outside the source checkout. Emit only pack metadata on stdout.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {existsSync,readFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const run=(bin,args,opts={})=>execFileSync(bin,args,{encoding:'utf8',timeout:60000,...opts});
@@ -35,6 +35,10 @@ try{
     const dir=join(home,bundle);
     run('unzip',['-q','dist/'+bundle,'-d',dir]);
     for(const path of ['LICENSE',join(entry,'LICENSE')])assert.deepEqual(readFileSync(join(dir,path)),license);
+    for(const file of ['SKILL.md','agents/openai.yaml']){
+      assert.ok(existsSync(join(cwd,'skills/rich-ui',file)));
+      assert.equal(existsSync(join(dir,entry,file)),entry!=='server');
+    }
     entries.push(join(dir,entry,'scripts/server.mjs'));
   }
   for(const entry of entries){

@@ -138,6 +138,26 @@ fs.writeFileSync('package-lock.json',JSON.stringify({packages:{'node_modules/ric
   };
   return box;
 }
+// A server that stays open. Replies are looked up by id, since slow ones may arrive later.
+function session(t,box,...flags){
+  const child=spawn(process.execPath,[box.launcher,'serve',...flags],{env:box.env,cwd:box.home});
+  t.after(()=>child.kill());
+  const replies=new Map(),waiting=new Map(),s={child,err:'',closed:new Promise(r=>child.once('close',r))};
+  let text='',next=0;
+  child.stderr.on('data',d=>s.err+=d);
+  child.stdout.setEncoding('utf8').on('data',d=>{
+    const lines=(text+=d).split('\n');
+    text=lines.pop();
+    for(const reply of lines.map(JSON.parse)){replies.set(reply.id,reply);waiting.get(reply.id)?.(reply)}
+  });
+  s.ask=(method,params={})=>new Promise(done=>{
+    waiting.set(++next,done);
+    child.stdin.write(JSON.stringify({jsonrpc:'2.0',id:next,method,params})+'\n');
+  });
+  s.view=()=>s.ask('tools/call',{name:'rich_ui_render',arguments:{title:'Core',blocks:[{type:'table',columns:['A'],rows:[['1']]}]}});
+  s.end=()=>{child.stdin.end();return s.closed};
+  return s;
+}
 const managed=(title,fn)=>test(title,{skip:process.platform==='win32'},fn);
 
 managed('setup applies changed files under the same version and rollback returns to the earlier files',t=>{
@@ -145,8 +165,13 @@ managed('setup applies changed files under the same version and rollback returns
   box.ok(first,'setup');
   assert.equal(box.status().build,'3.1.0');
   assert.match(box.ok(second,'doctor').out,/have different files/);
-  const before=box.css();
-  assert.match(box.ok(second,'setup').err,/Switched from 3\.1\.0 to 3\.1\.0\+/);
+  const before=box.css(),tree=box.tree();
+  // Neither build replaces the other without --replace.
+  assert.match(box.ok(second,'setup').err,/Kept 3\.1\.0\. .*Run setup --replace/);
+  assert.deepEqual(box.tree(),tree);
+  const switched=box.ok(second,'setup','--replace').err;
+  assert.match(switched,/Switched from 3\.1\.0 to 3\.1\.0\+/);
+  assert.match(switched,/Open sessions keep using 3\.1\.0 until they reconnect/);
   const {installed,build,previous,files}=box.status();
   assert.deepEqual({installed,previous,files},{installed:'3.1.0',previous:'3.1.0',files:'intact'});
   assert.match(build,/^3\.1\.0\+[0-9a-f]{12}$/);
@@ -177,7 +202,9 @@ managed('local edits are reported and never overwritten',t=>{
   box.configure({checked:1});
   box.ok(box.launcher,'background');
   assert.deepEqual([box.status().build,box.status().latest],['3.1.0','3.2.0']);
-  assert.match(box.ok(pkg,'setup').err,/Kept local edits/);
+  assert.match(box.ok(pkg,'setup').err,/Run setup --replace/);
+  assert.match(box.css(),/mine/);
+  assert.match(box.ok(pkg,'setup','--replace').err,/Kept local edits/);
   assert.equal(box.css(),clean);
   assert.match(read(edited),/mine/);
   box.ok(box.launcher,'rollback');
@@ -379,11 +406,15 @@ managed('update verifies integrity, compares the same version and updates the la
   assert.match(box.css(),/local build/);
   box.tamper('3.1.0');
   let before=box.tree();
-  box.fails(/Integrity mismatch/,box.launcher,'update');
+  box.fails(/Only managed installations/,box.launcher,'update','--replcae');
+  box.fails(/Integrity mismatch/,box.launcher,'update','--replace');
   assert.equal(box.tree()['.richui/current'],before['.richui/current']);
   assert.deepEqual(box.builds(),['3.1.0']);
   const versions=box.publish('3.1.0',published,next);
-  box.ok(box.launcher,'update');
+  assert.match(box.ok(box.launcher,'update').err,/Kept 3\.1\.0\. .*Run update --replace/);
+  assert.match(box.css(),/local build/);
+  assert.deepEqual(box.builds(),['3.1.0']);
+  box.ok(box.launcher,'update','--all','--replace');
   assert.doesNotMatch(box.css(),/local build/);
   assert.equal(json(join(box.base,'current/.richui-build.json')).integrity,versions['3.1.0'].integrity);
   assert.match(box.css('3.1.0'),/local build/);
@@ -483,7 +514,7 @@ managed('prune lists first and removes only chosen builds',t=>{
   for(const p of Object.values(keep))assert.equal(read(p),'keep');
   // A pinned build stays even after a rebuild of the same version.
   box.ok(box.launcher,'channel','pinned');
-  box.ok(box.pkg('3.6.0',{ui:'/* a */'}),'setup');box.ok(box.pkg('3.6.0',{ui:'/* b */'}),'setup');
+  box.ok(box.pkg('3.6.0',{ui:'/* a */'}),'setup','--replace');box.ok(box.pkg('3.6.0',{ui:'/* b */'}),'setup','--replace');
   assert.equal(JSON.parse(box.ok(box.launcher,'prune').out).keep.find(r=>r.id==='3.6.0').keep,'pinned');
   box.ok(box.launcher,'rollback');
   assert.match(box.css(),/\/\* a \*\//);
@@ -503,4 +534,95 @@ managed('HTTPS proxy routes metadata through npm and offline blocks even this ro
   box.ok(box.launcher,'channel','offline');
   box.fails(/offline channel/,box.launcher,'check-update');
   assert.deepEqual(box.network(),[]);
+});
+
+managed('upgrades leave a local build of the earlier version without extra options',t=>{
+  const box=sandbox(t),local=box.pkg('3.1.0',{ui:'/* local build */',launcher:'\n// local'}),same=box.pkg('3.1.0',{ui:'/* local build */'}),next=box.pkg('3.2.0');
+  box.ok(local,'setup');
+  // The launcher is protected in the same way, even if the build itself is identical.
+  assert.match(box.ok(same,'setup').err,/Kept .*launcher\.mjs\. .*Run setup --replace/);
+  assert.match(read(box.launcher),/\/\/ local$/);
+  box.ok(same,'setup','--replace');
+  assert.equal(read(box.launcher),read(join(same,'integrations/manage.mjs')));
+  box.publish('3.2.0',next);
+  box.configure({checked:1});
+  box.ok(box.launcher,'background');
+  assert.equal(box.status().build,'3.2.0');
+  assert.match(box.css('3.1.0'),/local build/);
+});
+
+managed('a startup check that times out never pins or switches the installed version',async t=>{
+  const run=async once=>{
+    const box=sandbox(t),stall=join(box.tmp,'stall');
+    const server=`import * as disk from 'node:fs';
+if(disk.existsSync(${JSON.stringify(stall)})){
+  ${once?`disk.rmSync(${JSON.stringify(stall)});`:''}
+  await new Promise(r=>setTimeout(r,60000));
+}
+`;
+    box.ok(box.pkg('3.1.0'),'setup');box.ok(box.pkg('3.2.0',{server}),'setup');
+    box.configure({checked:Date.now()});
+    fs.writeFileSync(stall,'');
+    const before=box.tree(),s=session(t,box);
+    const {result}=await s.ask('initialize');
+    await s.end();
+    assert.deepEqual(box.tree(),before);
+    assert.deepEqual([box.status().installed,box.status().channel],['3.2.0','stable']);
+    fs.rmSync(stall,{force:true});
+    assert.equal(box.serve(),'3.2.0');
+    return [result.serverInfo.version,s.err];
+  };
+  const [brief,lasting]=await Promise.all([run(true),run(false)]);
+  assert.deepEqual(brief,['3.2.0','']);
+  assert.equal(lasting[0],'3.1.0');
+  assert.match(lasting[1],/Startup check timed out\. This session uses 3\.1\.0\. Nothing was changed/);
+});
+
+managed('an open session keeps its own view after an update and asks to reconnect',async t=>{
+  const box=sandbox(t),key='io.github.yamamoto789/reconnect';
+  box.ok(box.pkg('3.1.0',{ui:'/* old view */'}),'setup');
+  box.configure({checked:Date.now()});
+  const old=session(t,box),listed=await old.ask('tools/list'),uri=listed.result.tools[0]._meta.ui.resourceUri;
+  const page=await old.ask('resources/read',{uri});
+  assert.match(page.result.contents[0].text,/old view/);
+  assert.equal(page.result._meta,undefined);
+  assert.equal((await old.view()).result.content.length,1);
+
+  box.ok(box.pkg('3.2.0'),'setup');
+  const expected={running:'3.1.0',installed:'3.2.0'};
+  const call=await old.view();
+  assert.equal(call.result.structuredContent.view.title,'Core');
+  assert.deepEqual(call.result._meta,{[key]:expected});
+  assert.match(call.result.content.at(-1).text,/runs RichUI 3\.1\.0 but 3\.2\.0 is installed.*reconnect/);
+  const failed=await old.ask('tools/call',{name:'rich_ui_render',arguments:{}});
+  assert.ok(failed.result.isError);
+  assert.match(failed.result.content.at(-1).text,/reconnect/);
+  // Schema and view still belong to one build.
+  assert.deepEqual((await old.ask('tools/list')).result,listed.result);
+  for(const known of [uri,'ui://rich-ui/view-v1.html']){
+    const {result}=await old.ask('resources/read',{uri:known});
+    assert.deepEqual([result.contents[0].uri,result.contents[0].text,result._meta[key]],[known,page.result.contents[0].text,expected]);
+  }
+  const modern={'io.modelcontextprotocol/protocolVersion':'2026-07-28','io.modelcontextprotocol/clientCapabilities':{}};
+  const both=(await old.ask('resources/read',{uri,_meta:modern})).result._meta;
+  assert.deepEqual(both[key],expected);
+  assert.equal(both['io.modelcontextprotocol/serverInfo'].version,'3.1.0');
+
+  const fresh=session(t,box),latest=(await fresh.ask('tools/list')).result.tools[0]._meta.ui.resourceUri;
+  assert.notEqual(latest,uri);
+  const reopened=(await fresh.ask('resources/read',{uri})).result;
+  assert.equal(reopened.contents[0].uri,uri);
+  assert.doesNotMatch(reopened.contents[0].text,/old view/);
+  assert.equal(reopened._meta,undefined);
+  assert.equal((await fresh.view()).result.content.length,1);
+  // The old process never supplies its page under the URI of the new build.
+  const {error}=await old.ask('resources/read',{uri:latest});
+  assert.equal(error.code,-32002);
+  assert.match(error.message,/reconnect/);
+  assert.deepEqual(error.data,expected);
+  assert.equal(old.child.exitCode,null);
+  // Returning to the build that this process runs ends the notice.
+  box.ok(box.launcher,'rollback');
+  assert.equal((await old.view()).result.content.length,1);
+  assert.deepEqual(await Promise.all([old.end(),fresh.end()]),[0,0]);
 });

@@ -11,7 +11,7 @@
 使用 Node.js 20 以上版本。偵測會檢查 PATH 和 macOS 應用程式目錄，只列出候選項目。下列指令每次只安裝一個指定目標。
 
 ```sh
-npx -y richui-for-agents@2.3.1 detect
+npx -y richui-for-agents@2.3.2 detect
 ```
 
 T3 Code 可分別填入命令和參數。支援 `mcpServers` 的客戶端可用以下 JSON。
@@ -21,41 +21,41 @@ T3 Code 可分別填入命令和參數。支援 `mcpServers` 的客戶端可用�
   "mcpServers": {
     "rich-ui": {
       "command": "npx",
-      "args": ["-y", "richui-for-agents@2.3.1"]
+      "args": ["-y", "richui-for-agents@2.3.2"]
     }
   }
 }
 ```
 
-連線後確認有 `rich_ui_render`。若無法使用 npm Registry，可將套件名稱改成 [GitHub tgz 網址](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui-for-agents-2.3.1.tgz)。
+連線後確認有 `rich_ui_render`。若無法使用 npm Registry，可將套件名稱改成 [GitHub tgz 網址](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.2/richui-for-agents-2.3.2.tgz)。
 
 ## Claude Code
 
 ```sh
-npx -y richui-for-agents@2.3.1 install claude-code
+npx -y richui-for-agents@2.3.2 install claude-code
 claude mcp get rich-ui
 ```
 
-透過 Claude CLI 在使用者範圍註冊 stdio，程式副本存於 ~/.local/share/richui-for-agents/2.3.1。若同名服務已存在，先檢查再決定是否更換。移除註冊請執行 `claude mcp remove --scope user rich-ui`. 終端機可顯示文字摘要，互動內容請開啟本機 HTML。若要選裝 Skill，使用 `node install-skill.mjs --install`.
+透過 Claude CLI 在使用者範圍註冊 stdio，程式副本存於 ~/.local/share/richui-for-agents/2.3.2。若同名服務已存在，先檢查再決定是否更換。移除註冊請執行 `claude mcp remove --scope user rich-ui`. 終端機可顯示文字摘要，互動內容請開啟本機 HTML。若要選裝 Skill，使用 `node install-skill.mjs --install`.
 
 ## Claude Desktop
 
-[下載未簽章的桌面安裝包](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui.mcpb)
+[下載未簽章的桌面安裝包](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.2/richui.mcpb)
 
 用 Claude Desktop 開啟 MCPB，或從 Extensions 匯入。確認來源與權限後再安裝。下方指令可在 macOS 開啟安裝介面。若組織限制未簽章套件，請使用離線檢視器。可在桌面設定移除擴充功能。
 
 ```sh
-npx -y richui-for-agents@2.3.1 install claude-desktop
+npx -y richui-for-agents@2.3.2 install claude-desktop
 ```
 
 ## Google Antigravity
 
-[下載外掛 ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.1/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
+[下載外掛 ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.3.2/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
 
 請先安裝 agy 並讓 PATH 找得到 node。可選用第一行安裝，或將 ZIP 解壓到新目錄後使用下方兩行手動安裝。
 
 ```sh
-npx -y richui-for-agents@2.3.1 install antigravity
+npx -y richui-for-agents@2.3.2 install antigravity
 
 # Manual / 手動 / 手动
 agy plugin validate ./richui-antigravity --strict
@@ -72,10 +72,20 @@ agy plugin install ./richui-antigravity
 
 ## T3 Code · Codex · 其他客戶端
 
+若宿主已顯示 MCP App，請略過手動渲染。只有未出現原生畫面時才使用下方備援方式。
+
+當客戶端名稱可識別為 T3 Code，或設定 `RICHUI_HOST=t3` 時，伺服器採用保守的 256,000 位元組回傳上限。若代理層使用其他名稱，可設定此環境變數。超限時請先拆分畫面，或將原始 JSON 在本機轉為獨立 HTML。伺服器不會默默刪除資料列。
+
+受管理安裝升級後，請重新連接 MCP 以載入新版本。既有回答仍是當時的快照。單次啟動超時不會鎖定舊版。同版本的檔案有差異時，先核對內容，確認要取代才使用 `setup --replace` 或 `update --replace`。
+
+固定安裝使用 `install claude-code --replace` 或 `install antigravity --replace` 時，會先備份原目錄。若無法確認 Claude Code 註冊，請先用 `claude mcp get rich-ui` 核對路徑。
+
+表格篩選會保留已選列，追問時可只選符合篩選的資料。同一畫面更新失敗或取消時，原草稿會保留。
+
 在 T3 Code 中，將 `structuredContent.view` 的 JSON 交給下方指令。把產生的 HTML 傳給 `html_preview`，再將相同內容和量測高度交給 `html_render`，收到顯示確認後才算交付。
 
 ```sh
-npx -y richui-for-agents@2.3.1 render --t3 < view.json > answer.html
+npx -y richui-for-agents@2.3.2 render --t3 < view.json > answer.html
 ```
 
 `createAdapter({target:"t3"})`
@@ -108,17 +118,17 @@ MCP 啟動時依序採用命令列、RICHUI_PRESENTATION、已儲存設定、aut
 ### MCP · CLI
 
 ```sh
-npx -y richui-for-agents@2.3.1 --presentation rich
+npx -y richui-for-agents@2.3.2 --presentation rich
 ```
 
 ```json
-{"mcpServers":{"rich-ui":{"command":"npx","args":["-y","richui-for-agents@2.3.1"],"env":{"RICHUI_PRESENTATION":"minimal"}}}}
+{"mcpServers":{"rich-ui":{"command":"npx","args":["-y","richui-for-agents@2.3.2"],"env":{"RICHUI_PRESENTATION":"minimal"}}}}
 ```
 
 ### macOS / Linux · ~/.richui/config.json
 
 ```sh
-npx -y richui-for-agents@2.3.1 setup
+npx -y richui-for-agents@2.3.2 setup
 node ~/.richui/launcher.mjs presentation rich
 node ~/.richui/launcher.mjs presentation
 node ~/.richui/launcher.mjs presentation auto
@@ -145,9 +155,9 @@ const {instructions, tools} = createAdapter({presentation: 'auto'});
 
 ### [選用小時行情 · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.zh-Hant.md)
 
-用 `npx -y richui-for-agents@2.3.1 --market` 啟用小時行情。離線檢視器不會自行取價。
+用 `npx -y richui-for-agents@2.3.2 --market` 啟用小時行情。離線檢視器不會自行取價。
 
-2.3.1 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
+2.3.2 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
 
 ### [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
 

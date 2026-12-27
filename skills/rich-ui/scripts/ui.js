@@ -159,12 +159,23 @@ function paintTable(b,demo=false){
   const node=box('stack'),wrap=box('scroll'),table=el('table'),header=el('tr'),body=el('tbody');
   const input=el('input'),report=status(),limit=8;
   const order=new Intl.Collator(lang,{numeric:true,sensitivity:'base'});
-  const percentages=b.columns.map((_,i)=>b.rows.every(row=>/^[+-]?(?:\d+\.?\d*|\.\d+)%$/.test(row[i])));
-  const numeric=b.columns.map((_,i)=>b.rows.every(row=>row[i].trim()!=='' && Number.isFinite(Number(row[i]))));
+  // Missing values sort last in both directions. Do not mix amounts and percentages.
+  const blank=v=>/^(?:|[-—–]|n\/a|null)$/i.test(v.trim());
+  const number=v=>Number(v.trim().replace(/^\((.*)\)$/,'-$1').replace(/[$,%]/g,''));
+  const numeric=b.columns.map((_,i)=>{
+    const cells=b.rows.map(r=>r[i].trim()).filter(v=>!blank(v));
+    return cells.length&&cells.every(v=>v.endsWith('%')===cells[0].endsWith('%')&&
+      /^[+-]?\$?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?%?$/i.test(v.replace(/^\((.*)\)$/,'-$1'))&&Number.isFinite(number(v)));
+  });
   let sort=-1,dir=1,page=0,matches=[],visible=[];
   const pager=navigatorRow(d=>{page+=d;draw()});
   // Only standalone tables take selections. Chart data and shortlists have their own context.
   const selectable=b.type==='table',picked=new Set();
+  const scope=el('select');
+  scope.setAttribute('aria-label',tr('追問範圍','Follow-up scope','追问范围'));
+  scope.add(new Option(tr('所有已選列','All selected','所有已选行'),'all'));
+  scope.add(new Option(tr('符合篩選的已選列','Selected matches','符合筛选的已选行'),'matches'));
+  scope.onchange=()=>mark();
   const all=el('input'),chosen=el('input'),picks=status();
   const display=(value,i)=>{
     const format=b.formats?.[i],v=Number(value);
@@ -173,7 +184,7 @@ function paintTable(b,demo=false){
       format==='usd'?dollars.format(v):value;
   };
   const headers=b.columns.map((label,i)=>{
-    const th=el('th',numeric[i]||percentages[i]?'numeric':'');
+    const th=el('th',numeric[i]?'numeric':'');
     th.scope='col';
     const control=button(label,()=>{
       dir=i===sort?-dir:1;sort=i;page=0;draw();
@@ -185,16 +196,20 @@ function paintTable(b,demo=false){
   input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';
   input.addEventListener('input',()=>{page=0;draw()});
   function arrange(rows){
-    if(sort>=0) rows.sort((a,c)=>dir*(percentages[sort]?parseFloat(a[sort])-parseFloat(c[sort]):numeric[sort]?Number(a[sort])-Number(c[sort]):order.compare(a[sort],c[sort])));
+    if(sort>=0)rows.sort((a,c)=>{
+      const x=a[sort],y=c[sort];
+      if(blank(x)||blank(y))return blank(x)-blank(y);
+      return dir*(numeric[sort]?number(x)-number(y):order.compare(x,y));
+    });
     return rows;
   }
   const {ask,drafts}=followup(b,()=>{
     const query=input.value.trim().slice(0,120),plain=v=>v.replace(/\s+/g,' ').trim();
-    const rows=arrange([...picked]),lines=[];
+    const rows=arrange([...picked].filter(r=>scope.value==='all'||matches.includes(r))),lines=[];
     let size=0;
     // Leave room in the editor. State any omission in the draft.
     for(const row of rows){
-      const line=row.map((v,i)=>plain(display(v,i))||'—').join(' | ');
+      const line=(matches.includes(row)?'':tr('[篩選外] ','[Outside filter] ','[筛选外] '))+row.map((v,i)=>plain(display(v,i))||'—').join(' | ');
       if(lines.length&&size+line.length>12000)break;
       size+=line.length+1;lines.push(line);
     }
@@ -237,6 +252,9 @@ function paintTable(b,demo=false){
     all.disabled=!matches.length;
     all.setAttribute('aria-label',tr('選取符合的 '+matches.length+' 列','Select all '+matches.length+' matching rows','选取符合的 '+matches.length+' 行'));
     all.title=all.getAttribute('aria-label');
+    scope.hidden=!away;
+    if(!away)scope.value='all';
+    ask.disabled=scope.value==='matches'&&!shown;
     ask.hidden=clear.hidden=!picked.size;
     picks.textContent=picked.size?tr('已選 '+picked.size+' 列',picked.size+' selected','已选 '+picked.size+' 行')+
       (away?tr('，其中 '+away+' 列不在篩選結果',' · '+away+' outside the filter','，其中 '+away+' 行不在筛选结果'):''):
@@ -244,7 +262,7 @@ function paintTable(b,demo=false){
   }
   function draw(){
     const query=input.value.trim().toLowerCase();
-    const rows=b.rows.filter(row=>row.some(c=>c.toLowerCase().includes(query)));
+    const rows=b.rows.filter(row=>row.some((c,i)=>c.toLowerCase().includes(query)||display(c,i).toLowerCase().includes(query)));
     headers.forEach(({th,control},i)=>{
       th.setAttribute('aria-sort',i!==sort?'none':dir>0?'ascending':'descending');
       control.textContent=b.columns[i]+(i!==sort?' ↕':dir>0?' ↑':' ↓');
@@ -266,7 +284,7 @@ function paintTable(b,demo=false){
         const format=b.formats?.[i],v=Number(value);
         const delta=format==='changeUSD'||format==='changePct';
         const sign=delta&&v!==0?(v>0?' gain':' loss'):'';
-        line.append(el('td',(numeric[i]||percentages[i]?'numeric':'')+sign,display(value,i)));
+        line.append(el('td',(numeric[i]?'numeric':'')+sign,display(value,i)));
       });
       body.append(line);
     }
@@ -281,7 +299,7 @@ function paintTable(b,demo=false){
     const th=el('th','pick');
     th.scope='col';
     header.prepend(append(th,append(el('label'),all)));
-    append(node,box('row context',picks,ask,clear,chosen),drafts);
+    append(node,box('row context',picks,scope,ask,clear,chosen),drafts);
   }
   draw();
   if(selectable&&!demo){
@@ -910,18 +928,15 @@ function analytics(b){
   const hue='var(--ru-hue)',ink='var(--ru-ink)',dim='var(--ru-dim)',rule='var(--ru-line)',soft='var(--ru-soft)',bg='var(--ru-bg)';
   const strong={fill:ink,fontWeight:600,fontSize:'12px',paintOrder:'stroke',stroke:bg,strokeWidth:'3px'};
   const spaced=u=>(u||'').replace(/^(?=[a-z])/i,' ');
-  const fmt=v=>v.toLocaleString(lang,{maximumSignificantDigits:15});
+  const format=new Intl.NumberFormat(lang,{maximumSignificantDigits:21});
+  const fmt=v=>format.format(v);
   const amount=v=>fmt(v)+spaced(b.unit);
   const signed=v=>(v>0?'+':'')+fmt(v);
-  // Add at the precision of the input, so 0.1 + 0.2 reads 0.3.
-  const total=list=>Number(list.reduce((a,v)=>a+v,0).toFixed(Math.min(100,Math.max(...list.map(v=>{
-    const [m,e=0]=String(v).split('e');
-    return Math.max(0,(m.split('.')[1]||'').length-e);
-  })))));
-  const run=bridge?values.map((_,i)=>total(values.slice(0,i+1))):[];
+  const totals=bridge?values.map((_,i)=>decimalSum(values.slice(0,i+1))):[];
+  const run=totals.map(Number);
   const names=bridge?[...labels,tr('終值','End','终值')]:labels,n=names.length;
-  if(bridge)run.push(run[n-2]);
-  const sums=stacked?labels.map((_,i)=>total(series.map(s=>s.values[i]))):[];
+  if(bridge){run.push(run[n-2]);totals.push(totals[n-2])}
+  const sums=stacked?labels.map((_,i)=>decimalSum(series.map(s=>s.values[i]))):[];
   const known=fan?b.actualCount:n;
   const bound=(list,i)=>list[i-n+list.length];
   let selected=dots?values.indexOf(Math.max(...values)):n-1,frame=0,wide=0,tall=0,pick=()=>selected;
@@ -993,11 +1008,11 @@ function analytics(b){
     if(head)word(0,12,dots?'Y'+(b.unit?' · '+b.unit:''):tr('單位：','Unit: ','单位：')+b.unit,'start');
 
     if(bridge){
-      const text=names.map((_,i)=>i&&i<n-1?signed(values[i]):fmt(run[i]));
+      const text=names.map((_,i)=>i&&i<n-1?signed(values[i]):fmt(totals[i]));
       const reach=Math.max(...text.map(size))+8,flat=Math.max(need,reach)>W/n;
       const side=flat?Math.min(W*.36,Math.max(...names.map(size))+10):0,step=flat?34:W/n;
       if(flat){H=head+n*step+4;top=head}
-      const lo=Math.min(0,...run),span=Math.max(0,...run)-lo||1,thick=flat?18:Math.min(56,step*.64);
+      const lo=Math.min(0,...run),span=Math.max(0,...run)-lo||1,thick=flat?18:Math.min(96,step*.68);
       const at=v=>flat?side+(v-lo)/span*(W-side-reach):bottom-(v-lo)/span*(bottom-top);
       const mid=i=>(i+.5)*step+(flat?top:0);
       if(flat)rect(0,mid(selected)-step/2,W,step,soft);
@@ -1006,14 +1021,31 @@ function analytics(b){
       else line(0,at(0),W,at(0),dim);
       names.forEach((name,i)=>{
         const whole=!i||i===n-1,from=at(whole?0:run[i-1]),to=at(run[i]),c=mid(i);
-        const start=Math.min(from,to),length=Math.max(1.5,Math.abs(to-from)),fill=whole?hue:values[i]<0?tones[2]:tones[1];
+        const start=Math.min(from,to),length=Math.abs(to-from),fill=whole?hue:values[i]<0?tones[2]:tones[1];
+        // Fill only the shared distance to zero. A change crossing zero has no base.
+        const prior=run[i-1],next=run[i];
+        if(!whole&&Math.sign(prior)===Math.sign(next)&&next!==0){
+          const zero=at(0),edge=Math.abs(prior)<Math.abs(next)?from:to;
+          const offset=Math.min(zero,edge),extent=Math.abs(edge-zero);
+          const base='color-mix(in srgb,'+hue+' 24%,'+bg+')';
+          if(flat)rect(offset,c-thick/2,extent,thick,base);
+          else rect(c-thick/2,offset,thick,extent,base);
+          const caption=tr('累計','Total','累计'),label=caption+' '+fmt(totals[i]);
+          if(size(label)+8<=(flat?extent:thick)&&(flat||extent>54)){
+            word(flat?(zero+edge)/2:c,(flat?c:(zero+edge)/2)+4,label,'middle',{fill:ink,fontSize:'12px'});
+          }else if(!flat&&extent>70&&Math.max(size(caption),size(fmt(totals[i])))+6<=thick){
+            const center=(zero+edge)/2;
+            word(c,center-4,caption,'middle',{fill:ink,fontSize:'11px'});
+            word(c,center+12,fmt(totals[i]),'middle',{fill:ink,fontSize:'12px'});
+          }
+        }
         if(flat){
-          rect(start,c-thick/2,length,thick,fill,1);
+          if(length)rect(start,c-thick/2,length,thick,fill,1);
           if(i<n-1)line(to,c+thick/2,to,c+step-thick/2,dim);
           word(4,c+4,cut(name,side-10),'start',whole?strong:{});
           word(start+length+5,c+4,text[i],'start',strong);
         }else{
-          rect(c-thick/2,start,thick,length,fill,1);
+          if(length)rect(c-thick/2,start,thick,length,fill,1);
           if(i<n-1)line(c+thick/2,to,c+step-thick/2,to,dim);
           word(c,start-6,text[i],'middle',strong);
         }
@@ -1046,9 +1078,9 @@ function analytics(b){
       rules(sy,y,left,right);
       sx.ticks.forEach((v,i)=>{line(x(v),top,x(v),bottom);word(x(v),bottom+16,sx.text[i])});
       word(right,bottom+33,'X'+(b.xUnit?' · '+b.xUnit:''),'end');
-      const at=labels.map((name,i)=>[x(xs[i]),y(values[i]),b.sizes?Math.max(2,R*Math.sqrt(b.sizes[i]/peak)):R]);
+      const at=labels.map((name,i)=>[x(xs[i]),y(values[i]),b.sizes?R*Math.sqrt(b.sizes[i]/peak):R]);
       const order=labels.map((_,i)=>i).sort((i,j)=>at[j][2]-at[i][2]);
-      for(const i of order)dot(...at[i],hue,{'stroke-width':1.5,'fill-opacity':i===selected?1:.6});
+      for(const i of order)dot(...at[i],hue,{'stroke-width':b.sizes?0:1.5,'fill-opacity':i===selected?1:.6});
       dot(at[selected][0],at[selected][1],at[selected][2]+3,'none',{stroke:ink,'stroke-width':1.5});
       // Name what fits, starting with the selection. The readout always has the rest.
       const taken=at.map(([cx,cy,r])=>[cx-r,cy-r,cx+r,cy+r]);
@@ -1098,8 +1130,10 @@ function analytics(b){
           const pivot=known-1,edge=(list,i)=>x(i)+','+y(i<known?values[i]:bound(list,i)),zone=[pivot,...ahead];
           put('polygon',{points:[...zone.map(i=>edge(b.upper,i)),...zone.reverse().map(i=>edge(b.lower,i))].join(' '),fill:tones[1],opacity:.2});
           line(x(pivot),top-16,x(pivot),bottom,dim);
-          word(x(pivot)-6,top-7,tr('實際','Actual','实际'),'end');
-          word(x(pivot)+6,top-7,tr('預測','Forecast','预测'),'start');
+          const a=tr('實際','Actual','实际'),f=tr('預測','Forecast','预测');
+          const split=Math.max(size(a)+10,Math.min(W-size(f)-10,x(pivot)));
+          word(split-6,top-7,a,'end');
+          word(split+6,top-7,f,'start');
         }
         line(x(selected),top,x(selected),bottom,dim);
         lines.forEach((item,k)=>{
@@ -1133,10 +1167,16 @@ function analytics(b){
 
   // An empty name marks the headline figure.
   function facts(i){
-    if(bridge)return [['',i&&i<n-1?signed(values[i])+spaced(b.unit):amount(run[i])],...(i&&i<n-1?[[tr('累計','Running total','累计'),amount(run[i])]]:[])];
+    if(bridge){
+      if(!i)return [['',amount(totals[i])]];
+      const end=i===n-1,prior=end?totals[0]:totals[i-1],delta=end?decimalSum(values.slice(1)):values[i];
+      return [[end?tr('期初','Opening','期初'):tr('變動前','Before','变动前'),amount(prior)],
+        [end?tr('淨變動','Net change','净变动'):tr('變動','Change','变动'),signed(delta)+spaced(b.unit),delta<0?tones[2]:delta>0?tones[1]:dim],
+        [end?tr('期末','Closing','期末'):tr('累計','Running total','累计'),amount(totals[i])]];
+    }
     if(dots)return [['X',fmt(b.xValues[i])+spaced(b.xUnit)],['Y',amount(values[i])],...(b.sizes?[[tr('面積','Area','面积'),fmt(b.sizes[i])]]:[])];
     if(fan)return [['',amount(values[i])],i<known?[tr('實際','Actual','实际'),'']:[tr('預測區間','Forecast range','预测区间'),fmt(bound(b.lower,i))+' – '+amount(bound(b.upper,i))]];
-    const list=series.map((s,k)=>[s.name,amount(s.values[i])+(stacked&&sums[i]?' ('+(s.values[i]/sums[i]*100).toFixed(1)+'%)':''),grid?'':tone(k)]);
+    const list=series.map((s,k)=>[s.name,amount(s.values[i])+(stacked&&Number(sums[i])?' ('+(s.values[i]/sums[i]*100).toFixed(1)+'%)':''),grid?'':tone(k)]);
     return stacked?[['',amount(sums[i])],...list]:list;
   }
   function select(i){
@@ -1198,11 +1238,11 @@ function scenarioGrid(b){
     const row=el('tr');
     row.append(el('th','',s.name));
     s.values.forEach((n,i)=>{
-      const diff=n-b.baseline,caption=s.name+' · '+b.labels[i]+' · '+n+unit;
+      const diff=decimalSum([n,-b.baseline]),caption=s.name+' · '+b.labels[i]+' · '+n+unit;
       const cell=button(String(n),()=>{
         active?.setAttribute('aria-pressed','false');
         active=cell;cell.setAttribute('aria-pressed','true');
-        out.textContent=caption+'　Δ '+(diff>0?'+':'')+Number(diff.toPrecision(10))+unit;
+        out.textContent=caption+'　Δ '+(diff>0?'+':'')+diff+unit;
       });
       cell.setAttribute('aria-label',caption);
       cell.setAttribute('aria-pressed','false');
@@ -1214,8 +1254,8 @@ function scenarioGrid(b){
   return box('stack',el('small','',tr('基準','Baseline','基准')+' '+b.baseline+unit+' · '+tr('選取格子查看差額','Select a cell for its difference','选取格子查看差额')),box('matrix',table),out);
 }
 function composite(b,demo){
-  const total=b.breakdown.reduce((s,d)=>s+d.value,0),side=box('stack');
-  side.append(el('small','',tr('合計','Total','合计')+' '+Number(total.toPrecision(12))+(b.unit||'')));
+  const total=decimalSum(b.breakdown.map(d=>d.value)),side=box('stack');
+  side.append(el('small','',tr('合計','Total','合计')+' '+total+(b.unit||'')));
   for(const d of b.breakdown){
     const bar=el('div','share'),ratio=d.value/total;
     bar.style.width=ratio*100+'%';
@@ -1238,7 +1278,7 @@ function exhibit(b){
     add(tr('下限','Low'),b.lower);add(tr('上限','High'),b.upper);
     add(tr('類別','Period','类别'),b.labels.map((_,i)=>i<b.actualCount?tr('實際','Actual','实际'):tr('預測','Forecast','预测')));
   }
-  if(b.type==='waterfall')rows.push([tr('合計','Total','合计'),String(b.values.reduce((a,v)=>a+v,0))]);
+  if(b.type==='waterfall')rows.push([tr('合計','Total','合计'),decimalSum(b.values)]);
   more.append(el('summary','',tr('資料明細','Data','数据明细')),paintTable({columns,rows},true));
   return append(node,more);
 }
@@ -1593,6 +1633,14 @@ function theme(ctx){
 async function connect(){
   root.append(el('p','hint','RichUI …'));
   let ready=false,initial=null;
+  function notice(text){
+    if(!mounted)reset();
+    const parent=mounted?root.querySelector('header'):root;
+    parent.querySelector('.updateError')?.remove();
+    const message=el('p','hint updateError',text);
+    message.setAttribute('role','alert');
+    parent.append(message);
+  }
   window.addEventListener('message',e=>{
     const m=e.data;
     if(disposed||e.source!==parent||m?.jsonrpc!=='2.0')return;
@@ -1609,19 +1657,19 @@ async function connect(){
     if(m.method==='ui/notifications/host-context-changed')theme(p);
     if(m.method==='ui/notifications/tool-input')initial=p.arguments;
     if(m.method==='ui/notifications/tool-result'){
-      if(p.isError){reset();root.append(el('p','hint',p.content?.[0]?.text||'Invalid data'));return}
+      if(p.isError){notice(p.content?.[0]?.text||'Invalid data');return}
       const content=p.structuredContent;
       if(mounted&&content?.reviseBlock!==undefined){
-        try{if(revise(content.view,content.reviseBlock))return}catch{}
-        root.querySelector('header')?.append(el('p','hint',tr('更新不符，已保留原回答。','Update did not match. Original retained.','更新不匹配，已保留原回答。')));
+        try{if(revise(content.view,content.reviseBlock)){root.querySelector('.updateError')?.remove();return}}catch{}
+        notice(tr('更新不符，已保留原回答。','Update did not match. Original retained.','更新不匹配，已保留原回答。'));
         return;
       }
       show(content?.view??initial);
     }
-    if(m.method==='ui/notifications/tool-cancelled'){reset();root.append(el('p','hint',tr('已取消','Cancelled')))}
+    if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.3.1'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.3.2'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
     doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

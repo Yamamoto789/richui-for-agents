@@ -289,7 +289,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  assert.equal(await p.evaluate(()=>getSelection().toString()),quote)
  assert(await passage.evaluate(n=>n===document.activeElement&&n.getBoundingClientRect().top<innerHeight))
  // Run the standalone checks in the same browser suite, fail on errors or a missing PASS.
- for(const file of ['interactions','bridge']){
+ for(const file of ['interactions','bridge','waterfall']){
    const page=await b.newPage()
    const checks=[]
    page.on('pageerror',e=>errors.push(e.message))

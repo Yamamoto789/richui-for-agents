@@ -38,9 +38,11 @@ npm run interop
 
 # Optional browser suite · Playwright + Chromium (set CHROMIUM_PATH for a local binary)
 node tests/reader.cjs
+node tests/reliability.cjs
+node tests/appearance.cjs
 ```
 
-[Browser tests](README.md#verify-locally) · [瀏覽器測試](README.zh-Hant.md#本機驗證) · [浏览器测试](README.zh-Hans.md#本机验证)
+[Browser tests](docs/agents.en.md#verify-locally) · [瀏覽器測試](docs/agents.zh-Hant.md#本機驗證) · [浏览器测试](docs/agents.zh-Hans.md#本机验证)
 
 ## Release verification
 

@@ -51,6 +51,17 @@ function install(args,runtimeFiles){
     'T3 Code':app('T3 Code')||app('T3 Code (Beta)'),Cursor:find('cursor')||app('Cursor'),'VS Code':find('code')||app('Visual Studio Code')};
   for(const [name,found] of Object.entries(clients))console.log(found?'✓':'–',name);
   const [action,target,...extra]=args;
+  // Same version with other files. They may hold local work, so replacing them needs --replace and keeps a copy.
+  const replace=extra[0]==='--replace'&&target!=='claude-desktop';
+  if(replace)extra.shift();
+  const refuse=path=>{throw Error('Existing file differs: '+path+'. Nothing was changed. Add --replace to save the current folder as a backup and install this package.')};
+  function swap(stage,dir){
+    const saved=dir+'.backup-'+new Date().toISOString().replace(/\D/g,'');
+    renameSync(dir,saved);
+    try{renameSync(stage,dir)}
+    catch(e){renameSync(saved,dir);throw e}
+    console.log('Previous files saved to '+saved+'. Restart open sessions.');
+  }
   if(!action||action==='detect'){
     console.log('PATH + macOS Applications. Install one target: install claude-code | claude-desktop | antigravity');
   }else if(action!=='install'||extra.length||!['claude-code','claude-desktop','antigravity'].includes(target)){
@@ -60,17 +71,34 @@ function install(args,runtimeFiles){
     const version=JSON.parse(readFileSync(join(root,'package.json'))).version;
     const dest=join(home,'.local','share','richui-for-agents',version);
     const source=join(root,'skills/rich-ui');
+    const other=runtimeFiles.map(f=>[join(dest,f),join(source,f)]).find(([file,src])=>existsSync(file)&&!readFileSync(file).equals(readFileSync(src)));
+    if(other&&!replace)refuse(other[0]);
     mkdirSync(dest,{recursive:true,mode:0o700});
-    for(const f of runtimeFiles){
-      const file=join(dest,f),src=join(source,f);
-      if(!existsSync(file))cpSync(src,file,{force:false,errorOnExist:true});
-      if(!readFileSync(file).equals(readFileSync(src)))throw Error('Existing file differs: '+file);
-    }
+    const stage=other&&mkdtempSync(join(dest,'../.stage-'));
+    try{
+      for(const f of runtimeFiles){
+        const file=join(stage||dest,f);
+        if(!existsSync(file))cpSync(join(source,f),file,{force:false,errorOnExist:true});
+      }
+      if(stage)swap(stage,dest);
+    }finally{if(stage)rmSync(stage,{recursive:true,force:true})}
     // Keep the stable Homebrew link only when it resolves to this exact runtime.
     const brew=process.execPath.match(/^(.*)\/Cellar\/(node(?:@\d+)?)\/[^/]+\/bin\/node$/);
     const stable=brew&&join(brew[1],'opt',brew[2],'bin/node');
     const node=stable&&existsSync(stable)&&realpathSync(stable)===process.execPath?stable:process.execPath;
-    execFileSync(cli,['mcp','add','--scope','user','rich-ui','--',node,join(dest,'scripts/server.mjs')],{stdio:'inherit'});
+    try{execFileSync(cli,['mcp','add','--scope','user','rich-ui','--',node,join(dest,'scripts/server.mjs')],{stdio:'inherit'})}
+    catch(e){
+      if(!other)throw e;
+      // An existing registration is fine only when the command and entry point match.
+      try{
+        const lines=execFileSync(cli,['mcp','get','rich-ui'],{timeout:10000,encoding:'utf8',stdio:['ignore','pipe','ignore']})
+          .split(/\r?\n/).map(s=>s.trim());
+        const bin=lines.find(s=>s.startsWith('Command: '))?.slice(9);
+        if(bin&&realpathSync(bin)===process.execPath&&lines.includes('Args: '+join(dest,'scripts/server.mjs')))return;
+      }catch{}
+      console.error('Files replaced. Cannot verify registration. Check claude mcp get rich-ui for '+dest);
+      throw e;
+    }
   }else if(target==='antigravity'){
     if(!agy)throw Error('Missing agy CLI');
     // A host can retain its plugin source. Reuse one immutable directory per release.
@@ -83,17 +111,22 @@ function install(args,runtimeFiles){
       cpSync(join(root,'skills/rich-ui'),join(stage,'skills/rich-ui'),{recursive:true});
       cpSync(join(root,'LICENSE'),join(stage,'LICENSE'));
       if(existsSync(dir)){
-        const verify=(src,dest)=>{
-          if(!lstatSync(dest).isDirectory())throw Error('Unexpected plugin directory');
+        // The first path that differs.
+        const differs=(src,dest)=>{
+          if(!lstatSync(dest,{throwIfNoEntry:false})?.isDirectory())return dest;
           const files=readdirSync(src);
-          if(files.length!==readdirSync(dest).length)throw Error('Existing plugin differs');
+          if(files.length!==readdirSync(dest).length)return dest;
           for(const file of files){
             const from=join(src,file),to=join(dest,file);
-            if(lstatSync(from).isDirectory())verify(from,to);
-            else if(!lstatSync(to).isFile()||!readFileSync(from).equals(readFileSync(to)))throw Error('Existing plugin differs: '+to);
+            if(lstatSync(from).isDirectory()){
+              const path=differs(from,to);
+              if(path)return path;
+            }else if(!lstatSync(to,{throwIfNoEntry:false})?.isFile()||!readFileSync(from).equals(readFileSync(to)))return to;
           }
         };
-        verify(stage,dir);
+        const other=differs(stage,dir);
+        if(other&&!replace)refuse(other);
+        if(other)swap(stage,dir);
       }else renameSync(stage,dir);
     }finally{rmSync(stage,{recursive:true,force:true})}
     execFileSync(agy,['plugin','validate',dir,'--strict'],{stdio:'inherit'});
