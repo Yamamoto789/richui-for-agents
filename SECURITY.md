@@ -21,3 +21,11 @@ node integrations/check-package.mjs
 ```
 
 The archive check compares file lists and license copies, rejects bundled or declared runtime packages, exercises the unpacked CLI, and launches Skill and bundle servers with an empty PATH. These checks cover distribution and behavior. They do not constitute an independent security audit.
+
+## Extension processes · 擴充程序
+
+The stdio server checks enabled tools before dispatch. Calls with network or library access run in a short-lived child process, with one operation per invocation, a 40-second time limit and a 2 MiB output limit. Only selected provider credentials reach that process. Python inherits the market worker's environment. The default renderer starts no worker. Pure comparison and local status stay in process. Existing route pacing remains in the parent.
+
+This separates failures and reduces incidental access to environment variables. It does not restrict OS file permissions or network destinations like an OS sandbox. Run untrusted sessions under a restricted account or a host sandbox. Leave optional flags off unless the user needs them. The host should still require consent before sending locations or writing local data.
+
+標準輸入輸出伺服器先核對已啟用的工具。連網和資料庫檔案操作各用短期子程序，限制為 40 秒及 2 MiB 輸出，只傳入所選供應商的憑證。預設渲染不啟動子程序。本機純計算與狀態查詢維持在原程序。子程序仍有執行帳號的作業系統權限，需要更嚴格限制時請使用宿主沙箱。傳送位置或寫入資料前仍須取得同意。

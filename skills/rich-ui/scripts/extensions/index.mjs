@@ -1,6 +1,6 @@
 import {validate} from '../spec.mjs';
 
-export async function loadExtensions(flags,tool,info){
+export async function loadExtensions(flags,tool,info,separate=false){
   const tools=[];
   const record=v=>v!==null && typeof v==='object' && !Array.isArray(v);
   const extras=['--compare','--library','--routes','--offers'].some(f=>flags.includes(f))
@@ -45,7 +45,19 @@ export async function loadExtensions(flags,tool,info){
       child.stdin.end(JSON.stringify(args));
     });
   }
+  let nextRoute=0;
   async function call(name,args){
+    const entry=tools.find(t=>t.name===name);
+    if(!entry)throw Error('Extension not enabled');
+    if(separate&&(entry.annotations.openWorldHint||entry.annotations.destructiveHint)){
+      // A fresh child cannot remember earlier calls from this session.
+      if(name==='rich_ui_distance'&&['walk','drive'].includes(args?.mode)){
+        if(Date.now()<nextRoute)throw Error('Please wait between route requests');
+        nextRoute=Date.now()+1100;
+      }
+      const {isolated}=await import('./worker.mjs');
+      return isolated(name,args,info,tool.inputSchema.properties.blocks.items.properties.type.enum);
+    }
     const extra=extras.find(t=>t.name===name);
     if(extra){
       const data=await (await import('./compare.mjs')).dispatch(extra,args);

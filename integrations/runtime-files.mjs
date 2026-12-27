@@ -4,6 +4,7 @@ export const runtimeFiles=[
   'scripts/server.mjs',
   'scripts/targets.mjs',
   'scripts/extensions/index.mjs',
+  'scripts/extensions/worker.mjs',
   'scripts/extensions/views.js',
   'scripts/extensions/binance.mjs',
   'scripts/extensions/market.py',

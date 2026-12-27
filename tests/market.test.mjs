@@ -9,7 +9,10 @@ test('Market tools are opt-in, read-only and reject invalid symbols offline',()=
     .map((q,id)=>JSON.stringify({jsonrpc:'2.0',id,...q})).join('\n');
   for(const flag of [[],['--market']]){
     const run=spawnSync(process.execPath,[scripts+'server.mjs',...flag],{input,encoding:'utf8'});
-    const [list,call,ping]=run.stdout.trim().split('\n').map(line=>JSON.parse(line));
+    // Slow extension calls can answer after a later local request.
+    const replies=run.stdout.trim().split('\n').map(line=>JSON.parse(line)).sort((a,b)=>a.id-b.id);
+    assert.deepEqual(replies.map(r=>r.id),[0,1,2]);
+    const [list,call,ping]=replies;
     const tool=list.result.tools.find(t=>t.name==='rich_ui_prices');
     if(flag.length){
       assert.ok(tool.annotations.readOnlyHint&&tool.annotations.openWorldHint);

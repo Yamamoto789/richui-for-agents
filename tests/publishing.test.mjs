@@ -34,7 +34,10 @@ test('installed runtime renders without PATH, Python or a working network',()=>{
   const run=spawnSync(process.execPath,[bin,'--market'],{input,encoding:'utf8',
     env:{PATH:'',RICHUI_PYTHON:bin+'.missing'},timeout:8000});
   assert.equal(run.status,0,run.stderr);
-  const [missing,render]=run.stdout.trim().split('\n').map(line=>JSON.parse(line).result);
+  // Slow extension calls can answer after a later local request.
+  const replies=run.stdout.trim().split('\n').map(line=>JSON.parse(line)).sort((a,b)=>a.id-b.id);
+  assert.deepEqual(replies.map(r=>r.id),[1,2]);
+  const [missing,render]=replies.map(r=>r.result);
   assert.equal(missing.isError,true);
   assert.equal(render.structuredContent.view.title,'Offline');
 });

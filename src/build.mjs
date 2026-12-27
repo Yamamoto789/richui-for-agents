@@ -13,9 +13,14 @@ function insert(source,slot,value){
   return source.replace(marker,()=>value);
 }
 function write(file,source){
-  // Browser modules use one statement per line. Keep source comments in src/.
+  // Keep source comments and indentation in src/, outside the distributed runtime.
   // Fail closed if a multiline string could make leading space significant.
-  if(file.endsWith('.js')){
+  if(file.endsWith('.mjs')){
+    // The serializer is the only multiline HTML literal. Keep it byte-for-byte.
+    const marker=source.indexOf('export function viewHtml(');
+    if(marker<0||source.slice(0,marker).includes('`'))throw Error('Check multiline literals in spec');
+    source=source.slice(0,marker).replace(/^[ \t]*\/\/.*$/gm,'').replace(/^[ \t]+/gm,'')+source.slice(marker);
+  }else if(file.endsWith('.js')){
     if(source.includes('`')||/\\\r?\n/.test(source))throw Error('Use explicit newlines in browser strings');
     source=source.replace(/^[ \t]*\/\/.*$/gm,'').replace(/^[ \t]+/gm,'').replace(/\n+/g,'\n');
   }
