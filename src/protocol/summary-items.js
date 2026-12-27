@@ -1,0 +1,1 @@
+    if(b.items) for(const a of b.items) lines.push([a.title,a.value,a.detail,...(a.points||[]).map(p=>p.label+' · '+p.detail),a.lat!==undefined?[a.lat,a.lon].join(', '):'',a.url].filter(Boolean).join(' · '));

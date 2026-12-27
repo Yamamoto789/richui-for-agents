@@ -1,0 +1,1 @@
+    if(b.quotes)for(const q of normalizeQuotes(b))lines.push([q.title,q.source,q.currency,q.total===null?'listed '+q.listed+' (fees unknown)':'total '+q.total,q.rating10===null?'':q.rating10+'/10',q.distance===null?'':q.distance+' km',q.policy,q.asOf,q.url].filter(Boolean).join(' | '));

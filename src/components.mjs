@@ -1,0 +1,99 @@
+// Build-only definitions. The runtime gets only the fields each surface uses.
+// Samples are compiled into the playground and exercised against the validator.
+export const components={
+    bar: {
+      summary:['values'], renderer:'graph', required:['labels', 'values'], optional:['unit'],
+      hint:"Match labels to numeric values. Use bars for categories and rankings.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('長條圖','Bar chart','条形图'),{type:'bar',labels,values},tr('用長條圖比較週一至週三的訂單數 12、17、14。','Compare Mon–Wed orders (12, 17, 14) in a bar chart.','用条形图比较周一至周三的订单数 12、17、14。')]
+    },
+    line: {
+      summary:['values'], renderer:'graph', required:['labels', 'values'], optional:['unit', 'equity'],
+      hint:"Match labels to numeric values. Use lines for ordered trends.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('折線圖','Line chart','折线图'),{type:'line',labels,values},tr('用折線圖顯示三天的訂單趨勢 12、17、14。','Plot the three-day order trend (12, 17, 14) as a line.','用折线图显示三天的订单趋势 12、17、14。')]
+    },
+    table: {
+      summary:['table'], renderer:'paintTable', required:['columns', 'rows'], optional:['formats'],
+      hint:"Use strings for table cells. Use sortable rows for work records and dated milestones.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('表格','Table','表格'),{type:'table',columns:[tr('日期','Day'),orders],rows:labels.map((day,i)=>[day,String(values[i])])},tr('將週一至週三的訂單數 12、17、14 做成可排序表格。','Make a sortable table of Mon–Wed orders (12, 17, 14).','将周一至周三的订单数 12、17、14 做成可排序表格。')]
+    },
+    cards: {
+      summary:['items'], renderer:'cards', required:['items'], optional:[],
+      hint:"Highlight key metrics.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('資訊卡','Cards','信息卡'),{type:'cards',items:labels.map((title,i)=>({title,value:String(values[i]),detail:orders}))},tr('用三張卡片顯示週一至週三的訂單數 12、17、14。','Show Mon–Wed orders (12, 17, 14) on three cards.','用三张卡片显示周一至周三的订单数 12、17、14。')]
+    },
+    gallery: {
+      summary:['items'], renderer:'gallery', required:['items'], optional:['mode'],
+      hint:"Use embedded images. Gallery: use host illustration tools for concepts or verified photos with credit and source links. Mark AI illustrations. Use steps, layers, split or wipe (last two require two images). Optional points: x,y percentages from top left, label, detail.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('圖片輪播','Gallery','图片轮播'),{type:'gallery',items:images},tr('把我附上的兩張產品圖片做成輪播。','Build a gallery from my two attached product images.','把我附上的两张产品图片做成轮播。')]
+    },
+    sources: {
+      summary:['items'], renderer:'sources', required:['items'], optional:[],
+      hint:"Cite original sources.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('來源','Sources','来源'),{type:'sources',items:[{title:'RichUI',url:'https://github.com/Yamamoto789/richui-for-agents'},{title:'MCP',url:'https://modelcontextprotocol.io'}]},tr('用來源清單列出 RichUI 專案和 MCP 官網。','List the RichUI repository and MCP website as sources.','用来源清单列出 RichUI 项目和 MCP 官网。')]
+    },
+    map: {
+      summary:['items'], renderer:'coordinates', required:['items'], optional:[],
+      hint:"Include lat and lon for each location.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('位置圖','Locations','位置图'),{type:'map',items:[{title:'A',lat:-33.86,lon:151.21},{title:'B',lat:-33.88,lon:151.23}]},tr('標出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相對位置。','Plot A (-33.86,151.21) and B (-33.88,151.23).','标出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相对位置。')]
+    },
+    form: {
+      summary:['form'], renderer:'response', required:['fields'], optional:[],
+      hint:"Collect structured input.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('表單','Form','表单'),{type:'form',fields:[{type:'choice',label:tr('交貨日','Delivery day','交货日'),options:labels,required:true},{type:'text',label:tr('備註','Notes','备注')}]},tr('做一個交貨表單，可選週一至週三並填寫備註。','Make a delivery form with Mon–Wed choices and notes.','做一个交货表单，可选周一至周三并填写备注。')]
+    },
+    editor: {
+      summary:['editor'], renderer:'response', required:['text'], optional:[],
+      hint:"Revise a draft.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('草稿','Draft'),{type:'editor',text:tr('週二有 17 筆訂單，是這三天最多的一天。','Tuesday led the three days with 17 orders.','周二有 17 笔订单，是这三天最多的一天。')},tr('把「週二有 17 筆訂單」放入可編輯草稿。','Create an editable draft saying Tuesday had 17 orders.','把「周二有 17 笔订单」放入可编辑草稿。')]
+    },
+    waterfall: {
+      summary:['values', 'waterfall'], renderer:'exhibit', required:['labels', 'values'], optional:['unit'],
+      hint:"Waterfall starts with an opening value then signed changes. Total is automatic.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('瀑布','Waterfall'),{type:'waterfall',labels,values:[12,5,-3]}]
+    },
+    stacked: {
+      summary:['series'], renderer:'exhibit', required:['labels', 'series'], optional:['unit'],
+      hint:"Show additive parts.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('堆疊','Stacked','堆叠'),{type:'stacked',labels,series}]
+    },
+    multiline: {
+      summary:['series'], renderer:'exhibit', required:['labels', 'series'], optional:['unit'],
+      hint:"Compare aligned series.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('多線','Lines','多线'),{type:'multiline',labels,series}]
+    },
+    multiples: {
+      summary:['series'], renderer:'exhibit', required:['labels', 'series'], optional:['unit'],
+      hint:"Use small multiples for separate trends.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('分面','Panels'),{type:'multiples',labels,series}]
+    },
+    forecast: {
+      summary:['values'], renderer:'exhibit', required:['labels', 'values', 'lower', 'upper', 'actualCount'], optional:['unit'],
+      hint:"Forecast actualCount counts historical points. Include aligned lower and upper arrays for all points. State assumptions.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('預測','Forecast','预测'),{type:'forecast',labels,values,lower:[12,17,9],upper:[12,17,19],actualCount:2}]
+    },
+    scatter: {
+      summary:['values'], renderer:'exhibit', required:['labels', 'values', 'xValues'], optional:['sizes', 'xUnit', 'unit'],
+      hint:"Scatter values are y. Optional sizes encode area.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('散點','Scatter','散点'),{type:'scatter',labels,values,xValues:[1,3,4],sizes:[3,6,9]}]
+    },
+    matrix: {
+      summary:['series', 'matrix'], renderer:'scenarioGrid', required:['labels', 'series', 'baseline'], optional:['unit'],
+      hint:"Matrix labels are columns, series are rows, baseline is a numeric reference. Supply precomputed scenarios.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('情境','Matrix'),{type:'matrix',labels,series,baseline:14}]
+    },
+    composite: {
+      summary:['values', 'composite'], renderer:'composite', required:['labels', 'values', 'breakdown'], optional:['unit'],
+      hint:"Composite pairs a trend with a nonnegative breakdown in the same unit.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('組合','Composite','组合'),{type:'composite',labels,values,breakdown:[{name:'A',value:30},{name:'B',value:13}]}]
+    },
+    comparison: {
+      summary:['comparison'], renderer:'comparison', extension:true, required:['kind', 'quotes'], optional:['origin'],
+      hint:"Compare quotes on matching terms.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('比價','Offers','比价'),{type:'comparison',kind:'product',quotes:['A','B'].map((source,i)=>({source,title:'Wave X1',id:'X1',variant:'Blue',condition:'New',policy:'30 days',destination:'US',currency:'USD',price:[189,185][i],fees:0,shipping:[0,8][i],tax:12}))},tr('比較同款商品的含稅到手價。','Compare final prices for identical products.','比较同款商品的含税到手价。')]
+    },
+    decision: {
+      summary:['decision'], renderer:'decision', extension:true, required:['criteria', 'options'], optional:[],
+      hint:"Evaluate weighted criteria.",
+      sample:({tr,labels,values,orders,images,series})=>[tr('決策','Decision','决策'),{type:'decision',criteria:[{label:'USD',direction:'min'},{label:'km',direction:'min'},{label:'★',direction:'max'}],options:[{title:'Harbour',metrics:[280,1.8,8.7]},{title:'Central',metrics:[326,0.2,8.9]},{title:'Garden',metrics:[304,0.7,9.2]}]},tr('比較三間飯店的含稅總價、距離與評分。','Compare three hotels by USD total, distance and rating.','比较三家酒店的含税总价、距离与评分。')]
+    },
+  };;

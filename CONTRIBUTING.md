@@ -62,3 +62,11 @@ Run **Release RichUI** from the tested tip of main with the exact package tag (v
 **繁體中文**　主線測試通過後，從 main 執行 Release RichUI 並輸入套件標籤。先用 rehearse 演練。prepare 建立草稿並以 OIDC 暫存 npm 套件。核對摘要和多語說明後，在 npm 用 2FA 核准，再執行 publish 同步 GitHub、Registry 與 Pages，最後用 verify 回讀。只需重試暫存時用 stage。發布期間請保留相同主線提交，已發布附件有誤請改發新版。
 
 **简体中文**　主线测试通过后，从 main 执行 Release RichUI 并输入包标签。先用 rehearse 演练。prepare 创建草稿并以 OIDC 暂存 npm 包。核对摘要和多语言说明后，在 npm 用 2FA 批准，再执行 publish 同步 GitHub、Registry 与 Pages，最后用 verify 回读。只需重试暂存时用 stage。发布期间请保留相同主线提交，已发布附件有误请改发新版。
+
+## Component development · 元件開發
+
+Edit [the registry](src/components.mjs) and the source modules under `src/`. Run `npm run build` before testing. The builder projects required and optional fields into host schemas, validates component choices at runtime and emits [the field reference](docs/components.md). Mixed component schemas expose common requirements and leave per-type constraints to the validator. Add renderer and text fallback tests for every new type. Chart plot functions share the local drawing primitives in `src/charts/analytics.js`. The build places them inside the draw scope. Keep optional views in `src/extensions/`.
+
+請在 `src/components.mjs` 登記欄位、範例、提示、渲染函式和文字摘要，再到 `src/` 修改對應模組。執行 `npm run build` 後再測試及提交產物。多元件共用的 Schema 只宣告共同必填欄位，各類型另由驗證器檢查。繪圖函式在建置時共用繪圖環境，選配檢視放在 `src/extensions/`。
+
+Do not hand-edit generated `spec.mjs`, `ui.js` or `extensions/views.js`. They stay in the Skill so a user can run the checked-out files without build tools. CI rebuilds them and checks for drift.

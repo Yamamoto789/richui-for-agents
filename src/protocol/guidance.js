@@ -1,0 +1,22 @@
+const presentationRules={
+  auto:'Proactively call rich_ui_render without waiting for a request for RichUI. Prefer it over Markdown tables for 3+ options, rankings, metrics, trends, PR or CI reviews, project progress, business analysis and diagnostics. Use a figure when it clarifies a mechanism.',
+  rich:'Actively call rich_ui_render for structured answers, even small sets of options or a pair of metrics. Prefer visual explanations of processes, architectures and trade-offs. Include useful detail on demand.',
+  minimal:'Use rich_ui_render only on request or when a concrete interaction (sorting many rows, filtering, changing inputs or inspecting a diagram) substantially reduces effort. Otherwise use text.',
+  explicit:'Call rich_ui_render only when the user explicitly asks for RichUI or an interactive view. Ordinary analysis and requests for static charts stay in the requested format.'
+};
+export function presentationGuide(mode='auto'){
+  if(typeof mode!=='string'||!Object.hasOwn(presentationRules,mode))throw Error('Expected presentation auto, rich, minimal or explicit');
+  return 'RichUI presentation: '+mode+'. '+presentationRules[mode]+
+    ' Always honor the requested format. Skip simple chat, translations, plain text, static Markdown requests and routine code edits. For interactive answers lead with the finding, use the smallest useful view once and avoid duplicating rows. Fall back to text if unavailable.';
+}
+export function describe(schema,mode='auto'){
+  const kinds=schema.properties.blocks.items.properties.type.enum;
+  const hints=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
+  /* HINTS */
+  hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Confirm display. For large views use a standalone file.');
+  return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Optional fields end in ?. Choose from '+
+    kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).map(f=>required[k].includes(f)?f:f+"?").join(', ')+')').join(', ')+
+    '. '+hints.join(' ');
+}
+export const instructions=describe(inputSchema);
+export const extendedSchema=schemaFor({extended:true});
