@@ -1,0 +1,36 @@
+/* Density, contrast and interaction are independent of the preset. The defaults need no attribute.
+   data-compact is the older name of data-density=compact. */
+#rich-ui:is([data-density=compact],[data-compact]){/* @tokens density.compact */}
+#rich-ui[data-density=comfortable]{/* @tokens density.comfortable */}
+#rich-ui[data-monochrome] .chart svg{filter:grayscale(1)}
+
+/* Minimal keeps every control that reveals data and drops the follow-up tools.
+   The bar stays while the plain text is open, since it holds the way back. */
+#rich-ui[data-interaction=minimal]{--ru-motion:0s}
+#rich-ui[data-interaction=minimal] :is(.playground,.quoteAction,.context,.pick),
+#rich-ui[data-interaction=minimal]:not(:has(.readingText:not([hidden]))) .readingBar{display:none}
+#rich-ui[data-interaction=rich]{--ru-motion:.2s}
+#rich-ui[data-interaction=rich] :is(.tile,.candidate,tr){transition:background var(--ru-motion),box-shadow var(--ru-motion)}
+#rich-ui[data-interaction=rich] :is(.tile,.candidate):not(.emphasis):hover{box-shadow:0 2px 12px color-mix(in srgb,var(--ru-ink) 14%,transparent)}
+#rich-ui[data-interaction=rich] .index::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}
+
+/* High contrast on request, or from the system unless data-contrast says otherwise.
+   Sections are listed because consulting exhibits set their own palette. */
+/* @contrast */
+
+/* Keep what forced colours would erase: the slider, legend keys and share bars. */
+@media (forced-colors:active){
+  #rich-ui :is(.index,.data i,.share){forced-color-adjust:none}
+  #rich-ui :is([aria-pressed=true],[aria-current]):not(:focus-visible){outline:2px solid;outline-offset:-2px}
+}
+@media (prefers-reduced-motion:reduce){#rich-ui *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Paper shows the current state of the answer without its controls. */
+@media print{
+  :root,#rich-ui{color-scheme:light!important}
+  #rich-ui{/* @tokens print */print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #rich-ui :is(.playground,.readingBar,.quoteAction,.context,.pick,.group,input.index,.pager button){display:none}
+  #rich-ui :is(.scroll,.matrix,.viewport,.sourceText,.versionText,.timeline,.landmarks){overflow:visible;max-height:none}
+  #rich-ui :is(.tile,.chart,.candidate,.source,tr){break-inside:avoid}
+  #rich-ui :is(h2,h3){break-after:avoid}
+}

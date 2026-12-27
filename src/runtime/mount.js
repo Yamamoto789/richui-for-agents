@@ -70,6 +70,10 @@ function show(view){
     lang=view.locale||'zh-Hant';
     doc.lang=lang;
     root.dataset.theme=resolveTheme(view);
+    for(const key of ['density','interaction','contrast']){
+      if(view[key]&&view[key]!=='auto')root.dataset[key]=view[key];
+      else delete root.dataset[key];
+    }
     const top=el('header');
     if(view.eyebrow)top.append(el('small','eyebrow',view.eyebrow));
     top.append(el('h2','',view.title));

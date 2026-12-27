@@ -1,4 +1,4 @@
-const themeHint='Select theme by user intent. Respect explicit preference. Use learning to explain concepts and steps, consulting for business findings and trade-offs, research for forecasts, scenarios and financial analysis, engineering for code, architectures and diagnostics, plain for simple tasks. Use auto when uncertain.';
+const themeHint='Select theme by user intent. Respect explicit preference. Use learning to explain concepts and steps, consulting for business findings and trade-offs, research for forecasts, scenarios and financial analysis, engineering for code, architectures and diagnostics, plain for simple tasks. Use auto when uncertain. Set density, contrast or interaction only on request.';
 export function resolveTheme(view){
   if(view.theme && view.theme!=='auto')return view.theme;
   const blocks=view.blocks;

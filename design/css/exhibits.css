@@ -1,0 +1,43 @@
+/* Inherit the host colour scheme, including live MCP theme changes. */
+#rich-ui[data-theme=consulting] section:is([data-kind=bar],[data-kind=line],[data-kind=table],[data-kind=stacked],[data-kind=waterfall],[data-kind=multiline],[data-kind=multiples],[data-kind=forecast],[data-kind=scatter],[data-kind=matrix],[data-kind=composite]){
+  /* @tokens exhibit */
+  accent-color:var(--ru-hue);
+  color:var(--ru-ink);background:var(--ru-bg);padding:var(--ru-section) clamp(14px,3vw,25px);border-radius:var(--radius,3px);
+  font-family:Arial,"PingFang TC",sans-serif
+}
+#rich-ui[data-theme=consulting] .metrics .tile.emphasis strong{color:var(--ru-hue)}
+#rich-ui[data-theme=consulting] .readingBar button,
+#rich-ui[data-theme=consulting] .revisions button{border:0;color:var(--ru-hue);background:none;padding:4px 6px}
+#rich-ui[data-theme=consulting] :is(.readingBar,.revisions) button:hover{background:var(--ru-soft)}
+#rich-ui[data-theme=consulting] .group{background:none;padding:0}
+#rich-ui[data-theme=consulting] .group button[aria-pressed=true],
+#rich-ui[data-theme=consulting] .revisions button[aria-pressed=true]{background:var(--ru-soft);color:var(--ru-hue);border-color:transparent}
+#rich-ui[data-theme=consulting] .data strong{font:500 19px Arial,sans-serif;color:var(--ru-hue)}
+#rich-ui[data-theme=consulting] .index::-webkit-slider-runnable-track{height:2px}
+#rich-ui[data-theme=consulting] .index::-webkit-slider-thumb{width:10px;height:10px;margin-top:-4px}
+#rich-ui[data-theme=consulting] .chart .amount{font-size:13px}
+#rich-ui[data-theme=consulting] th{background:transparent;border-bottom:1px solid var(--navy)}
+#rich-ui[data-theme=consulting] .revision .versionGrid{gap:10px}
+@media(max-width:550px){#rich-ui[data-theme=consulting] .revision .versionGrid{grid-template-columns:minmax(0,1fr)}}
+#rich-ui[data-theme=consulting] .chart .range{opacity:.18}
+#rich-ui[data-theme=consulting] .chart .edge{stroke:var(--sky)}
+#rich-ui[data-theme=consulting] .chart .selectionBand{stroke:light-dark(#021323,#ecfdff);filter:drop-shadow(0 1px 0 var(--ru-bg))}
+#rich-ui input::placeholder{color:var(--ru-dim);opacity:1}
+
+/* Research exhibits */
+#rich-ui{container-type:inline-size}
+#rich-ui[data-theme=research]{/* @tokens presets.research */font-variant-numeric:tabular-nums}
+#rich-ui[data-theme=research] h2{line-height:1.35}
+#rich-ui[data-theme=research] section{border-top:1px solid var(--ru-line);padding:var(--ru-section) 0;margin-top:var(--ru-pad-sm)}
+#rich-ui[data-theme=research] h3{line-height:1.45}
+#rich-ui[data-theme=research] thead th,#rich-ui .matrix thead th{background:#114982;color:white}
+#rich-ui[data-theme=research] thead button{color:inherit}
+#rich-ui .matrix{overflow:auto}
+#rich-ui .matrix :is(th,td){text-align:right;white-space:nowrap;font-size:var(--ru-text-sm)}
+#rich-ui .matrix td{padding:1px}
+#rich-ui .matrix button{border:0;border-radius:0;width:100%;color:inherit;text-align:right;font-variant-numeric:tabular-nums}
+#rich-ui .matrix button[aria-pressed=true]{outline:2px solid var(--ru-hue);outline-offset:-2px}
+#rich-ui .pair{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px}
+#rich-ui .pair>div+div{align-self:center;border-left:1px solid var(--ru-line);padding-left:16px;font-size:13px}
+#rich-ui .share{height:8px;background:linear-gradient(90deg,var(--ru-hue),var(--gain))}
+@container(max-width:560px){#rich-ui .pair{grid-template-columns:minmax(0,1fr)}#rich-ui .pair>div+div{padding:0;border:none}}

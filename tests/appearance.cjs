@@ -21,7 +21,7 @@ require('./browser/run.cjs')('appearance',async b=>{
  const fr=p.frameLocator('iframe')
  await fr.locator('h2').waitFor()
  const heading=await fr.locator('h2').evaluate(n=>getComputedStyle(n).color)
- const shot=await p.screenshot()
+ const shot=await p.screenshot({timeout:15000})
  const bg=await p.evaluate(async src=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=900;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);return ctx.getImageData(870,4,1,1).data[0]},'data:image/png;base64,'+shot.toString('base64'))
  assert.equal(bg<128,app==='dark',JSON.stringify({theme,os,app,declare,heading,bg}))
  assert.equal(Number(heading.match(/\d+/)[0])>128,app==='dark')
@@ -38,4 +38,35 @@ require('./browser/run.cjs')('appearance',async b=>{
  await p.emulateMedia({media:'print'})
  assert.equal(await p.locator('h2').evaluate(n=>getComputedStyle(n).color),'rgb(18, 25, 35)')
  console.log('PASS mobile labels, five distinct ranks, print')
+ await p.close()
+ await preferences(b)
 })
+
+async function preferences(browser){
+ const {render}=await import(process.cwd()+'/skills/rich-ui/scripts/render.mjs')
+ const doc={title:'Preferences',blocks:[{type:'waterfall',labels:['Sales','Change'],values:[11,2]}]}
+ for(const scheme of ['light','dark']){
+  const p=await browser.newPage({colorScheme:scheme,viewport:{width:320,height:700},reducedMotion:'reduce'})
+  const check=async settings=>{
+   await p.goto('about:blank')
+   await p.setContent(render({...doc,...settings}))
+   await p.locator('[data-kind=waterfall] svg rect').first().waitFor({timeout:3500})
+   return p.locator('#rich-ui').evaluate(n=>{
+    const style=getComputedStyle(n)
+    const fill=getComputedStyle(n.querySelector('rect[fill="var(--ru-tone-2)"]')).fill
+    return {fill,pad:parseFloat(style.getPropertyValue('--ru-pad')),hidden:!n.querySelector('.playground').offsetHeight,
+      overflow:document.documentElement.scrollWidth>innerWidth,motion:getComputedStyle(n.querySelector('button')).transitionDuration}
+   })
+  }
+  const compact=await check({density:'compact',interaction:'minimal',contrast:'high'})
+  const normal=await check({density:'normal',interaction:'rich',contrast:'normal'})
+  const airy=await check({density:'comfortable'})
+  assert(compact.pad<normal.pad && normal.pad<airy.pad)
+  assert(compact.hidden && !normal.hidden && !airy.hidden)
+  assert.notEqual(compact.fill,normal.fill)
+  assert.equal(normal.motion,'0s')
+  assert(![compact,normal,airy].some(s=>s.overflow))
+  await p.close()
+ }
+ console.log('PASS density, contrast, interaction and reduced motion in both themes')
+}
