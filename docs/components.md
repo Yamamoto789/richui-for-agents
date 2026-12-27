@@ -1,0 +1,27 @@
+# Components · 元件清單
+
+Generated from `src/components.mjs` · 由元件定義自動生成
+
+| Type · 類型 | Required · 必填 | Optional · 選填 | Mode · 模式 |
+|---|---|---|---|
+| bar | labels, values | unit | core |
+| line | labels, values | unit, equity | core |
+| table | columns, rows | formats | core |
+| cards | items | — | core |
+| gallery | items | mode | core |
+| sources | items | — | core |
+| map | items | — | core |
+| form | fields | — | core |
+| editor | text | — | core |
+| waterfall | labels, values | unit | core |
+| stacked | labels, series | unit | core |
+| multiline | labels, series | unit | core |
+| multiples | labels, series | unit | core |
+| forecast | labels, values, lower, upper, actualCount | unit | core |
+| scatter | labels, values, xValues | sizes, xUnit, unit | core |
+| matrix | labels, series, baseline | unit | core |
+| composite | labels, values, breakdown | unit | core |
+| comparison | kind, quotes | origin | opt-in |
+| decision | criteria, options | — | opt-in |
+
+Equity and formats require extended mode. · equity 與 formats 需要啟用擴充模式。
