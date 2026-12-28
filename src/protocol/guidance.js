@@ -34,11 +34,11 @@ export function describe(schema,mode='auto',detailed=false){
   priority.push('If available, read only the relevant richui://guide/ resource for details. Use the supplied schema otherwise.');
   if(!detailed&&kinds.length>8){
     const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
-    return header+' Use richui://guide/components for block fields. Without native display in T3, use render.mjs --t3, then html_preview and html_render with identical HTML.';
+    return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. Without native display in T3, use render.mjs --t3, then html_preview and html_render with identical HTML. If paths fail, pass that HTML inline or offer the original file.';
   }
   const hints=[themeHint];
   /* HINTS */
-  hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Confirm display. For large views use a standalone file.');
+  hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. If paths fail, pass that HTML inline or offer the original file. Confirm display. For large views use a standalone file.');
   return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. '+priority.join(' ')+' Optional fields end in ?. Choose from '+
     kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).map(f=>required[k].includes(f)?f:f+"?").join(', ')+')').join(', ')+
     '. '+hints.join(' ');

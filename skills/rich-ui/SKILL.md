@@ -44,7 +44,7 @@ Use frameworkId for stable rules and framework for localized display. For a busi
 **T3 Code** — If both native HTML tools are available, finish delivery in this turn. A successful MCP call alone only confirms data delivery. Skip these steps if the host already showed the interactive view. When a T3 result may exceed 256 KiB (especially images), use local file rendering or split the view before calling MCP. Never drop rows silently.
 
 1. Take `structuredContent.view` from `rich_ui_render` or the original validated view. Pass only its JSON through stdin to `node "$SKILL_DIR/scripts/render.mjs" --t3`. Preserve the data and do not send the MCP envelope.
-2. Call `html_preview` with the absolute file path where allowed, otherwise pass the complete HTML inline (up to 512,000 characters). Use file or text fallback for oversized views. Check errors, layout and contentHeight. If needed, fix and preview again.
+2. Call `html_preview` with the absolute file path where allowed, otherwise pass the complete HTML inline (up to 512,000 characters). Use file or text fallback for oversized views. If the host rejects paths, pass the renderer output inline without rewriting it. If that is impossible, offer the original HTML file or a text fallback. Do not substitute a new chart and claim RichUI was displayed. Check errors, layout and contentHeight. If needed, fix and preview again.
 3. Call `html_render` once with the same unchanged HTML or path, title and measured height within host limits. Confirm the returned display receipt. If unavailable or rejected, provide the file or text fallback and state the limitation. Never start a server.
 
 

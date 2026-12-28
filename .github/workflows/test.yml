@@ -60,7 +60,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
-      - run: node --test tests/core.test.mjs tests/market.test.mjs tests/publishing.test.mjs tests/presentation.test.mjs tests/research.test.mjs tests/strategy.test.mjs tests/t3.test.mjs tests/reliability.test.mjs
+      - run: node --test tests/core.test.mjs tests/market.test.mjs tests/publishing.test.mjs tests/presentation.test.mjs tests/research.test.mjs tests/strategy.test.mjs tests/t3.test.mjs tests/reliability.test.mjs tests/proactive-host.test.mjs
   macos-upgrade:
     runs-on: macos-latest
     timeout-minutes: 10
@@ -73,7 +73,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Install, switch, upgrade and roll back in temporary home folders
-        run: node --test tests/install.test.mjs tests/manage.test.mjs tests/managed-upgrade.test.mjs tests/presentation-management.test.mjs
+        run: node --test tests/install.test.mjs tests/manage.test.mjs tests/managed-upgrade.test.mjs tests/presentation-management.test.mjs tests/proactive-install.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
