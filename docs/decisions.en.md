@@ -21,12 +21,12 @@ Start the server with `--offers` to expose `rich_ui_offers`. Supply short-lived 
 
 These searches are separate and limited. No booking, payment or order. Other sources can supply validated decision JSON directly. Use `--management` for read-only `rich_ui_status` and `rich_ui_check_update`. The latter contacts npm. Default stdio exposes only the renderer.
 
-## Managed installation on macOS and Linux
+## Managed installation on macOS / Linux / Windows
 
 Node 20+ and npm must be on PATH. Run setup once. Configure a stdio client with command `node` and the absolute launcher path printed by setup followed by `serve` as two arguments. Optional flags follow serve. Restart the client. Use the same launcher in each managed host. Existing fixed commands, imported MCPB files, plugins and Skill copies are independent and will not migrate automatically. Windows clients can continue to use fixed npx versions.
 
 ```sh
-npx -y richui-for-agents@2.11.0 setup
+npx -y richui-for-agents@2.12.0 setup
 node ~/.richui/launcher.mjs status
 node ~/.richui/launcher.mjs doctor
 node ~/.richui/launcher.mjs check-update

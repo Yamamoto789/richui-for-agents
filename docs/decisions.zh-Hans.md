@@ -21,12 +21,12 @@
 
 每次只查一个来源，没有订房、付款或下单功能。其他来源可直接提供符合规格的决策 JSON。加上 `--management` 可开启唯读的 `rich_ui_status` 和 `rich_ui_check_update`，后者会连到 npm。预设 stdio 只提供渲染工具。
 
-## macOS 与 Linux 受管理安装
+## macOS / Linux / Windows 受管理安装
 
 PATH 需有 Node 20 以上版本和 npm。执行一次 setup，在各个 stdio 客户端填入命令 `node`，将输出的 launcher 绝对路径和 `serve` 分成两个参数，选用旗标接在后面。重新启动客户端。多个宿主可共用同一入口。既有固定路径、MCPB、外挂及 Skill 副本不会自行迁移。Windows 可继续使用固定版本的 npx。
 
 ```sh
-npx -y richui-for-agents@2.11.0 setup
+npx -y richui-for-agents@2.12.0 setup
 node ~/.richui/launcher.mjs status
 node ~/.richui/launcher.mjs doctor
 node ~/.richui/launcher.mjs check-update

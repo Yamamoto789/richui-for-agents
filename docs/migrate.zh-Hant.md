@@ -1,6 +1,6 @@
 # 讓已安裝的 Agent 自動更新
 
-適用於 macOS 或 Linux 上已安裝的本機 stdio 服務，需有 Node 20 以上版本和 npm。先備份各宿主的 RichUI 註冊項目及自訂 Skill，備份僅限本人讀取。獨立匯入的 MCPB、外掛及固定版本 npx 指令各自管理更新。
+適用於 macOS / Linux / Windows 上已安裝的本機 stdio 服務，需有 Node 20 以上版本和 npm。先備份各宿主的 RichUI 註冊項目及自訂 Skill，備份僅限本人讀取。獨立匯入的 MCPB、外掛及固定版本 npx 指令各自管理更新。
 
 ## 1. 建立一份共用安裝
 
@@ -86,4 +86,4 @@ launchctl bootout "gui/$(id -u)/$label" && mv -i "$plist" "$HOME/.richui/$label.
 
 2.1.1 CLI 會重用 `~/.local/share/richui-for-agents/antigravity/` 中的版本化外掛來源。使用外掛期間請保留該目錄。已修改的檔案不會被覆寫。
 
-2.1.1 發布後，使用 2.0.0 啟動器的使用者須執行一次 `npx -y richui-for-agents@2.11.0 setup`。用 `status` 查看快照 ID、檔案完整性和啟動器狀態。若 ID 含 `+`，手動還原舊啟動器前須先用 `rollback` 切回一般版號。清理前請先重啟所有 Agent，舊連線可能仍在使用先前的檔案，並請核對自訂宿主路徑。設定 HTTPS_PROXY 時，受管理更新器透過 npm 取得版本資訊。離線模式只可釘選已安裝版本。Windows 請使用固定版本 npx。
+2.1.1 發布後，使用 2.0.0 啟動器的使用者須執行一次 `npx -y richui-for-agents@2.12.0 setup`。用 `status` 查看快照 ID、檔案完整性和啟動器狀態。若 ID 含 `+`，手動還原舊啟動器前須先用 `rollback` 切回一般版號。清理前請先重啟所有 Agent，舊連線可能仍在使用先前的檔案，並請核對自訂宿主路徑。設定 HTTPS_PROXY 時，受管理更新器透過 npm 取得版本資訊。離線模式只可釘選已安裝版本。Windows 請使用固定版本 npx。
