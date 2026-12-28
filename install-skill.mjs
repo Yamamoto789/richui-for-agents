@@ -16,7 +16,7 @@ for(const location of aliases){
   if(exists(location) && (!exists(target)||realpathSync(location)!==realpathSync(target)))
     throw Error('An existing skill would conflict at '+location);
 }
-for(const path of [target,join(target,'agents'),join(target,'scripts'),join(target,'scripts/extensions')]){
+for(const path of [target,join(target,'agents'),join(target,'references'),join(target,'scripts'),join(target,'scripts/extensions')]){
   if(exists(path)&&!exists(path).isDirectory())throw Error('Unexpected entry at '+path);
 }
 for(const file of files){

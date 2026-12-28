@@ -64,7 +64,7 @@ require('./browser/run.cjs')('strategy', async browser=>{
    if(locale==='en')doc.layout='columns'
    doc.blocks.unshift({type:'cards',items:[{title:'Summary',value:'A'}]})
    const b=doc.blocks[1]
-   b.framework=framework
+   b.framework=framework;delete b.frameworkId
    b.nodes=[{label:'High',x:36,rival:20,y:16},{label:'Low',x:5,rival:20,y:2},{label:'Close',x:33.32,rival:33.33,y:12}]
    await load(doc)
    assert.equal(await q('section[data-kind=cards] + .lenses + .lensPanels').count(),1)

@@ -7,6 +7,7 @@
   "blocks": [
     {
       "type": "quadrant",
+      "frameworkId": "bcg",
       "framework": "BCG",
       "perspective": "該投哪條產品線？",
       "why": "用市場成長率和相對市佔篩選值得研究的產品。點選氣泡查看依據。",
@@ -70,6 +71,7 @@
     },
     {
       "type": "canvas",
+      "frameworkId": "ansoff",
       "framework": "Ansoff",
       "perspective": "怎麼擴張？",
       "why": "延續排班產品的分析，以產品與市場是否改變來區分四條路徑。",

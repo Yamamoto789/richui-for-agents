@@ -9,12 +9,17 @@ export function presentationGuide(mode='auto'){
   return 'RichUI presentation: '+mode+'. '+presentationRules[mode]+
     ' Always honor the requested format. Skip simple chat, translations, plain text, static Markdown requests and routine code edits. For interactive answers lead with the finding, use the smallest useful view once and avoid duplicating rows. Fall back to text if unavailable.';
 }
-export function describe(schema,mode='auto'){
+export function describe(schema,mode='auto',detailed=false){
   const kinds=schema.properties.blocks.items.properties.type.enum;
-  const priority=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
+  const priority=['Never invent metrics. Use theme auto unless the purpose or requested style is clear.'];
   if(schema.properties.blocks.items.properties.nodes)priority.push('Select a framework by the question, without waiting for a framework name. Prefer direct arithmetic for a simple question. Include framework, why and nodes with label, detail, source, assumption and action when known. Separate evidence from hypotheses. Never invent scores, shares or costs. Ask for missing inputs or use a partial scenario. Give alternatives distinct perspective labels to switch without losing edits.');
-  if(kinds.includes('quadrant'))priority.push('For BCG use framework "BCG", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
-  const hints=[];
+  if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
+  priority.push('If available, read only the relevant richui://guide/ resource for details. Use the supplied schema otherwise.');
+  if(!detailed&&kinds.length>8){
+    const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
+    return header+' Use richui://guide/components for block fields. Without native display in T3, use render.mjs --t3, then html_preview and html_render with identical HTML.';
+  }
+  const hints=[themeHint];
   /* HINTS */
   hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Confirm display. For large views use a standalone file.');
   return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. '+priority.join(' ')+' Optional fields end in ?. Choose from '+

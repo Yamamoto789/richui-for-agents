@@ -2,7 +2,7 @@
 // Samples are compiled into the playground and exercised against the validator.
 const strategy=(fields=[],extra=[])=>({
   summary:['strategy'],renderer:'strategyView',required:['nodes',...fields],
-  optional:['framework','why','perspective',...extra]
+  optional:['frameworkId','framework','why','perspective',...extra]
 });
 export const components={
     bar: {

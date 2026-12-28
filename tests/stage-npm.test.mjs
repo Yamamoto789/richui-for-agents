@@ -52,3 +52,16 @@ test('only prepare needs preflight, retry still checks the existing draft and st
   assert.match(yaml,/fetch-release.sh draft[\s\S]+stage-npm.mjs stage downloaded/);
   assert.doesNotMatch(yaml,/NODE_AUTH_TOKEN|secrets\.NPM_TOKEN/);
 });
+
+test('manual-draft verifies the same artifact without npm credentials or publication',()=>{
+  const yaml=readFileSync('.github/workflows/release.yml','utf8');
+  const section=(from,to)=>yaml.split('\n  '+from+':')[1].split('\n  '+to+':')[0];
+  const draft=section('draft','stage');
+  assert.match(section('build','preflight'),/inputs.operation == 'manual-draft'/);
+  assert.match(draft,/needs.gate.result == 'success'[\s\S]*inputs.operation == 'manual-draft' && needs.build.result == 'success'/);
+  assert.equal(draft.split("if: inputs.operation == 'prepare' || inputs.operation == 'manual-draft'").length,3);
+  assert.match(draft,/release-assets.mjs release[\s\S]*--draft[\s\S]*fetch-release.sh draft[\s\S]*cmp release\/SHA256SUMS downloaded\/SHA256SUMS/);
+  assert.doesNotMatch(draft,/id-token|npm publish|stage-npm/);
+  assert.match(section('stage','publish'),/needs.draft.result == 'success' && \(inputs.operation == 'prepare' \|\| inputs.operation == 'stage'\)/);
+  assert.doesNotMatch(yaml.split('\n  stage:')[1],/manual-draft/);
+});

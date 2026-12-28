@@ -7,6 +7,7 @@
   "blocks": [
     {
       "type": "quadrant",
+      "frameworkId": "bcg",
       "framework": "BCG",
       "perspective": "Where to invest?",
       "why": "Compare market growth and relative share. Select a bubble for the inputs.",
@@ -70,6 +71,7 @@
     },
     {
       "type": "canvas",
+      "frameworkId": "ansoff",
       "framework": "Ansoff",
       "perspective": "How to grow?",
       "why": "Compare four growth hypotheses for Scheduling by product and market.",

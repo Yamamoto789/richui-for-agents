@@ -53,7 +53,7 @@ equity:{type:'boolean',description:'Line only. Positive USD equity observations,
 formats:list(choice('text','usd','changeUSD','changePct'),16),
 };
 
-const properties={"bar":["labels","values","format","unit"],"line":["labels","values","format","unit","equity"],"table":["columns","rows","formats","columnFormat"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values","format","unit"],"stacked":["labels","series","format","unit"],"multiline":["labels","series","format","unit"],"multiples":["labels","series","format","unit"],"forecast":["labels","values","lower","upper","actualCount","format","unit"],"scatter":["labels","values","xValues","format","sizes","xUnit","unit"],"matrix":["labels","series","baseline","format","unit"],"composite":["labels","values","breakdown","format","unit"],"market":["kind","labels","values","name","unit","format","open","high","low","volume","lower","upper","series","events","sync"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones","framework","why","perspective","reverseX","unit"],"canvas":["nodes","framework","why","perspective","grid"],"relationship":["nodes","center","framework","why","perspective"],"tree":["nodes","framework","why","perspective"],"funnel":["nodes","framework","why","perspective","unit"],"scorecard":["nodes","headings","framework","why","perspective"],"process":["nodes","framework","why","perspective"],"scenario":["nodes","formula","drivers","framework","why","perspective","unit"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
+const properties={"bar":["labels","values","format","unit"],"line":["labels","values","format","unit","equity"],"table":["columns","rows","formats","columnFormat"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values","format","unit"],"stacked":["labels","series","format","unit"],"multiline":["labels","series","format","unit"],"multiples":["labels","series","format","unit"],"forecast":["labels","values","lower","upper","actualCount","format","unit"],"scatter":["labels","values","xValues","format","sizes","xUnit","unit"],"matrix":["labels","series","baseline","format","unit"],"composite":["labels","values","breakdown","format","unit"],"market":["kind","labels","values","name","unit","format","open","high","low","volume","lower","upper","series","events","sync"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones","frameworkId","framework","why","perspective","reverseX","unit"],"canvas":["nodes","frameworkId","framework","why","perspective","grid"],"relationship":["nodes","center","frameworkId","framework","why","perspective"],"tree":["nodes","frameworkId","framework","why","perspective"],"funnel":["nodes","frameworkId","framework","why","perspective","unit"],"scorecard":["nodes","headings","frameworkId","framework","why","perspective"],"process":["nodes","frameworkId","framework","why","perspective"],"scenario":["nodes","formula","drivers","frameworkId","framework","why","perspective","unit"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
 const required={"bar":["labels","values"],"line":["labels","values"],"table":["columns","rows"],"cards":["items"],"gallery":["items"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values"],"stacked":["labels","series"],"multiline":["labels","series"],"multiples":["labels","series"],"forecast":["labels","values","lower","upper","actualCount"],"scatter":["labels","values","xValues"],"matrix":["labels","series","baseline"],"composite":["labels","values","breakdown"],"market":["kind","labels","values"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones"],"canvas":["nodes"],"relationship":["nodes","center"],"tree":["nodes"],"funnel":["nodes"],"scorecard":["nodes","headings"],"process":["nodes"],"scenario":["nodes","formula","drivers"],"comparison":["kind","quotes"],"decision":["criteria","options"]};
 export const coreComponents=Object.freeze(["bar","line","table","cards","gallery","sources","map","form","editor","waterfall","stacked","multiline","multiples","forecast","scatter","matrix","composite","market","correlation","quadrant","canvas","relationship","tree","funnel","scorecard","process","scenario"]);
 const financial=record({
@@ -62,9 +62,11 @@ sign:choice('auto','always','accounting'),currency:string(3,'ISO currency code, 
 suffix:string(12,'Display only, e.g. %, bp or ×. No scaling.')
 });
 const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
+const frameworkTypes={"bcg":"quadrant","ansoff":"canvas","swot":"canvas","vrio":"scorecard","porter-five-forces":"relationship","bmc":"canvas","raci":"scorecard","okr":"tree","toc":"process","aarrr":"funnel","ltv-cac":"scenario","break-even":"scenario"};
 const block = record({
+frameworkId:choice(...Object.keys(frameworkTypes)),
 ...domainFields,
-framework:string(80,'Selected framework or method. Use BCG for relative share.'),
+framework:string(80,'Localized display name. Prefer frameworkId for machine-readable classification.'),
 why:string(400,'Why this lens answers the question, including evidence gaps.'),
 perspective:string(60,'Alternative view button label. Use distinct labels across blocks.'),
 axes:list(string(80),2,2),cuts:list(number,2,2),zones:list(string(64),4,4),
@@ -165,6 +167,7 @@ const allowed=new Set(['type','title',...components.flatMap(c=>properties[c])]);
 for(const key of Object.keys(fields)){
 if(!allowed.has(key)||(!extended&&['equity','formats'].includes(key)))delete fields[key];
 }
+if(fields.frameworkId)fields.frameworkId.enum=fields.frameworkId.enum.filter(id=>components.includes(frameworkTypes[id]));
 if(fields.items&&!components.includes('gallery'))delete fields.items.items.properties.points;
 if(fields.items&&!components.includes('cards'))delete fields.items.items.properties.emphasis;
 return schema;
@@ -181,12 +184,17 @@ if(typeof mode!=='string'||!Object.hasOwn(presentationRules,mode))throw Error('E
 return 'RichUI presentation: '+mode+'. '+presentationRules[mode]+
 ' Always honor the requested format. Skip simple chat, translations, plain text, static Markdown requests and routine code edits. For interactive answers lead with the finding, use the smallest useful view once and avoid duplicating rows. Fall back to text if unavailable.';
 }
-export function describe(schema,mode='auto'){
+export function describe(schema,mode='auto',detailed=false){
 const kinds=schema.properties.blocks.items.properties.type.enum;
-const priority=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
+const priority=['Never invent metrics. Use theme auto unless the purpose or requested style is clear.'];
 if(schema.properties.blocks.items.properties.nodes)priority.push('Select a framework by the question, without waiting for a framework name. Prefer direct arithmetic for a simple question. Include framework, why and nodes with label, detail, source, assumption and action when known. Separate evidence from hypotheses. Never invent scores, shares or costs. Ask for missing inputs or use a partial scenario. Give alternatives distinct perspective labels to switch without losing edits.');
-if(kinds.includes('quadrant'))priority.push('For BCG use framework "BCG", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
-const hints=[];
+if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
+priority.push('If available, read only the relevant richui://guide/ resource for details. Use the supplied schema otherwise.');
+if(!detailed&&kinds.length>8){
+const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
+return header+' Use richui://guide/components for block fields. Without native display in T3, use render.mjs --t3, then html_preview and html_render with identical HTML.';
+}
+const hints=[themeHint];
 if(kinds.includes("bar"))hints.push("Match labels to numeric values. Use bars for categories and rankings.");
 if(kinds.includes("line"))hints.push("Match labels to numeric values. Use lines for ordered trends.");
 if(kinds.includes("table"))hints.push("Use strings for table cells. Use sortable rows for work records and dated milestones.");
@@ -303,6 +311,7 @@ if(f!=='text')check(/^[+-]?\d+(?:\.\d+)?$/.test(row[j]) && Math.abs(Number(row[j
 }
 
 function isBCG(block){
+if(block.frameworkId)return block.frameworkId==='bcg';
 const name=block.framework?.normalize('NFKC').trim()||'';
 return /^bcg$/i.test(name)||block.type==='quadrant'&&
 /\bbcg\b|波士[頓顿].*矩[陣阵]|\bboston(?: consulting group)?(?: growth[-– ]share)? matrix\b/i.test(name);
@@ -421,6 +430,11 @@ function validateStrategy(b,p){
 const t=b.type,nodes=b.nodes,seen=new Set();
 const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck'],scenario:['inputs']};
 const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
+if(b.frameworkId){
+check(frameworkTypes[b.frameworkId]===t,p+' incompatible frameworkId and component');
+if(b.frameworkId==='break-even')check(b.formula==='breakEven',p+' break-even needs breakEven');
+if(b.frameworkId==='ltv-cac')check(b.formula==='ratio',p+' ltv-cac needs ratio');
+}
 const bcg=isBCG(b);
 if(bcg)check(t==='quadrant'&&b.cuts[0]===1&&b.reverseX!==false,p+' BCG needs a relative share cut of 1, high on the left');
 if(b.grid)check(nodes.length===4,p+' a labeled grid needs four cells');
@@ -507,7 +521,7 @@ b.labels.forEach((label,i)=>lines.push([label,...fields.map(k=>b[k][i]),...(b.se
 for(const e of b.events||[])lines.push([b.labels[e.index],e.label,e.detail].filter(Boolean).join(' · '));
 }
 if(["quadrant","canvas","relationship","tree","funnel","scorecard","process","scenario"].includes(b.type)){
-lines.push([b.perspective,b.framework,b.why,b.center].filter(Boolean).join(' · '));
+lines.push([b.perspective,b.framework||b.frameworkId,b.why,b.center].filter(Boolean).join(' · '));
 if(b.axes)lines.push(b.axes.join(' / ')+' · '+b.cuts.join(' / ')+' · '+b.zones.join(' / '));
 for(const a of [b.grid,b.headings,b.drivers])if(a)lines.push([b.formula,...a].filter(Boolean).join(' / '));
 for(const n of b.nodes){

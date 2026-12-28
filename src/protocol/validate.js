@@ -112,6 +112,11 @@ function validateStrategy(b,p){
   const t=b.type,nodes=b.nodes,seen=new Set();
   const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck'],scenario:['inputs']};
   const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
+  if(b.frameworkId){
+    check(frameworkTypes[b.frameworkId]===t,p+' incompatible frameworkId and component');
+    if(b.frameworkId==='break-even')check(b.formula==='breakEven',p+' break-even needs breakEven');
+    if(b.frameworkId==='ltv-cac')check(b.formula==='ratio',p+' ltv-cac needs ratio');
+  }
   const bcg=isBCG(b);
   if(bcg)check(t==='quadrant'&&b.cuts[0]===1&&b.reverseX!==false,p+' BCG needs a relative share cut of 1, high on the left');
   if(b.grid)check(nodes.length===4,p+' a labeled grid needs four cells');

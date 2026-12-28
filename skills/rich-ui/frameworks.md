@@ -60,3 +60,20 @@ Synthetic examples. Each line is one block. Pick the relevant one, replace the i
 {"type":"funnel","framework":"AARRR","why":"Follow one cohort over 90 days, counting only users completing all earlier stages.","nodes":[{"label":"Acquired","value":400},{"label":"Activated","value":180},{"label":"Retained","value":90},{"label":"Referred","value":30},{"label":"Paid","value":15}]}
 {"type":"scenario","framework":"LTV/CAC","why":"Check whether lifetime gross contribution covers acquisition cost.","formula":"ratio","drivers":["Gross LTV USD","CAC USD"],"unit":"×","nodes":[{"label":"Q1 cohort","inputs":[450,180],"assumption":"Lifetime projected at 18 months."}]}
 ```
+
+## Stable identifiers · 穩定識別碼 · 稳定标识符
+
+Use frameworkId for the rule and framework for the translated display name. 舊資料可省略識別碼。旧数据可省略标识符。
+
+- bcg → quadrant
+- ansoff → canvas
+- swot → canvas
+- vrio → scorecard
+- porter-five-forces → relationship
+- bmc → canvas
+- raci → scorecard
+- okr → tree
+- toc → process
+- aarrr → funnel
+- ltv-cac → scenario (ratio)
+- break-even → scenario (breakEven)

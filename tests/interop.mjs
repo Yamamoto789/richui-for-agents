@@ -30,7 +30,14 @@ for(const app of [false,true]){
       const response=await client.callTool({name:tool.name,arguments:doc});
       assert.equal(!response.isError,expected,JSON.stringify(doc));
     }
-    const {resources:[r]}=await client.listResources();
+    const {resources:[r,...guides]}=await client.listResources();
+    assert.equal(guides.length,7);
+    for(const guide of guides){
+      const {contents:[doc]}=await client.readResource({uri:guide.uri});
+      assert.equal(doc.mimeType,guide.mimeType);
+      assert(doc.text.length>100,guide.uri);
+    }
+    await assert.rejects(client.readResource({uri:'richui://guide/not-listed'}));
     assert.equal(r.uri,tool._meta.ui.resourceUri);
     const {contents:[page]}=await client.readResource({uri:r.uri});
     assert.equal(page.mimeType,'text/html;profile=mcp-app');
