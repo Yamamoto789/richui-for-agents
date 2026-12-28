@@ -1247,9 +1247,24 @@ preview.hidden=false;update(true);
 });
 return append(form,fields,box('row',review,el('small','hint',tr('請勿填入密碼或金鑰','Keep passwords and keys out','请勿填写密码或密钥'))),preview);
 }
+function isBCG(block){
+const name=block.framework?.normalize('NFKC').trim()||'';
+return /^bcg$/i.test(name)||block.type==='quadrant'&&
+/\bbcg\b|波士[頓顿].*矩[陣阵]|\bboston(?: consulting group)?(?: growth[-– ]share)? matrix\b/i.test(name);
+}
 function strategyView(b,demo){
 const out=box('stack strategy'),plot=box('stack'),info=box('stack reasoning'),buttons=[];
-const nodes=b.nodes,unit=b.unit||'',fmt=n=>Number.isFinite(n)?n.toLocaleString(lang,{maximumFractionDigits:3}):'—';
+const nodes=b.nodes,unit=b.unit||'',fmt=(n,cut)=>{
+if(!Number.isFinite(n))return '—';
+if(!n)return '0';
+if(Math.abs(n)<0.001||Number.isFinite(cut)&&Math.abs(n-cut)<0.001){
+const rounded=Number(n.toPrecision(6));
+const crossesCut=Number.isFinite(cut)&&Math.sign(rounded-cut)!==Math.sign(n-cut);
+const digits=crossesCut?17:6;
+return n.toLocaleString(lang,{maximumSignificantDigits:digits});
+}
+return n.toLocaleString(lang,{maximumFractionDigits:3});
+};
 let selected=0,metrics=()=>'',extra=()=>[];
 if(b.framework||b.why){
 const why=el('details','why');
@@ -1277,14 +1292,14 @@ if(n[key])info.append(el('p','hint',name+' · '+n[key]));
 }
 nodes.forEach((n,i)=>buttons.push(button(n.label,()=>select(i),'node')));
 if(b.type==='quadrant'){
-const bcg=/^bcg$/i.test(b.framework?.trim()),reverse=bcg||b.reverseX;
+const bcg=isBCG(b),reverse=bcg||b.reverseX;
 const xy=nodes.map(n=>[bcg?n.x/n.rival:n.x,n.y]);
 const cuts=b.cuts.slice(),portfolioPlot=box('portfolioPlot'),choices=el('select'),caption=status();
 choices.setAttribute('aria-label',tr('選取項目','Select item','选取项目'));
 const read=()=>cuts.slice();
 const zone=i=>(xy[i][1]>=cuts[1]?0:2)+((xy[i][0]>=cuts[0])===!!reverse?0:1);
-metrics=i=>b.zones[zone(i)]+' · '+b.axes[0]+' '+fmt(xy[i][0])+(bcg?'× ('+nodes[i].x+'% ÷ '+nodes[i].rival+'%)':'')+' · '+b.axes[1]+' '+fmt(xy[i][1])+(bcg?'%':'')+(nodes[i].size?' · '+fmt(nodes[i].size)+unit:'');
-extra=()=>[tr('分界值','Thresholds','分界值')+' · '+cuts.map(fmt).join(' / ')];
+metrics=i=>b.zones[zone(i)]+' · '+b.axes[0]+' '+fmt(xy[i][0],cuts[0])+(bcg?'× ('+nodes[i].x+'% ÷ '+nodes[i].rival+'%)':'')+' · '+b.axes[1]+' '+fmt(xy[i][1],cuts[1])+(bcg?'%':'')+(nodes[i].size?' · '+fmt(nodes[i].size)+unit:'');
+extra=()=>[tr('分界值','Thresholds','分界值')+' · '+cuts.join(' / ')];
 const maxSize=Math.max(...nodes.map(n=>n.size||1));
 const fields=cuts.map((v,i)=>{
 const input=el('input');input.type='number';input.step='any';input.value=v;input.disabled=bcg&&i===0;
@@ -1383,9 +1398,10 @@ const v=raw.every(n=>Number.isFinite(n)&&Math.abs(n)<=1e18)?calculate(raw):NaN;
 results[i].textContent=missing?tr('待補','Missing','待补'):Number.isFinite(v)?fmt(v)+(formula==='roi'?'%':unit):tr('無效','Invalid','无效');
 return v;
 });
-const max=Math.max(...values);
-total.textContent=!Number.isFinite(max)?tr('有缺值或無效輸入，暫不排名。','Complete or correct the inputs before comparing.','有缺值或无效输入，暂不排名。'):
-tr('最高值','Maximum')+' · '+nodes.flatMap((n,i)=>values[i]===max?[n.label]:[]).join(' / ')+' · '+results[values.indexOf(max)].textContent;
+const threshold=formula==='breakEven';
+const best=threshold?Math.min(...values):Math.max(...values);
+total.textContent=!values.every(Number.isFinite)?tr('有缺值或無效輸入，暫不排名。','Complete or correct the inputs before comparing.','有缺值或无效输入，暂不排名。'):
+(threshold?tr('最低損益兩平量','Lowest break-even volume','最低盈亏平衡量'):tr('最高值','Maximum'))+' · '+nodes.flatMap((n,i)=>values[i]===best?[n.label]:[]).join(' / ')+' · '+results[values.indexOf(best)].textContent;
 select(selected);
 }
 const history=revisionControls(read,restore,()=>nodes.map((n,i)=>n.label+' · '+metrics(i)).join('\n'));
@@ -2090,13 +2106,11 @@ panels.children[k].hidden=index!==j;
 nav.children[k].setAttribute('aria-pressed',String(index===j));
 });
 }
+mounted.originals[lenses[0]].before(nav,panels);
 for(const j of lenses){
 nav.append(button(view.blocks[j].perspective,()=>choose(j)));
 panels.append(box('lensPanel',mounted.originals[j]));
 }
-const target=columns||root;
-target.prepend(nav,panels);
-if(!columns)root.querySelector('.playground').after(nav,panels);
 choose(lenses[0]);
 }
 if(view.footnote)root.append(el('footer','footnote',view.footnote));
@@ -2224,7 +2238,7 @@ show(content?.view??initial);
 if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
 });
 try{
-const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.9.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.9.1'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
 doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
 }catch{
 if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

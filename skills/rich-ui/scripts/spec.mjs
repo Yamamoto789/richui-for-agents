@@ -183,8 +183,10 @@ return 'RichUI presentation: '+mode+'. '+presentationRules[mode]+
 }
 export function describe(schema,mode='auto'){
 const kinds=schema.properties.blocks.items.properties.type.enum;
-const hints=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
-if(schema.properties.blocks.items.properties.nodes)hints.push('Select a framework by the question, without waiting for a framework name. Prefer direct arithmetic for a simple question. Include framework, why and nodes with label, detail, source, assumption and action when known. Separate evidence from hypotheses. Never invent scores, shares or costs. Ask for missing inputs or use a partial scenario. Give alternatives distinct perspective labels to switch without losing edits.');
+const priority=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
+if(schema.properties.blocks.items.properties.nodes)priority.push('Select a framework by the question, without waiting for a framework name. Prefer direct arithmetic for a simple question. Include framework, why and nodes with label, detail, source, assumption and action when known. Separate evidence from hypotheses. Never invent scores, shares or costs. Ask for missing inputs or use a partial scenario. Give alternatives distinct perspective labels to switch without losing edits.');
+if(kinds.includes('quadrant'))priority.push('For BCG use framework "BCG", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
+const hints=[];
 if(kinds.includes("bar"))hints.push("Match labels to numeric values. Use bars for categories and rankings.");
 if(kinds.includes("line"))hints.push("Match labels to numeric values. Use lines for ordered trends.");
 if(kinds.includes("table"))hints.push("Use strings for table cells. Use sortable rows for work records and dated milestones.");
@@ -215,7 +217,7 @@ if(kinds.includes("scenario"))hints.push("Scenario: name drivers and supply node
 if(kinds.includes("comparison"))hints.push("Compare quotes on matching terms.");
 if(kinds.includes("decision"))hints.push("Evaluate weighted criteria.");
 hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Confirm display. For large views use a standalone file.');
-return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Optional fields end in ?. Choose from '+
+return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. '+priority.join(' ')+' Optional fields end in ?. Choose from '+
 kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).map(f=>required[k].includes(f)?f:f+"?").join(', ')+')').join(', ')+
 '. '+hints.join(' ');
 }
@@ -298,6 +300,12 @@ for(const row of b.rows)b.formats.forEach((f,j)=>{
 if(f!=='text')check(/^[+-]?\d+(?:\.\d+)?$/.test(row[j]) && Math.abs(Number(row[j]))<=1e12,p+' needs plain decimal numbers in financial columns');
 });
 }
+}
+
+function isBCG(block){
+const name=block.framework?.normalize('NFKC').trim()||'';
+return /^bcg$/i.test(name)||block.type==='quadrant'&&
+/\bbcg\b|波士[頓顿].*矩[陣阵]|\bboston(?: consulting group)?(?: growth[-– ]share)? matrix\b/i.test(name);
 }
 export function validate(doc,schema=extendedSchema){
 inspect(doc,schema,'view');
@@ -413,7 +421,7 @@ function validateStrategy(b,p){
 const t=b.type,nodes=b.nodes,seen=new Set();
 const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck'],scenario:['inputs']};
 const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
-const bcg=/^bcg$/i.test(b.framework?.trim());
+const bcg=isBCG(b);
 if(bcg)check(t==='quadrant'&&b.cuts[0]===1&&b.reverseX!==false,p+' BCG needs a relative share cut of 1, high on the left');
 if(b.grid)check(nodes.length===4,p+' a labeled grid needs four cells');
 if(t==='relationship')check(nodes.length<=12,p+' use at most twelve relationships');

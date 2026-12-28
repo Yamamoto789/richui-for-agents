@@ -58,6 +58,30 @@ require('./browser/run.cjs')('strategy', async browser=>{
  const cases=[['breakEven',[.14,.03,.02],'14'],['breakEven',[.141,.03,.02],'15'],['breakEven',[100,5,6],'Invalid'],['breakEven',[24000,120,70],'480'],['profit',[12,7,10,10],'40'],['ratio',[1,0],'Invalid'],['product',[6,7],'42'],['roi',[150,100],'50%']]
  await load({title:'Test',locale:'en',blocks:cases.map(([formula,inputs])=>({type:'scenario',formula,drivers:inputs.map((_,i)=>'D'+i),nodes:[{label:'A',inputs}]}))})
  assert.deepEqual(await q('output').allTextContents(),cases.map(a=>a[2]))
+ // A summary must stay ahead of the perspective group, even in column layout.
+ for(const [locale,framework] of [['zh-Hant','波士頓矩陣'],['zh-Hans','BCG 矩阵'],['en','Boston Matrix']]){
+   const doc=JSON.parse(readFileSync('examples/strategy.'+locale+'.json'))
+   if(locale==='en')doc.layout='columns'
+   doc.blocks.unshift({type:'cards',items:[{title:'Summary',value:'A'}]})
+   const b=doc.blocks[1]
+   b.framework=framework
+   b.nodes=[{label:'High',x:36,rival:20,y:16},{label:'Low',x:5,rival:20,y:2},{label:'Close',x:33.32,rival:33.33,y:12}]
+   await load(doc)
+   assert.equal(await q('section[data-kind=cards] + .lenses + .lensPanels').count(),1)
+   assert((await q('.reasoning:visible').innerText()).includes(b.zones[0]))
+   assert(await q('.portfolioPlot button').first().evaluate(e=>parseFloat(e.style.left)<50))
+   await q('.strategy select').selectOption({index:1})
+   assert((await q('.reasoning:visible').innerText()).includes(b.zones[3]))
+   await q('.strategy select').selectOption({index:2})
+   const close=await q('.reasoning:visible').innerText()
+   assert(close.includes(b.zones[1])&&close.includes('0.9997×'),close)
+ }
+ await load({title:'Precision',locale:'en',blocks:[
+   {type:'scenario',drivers:['A','B'],formula:'ratio',nodes:[{label:'X',inputs:[4,10000]},{label:'Y',inputs:[-1,10000]}]},
+   {type:'scenario',drivers:['Fixed','Price','Cost'],formula:'breakEven',nodes:[{label:'Slow',inputs:[48000,120,70]},{label:'Fast',inputs:[24000,120,70]}]}
+ ]})
+ assert.deepEqual(await q('output').allTextContents(),['0.0004','-0.0001','960','480'])
+ assert((await q('.strategy').last().innerText()).includes('Lowest break-even volume · Fast · 480'))
  for(const f of ['agent','viewer']){
    await page.goto(pathToFileURL(f+'.html').href+'#en-strategy')
    const frame=page.frameLocator('iframe').first()
