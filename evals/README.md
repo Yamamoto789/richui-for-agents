@@ -1,6 +1,6 @@
 # Cross-model evaluation
 
-[繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Token and latency evaluation](../eval/README.md)
+[繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Token and latency evaluation](../eval/README.md) · [Multi-turn proactive evaluation](README.proactive.md)
 
 A bank of 100 synthetic prompts and an offline scorer for RichUI answers from any host. It needs Node 20 or later and has no dependencies. It contains no model results. Every rate in a report comes from responses you captured.
 

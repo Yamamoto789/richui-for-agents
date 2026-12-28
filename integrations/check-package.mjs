@@ -1,7 +1,7 @@
 // Test the archive outside the source checkout. Emit only pack metadata on stdout.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {existsSync,readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {mkdirSync,writeFileSync,existsSync,readFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const run=(bin,args,opts={})=>execFileSync(bin,args,{encoding:'utf8',timeout:60000,...opts});
@@ -29,6 +29,16 @@ try{
     assert.match(run(process.execPath,['skills/rich-ui/scripts/render.mjs'],{...options,input}),/<html/);
   }
   for(const command of ['setup','doctor','link-skill','uninstall'])run(process.execPath,['integrations/install.mjs',command],options);
+  // Test the released single-file launcher with isolated, disposable instructions.
+  const agent=join(home,'.codex');
+  mkdirSync(agent,{recursive:true});
+  const rules=join(agent,'AGENTS.md');
+  writeFileSync(rules,'Preserve me');
+  run(process.execPath,['integrations/install.mjs','setup','--proactive=codex','--presentation','rich'],options);
+  const launcher=join(home,'.richui','launcher.mjs');
+  assert.match(run(process.execPath,[launcher,'doctor','--proactive'],options),/"codex": "managed"/);
+  run(process.execPath,[launcher,'uninstall'],options);
+  assert.equal(readFileSync(rules,'utf8'),'Preserve me');
   run(process.execPath,['install-skill.mjs','--install'],options);
   const input=JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{
     name:'rich_ui_render',arguments:JSON.parse(readFileSync(join(cwd,'examples/report.json')))}});

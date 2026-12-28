@@ -1,6 +1,6 @@
 # 跨模型评估
 
-[English](README.md) · [繁體中文](README.zh-Hant.md) · [用量和延迟测量](../eval/README.md)
+[English](README.md) · [繁體中文](README.zh-Hant.md) · [用量和延迟测量](../eval/README.md) · [多轮主动性评测](README.proactive.md)
 
 需要 Node 20 或更高版本。题库覆盖商业、金融、科学、工程、消费和团队协作，包含 10 道应直接用文字回答的问题。共 100 道合成题，含 13 道缺少数据的题目和 13 道反例。示例结果只用于测试评分逻辑。
 

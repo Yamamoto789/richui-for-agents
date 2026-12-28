@@ -507,11 +507,126 @@ async function serve(){
   }
   await import(pathToFileURL(join(versions,v,'skills/rich-ui/scripts/server.mjs')));
 }
+// Optional, POSIX only. Managed launchers are single files, so load policy from the verified active build.
+const agentFiles={codex:'.codex/AGENTS.md',claude:'.claude/CLAUDE.md',gemini:'.gemini/GEMINI.md',opencode:'.config/opencode/AGENTS.md'};
+const begin='<!-- richui:begin -->',end='<!-- richui:end -->';
+function instructionFile(key,c){
+  const path=join(homedir(),agentFiles[key]),dir=dirname(path);
+  let parent=homedir();
+  for(const name of agentFiles[key].split('/').slice(0,-1)){
+    parent=join(parent,name);
+    const stat=file(parent);
+    if(!stat)return {state:'absent'};
+    if(!stat.isDirectory())return {state:'unsafe'};
+  }
+  const stat=file(path);
+  if(stat&&(!stat.isFile()||stat.nlink!==1||stat.size>1048576))return {state:'unsafe'};
+  const bytes=stat?fs.readFileSync(path):Buffer.alloc(0);
+  const text=bytes.toString();
+  if(!Buffer.from(text).equals(bytes)||text.includes('\0'))return {state:'unsafe'};
+  const original={path,dir,text,exists:!!stat,mode:stat?stat.mode&0o777:0o600};
+  const saved=c.guidance?.[key];
+  if(!text.includes(begin)&&!text.includes(end))return {...original,state:'available',rest:text};
+  const a=text.indexOf(begin),b=text.indexOf(end)+end.length;
+  if(!saved||a<0||b<=a+begin.length||text.lastIndexOf(begin)!==a||text.lastIndexOf(end)!==b-end.length||
+    sha(text.slice(a,b))!==saved.hash)return {state:'conflict'};
+  const start=saved.separator&&text.slice(0,a).endsWith('\n\n')?a-2:a;
+  return {...original,state:'managed',start,stop:b,rest:text.slice(0,start)+text.slice(b+(text[b]==='\n'?1:0))};
+}
+function instructions(key,c){
+  try{return instructionFile(key,c)}catch{return {state:'unreadable'}}
+}
+async function policy(){
+  check(active()&&inspect(active()).state==='intact','Run setup with an intact RichUI package first.');
+  const {persistentGuide}=await import(pathToFileURL(join(target,'scripts/spec.mjs')));
+  check(persistentGuide,'The active version does not support persistent instructions.');
+  return begin+'\n'+persistentGuide()+'\n'+end;
+}
+function writeInstruction(key,c,before,after){
+  owned();
+  const {path,dir,mode}=before;
+  const tmp=join(dir,'.richui-'+randomUUID());
+  try{
+    if(after!==null){
+      fs.writeFileSync(tmp,after,{flag:'wx',mode:0o600});
+      fs.chmodSync(tmp,mode);
+    }
+    const fresh=instructions(key,c);
+    check(fresh.text===before.text&&fresh.exists===before.exists&&fresh.mode===before.mode,'Instruction file changed. Retry.');
+    if(after===null)fs.unlinkSync(path);
+    else if(!before.exists)fs.linkSync(tmp,path);
+    else fs.renameSync(tmp,path);
+  }finally{fs.rmSync(tmp,{force:true})}
+}
+async function editInstructions(c,keys,remove=false){
+  const block=remove?null:await policy();
+  const plans=keys.map(key=>[key,instructions(key,c)]);
+  // Validate the whole selection before touching any agent files.
+  for(const [key,item] of plans)check(['managed','available'].includes(item.state),key+' instructions '+item.state+'. Kept existing files.');
+  const previous=c.guidance;
+  c.guidance={...previous};
+  const done=[];
+  try{
+    for(const [key,item] of plans){
+      const saved=c.guidance[key],managed=item.state==='managed';
+      if(remove&&!managed){delete c.guidance[key];continue}
+      const separator=managed?saved.separator:!!item.text;
+      const next=remove?(item.rest||!saved.created?item.rest:null):
+        managed?item.text.slice(0,item.text.indexOf(begin))+block+item.text.slice(item.stop):
+          item.text+(separator?'\n\n':'')+block+'\n';
+      if(next!==item.text){
+        writeInstruction(key,c,item,next);
+        done.push([key,item,next]);
+      }
+      if(remove)delete c.guidance[key];
+      else c.guidance[key]={created:managed?saved.created:!item.exists,separator,hash:sha(block)};
+    }
+    save(c);
+  }catch(e){
+    for(const [key,old,next] of done.reverse()){
+      const now=instructions(key,c);
+      try{
+        check(now.text===(next??'')&&now.exists===(next!==null),'Concurrent edit');
+        writeInstruction(key,c,now,old.exists?old.text:null);
+      }catch{note('Check '+key+' after an interrupted update.')}
+    }
+    c.guidance=previous;
+    throw e;
+  }
+}
+function selection(args,c,remove){
+  const flags=args.filter(a=>a==='--proactive'||a.startsWith('--proactive='));
+  check(flags.length===1,'Choose --proactive or --proactive=codex,claude,gemini,opencode');
+  const keys=flags[0]==='--proactive'?Object.keys(agentFiles).filter(k=>remove?c.guidance?.[k]:instructions(k,c).state!=='absent'):
+    flags[0].slice('--proactive='.length).split(',');
+  check((remove||keys.length)&&new Set(keys).size===keys.length&&keys.every(k=>Object.hasOwn(agentFiles,k)),'No matching agent directories or invalid selection');
+  return keys;
+}
+async function diagnostics(){
+  const c=readConfig(),block=await policy();
+  const input=['initialize','tools/list'].map((method,id)=>JSON.stringify({id,method,jsonrpc:'2.0',params:{}})).join('\n')+'\n';
+  const [init,list]=execFileSync(process.execPath,[join(target,'scripts/server.mjs')],{encoding:'utf8',input,timeout:15000}).trim().split('\n').map(JSON.parse);
+  const tool=list.result.tools.find(t=>t.name==='rich_ui_render');
+  check(tool&&init.result.instructions===tool.description,'MCP guidance mismatch');
+  const agents={};
+  for(const k of Object.keys(agentFiles)){
+    const item=instructions(k,c);
+    agents[k]=item.state==='managed'&&!item.text.includes(block)?'outdated':item.state;
+  }
+  console.log(JSON.stringify({persistentInstructions:agents,mode:tool.description.split('.')[0],
+    serverInstructions:true,preloadRequested:tool._meta?.['anthropic/alwaysLoad']===true,
+    modelActivation:'unverified',inChatDisplay:'unverified'},null,2));
+}
+
 export async function manage([cmd,...args]){
   const [arg]=args;
   if(cmd==='serve')return serve();
   if(cmd==='status')return report();
-  if(cmd==='doctor')return doctor();
+  if(cmd==='doctor'){
+    doctor();
+    if(args.includes('--proactive'))await diagnostics();
+    return;
+  }
   if(cmd==='check-update'){console.log({installed:active()&&number(active()),latest:(await metadata()).version});return}
   if(cmd==='prune'&&!args.length)return prune(args);
   if(cmd==='presentation'){
@@ -525,7 +640,21 @@ export async function manage([cmd,...args]){
   acquire(cmd);
   try{
     const c=readConfig();
-    if(cmd==='setup')setup(packaged,c,args.includes('--replace'));
+    if(cmd==='setup'){
+      const proactive=args.some(a=>a==='--proactive'||a.startsWith('--proactive='));
+      const values=args.flatMap((a,i)=>a==='--presentation'?[args[i+1]]:a.startsWith('--presentation=')?[a.slice(15)]:[]);
+      check(args.every((a,i)=>a==='--replace'||a==='--proactive'||a.startsWith('--proactive=')||a==='--presentation'||a.startsWith('--presentation=')||args[i-1]==='--presentation'),'Unknown setup option');
+      check(!values.length||values.length===1&&modes.includes(values[0]),'Invalid presentation mode');
+      const keys=proactive?selection(args,c,false):[];
+      for(const key of keys){
+        const {state}=instructions(key,c);
+        check(['managed','available'].includes(state),key+' instructions '+state+'. Kept existing files.');
+      }
+      if(values.length)c.presentation=values[0];
+      setup(packaged,c,args.includes('--replace'));
+      if(values.length&&!packaged)save(c);
+      if(keys.length)await editInstructions(c,keys);
+    }
     else if(cmd==='link-skill'){
       check(active(),'Run setup first');
       fs.mkdirSync(dirname(skill),{recursive:true});
@@ -561,6 +690,12 @@ export async function manage([cmd,...args]){
     }else if(cmd==='prune')return prune(args);
     else if(cmd==='uninstall'){
       check(active(),'No managed installation');
+      if(args.length){
+        check(args.length===1,'Unexpected uninstall arguments');
+        await editInstructions(c,selection(args,c,true),true);
+        note('Persistent instructions removed. Installation retained.');return;
+      }
+      if(c.guidance)await editInstructions(c,Object.keys(agentFiles).filter(k=>c.guidance[k]),true);
       if(managedSkill())fs.unlinkSync(skill);
       fs.unlinkSync(link);
       if(launcherVersion(c))fs.unlinkSync(launcher);

@@ -17,13 +17,15 @@
 npx -y richui-for-agents@latest
 ```
 
+**[可选常驻指令](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hans.md#proactive)** · macOS / Linux · `setup --proactive=codex,claude` · `doctor --proactive`
+
 默认只提供 `rich_ui_render` 一个工具，内含 **27 种核心组件**。已有数据可离线渲染，无需额外的 npm 运行时依赖、Python 或 API 密钥。
 
 **模型指南** · `frameworkId` 决定分析规则，`framework` 显示翻译名称。MCP 提供 `richui://guide/components` 和商业、金融、呈现、工程、科学与交互六份指南，Skill 可按需读取。旧版数据仍可使用。
 
 [跨模型评估](https://github.com/Yamamoto789/richui-for-agents/tree/main/evals/README.zh-Hans.md)提供 100 道多语言题目，可离线评估已保存的回复。示例数据仅用于验证工具。
 
-**[商业战略](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-strategy)** · [框架指南](skills/rich-ui/frameworks.md) · [示例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.10.0/strategy.zh-Hans.html)
+**[商业战略](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-strategy)** · [框架指南](skills/rich-ui/frameworks.md) · [示例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.11.0/strategy.zh-Hans.html)
 
 直接问“该投哪条产品线”“怎么扩张”或“卖多少能回本”。Agent 根据问题与证据选择分析框架。可以切换已提供的视角、查看依据与假设、在本机试算。缺失成本会保留空值。离线演示使用虚构美元数据与预设问题，新的定性分析需交给 Agent。
 
@@ -35,11 +37,11 @@ npx -y richui-for-agents@latest
 
 </details>
 
-**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.10.0/markets.zh-Hans.html)
+**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.11.0/markets.zh-Hans.html)
 
 用十字光标对照 K 线、成交量与事件，联动查看回撤和滚动波动率，再比较收益率曲线、估值区间与资产相关性。示例使用模拟数据。
 
-**[RichUI v2.10.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v2.10.0)** · [八种交互图表](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+**[RichUI v2.11.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v2.11.0)** · [八种交互图表](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 为什么营收增长，毛利却没跟上？点开瀑布图，逐项查看各渠道对毛利的贡献。演示使用预先编写的回答与模拟美元数据。
 
@@ -51,15 +53,15 @@ npx -y richui-for-agents@latest
 
 | 用途 | 指令 |
 | --- | --- |
-| 检测客户端 | `npx -y richui-for-agents@2.10.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.10.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.10.0/richui.mcpb) | `npx -y richui-for-agents@2.10.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.10.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.10.0 install antigravity` |
-| 启动 MCP 服务 | `npx -y richui-for-agents@2.10.0` |
+| 检测客户端 | `npx -y richui-for-agents@2.11.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.11.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.11.0/richui.mcpb) | `npx -y richui-for-agents@2.11.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.11.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.11.0 install antigravity` |
+| 启动 MCP 服务 | `npx -y richui-for-agents@2.11.0` |
 
 Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 指令在 macOS 开启未签名的 MCPB，需手动确认。其他系统可点表格中的下载链接。Antigravity 需要 agy CLI。
 
-**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.10.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
+**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.11.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
 
 [npm 软件包](https://www.npmjs.com/package/richui-for-agents) 可启动服务。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收录 MCPB 安装包，识别名称为 `io.github.Yamamoto789/richui-for-agents`.
 

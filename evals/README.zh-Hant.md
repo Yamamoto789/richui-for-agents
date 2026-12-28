@@ -1,6 +1,6 @@
 # 跨模型評估
 
-[English](README.md) · [简体中文](README.zh-Hans.md) · [用量與延遲測試](../eval/README.md)
+[English](README.md) · [简体中文](README.zh-Hans.md) · [用量與延遲測試](../eval/README.md) · [多輪主動性評測](README.proactive.md)
 
 這裡有 100 道合成題，以及一套離線評分工具，可評估任何宿主的 RichUI 回應。需要 Node 20 以上，沒有其他依賴。工具本身不附任何模型成績，報告中的比率都來自你擷取的真實回應。
 
