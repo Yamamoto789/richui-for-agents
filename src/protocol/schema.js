@@ -19,8 +19,17 @@ const field = record({
 },'label','type');
 /* DOMAIN_SCHEMA */
 /* REGISTRY */
+const financial=record({
+  digits:{type:'integer',minimum:0,maximum:8},
+  sign:choice('auto','always','accounting'),currency:string(3,'ISO currency code, e.g. USD'),
+  suffix:string(12,'Display only, e.g. %, bp or ×. No scaling.')
+});
+const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
 const block = record({
   ...domainFields,
+  name:string(80),format:financial,columnFormat:list(financial,16),
+  open:list(number,240),high:list(number,240),low:list(number,240),volume:list(number,240),
+  sync:string(64),events:list(record({index:{type:'integer',minimum:0,maximum:239},label:string(60),detail:string(320)},'index','label'),32),
   type:choice(...Object.keys(properties)),
   series:list(record({name:string(80),values:list(number,60)},'name','values'),6),
   breakdown:list(record({name:string(80),value:number},'name','value'),12),
@@ -32,6 +41,7 @@ const block = record({
   mode:choice('steps','split','wipe','layers'),items:list(item,36), fields:list(field,16), text:string(16000)
 },'type');
 const fullSchema=record({
+  layout:choice('single','columns'),
   density:choice('normal','compact','comfortable'),
   contrast:choice('auto','normal','high'),
   interaction:choice('standard','minimal','rich'),
@@ -57,6 +67,10 @@ function inspect(value,schema,path){
       check(Object.hasOwn(schema.properties,key),path+' contains an unknown property');
       inspect(v,schema.properties[key],path+'.'+key);
     }
+    return;
+  }
+  if(schema.type==='integer'){
+    check(Number.isInteger(value)&&value>=schema.minimum&&value<=schema.maximum,path+' is outside the integer range');
     return;
   }
   check(typeof value===schema.type,path+' must be '+schema.type);
@@ -90,6 +104,10 @@ export function schemaFor({extended=false,components=extended?block.properties.t
   const schema=structuredClone(fullSchema);
   const fields=schema.properties.blocks.items.properties;
   fields.type.enum=[...components];
+  if(components.includes('market')){
+    fields.kind=choice(...marketKinds,...(components.includes('comparison')?domainFields.kind.enum:[]));
+    for(const a of [fields.labels,fields.values,fields.lower,fields.upper,fields.series.items.properties.values])a.maxItems=240;
+  }
   // Avoid conditional schemas on hosts supporting only the common JSON subset.
   schema.properties.blocks.items.required.push(...required[components[0]].filter(
     key=>components.every(id=>required[id].includes(key))));

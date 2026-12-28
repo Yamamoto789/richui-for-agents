@@ -16,3 +16,6 @@
 
 用 research 展示情景矩阵、预测区间与财务分析。用 consulting 并列趋势与构成、比较同刻度分面图或拆解堆叠贡献。
 stacked、multiples、multiline 或 matrix 使用 labels 及 series [{name,values}]，matrix 另加数字 baseline。
+
+market (kind: candlestick, price, yieldCurve, drawdown, volatility, valuation) · labels, values, open/high/low/volume, lower/upper, events [{index,label}], sync. correlation · labels, series.
+用 `layout: "columns"` 及 `density: "compact"` 并排显示两张图。要联动的市场图表需共用 `sync` 及相同顺序的时间标签。 提供 2–240 个对齐的观察值。K 线的 values 代表收盘价。估值需附上下界。由上游计算回撤、相关系数与滚动波动率，注明期间、单位与来源。事件索引从 0 开始。

@@ -4,23 +4,25 @@ Generated from `src/components.mjs` · 由元件定義自動生成
 
 | Type · 類型 | Required · 必填 | Optional · 選填 | Mode · 模式 |
 |---|---|---|---|
-| bar | labels, values | unit | core |
-| line | labels, values | unit, equity | core |
-| table | columns, rows | formats | core |
+| bar | labels, values | format, unit | core |
+| line | labels, values | format, unit, equity | core |
+| table | columns, rows | formats, columnFormat | core |
 | cards | items | — | core |
 | gallery | items | mode | core |
 | sources | items | — | core |
 | map | items | — | core |
 | form | fields | — | core |
 | editor | text | — | core |
-| waterfall | labels, values | unit | core |
-| stacked | labels, series | unit | core |
-| multiline | labels, series | unit | core |
-| multiples | labels, series | unit | core |
-| forecast | labels, values, lower, upper, actualCount | unit | core |
-| scatter | labels, values, xValues | sizes, xUnit, unit | core |
-| matrix | labels, series, baseline | unit | core |
-| composite | labels, values, breakdown | unit | core |
+| waterfall | labels, values | format, unit | core |
+| stacked | labels, series | format, unit | core |
+| multiline | labels, series | format, unit | core |
+| multiples | labels, series | format, unit | core |
+| forecast | labels, values, lower, upper, actualCount | format, unit | core |
+| scatter | labels, values, xValues | format, sizes, xUnit, unit | core |
+| matrix | labels, series, baseline | format, unit | core |
+| composite | labels, values, breakdown | format, unit | core |
+| market | kind, labels, values | name, unit, format, open, high, low, volume, lower, upper, series, events, sync | core |
+| correlation | labels, series | — | core |
 | comparison | kind, quotes | origin | opt-in |
 | decision | criteria, options | — | opt-in |
 

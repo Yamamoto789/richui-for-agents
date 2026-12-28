@@ -9,9 +9,9 @@ function analytics(b){
   const strong={fill:ink,fontWeight:600,fontSize:'12px',paintOrder:'stroke',stroke:bg,strokeWidth:'3px'};
   const spaced=u=>(u||'').replace(/^(?=[a-z])/i,' ');
   const format=new Intl.NumberFormat(lang,{maximumSignificantDigits:21});
-  const fmt=v=>format.format(v);
+  const fmt=v=>b.format?financeNumber(v,b.format):format.format(v);
   const amount=v=>fmt(v)+spaced(b.unit);
-  const signed=v=>(v>0?'+':'')+fmt(v);
+  const signed=v=>(v>0&&b.format?.sign!=='always'?'+':'')+fmt(v);
   const totals=bridge?values.map((_,i)=>decimalSum(values.slice(0,i+1))):[];
   const run=totals.map(Number);
   const names=bridge?[...labels,tr('終值','End','终值')]:labels,n=names.length;
@@ -44,7 +44,7 @@ function analytics(b){
     const ticks=Array.from({length:Math.min(12,z-a+1)},(_,i)=>Number(((a+i)*t).toPrecision(12)));
     const compact=new Intl.NumberFormat(lang,{notation:'compact',maximumSignificantDigits:4});
     let text=ticks.map(v=>Math.abs(v)<1e5?fmt(v):compact.format(v));
-    if(new Set(text).size<ticks.length)text=ticks.map(fmt);
+    if(new Set(text).size<ticks.length)text=ticks.map(v=>format.format(v));
     return {ticks,text,room:Math.max(...text.map(size))+12,map:(v,from,to)=>from+(v-a*t)/((z-a)*t)*(to-from)};
   }
 
@@ -108,7 +108,7 @@ function analytics(b){
         [end?tr('淨變動','Net change','净变动'):tr('變動','Change','变动'),signed(delta)+spaced(b.unit),delta<0?tones[2]:delta>0?tones[1]:dim],
         [end?tr('期末','Closing','期末'):tr('累計','Running total','累计'),amount(totals[i])]];
     }
-    if(dots)return [['X',fmt(b.xValues[i])+spaced(b.xUnit)],['Y',amount(values[i])],...(b.sizes?[[tr('面積','Area','面积'),fmt(b.sizes[i])]]:[])];
+    if(dots)return [['X',format.format(b.xValues[i])+spaced(b.xUnit)],['Y',amount(values[i])],...(b.sizes?[[tr('面積','Area','面积'),format.format(b.sizes[i])]]:[])];
     if(fan)return [['',amount(values[i])],i<known?[tr('實際','Actual','实际'),'']:[tr('預測區間','Forecast range','预测区间'),fmt(bound(b.lower,i))+' – '+amount(bound(b.upper,i))]];
     const list=series.map((s,k)=>[s.name,amount(s.values[i])+(stacked&&Number(sums[i])?' ('+(s.values[i]/sums[i]*100).toFixed(1)+'%)':''),grid?'':tone(k)]);
     return stacked?[['',amount(sums[i])],...list]:list;

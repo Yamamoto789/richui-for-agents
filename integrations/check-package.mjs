@@ -19,7 +19,9 @@ try{
   assert.equal(pkg.license,'SEE LICENSE IN LICENSE');
   for(const path of ['LICENSE','skills/rich-ui/LICENSE'])assert.deepEqual(readFileSync(join(cwd,path)),license);
   assert.deepEqual(tar.bundled,[]);
-  assert.deepEqual(readFileSync(join(cwd,'dist/richui.mcpb')),readFileSync('dist/richui.mcpb'));
+  const desktop=execFileSync(process.execPath,['--input-type=module','-e',
+    "import {desktopBundle} from './integrations/desktop.mjs'; process.stdout.write(desktopBundle())"],options);
+  assert.deepEqual(desktop,readFileSync('dist/richui.mcpb'));
   for(const key of ['dependencies','optionalDependencies','peerDependencies'])assert.equal(Object.keys(pkg[key]||{}).length,0);
   assert.match(run('npm',['run','demo'],options),/<html/);
   for(const lang of ['en','zh-Hant','zh-Hans']){

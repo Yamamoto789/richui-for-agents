@@ -16,3 +16,6 @@ Choose the top-level `theme` for the user’s goal. Use `learning` for teaching,
 
 Use research for scenario matrices, forecasts and financial exhibits. Use consulting for a trend with its breakdown, shared-scale panels or stacked contributions.
 Use labels and series [{name,values}] for stacked, multiples, multiline or matrix (add numeric baseline).
+
+market (kind: candlestick, price, yieldCurve, drawdown, volatility, valuation) · labels, values, open/high/low/volume, lower/upper, events [{index,label}], sync. correlation · labels, series.
+Use `layout: "columns"` with `density: "compact"` for paired charts. Give related market blocks the same `sync` and identical ordered labels. Supply 2–240 aligned observations. For candlesticks use values as closes. For valuation supply both bounds. Compute drawdown, correlations and rolling volatility upstream and disclose the window, units and source. Events use zero-based indexes.

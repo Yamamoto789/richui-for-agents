@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import {readdirSync,lstatSync,renameSync,rmSync,mkdtempSync,accessSync,constants,existsSync,cpSync,mkdirSync,readFileSync,realpathSync} from 'node:fs';
+import {writeFileSync,readdirSync,lstatSync,renameSync,rmSync,mkdtempSync,accessSync,constants,existsSync,cpSync,mkdirSync,readFileSync,realpathSync} from 'node:fs';
 import {delimiter,join} from 'node:path';
-import {homedir} from 'node:os';
+import {homedir,tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -31,10 +31,10 @@ if(unknown===undefined || (chosen.length&&args[0].startsWith('--'))){
   await manage(args);
 }else{
   const {runtimeFiles}=await import('./runtime-files.mjs');
-  install(args,runtimeFiles);
+  await install(args,runtimeFiles);
 }
 
-function install(args,runtimeFiles){
+async function install(args,runtimeFiles){
   const home=homedir();
   function find(name){
     for(const dir of (process.env.PATH||'').split(delimiter).filter(Boolean)){
@@ -132,7 +132,9 @@ function install(args,runtimeFiles){
     execFileSync(agy,['plugin','validate',dir,'--strict'],{stdio:'inherit'});
     execFileSync(agy,['plugin','install',dir],{stdio:'inherit'});
   }else{
-    const bundle=join(root,'dist/richui.mcpb');
+    const {desktopBundle}=await import('./desktop.mjs');
+    const bundle=join(mkdtempSync(join(tmpdir(),'richui-desktop-')),'richui.mcpb');
+    writeFileSync(bundle,desktopBundle(),{flag:'wx',mode:0o600});
     if(process.platform!=='darwin'||!clients['Claude Desktop'])console.log('Import this bundle in Claude Desktop:',bundle);
     else execFileSync('/usr/bin/open',['-a','Claude',bundle]);
   }

@@ -16,3 +16,6 @@
 
 用 research 呈現情境矩陣、預測區間與財務分析。用 consulting 並列趨勢與構成、比較同刻度分面圖或拆解堆疊貢獻。
 stacked、multiples、multiline 或 matrix 使用 labels 及 series [{name,values}]，matrix 另加數字 baseline。
+
+market (kind: candlestick, price, yieldCurve, drawdown, volatility, valuation) · labels, values, open/high/low/volume, lower/upper, events [{index,label}], sync. correlation · labels, series.
+用 `layout: "columns"` 及 `density: "compact"` 並排顯示兩張圖。要聯動的市場圖表需共用 `sync` 及相同順序的時間標籤。 提供 2–240 個對齊的觀察值。K 線的 values 代表收盤價。估值需附上下界。由上游計算回撤、相關係數與滾動波動率，註明期間、單位與來源。事件索引從 0 開始。

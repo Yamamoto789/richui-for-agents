@@ -1,5 +1,5 @@
 /* Inherit the host colour scheme, including live MCP theme changes. */
-#rich-ui[data-theme=consulting] section:is([data-kind=bar],[data-kind=line],[data-kind=table],[data-kind=stacked],[data-kind=waterfall],[data-kind=multiline],[data-kind=multiples],[data-kind=forecast],[data-kind=scatter],[data-kind=matrix],[data-kind=composite]){
+#rich-ui[data-theme=consulting] section:is([data-kind=bar],[data-kind=line],[data-kind=table],[data-kind=stacked],[data-kind=waterfall],[data-kind=multiline],[data-kind=multiples],[data-kind=forecast],[data-kind=scatter],[data-kind=matrix],[data-kind=correlation],[data-kind=market],[data-kind=composite]){
   /* @tokens exhibit */
   accent-color:var(--ru-hue);
   color:var(--ru-ink);background:var(--ru-bg);padding:var(--ru-section) clamp(14px,3vw,25px);border-radius:var(--radius,3px);
@@ -41,3 +41,21 @@
 #rich-ui .pair>div+div{align-self:center;border-left:1px solid var(--ru-line);padding-left:16px;font-size:13px}
 #rich-ui .share{height:8px;background:linear-gradient(90deg,var(--ru-hue),var(--gain))}
 @container(max-width:560px){#rich-ui .pair{grid-template-columns:minmax(0,1fr)}#rich-ui .pair>div+div{padding:0;border:none}}
+
+#rich-ui .reportColumns{display:grid;gap:var(--ru-flow);grid-template-columns:minmax(0,1fr);align-items:start}
+#rich-ui .reportColumns>*{min-width:0}
+@container(min-width:680px){
+  #rich-ui .reportColumns{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
+  #rich-ui .reportColumns>:is(.metrics,.revision,[data-kind=table],[data-kind=composite],[data-kind=form],[data-kind=editor]){grid-column:1/-1}
+  #rich-ui .reportColumns .matrix button{padding-inline:5px}
+}
+#rich-ui .matrix th:first-child{position:sticky;left:0;z-index:1}
+#rich-ui .matrix tbody th{background:var(--ru-bg)}
+#rich-ui :is(.chart,.numeric,.matrix){font-variant-numeric:tabular-nums}
+#rich-ui .market .group{flex-wrap:wrap;max-width:100%}
+#rich-ui .market .group button{padding-inline:8px}
+#rich-ui .market .events{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+#rich-ui .market .events li{display:flex;flex-wrap:wrap;gap:4px 9px;align-items:baseline}
+#rich-ui .market .events button{font-size:var(--ru-text-sm);color:var(--ru-hue);background:none;border:0;padding:2px 4px}
+#rich-ui .market .events button[aria-pressed=true]{background:var(--ru-soft)}
+#rich-ui .market .chart{cursor:crosshair}

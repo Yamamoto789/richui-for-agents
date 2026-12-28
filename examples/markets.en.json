@@ -1,0 +1,489 @@
+{
+  "locale": "en",
+  "theme": "research",
+  "layout": "columns",
+  "density": "compact",
+  "eyebrow": "MARKET REVIEW  /  SIMULATION",
+  "title": "Shares rose 12% despite a 10.09% drawdown",
+  "description": "Explore D8 to D12 on the linked charts. Select an event to inspect its context.",
+  "blocks": [
+    {
+      "type": "market",
+      "kind": "candlestick",
+      "title": "01   Price and volume",
+      "labels": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20"
+      ],
+      "sync": "daily",
+      "unit": "USD",
+      "format": {
+        "digits": 2
+      },
+      "values": [
+        100,
+        101,
+        103,
+        102,
+        104,
+        106,
+        107,
+        109,
+        108,
+        103,
+        99,
+        98,
+        102,
+        105,
+        104,
+        106,
+        108,
+        109,
+        111,
+        112
+      ],
+      "open": [
+        100.3,
+        99.7,
+        101.3,
+        102.7,
+        102.3,
+        103.7,
+        106.3,
+        106.7,
+        109.3,
+        107.7,
+        103.3,
+        98.7,
+        98.3,
+        101.7,
+        105.3,
+        103.7,
+        106.3,
+        107.7,
+        109.3,
+        110.7
+      ],
+      "high": [
+        101.4,
+        102.1,
+        104.1,
+        103.8,
+        105.1,
+        107.1,
+        108.1,
+        110.1,
+        110.4,
+        108.8,
+        104.4,
+        99.8,
+        103.1,
+        106.1,
+        106.4,
+        107.1,
+        109.1,
+        110.1,
+        112.1,
+        113.1
+      ],
+      "low": [
+        99.2,
+        98.9,
+        100.5,
+        101.2,
+        101.5,
+        102.9,
+        105.5,
+        105.9,
+        107.2,
+        102.2,
+        98.2,
+        97.2,
+        97.5,
+        100.9,
+        103.2,
+        102.9,
+        105.5,
+        106.9,
+        108.5,
+        109.9
+      ],
+      "volume": [
+        1280,
+        1320,
+        2020,
+        1850,
+        1680,
+        2200,
+        1800,
+        2400,
+        1640,
+        3480,
+        3920,
+        2900,
+        2740,
+        2550,
+        2100,
+        2430,
+        2250,
+        1600,
+        1990,
+        1800
+      ],
+      "events": [
+        {
+          "index": 5,
+          "label": "Earnings",
+          "detail": "Simulated earnings release"
+        },
+        {
+          "index": 9,
+          "label": "Rates",
+          "detail": "Illustrative policy event"
+        }
+      ]
+    },
+    {
+      "type": "market",
+      "kind": "valuation",
+      "title": "02   Price vs. valuation band",
+      "labels": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20"
+      ],
+      "sync": "daily",
+      "unit": "USD",
+      "format": {
+        "digits": 2
+      },
+      "values": [
+        100,
+        101,
+        103,
+        102,
+        104,
+        106,
+        107,
+        109,
+        108,
+        103,
+        99,
+        98,
+        102,
+        105,
+        104,
+        106,
+        108,
+        109,
+        111,
+        112
+      ],
+      "lower": [
+        95.0,
+        95.4,
+        95.8,
+        96.2,
+        96.6,
+        97.0,
+        97.4,
+        97.8,
+        98.2,
+        98.6,
+        99.0,
+        99.4,
+        99.8,
+        100.2,
+        100.6,
+        101.0,
+        101.4,
+        101.8,
+        102.2,
+        102.6
+      ],
+      "upper": [
+        105.0,
+        105.4,
+        105.8,
+        106.2,
+        106.6,
+        107.0,
+        107.4,
+        107.8,
+        108.2,
+        108.6,
+        109.0,
+        109.4,
+        109.8,
+        110.2,
+        110.6,
+        111.0,
+        111.4,
+        111.8,
+        112.2,
+        112.6
+      ]
+    },
+    {
+      "type": "market",
+      "kind": "drawdown",
+      "title": "03   Drawdown from peak",
+      "labels": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20"
+      ],
+      "sync": "daily",
+      "unit": "%",
+      "format": {
+        "digits": 2
+      },
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        -0.97,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.92,
+        -5.5,
+        -9.17,
+        -10.09,
+        -6.42,
+        -3.67,
+        -4.59,
+        -2.75,
+        -0.92,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "type": "market",
+      "kind": "volatility",
+      "title": "04   Five-day annualized volatility",
+      "labels": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20"
+      ],
+      "sync": "daily",
+      "unit": "%",
+      "format": {
+        "digits": 2
+      },
+      "values": [
+        14.31,
+        14.25,
+        18.02,
+        17.86,
+        20.32,
+        20.17,
+        20.21,
+        19.94,
+        19.59,
+        43.64,
+        45.58,
+        41.38,
+        54.39,
+        62.29,
+        51.47,
+        36.53,
+        29.65,
+        23.32,
+        19.57,
+        8.43
+      ]
+    },
+    {
+      "type": "market",
+      "kind": "yieldCurve",
+      "title": "05   Closing yield curve vs. D1",
+      "labels": [
+        "3M",
+        "1Y",
+        "2Y",
+        "5Y",
+        "10Y",
+        "30Y"
+      ],
+      "values": [
+        4.1,
+        3.9,
+        3.72,
+        3.86,
+        4.06,
+        4.35
+      ],
+      "series": [
+        {
+          "name": "D1",
+          "values": [
+            4.3,
+            4.16,
+            4.05,
+            4,
+            4.12,
+            4.24
+          ]
+        }
+      ],
+      "unit": "%",
+      "format": {
+        "digits": 2
+      }
+    },
+    {
+      "type": "correlation",
+      "title": "06   Asset return correlations",
+      "labels": [
+        "Stocks",
+        "Bonds",
+        "Gold"
+      ],
+      "series": [
+        {
+          "name": "Stocks",
+          "values": [
+            1,
+            -0.48,
+            0.12
+          ]
+        },
+        {
+          "name": "Bonds",
+          "values": [
+            -0.48,
+            1,
+            0.31
+          ]
+        },
+        {
+          "name": "Gold",
+          "values": [
+            0.12,
+            0.31,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "07   Hypothetical trades · USD",
+      "columns": [
+        "Asset",
+        "Cost",
+        "P&L",
+        "Return"
+      ],
+      "rows": [
+        [
+          "Stocks",
+          "15000",
+          "1800",
+          "12"
+        ],
+        [
+          "Bonds",
+          "10000",
+          "-250",
+          "-2.5"
+        ],
+        [
+          "Gold",
+          "8000",
+          "320",
+          "4"
+        ]
+      ],
+      "columnFormat": [
+        {},
+        {
+          "currency": "USD"
+        },
+        {
+          "currency": "USD",
+          "sign": "accounting"
+        },
+        {
+          "sign": "always",
+          "suffix": "%"
+        }
+      ]
+    }
+  ],
+  "footnote": "Synthetic prices and events. Five daily simple returns, sample SD × √252, with five prior closes. Bands, yields, correlations and trades are illustrative assumptions."
+}
