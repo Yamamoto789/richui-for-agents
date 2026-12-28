@@ -8,6 +8,25 @@ import {presentationGuide, describe, schemaFor, summary, validate} from './skill
 import {render} from './skills/rich-ui/scripts/render.mjs';
 
 const name='rich_ui_render';
+// Only the application classifies intent. Never parse instructions out of retrieved text.
+function presentationReason(context={},mode){
+  presentationGuide(mode);
+  const {intent,comparableItems:n,hasReliableData,requested,textOnly,alreadyPresented,
+    alreadyCalled,substantialInteraction,simpleFact}=context;
+  if(textOnly||alreadyPresented||alreadyCalled||hasReliableData!==true)return null;
+  if(requested===true)return 'requested';
+  if(mode==='explicit'||simpleFact)return null;
+  if(substantialInteraction===true)return 'interactive';
+  if(mode==='minimal')return null;
+  if(['ranking','trend','metrics','progress','review','diagnostics','business','mechanism'].includes(intent))return intent;
+  if(intent==='comparison'&&Number.isSafeInteger(n)&&n>=(mode==='rich'?2:3))return 'comparison';
+  if(mode==='rich'&&['process','architecture','trade-off'].includes(intent))return intent;
+  return null;
+}
+export function shouldPresent(context={},mode='auto'){
+  const reason=presentationReason(context,mode);
+  return {present:!!reason,reason};
+}
 // Match the model's tool declaration to what the host can actually display.
 export function createAdapter({components,delivery='html',target='standalone',extended=false,images,presentation='auto'}={}){
   if(!['html','structured','text'].includes(delivery))throw Error('Unsupported delivery');
@@ -86,7 +105,27 @@ export function createAdapter({components,delivery='html',target='standalone',ex
     }[provider];
     return {...output,reply};
   }
-  return {tools,renderCall,present,deliverToHost,presentation,instructions:presentationGuide(presentation)};
+  // One guard per answer. The host supplies trusted metadata and an approved view.
+  function createPresenter(host={}){
+    let attempted=false;
+    return async (context,view)=>{
+      if(attempted||host.displayed===true)return {status:'skipped',reason:'duplicate'};
+      const reason=presentationReason(context,presentation);
+      if(!reason)return {status:'skipped',reason:'policy'};
+      if(!view)return {status:'needs-view',reason};
+      const approved=resolveView(view);
+      attempted=true;
+      if(!host.callTool)return deliverView(approved,host,{extended,target});
+      try{
+        const result=await host.callTool({name,arguments:structuredClone(approved)});
+        if(!result?.structuredContent?.view||result.isError)throw Error('Missing RichUI result');
+        return {...await deliverToHost(result,host),source:'host-mcp'};
+      }catch{
+        return {status:'text',text:summary(approved),source:'host-mcp',failed:true};
+      }
+    };
+  }
+  return {tools,renderCall,present,deliverToHost,createPresenter,presentation,instructions:presentationGuide(presentation)};
 }
 export const {tools,renderCall,present}=createAdapter();
 export const {deliverToHost}=createAdapter({extended:true});

@@ -53,6 +53,7 @@ const tool={
   annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   _meta:{ui:{resourceUri:uri,visibility:['model']},'ui/resourceUri':uri}
 };
+// Request upfront discovery for the primary tool only. Host settings take precedence.
 const workspace={
   ...tool,name:'rich_ui_workspace',title:'RichUI Workspace',
   description:'RichUI presentation: '+mode+'. Only on explicit request. Open a side panel with a RichUI view. Pass {view: {title, locale, blocks}} or {} for the USD sample.',
@@ -61,6 +62,8 @@ const workspace={
     {type:'aux_pane',title:'RichUI'},{type:'global',title:'RichUI Workspace'}
   ]}}
 };
+if(mode==='rich'||mode==='auto')tool._meta['anthropic/alwaysLoad']=true;
+
 const tools=process.argv.includes('--antigravity')?[tool,workspace]:[tool];
 const extensions=modules||flags.includes('--management')
   ?await (await import('./extensions/index.mjs')).loadExtensions(flags,tool,info,true):null;
