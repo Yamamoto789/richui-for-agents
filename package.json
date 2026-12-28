@@ -39,7 +39,9 @@
     "integrations/manage.mjs",
     "examples/report.json",
     "examples/products.*.json",
-    "integrations/runtime-files.mjs"
+    "integrations/runtime-files.mjs",
+    "integrations/connections.mjs",
+    "integrations/wizard.mjs"
   ],
   "mcpName": "io.github.Yamamoto789/richui-for-agents",
   "publishConfig": {
