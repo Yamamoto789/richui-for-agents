@@ -49,19 +49,27 @@ node tests/appearance.cjs
 
 ## Releases · 發布 · 发布
 
-The eight original checks keep their names. `ci-ok` checks every matrix, macOS upgrade and Chromium result, including cancellations and skipped jobs. Enable it as a required check after its first green PR. The four browser suites use synthetic data. Failed runs retain screenshots and logs for seven days. Use `BROWSER_ARTIFACTS` to capture them locally.
+The eight original checks keep their names. `ci-ok` checks every matrix, macOS upgrade and Chromium result, including cancellations and skipped jobs. Enable it as a required check after its first green PR. The five browser suites use synthetic data. Failed runs retain screenshots and logs for seven days. Use `BROWSER_ARTIFACTS` to capture them locally.
 
 Run **Release RichUI** from the tested tip of main with the exact package tag (vX.Y.Z). Finish a release before merging unrelated changes to main. Use Node 24, npm 11.15.0 or later and a clean checkout for local checks. The publisher needs Git, tar, zip and unzip. Update all manifests, lockfile, UI, CLI and translations together. Use `npm ci --ignore-scripts` followed by `node integrations/release.mjs --rehearse` to build without a tag. Only use the newly printed directory, never the contents of dist as a whole.
 
 1. **rehearse** rebuilds, tests, validates the packed SDK and uploads an isolated artifact. It cannot publish.
-2. **prepare** builds once, creates a draft targeting this commit, compares the downloaded checksums and uses npm OIDC to stage exactly that tarball. Configure the [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for Yamamoto789/richui-for-agents and `release.yml` with stage permission only. No publish token is needed. Review the draft and add translated notes before publication.
+2. **prepare** builds once, checks the npm OIDC exchange in an isolated dry run, creates a draft targeting this commit, compares the downloaded checksums and uses npm OIDC to stage exactly that tarball. Configure the [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for Yamamoto789/richui-for-agents and `release.yml` with stage permission only. No publish token is needed. Review the draft and add translated notes before publication.
 3. **stage** retries the npm step from an existing draft. Check for an existing stage first. If OIDC is unavailable, verify the downloaded draft against SHA256SUMS and stage its tarball with `npm stage publish ./richui-for-agents-X.Y.Z.tgz --ignore-scripts --access public`. Review it in [Staged Packages](https://docs.npmjs.com/staged-publishing/) and approve with 2FA.
 4. **publish** requires matching npm latest and SHA-512. It publishes the draft, calls the Registry workflow explicitly and updates the three gh-pages files. If interrupted after publication, retry publish for the same commit. The Registry accepts an identical active entry on retry. Never replace files on a published release. Bump the version for changed bytes.
 5. **verify** checks the new release format against the public tarball integrity, MCPB digest, Registry and demo. Use it after CDN propagation. Older releases made before this workflow lack agent.html and use different metadata.
 
-**繁體中文**　主線測試通過後，從 main 執行 Release RichUI 並輸入套件標籤。先用 rehearse 演練。prepare 建立草稿並以 OIDC 暫存 npm 套件。核對摘要和多語說明後，在 npm 用 2FA 核准，再執行 publish 同步 GitHub、Registry 與 Pages，最後用 verify 回讀。只需重試暫存時用 stage。發布期間請保留相同主線提交，已發布附件有誤請改發新版。
+**繁體中文**　主線測試通過後，從 main 執行 Release RichUI 並輸入套件標籤。先用 rehearse 演練。prepare 先驗證 npm OIDC 身分交換，再建立草稿並以 OIDC 暫存 npm 套件。核對摘要和多語說明後，在 npm 用 2FA 核准，再執行 publish 同步 GitHub、Registry 與 Pages，最後用 verify 回讀。只需重試暫存時用 stage。發布期間請保留相同主線提交，已發布附件有誤請改發新版。
 
-**简体中文**　主线测试通过后，从 main 执行 Release RichUI 并输入包标签。先用 rehearse 演练。prepare 创建草稿并以 OIDC 暂存 npm 包。核对摘要和多语言说明后，在 npm 用 2FA 批准，再执行 publish 同步 GitHub、Registry 与 Pages，最后用 verify 回读。只需重试暂存时用 stage。发布期间请保留相同主线提交，已发布附件有误请改发新版。
+**简体中文**　主线测试通过后，从 main 执行 Release RichUI 并输入包标签。先用 rehearse 演练。prepare 先验证 npm OIDC 身份交换，再创建草稿并以 OIDC 暂存 npm 包。核对摘要和多语言说明后，在 npm 用 2FA 批准，再执行 publish 同步 GitHub、Registry 与 Pages，最后用 verify 回读。只需重试暂存时用 stage。发布期间请保留相同主线提交，已发布附件有误请改发新版。
+
+### npm authentication · npm 身分驗證 · npm 身份验证
+
+Use `npm trust list richui-for-agents --json` as a maintainer to check the exact repository and workflow above. Leave the environment empty. Only staging needs permission. A local npm login cannot authenticate a GitHub runner. The preflight requires the pinned CLI's positive OIDC exchange message because a dry run may return success without authentication. Verify that marker when upgrading npm. A successful exchange alone does not prove stage permission. If a stage is interrupted, use `npm stage list richui-for-agents` before retrying.
+
+**繁體中文**　維護者請用上方指令核對倉庫與 `release.yml`，環境留空，只授予暫存權限。本機登入只供管理使用。演練可能在未登入時成功，因此預檢還會確認身分交換。實際暫存仍須 npm 授權。中斷時先查暫存清單再重試。
+
+**简体中文**　维护者请用上方命令核对仓库与 `release.yml`，环境留空，只授予暂存权限。本机登录只供管理使用。演练可能在未登录时成功，因此预检还会确认身份交换。实际暂存仍需 npm 授权。中断时先查暂存列表再重试。
 
 ## Component development · 元件開發
 
