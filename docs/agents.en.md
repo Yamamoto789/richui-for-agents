@@ -150,6 +150,8 @@ Use `codex` (~/.codex/AGENTS.md), `claude` (~/.claude/CLAUDE.md), `gemini` (~/.g
 
 Auto and Rich recheck after tool results and on follow-ups. They request early loading of the main tool in Claude Code, subject to host settings. A successful doctor check verifies the server, not model adoption or in-chat display.
 
+For hosts with a custom instruction field, run `npx -y richui-for-agents@2.11.0 prompt` to print the policy without modifying files. Add `--presentation rich` for a fixed mode. Only paste it into trusted settings.
+
 ### API · Responses / Chat / Claude / Gemini
 
 ```js

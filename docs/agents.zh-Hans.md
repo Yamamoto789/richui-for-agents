@@ -150,6 +150,8 @@ node ~/.richui/launcher.mjs uninstall --proactive=codex,claude
 
 Auto 和 Rich 会提示模型在获取数据和追问时重新判断，并请求 Claude Code 预载主要工具。宿主设置优先。诊断可验证服务器，模型采用与对话显示仍需实测。
 
+宿主若支持自定义指令，可用 `npx -y richui-for-agents@2.11.0 prompt` 打印规则，自行放入可信任的指令栏。加上 `--presentation rich` 即可导出固定模式。该命令不修改 Agent 配置。
+
 ### API · Responses / Chat / Claude / Gemini
 
 ```js

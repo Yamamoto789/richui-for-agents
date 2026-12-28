@@ -21,6 +21,11 @@ if(unknown===undefined || (chosen.length&&args[0].startsWith('--'))){
     if(unknown!==undefined)throw Error('Unknown argument '+unknown);
   }
   await import('../skills/rich-ui/scripts/server.mjs');
+}else if(args[0]==='prompt'){
+  if(unknown!=='prompt'||rest.length!==1||chosen.length>1)throw Error('Expected prompt [--presentation mode]');
+  const {presentationGuide,persistentGuide}=await import('../skills/rich-ui/scripts/spec.mjs');
+  if(chosen.length&&!chosen[0])throw Error('Missing presentation mode');
+  console.log(chosen.length?presentationGuide(chosen[0]):persistentGuide());
 }else if(args[0]==='render'){
   const {renderCLI}=await import('../skills/rich-ui/scripts/render.mjs');
   renderCLI(args.slice(1));

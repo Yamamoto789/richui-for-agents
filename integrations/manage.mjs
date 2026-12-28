@@ -646,6 +646,10 @@ export async function manage([cmd,...args]){
       check(args.every((a,i)=>a==='--replace'||a==='--proactive'||a.startsWith('--proactive=')||a==='--presentation'||a.startsWith('--presentation=')||args[i-1]==='--presentation'),'Unknown setup option');
       check(!values.length||values.length===1&&modes.includes(values[0]),'Invalid presentation mode');
       const keys=proactive?selection(args,c,false):[];
+      for(const key of keys){
+        const {state}=instructions(key,c);
+        check(['managed','available'].includes(state),key+' instructions '+state+'. Kept existing files.');
+      }
       if(values.length)c.presentation=values[0];
       setup(packaged,c,args.includes('--replace'));
       if(values.length&&!packaged)save(c);

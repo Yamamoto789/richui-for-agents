@@ -48,3 +48,12 @@ test('host invokes at most once per answer and requires an actual display receip
   assert.equal((await a.createPresenter({callTool:()=>({isError:true})})(context,view)).failed,true);
   assert.equal((await a.createPresenter({showView:host.showView})(context,view)).status,'displayed');
 });
+
+test('prompt exports mode-aware instructions without starting MCP or installing a launcher',()=>{
+  function run(...args){
+    return spawnSync(process.execPath,['integrations/install.mjs','prompt',...args],{encoding:'utf8',timeout:7000});
+  }
+  assert.match(run().stdout,/follow its active mode/);
+  assert.equal(run('--presentation','rich').stdout.trim(),createAdapter({presentation:'rich'}).instructions);
+  for(const args of [['--presentation'],['--presentation=invalid'],['--extended']])assert.notEqual(run(...args).status,0);
+});
