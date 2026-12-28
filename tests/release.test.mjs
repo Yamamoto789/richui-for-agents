@@ -40,3 +40,14 @@ test('release gate requires exact npm version, name and integrity',t=>{
   for(const mismatch of [{name:'other'},{version:'0.0.0'},{dist:{integrity:'sha512-no'}}])
     assert.throws(()=>checkPublished({...doc,...mismatch},integrity),assert.AssertionError);
 });
+
+test('Pages deploys only verified HTML and needs no branch write access',()=>{
+  const workflow=readFileSync('.github/workflows/release.yml','utf8');
+  const job=workflow.split('\n  pages:\n')[1].split('\n  verify:\n')[0];
+  assert.match(job,/needs.gate.result == 'success' &&\s+\(inputs.operation == 'pages' \|\| needs.publish.result == 'success'\)/);
+  assert.match(job,/contents: read\s+pages: write\s+id-token: write/);
+  assert.doesNotMatch(job,/git push|gh-pages|contents: write|pages\/builds/);
+  assert.match(job,/releases\/latest[\s\S]*fetch-release.sh public[\s\S]*release-assets.mjs downloaded npm[\s\S]*mkdir _site/);
+  assert.match(job,/cp downloaded\/agent.html _site\/index.html\s+cp downloaded\/\{viewer,compare\}.html _site\//);
+  assert.match(job,/upload-pages-artifact@[a-f0-9]{40}[\s\S]*path: _site[\s\S]*deploy-pages@[a-f0-9]{40}/);
+});
