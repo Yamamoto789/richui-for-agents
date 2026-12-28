@@ -7,9 +7,9 @@ on:
         type: string
         required: true
       operation:
-        description: Rehearse, prepare draft + stage, manual draft only, retry staging, publish after npm approval, or verify
+        description: Rehearse, prepare draft + stage, manual draft only, retry staging, publish after npm approval, redeploy Pages, or verify
         type: choice
-        options: [rehearse, prepare, manual-draft, stage, publish, verify]
+        options: [rehearse, prepare, manual-draft, stage, publish, pages, verify]
         default: rehearse
         required: true
 
@@ -206,33 +206,43 @@ jobs:
       tag: ${{ inputs.tag }}
 
   pages:
-    needs: publish
+    needs: [gate, publish]
+    if: >-
+      always() && !cancelled() && needs.gate.result == 'success' &&
+      (inputs.operation == 'pages' || needs.publish.result == 'success')
     permissions:
-      contents: write
+      contents: read
       pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Refresh only the three published HTML files
+      - name: Stage only the three verified public HTML files
         env:
           GH_TOKEN: ${{ github.token }}
+          OPERATION: ${{ inputs.operation }}
         run: |
           set -euo pipefail
-          bash integrations/fetch-release.sh public
-          gh auth setup-git
-          git clone --depth=1 --branch gh-pages "https://github.com/$GH_REPO.git" "$RUNNER_TEMP/demo"
-          cp downloaded/agent.html "$RUNNER_TEMP/demo/index.html"
-          cp downloaded/{viewer,compare}.html "$RUNNER_TEMP/demo/"
-          cd "$RUNNER_TEMP/demo"
-          git add -- index.html viewer.html compare.html
-          if ! git diff --cached --quiet; then
-            git -c 'user.name=github-actions[bot]' -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh RichUI $TAG"
-            git push origin HEAD:gh-pages
-          fi
-          gh api --method POST "repos/$GH_REPO/pages/builds"
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "$TAG"
+          published=$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)
+          # A Pages-only redeploy may follow a workflow change on main.
+          if [[ "$OPERATION" != pages ]]; then test "$published" = "$GITHUB_SHA"; fi
+          GITHUB_SHA="$published" bash integrations/fetch-release.sh public
+          node integrations/release-assets.mjs downloaded npm
+          mkdir _site
+          cp downloaded/agent.html _site/index.html
+          cp downloaded/{viewer,compare}.html _site/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   verify:
     needs: [gate, pages, registry]

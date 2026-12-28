@@ -60,12 +60,13 @@ Run **Release RichUI** from the tested tip of main with the exact package tag (v
    If OIDC is unavailable and there is no draft, explicitly choose **manual-draft**. This verifies the build, creates a draft and compares its downloaded checksums. It cannot stage on npm or publish. Continue with the manual staging instructions below. If a draft already exists, reuse it.
 
 3. **stage** retries the npm step from an existing draft. Check for an existing stage first. If OIDC is unavailable, verify the downloaded draft against SHA256SUMS and stage its tarball with `npm stage publish ./richui-for-agents-X.Y.Z.tgz --ignore-scripts --access public`. Review it in [Staged Packages](https://docs.npmjs.com/staged-publishing/) and approve with 2FA.
-4. **publish** requires matching npm latest and SHA-512. It publishes the draft, calls the Registry workflow explicitly and updates the three gh-pages files. If interrupted after publication, retry publish for the same commit. The Registry accepts an identical active entry on retry. Never replace files on a published release. Bump the version for changed bytes.
-5. **verify** checks the new release format against the public tarball integrity, MCPB digest, Registry and demo. Use it after CDN propagation. Older releases made before this workflow lack agent.html and use different metadata.
+4. **publish** requires matching npm latest and SHA-512. It publishes the draft, calls the Registry workflow explicitly and deploys only index.html, viewer.html and compare.html via GitHub Pages Actions. If interrupted after publication, retry publish for the same commit. The Registry accepts an identical active entry on retry. Never replace files on a published release. Bump the version for changed bytes.
+5. **pages** redeploys the latest public release from tested main without publishing packages. Set the Pages source to GitHub Actions and allow only main in the github-pages environment. The release, current HTML and npm integrity must agree.
+6. **verify** checks the new release format against the public tarball integrity, MCPB digest, Registry and demo. Use it after CDN propagation. Older releases made before this workflow lack agent.html and use different metadata.
 
-**繁體中文**　主線測試通過後，從 main 執行 Release RichUI 並輸入套件標籤。先用 rehearse 演練。OIDC 不可用且尚無草稿時，可選 manual-draft，核對下載的草稿後由維護者手動暫存，仍須 2FA。prepare 先驗證 npm OIDC 身分交換，再建立草稿並以 OIDC 暫存 npm 套件。核對摘要和多語說明後，在 npm 用 2FA 核准，再執行 publish 同步 GitHub、Registry 與 Pages，最後用 verify 回讀。只需重試暫存時用 stage。發布期間請保留相同主線提交，已發布附件有誤請改發新版。
+**繁體中文**　主線測試通過後，從 main 執行 Release RichUI 並輸入套件標籤。先用 rehearse 演練。OIDC 不可用且尚無草稿時，可選 manual-draft，核對下載的草稿後由維護者手動暫存，仍須 2FA。prepare 先驗證 npm OIDC 身分交換，再建立草稿並以 OIDC 暫存 npm 套件。核對摘要和多語說明後，在 npm 用 2FA 核准，再執行 publish 同步 GitHub、Registry 與 Pages，最後用 verify 回讀。可用 pages 從 main 單獨重新部署最新公開版的三份展示頁。只需重試暫存時用 stage。發布期間請保留相同主線提交，已發布附件有誤請改發新版。
 
-**简体中文**　主线测试通过后，从 main 执行 Release RichUI 并输入包标签。先用 rehearse 演练。OIDC 不可用且尚无草稿时，可选 manual-draft，核对下载的草稿后由维护者手动暂存，仍需 2FA。prepare 先验证 npm OIDC 身份交换，再创建草稿并以 OIDC 暂存 npm 包。核对摘要和多语言说明后，在 npm 用 2FA 批准，再执行 publish 同步 GitHub、Registry 与 Pages，最后用 verify 回读。只需重试暂存时用 stage。发布期间请保留相同主线提交，已发布附件有误请改发新版。
+**简体中文**　主线测试通过后，从 main 执行 Release RichUI 并输入包标签。先用 rehearse 演练。OIDC 不可用且尚无草稿时，可选 manual-draft，核对下载的草稿后由维护者手动暂存，仍需 2FA。prepare 先验证 npm OIDC 身份交换，再创建草稿并以 OIDC 暂存 npm 包。核对摘要和多语言说明后，在 npm 用 2FA 批准，再执行 publish 同步 GitHub、Registry 与 Pages，最后用 verify 回读。可用 pages 从 main 单独重新部署最新公开版的三个演示页面。只需重试暂存时用 stage。发布期间请保留相同主线提交，已发布附件有误请改发新版。
 
 ### npm authentication · npm 身分驗證 · npm 身份验证
 
