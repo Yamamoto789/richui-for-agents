@@ -78,11 +78,37 @@ jobs:
           retention-days: 7
           overwrite: true
 
+  preflight:
+    needs: build
+    if: inputs.operation == 'prepare'
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release-${{ github.sha }}
+          path: release
+      - name: Verify npm OIDC before creating a draft
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund npm@11.15.0
+          node integrations/stage-npm.mjs preflight release
+
   draft:
-    needs: [gate, build]
+    needs: [gate, build, preflight]
     if: >-
       always() && !cancelled() && needs.gate.result == 'success' &&
-      (inputs.operation == 'stage' || (inputs.operation == 'prepare' && needs.build.result == 'success'))
+      (inputs.operation == 'stage' || (inputs.operation == 'prepare' && needs.build.result == 'success' && needs.preflight.result == 'success'))
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -140,13 +166,11 @@ jobs:
         with:
           name: checked-${{ github.sha }}
           path: downloaded
-      - run: node integrations/release-assets.mjs downloaded
       - name: Stage only, maintainer approval required
         run: |
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund npm@11.15.0
-          "$RUNNER_TEMP/cli/node_modules/.bin/npm" stage publish \
-            "./downloaded/richui-for-agents-${TAG#v}.tgz" --access public --tag latest --ignore-scripts --registry=https://registry.npmjs.org/
+          node integrations/stage-npm.mjs stage downloaded
           echo "Approve $TAG in npm Staged Packages with 2FA, then run publish on this commit." >> "$GITHUB_STEP_SUMMARY"
 
   publish:
