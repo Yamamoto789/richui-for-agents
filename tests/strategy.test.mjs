@@ -1,0 +1,47 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {render} from '../skills/rich-ui/scripts/render.mjs';
+import {validate,summary,resolveTheme,inputSchema,schemaFor,describe} from '../skills/rich-ui/scripts/spec.mjs';
+const read=lang=>JSON.parse(readFileSync('examples/strategy.'+lang+'.json'));
+const [portfolio,canvas,scenario]=read('en').blocks;
+const check=(...blocks)=>validate({title:'Example',blocks},inputSchema);
+
+test('strategy perspectives work in three languages with a complete text fallback',()=>{
+  for(const lang of ['en','zh-Hant','zh-Hans']){
+    const doc=validate(read(lang),inputSchema);
+    assert.equal(resolveTheme({...doc,theme:'auto'}),'consulting');
+    for(const b of doc.blocks.filter(b=>b.nodes)){
+      assert(summary(doc,true).includes(b.why));
+      for(const n of b.nodes)assert(summary(doc,true).includes(n.label));
+    }
+    assert(render(doc,{target:'t3'}).length<256000);
+  }
+  const guide=readFileSync('skills/rich-ui/frameworks.md','utf8');
+  check(JSON.parse(guide.split('```json')[1].split('```')[0]).blocks[0]);
+  const extra=guide.split('```jsonl')[1].split('```')[0].trim().split('\n').map(s=>JSON.parse(s));
+  assert.equal(extra.length,9);
+  for(const b of extra)assert(summary(check(b),true).includes(b.framework));
+  const limited=schemaFor({components:['table']});
+  assert(!describe(limited).includes('BCG'));
+  assert(!limited.properties.blocks.items.properties.nodes);
+  assert.throws(()=>validate(read('en'),limited));
+});
+test('reject unsupported strategy assumptions and malformed relationships',()=>{
+  const [a]=portfolio.nodes;
+  for(const b of [
+    {...portfolio,nodes:[{...a,rival:0}]},{...portfolio,nodes:[{...a,rival:70}]},
+    {...portfolio,cuts:[0,1]},{...portfolio,nodes:[a,a]},
+    {...canvas,nodes:canvas.nodes.slice(0,2)},
+    {type:'tree',nodes:[{label:'X'},{label:'Y',parent:'Z'}]},
+    {type:'funnel',nodes:[{label:'X',value:1},{label:'Y',value:3}]},
+    {type:'scorecard',headings:['A','B'],nodes:[{label:'X',cells:['C']}]},
+    {...scenario,formula:'eval'},{...scenario,formula:'profit'},
+    {...scenario,nodes:[{label:'Missing'}]},
+    {...scenario,nodes:[{label:'Too many',inputs:[1,2,3]}]}
+  ])assert.throws(()=>check(b));
+  assert.throws(()=>check(canvas,canvas),/distinct perspective/);
+  check({...scenario,nodes:[{label:'Unknown',inputs:[]}]});
+  const untrusted={type:'canvas',nodes:[{label:'</script><script>bad()</script>',detail:'<img onerror=alert(1)>'}]};
+  assert(!render(check(untrusted)).includes('<script>bad()'));
+});

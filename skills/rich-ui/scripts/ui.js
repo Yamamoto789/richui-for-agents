@@ -1247,6 +1247,203 @@ preview.hidden=false;update(true);
 });
 return append(form,fields,box('row',review,el('small','hint',tr('請勿填入密碼或金鑰','Keep passwords and keys out','请勿填写密码或密钥'))),preview);
 }
+function strategyView(b,demo){
+const out=box('stack strategy'),plot=box('stack'),info=box('stack reasoning'),buttons=[];
+const nodes=b.nodes,unit=b.unit||'',fmt=n=>Number.isFinite(n)?n.toLocaleString(lang,{maximumFractionDigits:3}):'—';
+let selected=0,metrics=()=>'',extra=()=>[];
+if(b.framework||b.why){
+const why=el('details','why');
+why.append(el('summary','',b.framework||tr('分析依據','Reasoning','分析依据')));
+if(b.why)why.append(el('p','',b.why));
+why.open=!!b.why;out.append(why);
+}
+const compose=()=>{
+const n=nodes[selected];
+return [b.framework,b.why,n.label,metrics(selected),n.detail,
+n.source&&tr('依據','Evidence','依据')+' · '+n.source,
+n.assumption&&tr('假設','Assumption','假设')+' · '+n.assumption,
+n.action&&tr('下一步','Next step')+' · '+n.action,...extra()].filter(Boolean);
+};
+const {ask,drafts}=followup(b,()=>[...compose(),tr('請檢驗這個判斷，並指出還缺少哪些資料。','Check this conclusion and identify the missing evidence.','请检验这个判断，并指出还缺少哪些资料。')],demo);
+info.setAttribute('aria-live','polite');
+function select(i){
+selected=i;
+buttons.forEach((a,j)=>a.setAttribute('aria-pressed',String(i===j)));
+const n=nodes[i];
+info.replaceChildren(el('strong','',n.label+(metrics(i)?' · '+metrics(i):'')));
+if(n.detail)info.append(el('p','',n.detail));
+for(const [key,name] of [['source',tr('依據','Evidence','依据')],['assumption',tr('假設','Assumption','假设')],['action',tr('下一步','Next step')]])
+if(n[key])info.append(el('p','hint',name+' · '+n[key]));
+}
+nodes.forEach((n,i)=>buttons.push(button(n.label,()=>select(i),'node')));
+if(b.type==='quadrant'){
+const bcg=/^bcg$/i.test(b.framework?.trim()),reverse=bcg||b.reverseX;
+const xy=nodes.map(n=>[bcg?n.x/n.rival:n.x,n.y]);
+const cuts=b.cuts.slice(),portfolioPlot=box('portfolioPlot'),choices=el('select'),caption=status();
+choices.setAttribute('aria-label',tr('選取項目','Select item','选取项目'));
+const read=()=>cuts.slice();
+const zone=i=>(xy[i][1]>=cuts[1]?0:2)+((xy[i][0]>=cuts[0])===!!reverse?0:1);
+metrics=i=>b.zones[zone(i)]+' · '+b.axes[0]+' '+fmt(xy[i][0])+(bcg?'× ('+nodes[i].x+'% ÷ '+nodes[i].rival+'%)':'')+' · '+b.axes[1]+' '+fmt(xy[i][1])+(bcg?'%':'')+(nodes[i].size?' · '+fmt(nodes[i].size)+unit:'');
+extra=()=>[tr('分界值','Thresholds','分界值')+' · '+cuts.map(fmt).join(' / ')];
+const maxSize=Math.max(...nodes.map(n=>n.size||1));
+const fields=cuts.map((v,i)=>{
+const input=el('input');input.type='number';input.step='any';input.value=v;input.disabled=bcg&&i===0;
+input.onchange=()=>{
+if(!Number.isFinite(input.valueAsNumber)||Math.abs(input.valueAsNumber)>1e18){input.value=cuts[i];return}
+cuts[i]=input.valueAsNumber;draw();history.record();
+};
+return input;
+});
+const counts=b.zones.map((name,j)=>{
+const label=el('span','zone',name);
+label.style[j%2?'right':'left']='3%';label.style[j<2?'top':'bottom']='3%';
+portfolioPlot.append(label);return label;
+});
+buttons.forEach((btn,i)=>{
+const n=nodes[i],dot=el('span','bubble');
+dot.style.width=Math.sqrt((n.size||1)/maxSize)*48+'px';
+const id=el('span','pointId',i+1);
+btn.replaceChildren(dot,id);
+if(nodes.length<=6&&n.label.length<=14){
+const name=el('span','pointName',n.label);
+btn.append(name);
+}
+btn.addEventListener('click',()=>{choices.selectedIndex=i});
+portfolioPlot.append(btn);
+});
+choices.onchange=()=>select(choices.selectedIndex);
+function draw(){
+const spans=cuts.map((v,j)=>Math.max(...xy.map(a=>Math.abs(a[j]-v)))||1);
+choices.replaceChildren();
+buttons.forEach((btn,i)=>{
+const [x,y]=xy[i];
+btn.style.left=50+(reverse?-1:1)*36*((x-cuts[0])/spans[0])+'%';
+btn.style.top=50-30*((y-cuts[1])/spans[1])+'%';
+const tag=btn.querySelector('.pointName');
+if(tag){
+const left=parseFloat(btn.style.left)>50;
+tag.style.left=left?'auto':'53px';tag.style.right=left?'53px':'auto';
+tag.hidden=xy.some((pair,k)=>k!==i&&Math.abs(pair[1]-y)/spans[1]<.46&&Math.abs(pair[0]-x)/spans[0]<1.15);
+}
+btn.querySelector('.pointId').hidden=!!tag&&!tag.hidden;
+btn.title=nodes[i].label+' · '+metrics(i);
+btn.setAttribute('aria-label',btn.title);
+choices.add(new Option((i+1)+' · '+nodes[i].label+' · '+b.zones[zone(i)]));
+});
+counts.forEach((label,j)=>label.textContent=b.zones[j]+' · '+nodes.filter((_,i)=>zone(i)===j).length);
+caption.textContent=(reverse?'← ':'→ ')+b.axes[0]+'　↑ '+b.axes[1]+(nodes[0].size?'　○ '+(unit||tr('規模','Size','规模')):'');
+choices.selectedIndex=selected;select(selected);
+}
+const history=revisionControls(read,values=>{values.forEach((v,k)=>{cuts[k]=v;fields[k].value=v});draw()},()=>extra()[0]);
+plot.append(caption,portfolioPlot,choices,box('thresholds',...fields.map((f,i)=>append(el('label','hint',b.axes[i]+' · '+tr('分界','Cut')),f))),history.node);
+draw();history.record();
+}else if(b.type==='scenario'){
+const formula=b.formula;
+const labels={difference:'A − B',ratio:'A ÷ B',roi:'(A − B) ÷ B × 100%',breakEven:'⌈A ÷ (B − C)⌉',profit:'(A − B) × C − D',product:'A × B'};
+const calculate=([a,c,d,e])=>{
+if(!Number.isFinite(a)||!Number.isFinite(c))return NaN;
+const delta=Number(decimalSum([a,-c]));
+switch(formula){
+case 'difference':return delta;
+case 'product':return a*c;
+case 'ratio':return c!==0?a/c:NaN;
+case 'roi':return c>0?100*delta/c:NaN;
+case 'profit':return delta*d-e;
+case 'breakEven':{
+if(a<0||c<=d)return NaN;
+const pair=[decimalSum([a]),decimalSum([c,-d])].map(s=>s.split('.'));
+const places=Math.max(...pair.map(([,fraction=''])=>fraction.length));
+const [fixed,margin]=pair.map(([whole,fraction=''])=>BigInt(whole+fraction.padEnd(places,'0')));
+const units=(fixed+margin-1n)/margin;
+return units<=Number.MAX_SAFE_INTEGER?Number(units):NaN;
+}
+}
+};
+const inputs=nodes.map((n,i)=>b.drivers.map((name,k)=>{
+const f=el('input');f.type='number';f.step='any';f.placeholder='—';f.value=n.inputs[k]??'';
+f.setAttribute('aria-label',n.label+' · '+name);f.onfocus=()=>select(i);
+f.oninput=()=>{update();history.record()};return f;
+}));
+const baseline=()=>nodes.map(n=>b.drivers.map((_,k)=>String(n.inputs[k]??'')));
+const read=()=>inputs.map(row=>row.map(f=>f.value));
+const restore=values=>{inputs.forEach((row,i)=>row.forEach((f,k)=>f.value=values[i][k]));update()};
+const results=nodes.map(()=>el('output')),total=status();
+const table=el('table'),head=el('tr');
+for(const h of ['…',...b.drivers.map((s,k)=>'ABCD'[k]+' · '+s),tr('結果','Result','结果')])head.append(el('th','',h));
+table.append(append(el('thead'),head));
+const body=el('tbody');table.append(body);
+inputs.forEach((row,i)=>body.append(append(el('tr'),...[buttons[i],...row,results[i]].map(child=>append(el('td'),child)))));
+metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' → '+results[i].textContent;
+extra=()=>[labels[formula],total.textContent];
+function update(){
+const values=inputs.map((row,i)=>{
+const raw=row.map(f=>f.valueAsNumber);
+const missing=row.some(f=>!f.value&&!f.validity.badInput);
+const v=raw.every(n=>Number.isFinite(n)&&Math.abs(n)<=1e18)?calculate(raw):NaN;
+results[i].textContent=missing?tr('待補','Missing','待补'):Number.isFinite(v)?fmt(v)+(formula==='roi'?'%':unit):tr('無效','Invalid','无效');
+return v;
+});
+const max=Math.max(...values);
+total.textContent=!Number.isFinite(max)?tr('有缺值或無效輸入，暫不排名。','Complete or correct the inputs before comparing.','有缺值或无效输入，暂不排名。'):
+tr('最高值','Maximum')+' · '+nodes.flatMap((n,i)=>values[i]===max?[n.label]:[]).join(' / ')+' · '+results[values.indexOf(max)].textContent;
+select(selected);
+}
+const history=revisionControls(read,restore,()=>nodes.map((n,i)=>n.label+' · '+metrics(i)).join('\n'));
+plot.append(el('small','',labels[formula]),box('scroll',table),total,
+box('row',button(tr('還原輸入','Reset inputs','还原输入'),()=>{restore(baseline());history.record()})),history.node);
+update();history.record();
+}else if(b.type==='scorecard'){
+const table=el('table'),head=el('tr');
+for(const s of ['…',...b.headings])head.append(el('th','',s));
+const body=el('tbody');table.append(append(el('thead'),head),body);
+metrics=i=>b.headings.map((s,k)=>s+' '+nodes[i].cells[k]).join(' · ');
+nodes.forEach((n,i)=>body.append(append(el('tr'),append(el('th'),buttons[i]),...n.cells.map(s=>el('td','',s)))));
+plot.append(box('scroll',table));
+}else if(b.type==='tree'){
+const tree=el('ul','drivers'),children=new Map();
+nodes.forEach((n,i)=>{
+const branch=el('li'),group=el('ul');
+(n.parent?children.get(n.parent):tree).append(branch);
+branch.append(buttons[i],group);children.set(n.label,group);
+buttons[i].setAttribute('aria-expanded','true');
+});
+metrics=i=>nodes[i].parent||'';
+nodes.forEach((n,i)=>{
+const list=children.get(n.label),btn=buttons[i];
+if(!list.children.length){btn.removeAttribute('aria-expanded');return}
+btn.append(' ▾');
+btn.addEventListener('click',()=>{list.hidden=!list.hidden;btn.setAttribute('aria-expanded',String(!list.hidden));btn.lastChild.textContent=list.hidden?' ▸':' ▾'});
+});
+plot.append(box('scroll',tree));
+}else if(b.type==='funnel'){
+const rate=(i,j)=>nodes[j].value?fmt(nodes[i].value/nodes[j].value*100)+'%':'—';
+metrics=i=>fmt(nodes[i].value)+unit+' · '+tr('整體轉化','Overall conversion','整体转化')+' '+rate(i,0);
+nodes.forEach((n,i)=>{
+const bar=el('span','flowBar');
+bar.style.width=(nodes[0].value?100*n.value/nodes[0].value:0)+'%';
+buttons[i].append(bar,el('span','',fmt(n.value)+unit+(i?' · '+rate(i,i-1):'')));
+plot.append(buttons[i]);
+});
+plot.prepend(el('small','',tr('數量 · 相對上一步轉化率','Count · conversion from previous stage','数量 · 相对上一步转化率')));
+}else{
+const layout=box('board '+b.type);
+if(b.center)layout.append(el('strong','hub',b.center));
+if(b.grid)layout.append(el('span'),...b.grid.slice(0,2).map(s=>el('small','',s)));
+if(b.grid||nodes.length===4)layout.classList.add(b.grid?'labeled':'four');
+nodes.forEach((n,i)=>{
+if(b.grid&&i%2===0)layout.append(el('small','',b.grid[2+i/2]));
+const btn=buttons[i];
+if(b.type==='process')btn.prepend(el('small','',String(i+1).padStart(2,'0')+(n.bottleneck?' · '+tr('瓶頸','Bottleneck','瓶颈'):'')+' → '));
+if(n.bottleneck)btn.classList.add('bottleneck');
+if(b.center)btn.prepend(el('span','', '↳ '));
+if(n.detail)btn.append(el('span','hint',n.detail));
+layout.append(btn);
+});
+plot.append(layout);
+}
+select(0);
+return append(out,plot,info,box('row',ask),drafts);
+}
 function analytics(b){
 const {type,labels,values,series}=b;
 const bridge=type==='waterfall',stacked=type==='stacked',grid=type==='multiples',dots=type==='scatter',fan=type==='forecast';
@@ -1616,7 +1813,7 @@ if(b.type==='waterfall')rows.push([tr('合計','Total','合计'),decimalSum(b.va
 more.append(el('summary','',tr('資料明細','Data','数据明细')),paintTable({columns,rows,columnFormat},true));
 return append(node,more);
 }
-const kinds={bar:graph,line:graph,table:paintTable,cards:cards,gallery:gallery,sources:sources,map:coordinates,form:response,editor:response,waterfall:exhibit,stacked:exhibit,multiline:exhibit,multiples:exhibit,forecast:exhibit,scatter:exhibit,matrix:scenarioGrid,composite:composite,market:exhibit,correlation:scenarioGrid};
+const kinds={bar:graph,line:graph,table:paintTable,cards:cards,gallery:gallery,sources:sources,map:coordinates,form:response,editor:response,waterfall:exhibit,stacked:exhibit,multiline:exhibit,multiples:exhibit,forecast:exhibit,scatter:exhibit,matrix:scenarioGrid,composite:composite,market:exhibit,correlation:scenarioGrid,quadrant:strategyView,canvas:strategyView,relationship:strategyView,tree:strategyView,funnel:strategyView,scorecard:strategyView,process:strategyView,scenario:strategyView};
 const coreSamples=ctx=>[
 (({tr,labels,values,orders,images,series})=>[tr('長條圖','Bar chart','条形图'),{type:'bar',labels,values},tr('用長條圖比較週一至週三的訂單數 12、17、14。','Compare Mon–Wed orders (12, 17, 14) in a bar chart.','用条形图比较周一至周三的订单数 12、17、14。')])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('折線圖','Line chart','折线图'),{type:'line',labels,values},tr('用折線圖顯示三天的訂單趨勢 12、17、14。','Plot the three-day order trend (12, 17, 14) as a line.','用折线图显示三天的订单趋势 12、17、14。')])(ctx),
@@ -1636,7 +1833,15 @@ const coreSamples=ctx=>[
 (({tr,labels,values,orders,images,series})=>[tr('情境','Matrix'),{type:'matrix',labels,series,baseline:14}])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('組合','Composite','组合'),{type:'composite',labels,values,breakdown:[{name:'A',value:30},{name:'B',value:13}]}])(ctx),
 (({tr,labels,values})=>[tr('價量','Candles','价量'),{type:'market',kind:'candlestick',unit:' USD',labels,values,open:[11,12,16],high:[14,18,17],low:[10,11,13],volume:[60,90,55],events:[{index:1,label:tr('財報','Results','财报')}]}])(ctx),
-(({tr})=>[tr('相關性','Correlation','相关性'),{type:'correlation',labels:['A','B','C'],series:[{name:'A',values:[1,-.6,.3]},{name:'B',values:[-.6,1,.1]},{name:'C',values:[.3,.1,1]}]}])(ctx)
+(({tr})=>[tr('相關性','Correlation','相关性'),{type:'correlation',labels:['A','B','C'],series:[{name:'A',values:[1,-.6,.3]},{name:'B',values:[-.6,1,.1]},{name:'C',values:[.3,.1,1]}]}])(ctx),
+(({tr})=>[tr('四象限','Quadrant'),{type:'quadrant',framework:'BCG',axes:['×','%'],cuts:[1,10],zones:['★','?','Cash','Low'],nodes:[{label:'A',x:36,rival:20,y:16,size:340},{label:'B',x:12,rival:24,y:21,size:180},{label:'C',x:32,rival:16,y:4,size:480}]}])(ctx),
+(({tr})=>[tr('畫布','Canvas','画布'),{type:'canvas',framework:'SWOT',nodes:['S','W','O','T'].map((label,i)=>({label,detail:['Brand','Capacity','Exports','Substitutes'][i]}))}])(ctx),
+(({tr})=>[tr('關係圖','Relationships','关系图'),{type:'relationship',center:'SaaS',nodes:['Suppliers','Buyers','Rivalry','Entrants','Substitutes'].map(label=>({label}))}])(ctx),
+(({tr})=>[tr('分解樹','Tree','分解树'),{type:'tree',nodes:[{label:'Sales'},{label:'Volume',parent:'Sales'},{label:'Price',parent:'Sales'}]}])(ctx),
+(({tr})=>[tr('漏斗','Funnel'),{type:'funnel',nodes:[{label:'Visits',value:120},{label:'Trial',value:60},{label:'Paid',value:20}]}])(ctx),
+(({tr})=>[tr('評估矩陣','Scorecard','评估矩阵'),{type:'scorecard',framework:'RACI',headings:['PM','Dev','QA'],nodes:[{label:'Build',cells:['A','R','C']},{label:'Test',cells:['A','C','R']}]}])(ctx),
+(({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:'Build'},{label:'Review',bottleneck:true},{label:'Ship'}]}])(ctx),
+(({tr})=>[tr('情境試算','Scenario','情景试算'),{type:'scenario',formula:'difference',drivers:[tr('營收','Sales','营收'),tr('成本','Cost')],unit:' USD',nodes:[{label:'A',inputs:[340,90]},{label:'B',inputs:[480]}]}])(ctx)
 ];
 let renderSpecial=()=>null,extraSamples=()=>[];
 /* OPTIONAL_VIEWS */
@@ -1730,7 +1935,7 @@ document.addEventListener('keydown',shortcut);
 cleanups.add(()=>document.removeEventListener('keydown',shortcut));
 ask.hidden=true;
 const bar=box('row readingBar',toggle,el('small','',tr('選取文字即可追問','Select text to ask a question','选中文字即可追问')));
-const folds=()=>[...root.querySelectorAll('section .fold')].filter(f=>f.closest('section')!==root.querySelector('section'));
+const folds=()=>[...root.querySelectorAll('section .fold')].filter(f=>!f.closest('.lensPanel')&&f.closest('section')!==root.querySelector('section'));
 if(folds().length){
 const focus=button('',()=>setFocus(focus.getAttribute('aria-pressed')!=='true'));
 focus.className='focusReading';
@@ -1826,6 +2031,7 @@ const {current,originals,latest}=mounted;
 const without=v=>JSON.stringify({...v,theme:undefined,blocks:v.blocks.map((b,i)=>i===index?null:b)},
 (_,value)=>value&&typeof value==='object'&&!Array.isArray(value)
 ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
+if(current.blocks[index].perspective!==view.blocks[index].perspective)return false;
 if(!originals[index]||without(view)!==without(current))return false;
 const first=originals[index],previous=latest[index];
 const next=renderPart(view.blocks[index],index);
@@ -1875,6 +2081,24 @@ view.blocks.forEach((b,i)=>{
 const part=renderPart(b,i);
 mounted.originals.push(part);(columns||root).append(part);
 });
+const lenses=view.blocks.flatMap((b,i)=>b.perspective?[i]:[]);
+if(lenses.length>1){
+const nav=box('row lenses'),panels=box('lensPanels');
+function choose(index){
+lenses.forEach((j,k)=>{
+panels.children[k].hidden=index!==j;
+nav.children[k].setAttribute('aria-pressed',String(index===j));
+});
+}
+for(const j of lenses){
+nav.append(button(view.blocks[j].perspective,()=>choose(j)));
+panels.append(box('lensPanel',mounted.originals[j]));
+}
+const target=columns||root;
+target.prepend(nav,panels);
+if(!columns)root.querySelector('.playground').after(nav,panels);
+choose(lenses[0]);
+}
 if(view.footnote)root.append(el('footer','footnote',view.footnote));
 reading(view);
 if(!embedded){
@@ -2000,7 +2224,7 @@ show(content?.view??initial);
 if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
 });
 try{
-const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.8.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.9.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
 doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
 }catch{
 if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

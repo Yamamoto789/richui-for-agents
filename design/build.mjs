@@ -4,7 +4,7 @@ const read=path=>readFileSync(new URL(path,import.meta.url),'utf8').replace(/\r\
 const target=new URL('../skills/rich-ui/scripts/ui.css',import.meta.url);
 
 // Later files win at equal specificity, so modes always follow the presets they adjust.
-const files=['core','figures','presets','reading','exhibits','modes'];
+const files=['core','figures','presets','reading','exhibits','strategy','modes'];
 export const tokens=JSON.parse(read('tokens.json'));
 
 // A pair is [light, dark]. Anything else is written as is.

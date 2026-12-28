@@ -1,5 +1,9 @@
 // Build-only definitions. The runtime gets only the fields each surface uses.
 // Samples are compiled into the playground and exercised against the validator.
+const strategy=(fields=[],extra=[])=>({
+  summary:['strategy'],renderer:'strategyView',required:['nodes',...fields],
+  optional:['framework','why','perspective',...extra]
+});
 export const components={
     bar: {
       summary:['values'], renderer:'graph', required:['labels', 'values'], optional:['format','unit'],
@@ -96,6 +100,46 @@ export const components={
       summary:['series'], renderer:'scenarioGrid', required:['labels','series'], optional:[],
       hint:'Correlation needs a symmetric 2–6 asset matrix in label order, with unit diagonal.',
       sample:({tr})=>[tr('相關性','Correlation','相关性'),{type:'correlation',labels:['A','B','C'],series:[{name:'A',values:[1,-.6,.3]},{name:'B',values:[-.6,1,.1]},{name:'C',values:[.3,.1,1]}]}]
+    },
+    quadrant: {
+      ...strategy(['axes','cuts','zones'],['reverseX','unit']),
+      hint:'Quadrant: axes [x,y], cuts [x,y], zones [top left,top right,bottom left,bottom right]. Nodes need x,y and optional size. For BCG x is own share %, rival is largest competitor %, y is market growth %, cuts [1,growth threshold].',
+      sample:({tr})=>[tr('四象限','Quadrant'),{type:'quadrant',framework:'BCG',axes:['×','%'],cuts:[1,10],zones:['★','?','Cash','Low'],nodes:[{label:'A',x:36,rival:20,y:16,size:340},{label:'B',x:12,rival:24,y:21,size:180},{label:'C',x:32,rival:16,y:4,size:480}]}]
+    },
+    canvas: {
+      ...strategy([],['grid']),
+      hint:'Canvas: nodes in reading order. Optional grid [left,right,top,bottom] labels for four cells. Use SWOT, Ansoff or business model canvas.',
+      sample:({tr})=>[tr('畫布','Canvas','画布'),{type:'canvas',framework:'SWOT',nodes:['S','W','O','T'].map((label,i)=>({label,detail:['Brand','Capacity','Exports','Substitutes'][i]}))}]
+    },
+    relationship: {
+      ...strategy(['center']),
+      hint:'Relationship: name a center and surrounding forces (Five Forces, 7S). Supply the effect of each on the center in detail.',
+      sample:({tr})=>[tr('關係圖','Relationships','关系图'),{type:'relationship',center:'SaaS',nodes:['Suppliers','Buyers','Rivalry','Entrants','Substitutes'].map(label=>({label}))}]
+    },
+    tree: {
+      ...strategy(),
+      hint:'Tree: one root, then each node names its earlier parent. Use for OKRs, causes and drivers.',
+      sample:({tr})=>[tr('分解樹','Tree','分解树'),{type:'tree',nodes:[{label:'Sales'},{label:'Volume',parent:'Sales'},{label:'Price',parent:'Sales'}]}]
+    },
+    funnel: {
+      ...strategy([],['unit']),
+      hint:'Funnel: non-increasing node value counts from the same cohort, in stage order.',
+      sample:({tr})=>[tr('漏斗','Funnel'),{type:'funnel',nodes:[{label:'Visits',value:120},{label:'Trial',value:60},{label:'Paid',value:20}]}]
+    },
+    scorecard: {
+      ...strategy(['headings']),
+      hint:'Scorecard: headings and matching string cells on each node. Use for VRIO, RACI. Mark unknowns explicitly.',
+      sample:({tr})=>[tr('評估矩陣','Scorecard','评估矩阵'),{type:'scorecard',framework:'RACI',headings:['PM','Dev','QA'],nodes:[{label:'Build',cells:['A','R','C']},{label:'Test',cells:['A','C','R']}]}]
+    },
+    process: {
+      ...strategy(),
+      hint:'Process: ordered nodes along a value chain or workflow, with optional bottleneck flag.',
+      sample:({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:'Build'},{label:'Review',bottleneck:true},{label:'Ship'}]}]
+    },
+    scenario: {
+      ...strategy(['formula','drivers'],['unit']),
+      hint:'Scenario: name drivers and supply node inputs in order, omit missing trailing values. difference A-B, ratio A/B, breakEven fixed/(price-variable), profit (price-variable)*volume-fixed, roi (gain-cost)/cost in %, product A*B. No executable expressions.',
+      sample:({tr})=>[tr('情境試算','Scenario','情景试算'),{type:'scenario',formula:'difference',drivers:[tr('營收','Sales','营收'),tr('成本','Cost')],unit:' USD',nodes:[{label:'A',inputs:[340,90]},{label:'B',inputs:[480]}]}]
     },
     comparison: {
       summary:['comparison'], renderer:'comparison', extension:true, required:['kind', 'quotes'], optional:['origin'],

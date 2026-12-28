@@ -19,3 +19,6 @@ stacked、multiples、multiline 或 matrix 使用 labels 及 series [{name,value
 
 market (kind: candlestick, price, yieldCurve, drawdown, volatility, valuation) · labels, values, open/high/low/volume, lower/upper, events [{index,label}], sync. correlation · labels, series.
 用 `layout: "columns"` 及 `density: "compact"` 并排显示两张图。要联动的市场图表需共用 `sync` 及相同顺序的时间标签。 提供 2–240 个对齐的观察值。K 线的 values 代表收盘价。估值需附上下界。由上游计算回撤、相关系数与滚动波动率，注明期间、单位与来源。事件索引从 0 开始。
+
+商业问题请依数据选择一个适用框架并解释原因。不同视角用不同的 perspective。缺少的尾端输入直接省略，不能用零取代。
+framework, why, perspective, nodes [{label, detail?, source?, assumption?, action?}]. SWOT / Ansoff → canvas. Five Forces → relationship + center. OKR → tree + parent (earlier label). AARRR → funnel + value (same cohort, descending). VRIO / RACI → scorecard + headings + cells per node. TOC → process + bottleneck (boolean). BCG → quadrant, axes ["Relative share","Market growth %"], cuts [1,10] (example), zones ["Star","Question mark","Cash cow","Dog"], nodes with x (own share %), rival (largest other share %), y (market growth %). Break-even → scenario, formula "breakEven", drivers ["Fixed USD","Price USD","Unit cost USD"], nodes with inputs in that order.

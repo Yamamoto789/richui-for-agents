@@ -53,7 +53,7 @@ function reading(view){
   cleanups.add(()=>document.removeEventListener('keydown',shortcut));
   ask.hidden=true;
   const bar=box('row readingBar',toggle,el('small','',tr('選取文字即可追問','Select text to ask a question','选中文字即可追问')));
-  const folds=()=>[...root.querySelectorAll('section .fold')].filter(f=>f.closest('section')!==root.querySelector('section'));
+  const folds=()=>[...root.querySelectorAll('section .fold')].filter(f=>!f.closest('.lensPanel')&&f.closest('section')!==root.querySelector('section'));
   if(folds().length){
     const focus=button('',()=>setFocus(focus.getAttribute('aria-pressed')!=='true'));
     focus.className='focusReading';

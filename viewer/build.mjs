@@ -13,6 +13,9 @@ export function buildViewer(){
     comparison:Object.fromEntries(['zh-Hant','zh-Hans','en'].map(lang=>[
       lang,validate(JSON.parse(read('../examples/comparison.'+lang+'.json')))
     ])),
+    strategy:Object.fromEntries(['zh-Hant','zh-Hans','en'].map(lang=>[
+      lang,validate(JSON.parse(read('../examples/strategy.'+lang+'.json')))
+    ])),
     decision:Object.fromEntries(['zh-Hant','zh-Hans','en'].map(lang=>[
       lang,validate(JSON.parse(read('../examples/decision.'+lang+'.json')))
     ])),

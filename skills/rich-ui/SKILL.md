@@ -36,6 +36,10 @@ The model chooses the content and composes the answer. Use the host's existing t
 
 Use the active tool schema as the capability list. Reuse the same blocks across topics. For example, present a test run as a bar chart of outcomes, a searchable table of failures and an editable follow-up. Omit any block the host lacks. Preserve a useful text answer if there is no interactive surface.
 
+## Business questions
+
+For a business question use the user's goal and previous turns to choose one lens. Read [the framework guide](frameworks.md) on demand. Use BCG for portfolio position, Ansoff for expansion, VRIO for defensibility, RACI for ownership, Five Forces for industry pressure, a funnel for cohort conversion or direct calculations for profit. Never force a framework into plain discussion. Explain why it fits. Cite evidence and mark assumptions separately. Missing costs, market shares and personal performance are never inferred from revenue or activity. Only use supported components. Give alternatives distinct perspective labels to preserve the original data and local edits. New qualitative reasoning stays in the agent.
+
 ## Illustrated explanations
 
 When a spatial relationship, mechanism or visible difference is hard to explain in words, put a relevant illustration beside that explanation. Skip decorative images and respect text-only requests.
@@ -46,7 +50,7 @@ When a spatial relationship, mechanism or visible difference is hard to explain 
 
 ## Agent interface
 
-When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 19 components** / **試用 19 種元件** / **试用 19 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
+When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 27 components** / **試用 27 種元件** / **试用 27 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
 
 For fictional prices, sales or finance demos, use USD. Keep the currency of supplied data. On Antigravity use `rich_ui_render` inline, or `rich_ui_workspace` with `{"view":...}` for an explicitly requested side panel. The full-page menu opens a sample. Claude Code can use the local renderer when the terminal returns text only.
 

@@ -3,6 +3,7 @@ const themeHint='Select theme by user intent. Respect explicit preference. Use l
 export function resolveTheme(view){
 if(view.theme && view.theme!=='auto')return view.theme;
 const blocks=view.blocks;
+if(blocks.some(b=>b.nodes))return 'consulting';
 if(blocks.some(b=>['market','correlation','matrix','waterfall','forecast'].includes(b.type)))return 'research';
 if(blocks.some(b=>['stacked','multiples','multiline','scatter','composite'].includes(b.type)))return 'consulting';
 if(blocks.some(b=>b.type==='decision'||b.type==='comparison'||b.equity))return 'consulting';
@@ -52,9 +53,9 @@ equity:{type:'boolean',description:'Line only. Positive USD equity observations,
 formats:list(choice('text','usd','changeUSD','changePct'),16),
 };
 
-const properties={"bar":["labels","values","format","unit"],"line":["labels","values","format","unit","equity"],"table":["columns","rows","formats","columnFormat"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values","format","unit"],"stacked":["labels","series","format","unit"],"multiline":["labels","series","format","unit"],"multiples":["labels","series","format","unit"],"forecast":["labels","values","lower","upper","actualCount","format","unit"],"scatter":["labels","values","xValues","format","sizes","xUnit","unit"],"matrix":["labels","series","baseline","format","unit"],"composite":["labels","values","breakdown","format","unit"],"market":["kind","labels","values","name","unit","format","open","high","low","volume","lower","upper","series","events","sync"],"correlation":["labels","series"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
-const required={"bar":["labels","values"],"line":["labels","values"],"table":["columns","rows"],"cards":["items"],"gallery":["items"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values"],"stacked":["labels","series"],"multiline":["labels","series"],"multiples":["labels","series"],"forecast":["labels","values","lower","upper","actualCount"],"scatter":["labels","values","xValues"],"matrix":["labels","series","baseline"],"composite":["labels","values","breakdown"],"market":["kind","labels","values"],"correlation":["labels","series"],"comparison":["kind","quotes"],"decision":["criteria","options"]};
-export const coreComponents=Object.freeze(["bar","line","table","cards","gallery","sources","map","form","editor","waterfall","stacked","multiline","multiples","forecast","scatter","matrix","composite","market","correlation"]);
+const properties={"bar":["labels","values","format","unit"],"line":["labels","values","format","unit","equity"],"table":["columns","rows","formats","columnFormat"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values","format","unit"],"stacked":["labels","series","format","unit"],"multiline":["labels","series","format","unit"],"multiples":["labels","series","format","unit"],"forecast":["labels","values","lower","upper","actualCount","format","unit"],"scatter":["labels","values","xValues","format","sizes","xUnit","unit"],"matrix":["labels","series","baseline","format","unit"],"composite":["labels","values","breakdown","format","unit"],"market":["kind","labels","values","name","unit","format","open","high","low","volume","lower","upper","series","events","sync"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones","framework","why","perspective","reverseX","unit"],"canvas":["nodes","framework","why","perspective","grid"],"relationship":["nodes","center","framework","why","perspective"],"tree":["nodes","framework","why","perspective"],"funnel":["nodes","framework","why","perspective","unit"],"scorecard":["nodes","headings","framework","why","perspective"],"process":["nodes","framework","why","perspective"],"scenario":["nodes","formula","drivers","framework","why","perspective","unit"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
+const required={"bar":["labels","values"],"line":["labels","values"],"table":["columns","rows"],"cards":["items"],"gallery":["items"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values"],"stacked":["labels","series"],"multiline":["labels","series"],"multiples":["labels","series"],"forecast":["labels","values","lower","upper","actualCount"],"scatter":["labels","values","xValues"],"matrix":["labels","series","baseline"],"composite":["labels","values","breakdown"],"market":["kind","labels","values"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones"],"canvas":["nodes"],"relationship":["nodes","center"],"tree":["nodes"],"funnel":["nodes"],"scorecard":["nodes","headings"],"process":["nodes"],"scenario":["nodes","formula","drivers"],"comparison":["kind","quotes"],"decision":["criteria","options"]};
+export const coreComponents=Object.freeze(["bar","line","table","cards","gallery","sources","map","form","editor","waterfall","stacked","multiline","multiples","forecast","scatter","matrix","composite","market","correlation","quadrant","canvas","relationship","tree","funnel","scorecard","process","scenario"]);
 const financial=record({
 digits:{type:'integer',minimum:0,maximum:8},
 sign:choice('auto','always','accounting'),currency:string(3,'ISO currency code, e.g. USD'),
@@ -63,6 +64,19 @@ suffix:string(12,'Display only, e.g. %, bp or ×. No scaling.')
 const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
 const block = record({
 ...domainFields,
+framework:string(80,'Selected framework or method. Use BCG for relative share.'),
+why:string(400,'Why this lens answers the question, including evidence gaps.'),
+perspective:string(60,'Alternative view button label. Use distinct labels across blocks.'),
+axes:list(string(80),2,2),cuts:list(number,2,2),zones:list(string(64),4,4),
+reverseX:{type:'boolean'},grid:list(string(60),4,4),center:string(100),
+headings:list(string(80),12),drivers:list(string(80),4,2),
+formula:choice('difference','ratio','breakEven','profit','roi','product'),
+nodes:list(record({
+label:string(90),detail:string(700),source:string(300),assumption:string(400),action:string(400),
+x:number,y:number,rival:number,size:number,value:number,parent:string(90),
+cells:list(string(180),12),inputs:list(number,4,0),bottleneck:{type:'boolean'}
+},'label'),24),
+
 name:string(80),format:financial,columnFormat:list(financial,16),
 open:list(number,240),high:list(number,240),low:list(number,240),volume:list(number,240),
 sync:string(64),events:list(record({index:{type:'integer',minimum:0,maximum:239},label:string(60),detail:string(320)},'index','label'),32),
@@ -170,6 +184,7 @@ return 'RichUI presentation: '+mode+'. '+presentationRules[mode]+
 export function describe(schema,mode='auto'){
 const kinds=schema.properties.blocks.items.properties.type.enum;
 const hints=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
+if(schema.properties.blocks.items.properties.nodes)hints.push('Select a framework by the question, without waiting for a framework name. Prefer direct arithmetic for a simple question. Include framework, why and nodes with label, detail, source, assumption and action when known. Separate evidence from hypotheses. Never invent scores, shares or costs. Ask for missing inputs or use a partial scenario. Give alternatives distinct perspective labels to switch without losing edits.');
 if(kinds.includes("bar"))hints.push("Match labels to numeric values. Use bars for categories and rankings.");
 if(kinds.includes("line"))hints.push("Match labels to numeric values. Use lines for ordered trends.");
 if(kinds.includes("table"))hints.push("Use strings for table cells. Use sortable rows for work records and dated milestones.");
@@ -189,6 +204,14 @@ if(kinds.includes("matrix"))hints.push("Matrix labels are columns, series are ro
 if(kinds.includes("composite"))hints.push("Composite pairs a trend with a nonnegative breakdown in the same unit.");
 if(kinds.includes("market"))hints.push("Market: 2–240 ordered points. Candlestick uses open/high/low and values as close. Valuation needs lower/upper. Supply drawdown and rolling volatility. Match labels and sync for linked charts. Events use zero-based index. Set layout to columns for pairs.");
 if(kinds.includes("correlation"))hints.push("Correlation needs a symmetric 2–6 asset matrix in label order, with unit diagonal.");
+if(kinds.includes("quadrant"))hints.push("Quadrant: axes [x,y], cuts [x,y], zones [top left,top right,bottom left,bottom right]. Nodes need x,y and optional size. For BCG x is own share %, rival is largest competitor %, y is market growth %, cuts [1,growth threshold].");
+if(kinds.includes("canvas"))hints.push("Canvas: nodes in reading order. Optional grid [left,right,top,bottom] labels for four cells. Use SWOT, Ansoff or business model canvas.");
+if(kinds.includes("relationship"))hints.push("Relationship: name a center and surrounding forces (Five Forces, 7S). Supply the effect of each on the center in detail.");
+if(kinds.includes("tree"))hints.push("Tree: one root, then each node names its earlier parent. Use for OKRs, causes and drivers.");
+if(kinds.includes("funnel"))hints.push("Funnel: non-increasing node value counts from the same cohort, in stage order.");
+if(kinds.includes("scorecard"))hints.push("Scorecard: headings and matching string cells on each node. Use for VRIO, RACI. Mark unknowns explicitly.");
+if(kinds.includes("process"))hints.push("Process: ordered nodes along a value chain or workflow, with optional bottleneck flag.");
+if(kinds.includes("scenario"))hints.push("Scenario: name drivers and supply node inputs in order, omit missing trailing values. difference A-B, ratio A/B, breakEven fixed/(price-variable), profit (price-variable)*volume-fixed, roi (gain-cost)/cost in %, product A*B. No executable expressions.");
 if(kinds.includes("comparison"))hints.push("Compare quotes on matching terms.");
 if(kinds.includes("decision"))hints.push("Evaluate weighted criteria.");
 hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Confirm display. For large views use a standalone file.');
@@ -279,6 +302,8 @@ if(f!=='text')check(/^[+-]?\d+(?:\.\d+)?$/.test(row[j]) && Math.abs(Number(row[j
 export function validate(doc,schema=extendedSchema){
 inspect(doc,schema,'view');
 check(new TextEncoder().encode(JSON.stringify(doc)).length<=maxDocumentBytes,'View exceeds 640 KB. Reduce rows, resize images or split the view.');
+const lenses=doc.blocks.filter(b=>b.perspective).map(b=>b.perspective.trim());
+check(new Set(lenses).size===lenses.length,'Use distinct perspective labels');
 const groups=new Map();
 doc.blocks.forEach((b,i)=>{
 const p='blocks['+i+']';
@@ -301,6 +326,7 @@ if(Object.keys(f).length)check(/^[+-]?\d+(?:\.\d+)?$/.test(row[j])&&Math.abs(Num
 });
 }
 }
+if(b.nodes)validateStrategy(b,p);
 if(b.type==='market')validateMarket(b,p,groups);
 if(b.series){
 check(new Set(b.series.map(s=>s.name)).size===b.series.length,p+' duplicate series name');
@@ -381,6 +407,39 @@ check(!groups.has(b.sync)||groups.get(b.sync)===labels,p+' linked charts need id
 groups.set(b.sync,labels);
 }
 }
+
+
+function validateStrategy(b,p){
+const t=b.type,nodes=b.nodes,seen=new Set();
+const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck'],scenario:['inputs']};
+const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
+const bcg=/^bcg$/i.test(b.framework?.trim());
+if(bcg)check(t==='quadrant'&&b.cuts[0]===1&&b.reverseX!==false,p+' BCG needs a relative share cut of 1, high on the left');
+if(b.grid)check(nodes.length===4,p+' a labeled grid needs four cells');
+if(t==='relationship')check(nodes.length<=12,p+' use at most twelve relationships');
+if(t==='funnel')check(nodes.length>=2,p+' needs two or more stages');
+if(t==='scenario'){
+const arity={breakEven:3,profit:4}[b.formula]||2;
+check(b.drivers.length===arity,p+' check the number of drivers');
+}
+for(const a of [b.headings,b.drivers,b.zones])if(a)check(new Set(a.map(s=>s.trim())).size===a.length,p+' use distinct labels');
+nodes.forEach((n,j)=>{
+const q=p+'.nodes['+j+']';
+for(const key of Object.keys(n))check(allowed.includes(key),q+'.'+key+' does not apply to '+t);
+check(!seen.has(n.label.trim()),q+' duplicate node label');
+if(t==='quadrant'){
+check(n.x!==undefined&&n.y!==undefined,q+' requires x and y');
+if(bcg)check(n.x>=0&&n.x<=100&&n.rival>0&&n.rival<=100&&n.x+n.rival<=100+1e-9&&Number.isFinite(n.x/n.rival)&&n.y>=-100,q+' BCG needs own share, positive rival share and market growth in percent');
+else check(n.rival===undefined,q+' rival requires BCG');
+check((n.size===undefined)===(nodes[0].size===undefined)&&(!Object.hasOwn(n,'size')||n.size>0),q+' supply all positive sizes or none');
+}
+if(t==='tree')check(j===0?n.parent===undefined:nodes.slice(0,j).some(row=>row.label===n.parent),q+' use one root and reference an earlier parent');
+if(t==='scorecard')check(n.cells?.length===b.headings.length,q+' align cells and criteria');
+if(t==='funnel')check(n.value>=0&&(!j||n.value<=nodes[j-1].value),q+' expected nonnegative, non-increasing counts');
+if(t==='scenario')check(n.inputs&&n.inputs.length<=b.drivers.length,q+' supply inputs in driver order, omitting missing trailing values');
+seen.add(n.label.trim());
+});
+}
 export function decimalSum(values){
 let sum=0n,places=0;
 for(const value of values){
@@ -438,6 +497,15 @@ const names={values:b.open?'close':'value'};
 lines.push(['',...fields.map(k=>names[k]||k),...(b.series||[]).map(s=>s.name)].join(' | '));
 b.labels.forEach((label,i)=>lines.push([label,...fields.map(k=>b[k][i]),...(b.series||[]).map(s=>s.values[i])].join(' | ')));
 for(const e of b.events||[])lines.push([b.labels[e.index],e.label,e.detail].filter(Boolean).join(' · '));
+}
+if(["quadrant","canvas","relationship","tree","funnel","scorecard","process","scenario"].includes(b.type)){
+lines.push([b.perspective,b.framework,b.why,b.center].filter(Boolean).join(' · '));
+if(b.axes)lines.push(b.axes.join(' / ')+' · '+b.cuts.join(' / ')+' · '+b.zones.join(' / '));
+for(const a of [b.grid,b.headings,b.drivers])if(a)lines.push([b.formula,...a].filter(Boolean).join(' / '));
+for(const n of b.nodes){
+const fields=Object.entries(n).filter(([k])=>k!=='label').map(([k,v])=>k+' = '+(Array.isArray(v)?v.join(' / '):v));
+lines.push(n.label+' · '+fields.join(' · ')+(b.unit?' '+b.unit:''));
+}
 }
 if(["comparison"].includes(b.type)){
 if(b.quotes)for(const q of normalizeQuotes(b))lines.push([q.title,q.source,q.currency,q.total===null?'listed '+q.listed+' (fees unknown)':'total '+q.total,q.rating10===null?'':q.rating10+'/10',q.distance===null?'':q.distance+' km',q.policy,q.asOf,q.url].filter(Boolean).join(' | '));

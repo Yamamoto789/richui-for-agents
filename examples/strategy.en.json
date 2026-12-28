@@ -1,0 +1,194 @@
+{
+  "locale": "en",
+  "theme": "consulting",
+  "eyebrow": "STRATEGY   /   HR SOFTWARE",
+  "title": "Payroll leads revenue. Scheduling leads in a faster-growing market.",
+  "description": "2026 · Synthetic data · USD 10k · Select a question or change a threshold.",
+  "blocks": [
+    {
+      "type": "quadrant",
+      "framework": "BCG",
+      "perspective": "Where to invest?",
+      "why": "Compare market growth and relative share. Select a bubble for the inputs.",
+      "axes": [
+        "Relative share",
+        "Market growth %"
+      ],
+      "cuts": [
+        1,
+        10
+      ],
+      "unit": " USD 10k",
+      "zones": [
+        "Star",
+        "Question mark",
+        "Cash cow",
+        "Dog"
+      ],
+      "nodes": [
+        {
+          "label": "Scheduling",
+          "x": 36,
+          "rival": 20,
+          "y": 16,
+          "size": 340,
+          "source": "Simulated 2026 segment data",
+          "assumption": "10% is the initial cutoff, not an industry benchmark.",
+          "action": "Measure acquisition cost before expanding."
+        },
+        {
+          "label": "Payroll",
+          "x": 32,
+          "rival": 16,
+          "y": 4,
+          "size": 480,
+          "source": "Simulated 2026 segment data",
+          "assumption": "10% is the initial cutoff, not an industry benchmark.",
+          "action": "Check renewal and cash generation."
+        },
+        {
+          "label": "Recruiting",
+          "x": 12,
+          "rival": 24,
+          "y": 21,
+          "size": 180,
+          "source": "Simulated 2026 segment data",
+          "assumption": "10% is the initial cutoff, not an industry benchmark.",
+          "action": "Pilot acquisition in one region."
+        },
+        {
+          "label": "Training",
+          "x": 10,
+          "rival": 25,
+          "y": 7,
+          "size": 100,
+          "source": "Simulated 2026 segment data",
+          "assumption": "10% is the initial cutoff, not an industry benchmark.",
+          "action": "Check retention across bundles."
+        }
+      ]
+    },
+    {
+      "type": "canvas",
+      "framework": "Ansoff",
+      "perspective": "How to grow?",
+      "why": "Compare four growth hypotheses for Scheduling by product and market.",
+      "grid": [
+        "Current product",
+        "New product",
+        "Current market",
+        "New market"
+      ],
+      "nodes": [
+        {
+          "label": "Penetration",
+          "detail": "Expand to more restaurant locations",
+          "assumption": "Restaurants are the current market. Clinics are new.",
+          "action": "Track paid adoption at a second location."
+        },
+        {
+          "label": "Product development",
+          "detail": "Forecast staffing demand for restaurants",
+          "assumption": "Restaurants are the current market. Clinics are new.",
+          "action": "Test paid add-ons with current clients."
+        },
+        {
+          "label": "Market development",
+          "detail": "Sell scheduling to clinics",
+          "assumption": "Restaurants are the current market. Clinics are new.",
+          "action": "Trial one week of rosters in clinics."
+        },
+        {
+          "label": "Diversification",
+          "detail": "Build a patient booking tool for clinics",
+          "assumption": "Restaurants are the current market. Clinics are new.",
+          "action": "Interview practice managers about budgets."
+        }
+      ]
+    },
+    {
+      "type": "scenario",
+      "perspective": "Gross profit?",
+      "framework": "Gross profit",
+      "formula": "difference",
+      "unit": " USD 10k",
+      "drivers": [
+        "Revenue",
+        "Cost of sales"
+      ],
+      "why": "Missing costs block ranking. Try 90, 280, 80 and 60 to test one case.",
+      "nodes": [
+        {
+          "label": "Scheduling",
+          "source": "Simulated 2026 segment data",
+          "inputs": [
+            340
+          ]
+        },
+        {
+          "label": "Payroll",
+          "source": "Simulated 2026 segment data",
+          "inputs": [
+            480
+          ]
+        },
+        {
+          "label": "Recruiting",
+          "source": "Simulated 2026 segment data",
+          "inputs": [
+            180
+          ]
+        },
+        {
+          "label": "Training",
+          "source": "Simulated 2026 segment data",
+          "inputs": [
+            100
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "Original inputs",
+      "columns": [
+        "Product",
+        "Revenue",
+        "Own share %",
+        "Top rival %",
+        "Market growth %"
+      ],
+      "rows": [
+        [
+          "Scheduling",
+          "340",
+          "36",
+          "20",
+          "16"
+        ],
+        [
+          "Payroll",
+          "480",
+          "32",
+          "16",
+          "4"
+        ],
+        [
+          "Recruiting",
+          "180",
+          "12",
+          "24",
+          "21"
+        ],
+        [
+          "Training",
+          "100",
+          "10",
+          "25",
+          "7"
+        ]
+      ]
+    }
+  ],
+  "footnote": "The table preserves the original inputs. Edits are local scenarios only."
+}
