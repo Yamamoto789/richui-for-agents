@@ -25,9 +25,11 @@ const financial=record({
   suffix:string(12,'Display only, e.g. %, bp or ×. No scaling.')
 });
 const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
+const frameworkTypes={"bcg":"quadrant","ansoff":"canvas","swot":"canvas","vrio":"scorecard","porter-five-forces":"relationship","bmc":"canvas","raci":"scorecard","okr":"tree","toc":"process","aarrr":"funnel","ltv-cac":"scenario","break-even":"scenario"};
 const block = record({
+  frameworkId:choice(...Object.keys(frameworkTypes)),
   ...domainFields,
-  framework:string(80,'Selected framework or method. Use BCG for relative share.'),
+  framework:string(80,'Localized display name. Prefer frameworkId for machine-readable classification.'),
   why:string(400,'Why this lens answers the question, including evidence gaps.'),
   perspective:string(60,'Alternative view button label. Use distinct labels across blocks.'),
   axes:list(string(80),2,2),cuts:list(number,2,2),zones:list(string(64),4,4),
@@ -128,6 +130,7 @@ export function schemaFor({extended=false,components=extended?block.properties.t
   for(const key of Object.keys(fields)){
     if(!allowed.has(key)||(!extended&&['equity','formats'].includes(key)))delete fields[key];
   }
+  if(fields.frameworkId)fields.frameworkId.enum=fields.frameworkId.enum.filter(id=>components.includes(frameworkTypes[id]));
   if(fields.items&&!components.includes('gallery'))delete fields.items.items.properties.points;
   if(fields.items&&!components.includes('cards'))delete fields.items.items.properties.emphasis;
   return schema;

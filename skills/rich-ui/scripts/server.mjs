@@ -38,7 +38,7 @@ const instructions=describe(inputSchema,mode);
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'2.9.1'};
+const info={name:'rich-ui',title:'RichUI',version:'2.10.0'};
 const capabilities={tools:{},resources:{}};
 // Hosts may cache an MCP App by URI across process restarts and local rebuilds.
 const html=render(undefined,{extended});
@@ -69,6 +69,13 @@ const sample={title:'RichUI · USD',description:'Illustrative data · 示範資�
   {type:'line',title:'Revenue',labels:['Jan','Feb','Mar'],values:[1250,980,1440],unit:' USD'},
   {type:'table',columns:['Month','Revenue (USD)'],rows:[['Jan','1250'],['Feb','980'],['Mar','1440']]}
 ]};
+// Only static names from this bundle can be read. Never turn a client URI into a path.
+const guides=new Map(['business','presentation','engineering','finance','science','interaction'].map(name=>{
+  const uri='richui://guide/'+name;
+  const file=new URL(name==='business'?'../frameworks.md':'../references/'+name+'.md',import.meta.url);
+  return [uri,{file,entry:{name:'richui-'+name,uri,mimeType:'text/markdown'}}];
+}));
+const catalogue={name:'richui-components',uri:'richui://guide/components',mimeType:'text/plain'};
 const resource={
   name:'rich-ui-view',uri,mimeType:'text/html;profile=mcp-app',
   _meta:{ui:{prefersBorder:false,csp:{connectDomains:[],resourceDomains:[]}}}
@@ -153,10 +160,16 @@ async function handle(line){
       return done({supportedVersions:[modern,...legacy],capabilities,instructions});
     case 'ping':return done({});
     case 'tools/list': return done({tools});
-    case 'resources/list':return done({resources:[resource]});
+    case 'resources/list':return done({resources:[resource,catalogue,...Array.from(guides.values(),g=>g.entry)]});
     case 'resources/templates/list':return done({resourceTemplates:[]});
     case 'resources/read':{
       const missing=(message,data)=>problem(id,current?-32602:-32002,message,data);
+      if(params.uri===catalogue.uri)return done({contents:[{uri:catalogue.uri,mimeType:catalogue.mimeType,text:describe(inputSchema,mode,true)}]});
+      const guide=guides.get(params.uri);
+      if(guide){
+        try{return done({contents:[{uri:params.uri,mimeType:guide.entry.mimeType,text:readFileSync(guide.file,'utf8')}]})}
+        catch{return missing('Guide unavailable in this installation')}
+      }
       if(typeof params.uri!=='string'||!knownUri.test(params.uri))return missing('Unknown RichUI resource');
       // Hosts may reopen a view under the URI of an earlier build. After an update the URI could also
       // belong to the new build, and answering would cache this older HTML under it.

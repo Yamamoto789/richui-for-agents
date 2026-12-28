@@ -14,15 +14,15 @@ function strategyView(b,demo){
     return n.toLocaleString(lang,{maximumFractionDigits:3});
   };
   let selected=0,metrics=()=>'',extra=()=>[];
-  if(b.framework||b.why){
+  if(b.framework||b.frameworkId||b.why){
     const why=el('details','why');
-    why.append(el('summary','',b.framework||tr('分析依據','Reasoning','分析依据')));
+    why.append(el('summary','',b.framework||b.frameworkId||tr('分析依據','Reasoning','分析依据')));
     if(b.why)why.append(el('p','',b.why));
     why.open=!!b.why;out.append(why);
   }
   const compose=()=>{
     const n=nodes[selected];
-    return [b.framework,b.why,n.label,metrics(selected),n.detail,
+    return [b.framework||b.frameworkId,b.why,n.label,metrics(selected),n.detail,
       n.source&&tr('依據','Evidence','依据')+' · '+n.source,
       n.assumption&&tr('假設','Assumption','假设')+' · '+n.assumption,
       n.action&&tr('下一步','Next step')+' · '+n.action,...extra()].filter(Boolean);

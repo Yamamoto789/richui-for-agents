@@ -19,7 +19,11 @@ npx -y richui-for-agents@latest
 
 The default server exposes one tool, `rich_ui_render`, with **27 core components**. Rendering supplied data works offline with zero runtime npm dependencies, no Python and no API keys.
 
-**[Business strategy](https://yamamoto789.github.io/richui-for-agents/#en-strategy)** · [Framework guide](skills/rich-ui/frameworks.md) · [Example JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.9.1/strategy.en.html)
+**Agent guides** · Use `frameworkId` for the analytical rule and `framework` for a translated label. MCP resources include `richui://guide/components` and guides for business, finance, presentation, engineering, science and interaction. The Skill loads each guide on demand. Existing views still work.
+
+[Evaluate a host](https://github.com/Yamamoto789/richui-for-agents/tree/main/evals) with 100 multilingual prompts. The offline scorer checks saved responses. The fixtures do not measure any model.
+
+**[Business strategy](https://yamamoto789.github.io/richui-for-agents/#en-strategy)** · [Framework guide](skills/rich-ui/frameworks.md) · [Example JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.10.0/strategy.en.html)
 
 Ask which product to invest in, how to expand or what volume covers costs. The agent selects a lens from your question and evidence. Switch supplied perspectives, inspect assumptions and edit inputs locally. Missing costs stay blank. The offline demo uses fictional USD data and preset questions. New qualitative analysis requires your agent.
 
@@ -31,11 +35,11 @@ Ask which product to invest in, how to expand or what volume covers costs. The a
 
 </details>
 
-**[Financial research](https://yamamoto789.github.io/richui-for-agents/#en-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.9.1/markets.en.html)
+**[Financial research](https://yamamoto789.github.io/richui-for-agents/#en-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.10.0/markets.en.html)
 
 Drag across candles to inspect price, volume, events and rolling risk together. Compare yields, valuation bands and correlations. All data is simulated.
 
-**[RichUI v2.9.1](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v2.9.1)** · [Eight interactive charts](https://yamamoto789.github.io/richui-for-agents/#en-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+**[RichUI v2.10.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v2.10.0)** · [Eight interactive charts](https://yamamoto789.github.io/richui-for-agents/#en-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 Why did gross profit grow more slowly than sales? Open the waterfall to inspect each channel’s contribution. The demo uses scripted replies and simulated USD figures.
 
@@ -47,15 +51,15 @@ Use `@latest` for the current npm release. The commands below pin the version fo
 
 | Target | Command |
 | --- | --- |
-| Detect clients | `npx -y richui-for-agents@2.9.1 detect` |
-| Claude Code | `npx -y richui-for-agents@2.9.1 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.9.1/richui.mcpb) | `npx -y richui-for-agents@2.9.1 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.9.1/richui-antigravity.zip) | `npx -y richui-for-agents@2.9.1 install antigravity` |
-| Start MCP over stdio | `npx -y richui-for-agents@2.9.1` |
+| Detect clients | `npx -y richui-for-agents@2.10.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.10.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.10.0/richui.mcpb) | `npx -y richui-for-agents@2.10.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.10.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.10.0 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@2.10.0` |
 
 Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
 
-**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.9.1` as separate arguments. Check for `rich_ui_render` after reconnecting.
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.10.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
 
 The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
 

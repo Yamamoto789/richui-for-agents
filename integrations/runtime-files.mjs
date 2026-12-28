@@ -2,6 +2,11 @@
 export const runtimeFiles=[
   'LICENSE',
   'frameworks.md',
+  'references/presentation.md',
+  'references/science.md',
+  'references/finance.md',
+  'references/engineering.md',
+  'references/interaction.md',
   'scripts/server.mjs',
   'scripts/targets.mjs',
   'scripts/extensions/index.mjs',

@@ -55,10 +55,29 @@ test('critical advice survives 2048-byte MCP descriptions in every presentation 
 });
 test('localized portfolio names require raw shares and a left-hand high share axis',()=>{
   for(const framework of ['BCG','ＢＣＧ 矩陣','BCG矩阵','波士頓矩陣','波士顿矩阵','Boston Matrix','BCG Growth-Share Matrix']){
-    const b={...portfolio,framework};
+    const b={...portfolio,framework};delete b.frameworkId;
     check(b);
     assert.throws(()=>check({...b,nodes:[{label:'A',x:1.8,y:16}]}),/rival/);
     assert.throws(()=>check({...b,reverseX:false}),/BCG/);
   }
-  check({...portfolio,framework:'Impact',nodes:[{label:'A',x:1.8,y:16}]});
+  const generic={...portfolio,framework:'Impact',nodes:[{label:'A',x:1.8,y:16}]};delete generic.frameworkId;check(generic);
+});
+
+test('framework ID carries the rule across custom names without weakening validation',()=>{
+  const custom={...portfolio,frameworkId:'bcg',framework:'產品組合'};
+  check(custom);
+  assert.throws(()=>check({...custom,nodes:[{label:'A',x:36,y:16}]}),/rival/);
+  assert.throws(()=>check({...custom,frameworkId:'ansoff'}),/incompatible/);
+  assert.throws(()=>check({...scenario,frameworkId:'break-even'}),/breakEven/);
+  assert.throws(()=>check({...scenario,frameworkId:'ltv-cac'}),/ratio/);
+  const ids=inputSchema.properties.blocks.items.properties.frameworkId.enum;
+  assert.equal(ids.length,12);
+  assert.deepEqual(schemaFor({components:['quadrant']}).properties.blocks.items.properties.frameworkId.enum,['bcg']);
+  assert(!schemaFor({components:['line']}).properties.blocks.items.properties.frameworkId);
+  for(const mode of ['auto','rich','minimal','explicit']){
+    const s=describe(inputSchema,mode);
+    assert(Buffer.byteLength(s)<=2048);
+    assert(s.includes('richui://guide/components'));
+    assert(describe(inputSchema,mode,true).includes('Quadrant: axes'));
+  }
 });
