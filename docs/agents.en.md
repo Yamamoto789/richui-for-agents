@@ -16,6 +16,8 @@ npx -y richui-for-agents@2.12.0 install
 
 Choose your agents, preview the files and confirm once. Cross-project instructions are optional and off by default. No manual edits required.
 
+Close Claude Desktop before installing. The wizard checks both the classic roaming profile and Store profiles under `%LOCALAPPDATA%/Packages/Claude_*/LocalCache/Roaming/Claude`. If several profiles exist, choose the active one manually. Run `prune` without arguments to review protected builds first.
+
 **Paste into an agent**
 
 > Install RichUI for Codex and Claude Code. Preview the command below with --dry-run. Show me the paths and ask before replacing --dry-run with --yes. Keep my existing instructions, stop on conflicts, then check tool discovery and rendering.

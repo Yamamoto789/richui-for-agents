@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import {homedir} from 'node:os';
 import {join,dirname,relative,isAbsolute,resolve,sep,delimiter} from 'node:path';
 import {randomUUID} from 'node:crypto';
+import {desktopProfiles} from './manage.mjs';
 
 const home=homedir(), win=process.platform==='win32';
 export const base=join(home,'.richui'),launcher=join(base,'launcher.mjs');
@@ -19,9 +20,19 @@ export const agents={
 };
 export const stat=path=>fs.lstatSync(path,{throwIfNoEntry:false});
 export function check(ok,msg){if(!ok)throw Error(msg)}
-export const location=key=>resolve(home,agents[key].file);
+export function location(key){
+  if(key==='claude-desktop'&&win){
+    const paths=desktopProfiles();
+    check(paths.length===1,'Multiple Claude Desktop profiles. Review the active profile and register manually.');
+    return paths[0];
+  }
+  return resolve(home,agents[key].file);
+}
 export function detected(key){
   const {dir,bin,name,app,file}=agents[key];
+  if(key==='claude-desktop'&&win){
+    try{if(desktopProfiles().some(p=>fs.existsSync(dirname(p))))return true}catch{return false}
+  }
   if((dir&&fs.existsSync(join(home,dir)))||(file&&fs.existsSync(location(key))))return true;
   if(bin&&(process.env.PATH||'').split(delimiter).filter(isAbsolute).some(p=>
     (win?['.exe','.cmd','.bat']:['']).some(s=>fs.existsSync(join(p,bin+s)))))return true;
@@ -127,7 +138,7 @@ export function registration(key){
   const change=key==='codex'?tomlPlan(text):jsonPlan(key,text);
   if(!change)return {key,path,before,existing:true};
   const {at,insert}=change;
-  return {key,path,before,after:text.slice(0,at)+insert+text.slice(at),receipt:{insert,at,created:before===null}};
+  return {key,path,before,after:text.slice(0,at)+insert+text.slice(at),receipt:{path,insert,at,created:before===null}};
 }
 
 // A client may rewrite unrelated settings on first launch. Locate just one property

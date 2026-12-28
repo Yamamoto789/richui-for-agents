@@ -16,6 +16,8 @@ npx -y richui-for-agents@2.12.0 install
 
 选择 Agent，预览文件再确认。跨项目常驻指令默认关闭，选用后也不用手改配置文件。
 
+请先关闭 Claude Desktop。安装向导会检查普通版的漫游设置和 `%LOCALAPPDATA%/Packages/Claude_*/LocalCache/Roaming/Claude` 下的商店版设置。若找到多份设置，请手动确认生效的位置。清理前先执行不带参数的 `prune` 检查受保护版本。
+
 **贴给 Agent**
 
 > 请为 Codex 和 Claude Code 安装 RichUI。先执行下方的 --dry-run 命令，列出路径，等我确认后再把 --dry-run 换成 --yes。保留原有指令，有冲突就停下。完成后验证工具列表与渲染。

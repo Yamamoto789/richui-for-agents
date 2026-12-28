@@ -118,7 +118,9 @@ function disconnect(keys,yes){
   for(const key of keys){
     const row=records[key];
     if(!row)continue;
-    const path=location(key),text=snapshot(path);
+    const path=location(key);
+    check(!row.path||path===row.path,'Profile moved. Kept existing configuration.');
+    const text=snapshot(path);
     const msg='Edited configuration kept: '+path;
     const intact=text&&digest(text)===row.hash&&Number.isSafeInteger(row.at)&&row.at>=0&&text.startsWith(row.insert,row.at);
     const next=intact?text.slice(0,row.at)+text.slice(row.at+row.insert.length):withoutEntry(key,text,row,msg);

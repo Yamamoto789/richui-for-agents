@@ -111,7 +111,7 @@ else{
   fs.cpSync(item.dir,'node_modules/richui-for-agents',{recursive:true});
   fs.writeFileSync('package-lock.json',JSON.stringify({packages:{'node_modules/richui-for-agents':{version:v,integrity:item.integrity}}}));
 }`);
-  const env={...process.env,HOME:home,USERPROFILE:home,APPDATA:shown('AppData/Roaming'),RICHUI_REGISTRY:registry,
+  const env={...process.env,HOME:home,USERPROFILE:home,APPDATA:shown('AppData/Roaming'),LOCALAPPDATA:shown('AppData/Local'),RICHUI_REGISTRY:registry,
     npm_execpath:native?npm:'C:\\Tools\\node_modules\\npm\\bin\\npm-cli.js',NODE_OPTIONS:'--import='+pathToFileURL(join(tmp,'preload.mjs'))};
   for(const key of Object.keys(env))if(/^(npm_config_)?(https?|all)_proxy$/i.test(key))delete env[key];
   let count=0;
@@ -421,4 +421,20 @@ managed('existing folders and read-only instructions are never replaced',t=>{
   }
   box.ok(pkg,'setup');
   assert.equal(box.current(),'3.1.0');
+});
+
+managed('Store and classic Claude Desktop profiles both protect directly registered builds',t=>{
+  const box=sandbox(t);
+  for(const v of ['3.1.0','3.2.0','3.3.0','3.4.0'])box.ok(box.pkg(v),'setup');
+  const store='AppData/Local/Packages/Claude_example123/LocalCache/Roaming/Claude';
+  for(const [dir,version] of [[store,'3.1.0'],['AppData/Roaming/Claude','3.2.0']]){
+    const folder=join(box.home,dir);
+    fs.mkdirSync(folder,{recursive:true});
+    const args=[box.shown('.richui/versions',version,'skills/rich-ui/scripts/server.mjs')];
+    fs.writeFileSync(join(folder,'claude_desktop_config.json'),JSON.stringify({mcpServers:{'rich-ui':{command:'node',args}}}));
+  }
+  const statuses=box.status().agents;
+  assert.equal(Object.keys(statuses).filter(k=>k.startsWith('Claude Desktop')).length,2);
+  assert.deepEqual(JSON.parse(box.ok(box.launcher,'prune','--all').out).removed,[]);
+  assert.equal(box.builds().length,4);
 });

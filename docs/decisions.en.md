@@ -23,7 +23,11 @@ These searches are separate and limited. No booking, payment or order. Other sou
 
 ## Managed installation on macOS / Linux / Windows
 
-Node 20+ and npm must be on PATH. Run setup once. Configure a stdio client with command `node` and the absolute launcher path printed by setup followed by `serve` as two arguments. Optional flags follow serve. Restart the client. Use the same launcher in each managed host. Existing fixed commands, imported MCPB files, plugins and Skill copies are independent and will not migrate automatically. Windows clients can continue to use fixed npx versions.
+Node 20+ and npm must be on PATH. Run setup once. Configure a stdio client with command `node` and the absolute launcher path printed by setup followed by `serve` as two arguments. Optional flags follow serve. Restart the client. Use the same launcher in each managed host. Existing fixed commands, imported MCPB files, plugins and Skill copies are independent and will not migrate automatically.
+
+**Windows** · Use a local NTFS or ReFS home folder for managed updates. Directory junctions require no Developer Mode. On other drives use the pinned npx server. Register the launcher with `serve` so it can recover after an interrupted switch. Avoid direct paths through `current` during an upgrade. Restricted PowerShell or WMI may prevent stale lock recovery.
+
+Close Claude Desktop before installing. The wizard checks both the classic roaming profile and Store profiles under `%LOCALAPPDATA%/Packages/Claude_*/LocalCache/Roaming/Claude`. If several profiles exist, choose the active one manually. Run `prune` without arguments to review protected builds first.
 
 ```sh
 npx -y richui-for-agents@2.12.0 setup
@@ -42,4 +46,4 @@ Use the commands below after `node ~/.richui/launcher.mjs`.
 - `channel notify` checks and reports on stderr without installing. `channel pinned` stops automatic checks. `pin 2.0.0` selects an exact published version.
 - `update --all` or `update` updates the shared installation only. No host configuration is rewritten. npm verifies integrity with lifecycle scripts disabled. A failed MCP test prevents activation. `rollback` switches to the previous installed version and pins it. Keep backups locally.
 - `link-skill` creates a shared Skill link under ~/.agents/skills when the destination is free. Existing copies remain untouched. A managed Skill follows the active server. Restart clients that cache skills.
-- `status` reports the managed version and best-effort local registrations for Claude Code, Claude Desktop on macOS and Codex. `doctor` tests the managed server. `uninstall` detaches the launcher and managed Skill link, keeping backups and configuration. Remove client entries separately.
+- `status` reports the managed version and best-effort local registrations for Claude Code, Claude Desktop on macOS and Windows and Codex. `doctor` tests the managed server. `uninstall` detaches the launcher and managed Skill link, keeping backups and configuration. Remove client entries separately.

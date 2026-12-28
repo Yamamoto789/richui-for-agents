@@ -18,7 +18,26 @@ const parts=['skills/rich-ui','package.json','LICENSE'],manifest='.richui-build.
 const day=86400000,lockLimit=600000;
 // Launchers released before config.json recorded them. 1.5.0, 1.6.0 and 2.0.0 shipped the same file.
 const legacy=new Set(['c2f0029aa9bf656d67aff0ed7571e38d790d0acc857efb5d1f0cc98082596c5a']);
-const agentConfigs=[['Claude Code','.claude.json'],['Claude Desktop',windows?join(process.env.APPDATA||join(homedir(),'AppData/Roaming'),'Claude/claude_desktop_config.json'):'Library/Application Support/Claude/claude_desktop_config.json'],['Codex','.codex/config.toml']];
+// Store installs can redirect Roaming settings to a private MSIX directory.
+export function desktopProfiles(){
+  if(!windows)return [join(homedir(),'Library/Application Support/Claude/claude_desktop_config.json')];
+  const name='claude_desktop_config.json';
+  const classic=join(process.env.APPDATA||join(homedir(),'AppData/Roaming'),'Claude',name);
+  const packages=join(process.env.LOCALAPPDATA||join(homedir(),'AppData/Local'),'Packages');
+  const profiles=[];
+  if(file(packages)){
+    for(const dir of fs.readdirSync(packages,{withFileTypes:true})){
+      if(!dir.isDirectory()||!/^Claude_[a-z0-9]+$/i.test(dir.name))continue;
+      const root=join(packages,dir.name,'LocalCache/Roaming/Claude');
+      if(file(root)?.isDirectory())profiles.push(join(root,name));
+    }
+  }
+  if(!profiles.length||file(classic))profiles.unshift(classic);
+  return profiles.sort();
+}
+function agentConfigs(){
+  return [['Claude Code','.claude.json'],...desktopProfiles().map((path,i)=>[i?'Claude Desktop ('+(i+1)+')':'Claude Desktop',path]),['Codex','.codex/config.toml']];
+}
 const commands=['setup','link-skill','channel','presentation','background','update','pin','rollback','prune','uninstall'];
 // When the server offers RichUI. The server resolves --presentation, RICHUI_PRESENTATION, then this saved choice.
 export const modes=['auto','rich','minimal','explicit'];
@@ -512,7 +531,7 @@ async function update(c,{pin,pkg,replace=!!pin}={}){
 }
 function agentVersions(){
   const result={};
-  for(const [label,path] of agentConfigs){
+  for(const [label,path] of agentConfigs()){
     try{
       const p=resolve(homedir(),path);
       const text=path.endsWith('json')?JSON.stringify(json(p).mcpServers?.['rich-ui']||{}):fs.readFileSync(p,'utf8').match(/\[mcp_servers\.(?:["']?rich-ui["']?)\][^]*?(?=\n\[|$)/)?.[0]||'';
@@ -543,8 +562,12 @@ function doctor(){
 // Paths that agents may open directly instead of using the launcher.
 function references(){
   const text=[];
-  for(const [,path] of agentConfigs)try{text.push(fs.readFileSync(resolve(homedir(),path),'utf8'))}catch{}
-  for(const dir of ['.agents','.claude','.codex'])try{text.push(fs.readlinkSync(join(homedir(),dir,'skills/rich-ui'))+'/')}catch{}
+  const paths=agentConfigs().map(([,path])=>path).concat('.gemini/settings.json','.config/opencode/opencode.json','.config/opencode/opencode.jsonc','.cursor/mcp.json');
+  for(const path of paths){
+    try{text.push(fs.readFileSync(resolve(homedir(),path),'utf8'))}
+    catch(e){if(e.code!=='ENOENT')throw Error('Cannot check agent configuration before pruning: '+path)}
+  }
+  for(const dir of ['.agents','.claude','.codex','.gemini','.config/opencode'])try{text.push(fs.readlinkSync(join(homedir(),dir,'skills/rich-ui'))+'/')}catch{}
   return plain(text.join('\n'));
 }
 function leftovers(){

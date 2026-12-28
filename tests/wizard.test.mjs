@@ -119,3 +119,20 @@ test('disconnect after client reformat preserves unrelated numbers, other server
     assert.deepEqual(value.mcpServers,{first:{args:['{,}']},last:{}});
   }
 });
+
+test('Windows Desktop uses an existing Store profile and refuses ambiguous profiles',{skip:process.platform!=='win32'},t=>{
+  const {at,save,read,env,run,ok}=fixture(t);
+  env.LOCALAPPDATA=at('AppData/Local');
+  const path='AppData/Local/Packages/Claude_example123/LocalCache/Roaming/Claude/claude_desktop_config.json';
+  const classic='AppData/Roaming/Claude/claude_desktop_config.json';
+  save(path,'{}');
+  const flags=['install','--agents=claude-desktop','--no-skill','--yes'];
+  ok(...flags);
+  const installed=read(path);
+  assert.equal(JSON.parse(installed).mcpServers['rich-ui'].args[1],'serve');
+  assert(!fs.existsSync(at(classic)));
+  save(classic,'{}');
+  assert.match(run(...flags).out,/Multiple Claude Desktop profiles/);
+  assert.equal(read(path),installed);
+  assert.equal(read(classic),'{}');
+});
