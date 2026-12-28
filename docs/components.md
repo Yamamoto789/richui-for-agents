@@ -23,6 +23,14 @@ Generated from `src/components.mjs` · 由元件定義自動生成
 | composite | labels, values, breakdown | format, unit | core |
 | market | kind, labels, values | name, unit, format, open, high, low, volume, lower, upper, series, events, sync | core |
 | correlation | labels, series | — | core |
+| quadrant | nodes, axes, cuts, zones | framework, why, perspective, reverseX, unit | core |
+| canvas | nodes | framework, why, perspective, grid | core |
+| relationship | nodes, center | framework, why, perspective | core |
+| tree | nodes | framework, why, perspective | core |
+| funnel | nodes | framework, why, perspective, unit | core |
+| scorecard | nodes, headings | framework, why, perspective | core |
+| process | nodes | framework, why, perspective | core |
+| scenario | nodes, formula, drivers | framework, why, perspective, unit | core |
 | comparison | kind, quotes | origin | opt-in |
 | decision | criteria, options | — | opt-in |
 

@@ -43,13 +43,15 @@ npm ci --prefix tests/browser --ignore-scripts
 node tests/reader.cjs
 node tests/reliability.cjs
 node tests/appearance.cjs
+node tests/markets.cjs
+node tests/strategy.cjs
 ```
 
 [Browser tests](docs/agents.en.md#verify-locally) · [瀏覽器測試](docs/agents.zh-Hant.md#本機驗證) · [浏览器测试](docs/agents.zh-Hans.md#本机验证)
 
 ## Releases · 發布 · 发布
 
-The eight original checks keep their names. `ci-ok` checks every matrix, macOS upgrade and Chromium result, including cancellations and skipped jobs. Enable it as a required check after its first green PR. The five browser suites use synthetic data. Failed runs retain screenshots and logs for seven days. Use `BROWSER_ARTIFACTS` to capture them locally.
+The eight original checks keep their names. `ci-ok` checks every matrix, macOS upgrade and Chromium result, including cancellations and skipped jobs. Enable it as a required check after its first green PR. The six browser suites use synthetic data. Failed runs retain screenshots and logs for seven days. Use `BROWSER_ARTIFACTS` to capture them locally.
 
 Run **Release RichUI** from the tested tip of main with the exact package tag (vX.Y.Z). Finish a release before merging unrelated changes to main. Use Node 24, npm 11.15.0 or later and a clean checkout for local checks. The publisher needs Git, tar, zip and unzip. Update all manifests, lockfile, UI, CLI and translations together. Use `npm ci --ignore-scripts` followed by `node integrations/release.mjs --rehearse` to build without a tag. Only use the newly printed directory, never the contents of dist as a whole.
 

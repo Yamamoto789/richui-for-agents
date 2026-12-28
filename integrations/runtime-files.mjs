@@ -1,6 +1,7 @@
 // Shared by the direct Skill and Claude Code installers.
 export const runtimeFiles=[
   'LICENSE',
+  'frameworks.md',
   'scripts/server.mjs',
   'scripts/targets.mjs',
   'scripts/extensions/index.mjs',

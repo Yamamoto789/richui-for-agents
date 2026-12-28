@@ -12,6 +12,7 @@ export function presentationGuide(mode='auto'){
 export function describe(schema,mode='auto'){
   const kinds=schema.properties.blocks.items.properties.type.enum;
   const hints=[themeHint+' For consulting, lead with a supported finding in title, then evidence. For engineering use concise technical headings. Never invent metrics.'];
+  if(schema.properties.blocks.items.properties.nodes)hints.push('Select a framework by the question, without waiting for a framework name. Prefer direct arithmetic for a simple question. Include framework, why and nodes with label, detail, source, assumption and action when known. Separate evidence from hypotheses. Never invent scores, shares or costs. Ask for missing inputs or use a partial scenario. Give alternatives distinct perspective labels to switch without losing edits.');
   /* HINTS */
   hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Confirm display. For large views use a standalone file.');
   return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. Optional fields end in ?. Choose from '+

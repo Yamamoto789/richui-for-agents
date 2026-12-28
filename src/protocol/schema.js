@@ -27,6 +27,19 @@ const financial=record({
 const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
 const block = record({
   ...domainFields,
+  framework:string(80,'Selected framework or method. Use BCG for relative share.'),
+  why:string(400,'Why this lens answers the question, including evidence gaps.'),
+  perspective:string(60,'Alternative view button label. Use distinct labels across blocks.'),
+  axes:list(string(80),2,2),cuts:list(number,2,2),zones:list(string(64),4,4),
+  reverseX:{type:'boolean'},grid:list(string(60),4,4),center:string(100),
+  headings:list(string(80),12),drivers:list(string(80),4,2),
+  formula:choice('difference','ratio','breakEven','profit','roi','product'),
+  nodes:list(record({
+    label:string(90),detail:string(700),source:string(300),assumption:string(400),action:string(400),
+    x:number,y:number,rival:number,size:number,value:number,parent:string(90),
+    cells:list(string(180),12),inputs:list(number,4,0),bottleneck:{type:'boolean'}
+  },'label'),24),
+
   name:string(80),format:financial,columnFormat:list(financial,16),
   open:list(number,240),high:list(number,240),low:list(number,240),volume:list(number,240),
   sync:string(64),events:list(record({index:{type:'integer',minimum:0,maximum:239},label:string(60),detail:string(320)},'index','label'),32),

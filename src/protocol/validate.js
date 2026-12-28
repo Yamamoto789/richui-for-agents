@@ -1,6 +1,8 @@
 export function validate(doc,schema=extendedSchema){
   inspect(doc,schema,'view');
   check(new TextEncoder().encode(JSON.stringify(doc)).length<=maxDocumentBytes,'View exceeds 640 KB. Reduce rows, resize images or split the view.');
+  const lenses=doc.blocks.filter(b=>b.perspective).map(b=>b.perspective.trim());
+  check(new Set(lenses).size===lenses.length,'Use distinct perspective labels');
   const groups=new Map();
   doc.blocks.forEach((b,i)=>{
     const p='blocks['+i+']';
@@ -23,6 +25,7 @@ export function validate(doc,schema=extendedSchema){
         });
       }
     }
+    if(b.nodes)validateStrategy(b,p);
     if(b.type==='market')validateMarket(b,p,groups);
     if(b.series){
       check(new Set(b.series.map(s=>s.name)).size===b.series.length,p+' duplicate series name');
@@ -102,4 +105,37 @@ function validateMarket(b,p,groups){
     check(!groups.has(b.sync)||groups.get(b.sync)===labels,p+' linked charts need identical labels');
     groups.set(b.sync,labels);
   }
+}
+
+// Keep business interpretation with the agent. Reject ambiguous or incomplete chart data.
+function validateStrategy(b,p){
+  const t=b.type,nodes=b.nodes,seen=new Set();
+  const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck'],scenario:['inputs']};
+  const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
+  const bcg=/^bcg$/i.test(b.framework?.trim());
+  if(bcg)check(t==='quadrant'&&b.cuts[0]===1&&b.reverseX!==false,p+' BCG needs a relative share cut of 1, high on the left');
+  if(b.grid)check(nodes.length===4,p+' a labeled grid needs four cells');
+  if(t==='relationship')check(nodes.length<=12,p+' use at most twelve relationships');
+  if(t==='funnel')check(nodes.length>=2,p+' needs two or more stages');
+  if(t==='scenario'){
+    const arity={breakEven:3,profit:4}[b.formula]||2;
+    check(b.drivers.length===arity,p+' check the number of drivers');
+  }
+  for(const a of [b.headings,b.drivers,b.zones])if(a)check(new Set(a.map(s=>s.trim())).size===a.length,p+' use distinct labels');
+  nodes.forEach((n,j)=>{
+    const q=p+'.nodes['+j+']';
+    for(const key of Object.keys(n))check(allowed.includes(key),q+'.'+key+' does not apply to '+t);
+    check(!seen.has(n.label.trim()),q+' duplicate node label');
+    if(t==='quadrant'){
+      check(n.x!==undefined&&n.y!==undefined,q+' requires x and y');
+      if(bcg)check(n.x>=0&&n.x<=100&&n.rival>0&&n.rival<=100&&n.x+n.rival<=100+1e-9&&Number.isFinite(n.x/n.rival)&&n.y>=-100,q+' BCG needs own share, positive rival share and market growth in percent');
+      else check(n.rival===undefined,q+' rival requires BCG');
+      check((n.size===undefined)===(nodes[0].size===undefined)&&(!Object.hasOwn(n,'size')||n.size>0),q+' supply all positive sizes or none');
+    }
+    if(t==='tree')check(j===0?n.parent===undefined:nodes.slice(0,j).some(row=>row.label===n.parent),q+' use one root and reference an earlier parent');
+    if(t==='scorecard')check(n.cells?.length===b.headings.length,q+' align cells and criteria');
+    if(t==='funnel')check(n.value>=0&&(!j||n.value<=nodes[j-1].value),q+' expected nonnegative, non-increasing counts');
+    if(t==='scenario')check(n.inputs&&n.inputs.length<=b.drivers.length,q+' supply inputs in driver order, omitting missing trailing values');
+    seen.add(n.label.trim());
+  });
 }

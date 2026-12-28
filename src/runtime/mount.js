@@ -37,6 +37,7 @@ function revise(view,index){
   const without=v=>JSON.stringify({...v,theme:undefined,blocks:v.blocks.map((b,i)=>i===index?null:b)},
     (_,value)=>value&&typeof value==='object'&&!Array.isArray(value)
       ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
+  if(current.blocks[index].perspective!==view.blocks[index].perspective)return false;
   if(!originals[index]||without(view)!==without(current))return false;
   const first=originals[index],previous=latest[index];
   const next=renderPart(view.blocks[index],index);
@@ -86,6 +87,24 @@ function show(view){
       const part=renderPart(b,i);
       mounted.originals.push(part);(columns||root).append(part);
     });
+    const lenses=view.blocks.flatMap((b,i)=>b.perspective?[i]:[]);
+    if(lenses.length>1){
+      const nav=box('row lenses'),panels=box('lensPanels');
+      function choose(index){
+        lenses.forEach((j,k)=>{
+          panels.children[k].hidden=index!==j;
+          nav.children[k].setAttribute('aria-pressed',String(index===j));
+        });
+      }
+      for(const j of lenses){
+        nav.append(button(view.blocks[j].perspective,()=>choose(j)));
+        panels.append(box('lensPanel',mounted.originals[j]));
+      }
+      const target=columns||root;
+      target.prepend(nav,panels);
+      if(!columns)root.querySelector('.playground').after(nav,panels);
+      choose(lenses[0]);
+    }
     if(view.footnote)root.append(el('footer','footnote',view.footnote));
     reading(view);
     if(!embedded){

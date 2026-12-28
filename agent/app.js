@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const paths={
+ strategy:'M3 3h18v18H3z M12 3v18 M3 12h18',
  logo:'M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5',
  aral:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15',
  photo:'M3 5h18v14H3z M3 16l5-5 4 4 4-6 5 7 M8 8h.1',
@@ -28,6 +29,13 @@ const thread=$('thread'),prompt=$('prompt'),frames=new Map();
 /* READER */
 function storybook(){
  return {
+ strategy:[
+   t('Product strategy','產品策略','产品战略'),
+   t('Which product deserves investment?','該投哪條產品線？','该投哪条产品线？'),
+   t('Start with market position. Switch to growth paths or supply costs to compare gross profit.','先看市場位置，再切換成長路徑，或補上銷售成本比較毛利。','先看市场位置，再切换增长路径，或补上销售成本比较毛利。'),
+   t('Why not rank by revenue?','為什麼不能只看營收？','为什么不能只看营收？'),
+   t('Revenue omits costs. Market growth also differs from product growth.','營收沒有扣除成本。市場整體成長也不等於個別產品成長。','营收没有扣除成本。市场整体增长也不等于单个产品增长。'),
+   /BCG|Ansoff|product strategy|product line|產品策略|产品战略|產品線|产品线|安索夫/i],
  research:[
    t('Sales research','銷售研究','销售研究'),
    t('Why did profit grow more slowly than sales in Q4?','第四季營收成長，為什麼毛利沒跟上？','第四季度营收增长，为什么毛利没跟上？'),
@@ -91,7 +99,7 @@ function start(key,question,existing,route=null){
    panel.classList.add('report');
  }
  if(key==='research'||key==='markets')panel.classList.add('report');
- view.theme=key==='research'||key==='markets'?'research':key==='network'?'engineering':report?'consulting':'learning';
+ view.theme=key==='research'||key==='markets'?'research':key==='network'?'engineering':report||key==='strategy'?'consulting':'learning';
  const prefs=preference();
  const chosen=styles.includes(route?.[4])?route[4]:prefs.style;
  active=existing||{key,query:question||query,intro,locale:lang,defaultStyle:view.theme,style:styles.includes(chosen)?chosen:view.theme,turns:[],summary:view.title};
@@ -112,6 +120,14 @@ function start(key,question,existing,route=null){
  document.addEventListener('decision-change',e=>parent.postMessage({jsonrpc:'2.0',method:'demo/decision',params:e.detail},'*'));
  addEventListener('message',event=>{
    if(event.source!==parent)return;
+   if(event.data?.type==='jump-perspective'){
+     const tabs=document.querySelector('.lenses');
+     if(tabs?.hidden)document.querySelector('.readingBar button')?.click();
+     const tab=tabs?.querySelectorAll('button')[event.data.index];
+     tab?.click();
+     tab?.scrollIntoView({block:'start'});
+     return;
+   }
    if(event.data?.type==='jump-exhibit'){
      const section=document.querySelectorAll('#rich-ui>section')[event.data.index];
      if(section){
@@ -187,6 +203,15 @@ function answer(text,fromFigure=false){
  if(!active&&exact){start(exact,text);return}
  if(active)editTurn(text,active.turns.length);else thread.append(el('div','mine',text));
  let reply=known&&text===known[3]?known[4]:null;
+ if(current==='strategy'&&!reply&&!fromFigure){
+   const query=text.trim().replace(/[?？。]+$/,'').toLowerCase();
+   const prompts=[/^(bcg|where to invest|該投哪條產品線|该投哪条产品线|投哪個產品|投哪个产品)$/,/^(ansoff|安索夫|如何成長|如何增长|怎麼擴張|怎么扩张|how to grow|how can we grow)$/,/^(gross profit|compare gross profit|比較毛利|比较毛利|誰的毛利最高|谁的毛利最高)$/];
+   const index=prompts.findIndex((re,i)=>re.test(query)||view.blocks[i].perspective.replace(/[?？。]+$/,'').toLowerCase()===query);
+   if(index>=0){
+     for(const frame of frames.keys())frame.contentWindow.postMessage({type:'jump-perspective',index},'*');
+     reply=view.blocks[index].why;
+   }
+ }
  for(const block of view?.blocks||[])for(const item of block.items||[]){
    for(const point of item.points||[]){
      const subject=[block.title,item.title,point.label].filter(Boolean).join(' · ');
@@ -253,7 +278,7 @@ function translate(){
  stories=storybook();document.documentElement.lang=lang;$('locale').value=lang;
  const nav=document.querySelector('nav');nav.replaceChildren();
  for(const [key,[name]] of Object.entries(stories)){
-   if(key==='research')nav.append(el('small','','RICHUI 2.8.0'));
+   if(key==='strategy')nav.append(el('small','','RICHUI 2.9.0'));
    if(key==='aral'||key==='products')nav.append(el('small','',key==='aral'?t('VISUAL EXPLANATIONS','圖解對話','图解对话'):t('DATA & DECISIONS','資料與決策','数据与决策')));
    const tab=action(name,()=>start(key));tab.dataset.key=key;tab.prepend(icon(key));tab.setAttribute('aria-current',String(key===current));nav.append(tab);
  }
