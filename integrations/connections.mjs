@@ -10,7 +10,7 @@ const roaming=win?process.env.APPDATA||join(home,'AppData/Roaming'):join(home,'L
 export const agents={
   codex:{name:'Codex',bin:'codex',dir:'.codex',file:'.codex/config.toml',rule:'AGENTS.md'},
   claude:{name:'Claude Code',bin:'claude',dir:'.claude',file:'.claude.json',rule:'CLAUDE.md'},
-  'claude-desktop':{name:'Claude Desktop',app:'Claude',file:join(roaming,'Claude/claude_desktop_config.json')},
+  'claude-desktop':{name:'Claude Desktop',app:'Claude',...(win||process.platform==='darwin'?{file:join(roaming,'Claude/claude_desktop_config.json')}:{manual:'Import the MCPB or add the server in your desktop client.'})},
   gemini:{name:'Gemini CLI',bin:'gemini',dir:'.gemini',file:'.gemini/settings.json',rule:'GEMINI.md'},
   opencode:{name:'OpenCode',bin:'opencode',dir:'.config/opencode',file:'.config/opencode/opencode.json',rule:'AGENTS.md'},
   cursor:{name:'Cursor',bin:'cursor',dir:'.cursor',file:'.cursor/mcp.json'},
@@ -127,5 +127,5 @@ export function registration(key){
   const change=key==='codex'?tomlPlan(text):jsonPlan(key,text);
   if(!change)return {key,path,before,existing:true};
   const {at,insert}=change;
-  return {key,path,before,after:text.slice(0,at)+insert+text.slice(at),receipt:{insert,created:before===null}};
+  return {key,path,before,after:text.slice(0,at)+insert+text.slice(at),receipt:{insert,at,created:before===null}};
 }

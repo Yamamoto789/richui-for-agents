@@ -36,7 +36,7 @@ test('wizard previews and noninteractive help never write, refuse ambiguous cons
   }
   assert.deepEqual(fs.readdirSync(home),[]);
 });
-test('six registrations, shared links, instructions and disconnect round trip',t=>{
+test('client registrations, shared links, instructions and disconnect round trip',t=>{
   const {at,ok,read,save}=fixture(t);
   const original='{\n  "mcpServers": {"other":{"args":[]}}, "id":9999999999999999999\n}\n';
   save('.claude.json',original);
@@ -50,7 +50,10 @@ test('six registrations, shared links, instructions and disconnect round trip',t
   assert.equal(JSON.parse(first).mcpServers['rich-ui'].args[1],'serve');
   assert.equal(JSON.parse(read('.config/opencode/opencode.json')).mcp['rich-ui'].type,'local');
   const desktop=process.platform==='win32'?'AppData/Roaming':'Library/Application Support';
-  for(const f of ['.cursor/mcp.json','.gemini/settings.json',desktop+'/Claude/claude_desktop_config.json']){
+  const files=['.cursor/mcp.json','.gemini/settings.json'];
+  if(['darwin','win32'].includes(process.platform))files.push(desktop+'/Claude/claude_desktop_config.json');
+  else assert(!fs.existsSync(at('Library')));
+  for(const f of files){
     assert.deepEqual(JSON.parse(read(f)).mcpServers['rich-ui'],JSON.parse(first).mcpServers['rich-ui']);
   }
   assert.match(install(),/"channel": "offline"/);

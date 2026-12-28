@@ -41,7 +41,7 @@ function linkPlan(path,target){
   if(!stat(path))return {path,target};
   check(stat(path).isSymbolicLink(),'Existing Skill kept: '+path);
   const found=resolve(dirname(path),fs.readlinkSync(path));
-  check(found===target||fs.existsSync(target)&&fs.realpathSync(path)===fs.realpathSync(target),'Existing Skill link kept: '+path);
+  check(win?found.toLowerCase()===target.toLowerCase():found===target,'Existing Skill link kept: '+path);
   return {path,target,existing:true};
 }
 const shared=join(home,'.agents/skills/rich-ui');
@@ -119,8 +119,8 @@ function disconnect(keys,yes){
     const row=records[key];
     if(!row)continue;
     const path=location(key),text=snapshot(path);
-    check(text&&digest(text)===row.hash&&text.includes(row.insert),'Edited configuration kept: '+path);
-    const next=text.replace(row.insert,'');
+    check(text&&digest(text)===row.hash&&Number.isSafeInteger(row.at)&&row.at>=0&&text.startsWith(row.insert,row.at),'Edited configuration kept: '+path);
+    const next=text.slice(0,row.at)+text.slice(row.at+row.insert.length);
     check(!row.created||next===(key==='codex'?'':'{}\n'),'File changed. Kept '+path);
     plans.push({key,path,text,next:row.created?null:next});
   }
@@ -154,6 +154,7 @@ export async function wizard(action,args,stdin=process.stdin,stdout=process.stdo
     check(!o.presentation||['rich','auto','minimal','explicit'].includes(o.presentation),'Invalid mode');
     check(!o.updates||['stable','offline'].includes(o.updates),'Invalid updates channel');
     const config=JSON.parse(snapshot(join(base,'config.json'))??'{}');
+    if(config.offline)config.channel='offline';
     const selected=o.proactive?ruleKeys(keys):[];
     check(!o.proactive||selected.length,'No selected agent supports managed instructions');
     for(const key of keys){
@@ -163,6 +164,8 @@ export async function wizard(action,args,stdin=process.stdin,stdout=process.stdo
     console.log('Shared mode · '+(o.presentation||config.presentation||'auto')+' / updates · '+(o.updates||config.channel||'stable'));
     const files=o['no-mcp']?[]:keys.filter(k=>agents[k].file).map(registration);
     const aliases=o['no-skill']?[]:links(keys);
+    console.log('  Shared runtime · '+base);
+    if(aliases.length)console.log('  Other clients may discover ~/.agents/skills / 其他客戶端可能讀取共用 Skill');
     for(const f of [...files,...aliases])console.log(f.existing?'  = Keep':'  + Add',f.path);
     rules(selected,config);
     for(const k of keys)if(agents[k].manual&&!o['no-mcp'])console.log('  Manual · '+agents[k].manual,JSON.stringify(server));
