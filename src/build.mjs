@@ -44,7 +44,7 @@ for(const [id,c] of entries){
 const summary=insert(read('protocol/summary.js'),'FALLBACKS',Array.from(fallback,([key,ids])=>
   'if('+JSON.stringify(ids)+'.includes(b.type)){\n'+read('protocol/summary-'+key+'.js')+'    }').join('\n    '));
 write('spec.mjs',read('protocol/theme.js')+schema+guidance+
-  join('extensions/quotes','extensions/validate','protocol/validate')+summary+read('protocol/html.js'));
+  join('extensions/quotes','extensions/validate','protocol/portfolio','protocol/validate')+summary+read('protocol/html.js'));
 
 function renderers(list){
   return '{'+list.map(([id,c])=>id+':'+c.renderer).join(',')+'}';
@@ -56,7 +56,7 @@ write('extensions/views.js',insert(read('extensions/views.js'),'EXTENSION_RENDER
   'Object.assign(kinds,'+renderers(extras)+');\nextraSamples='+samples(extras)));
 const plots=insert(read('charts/analytics.js'),'PLOTS',join('charts/waterfall','charts/scatter','charts/stacked','charts/series'));
 write('ui.js',join('runtime/dom','runtime/finance','charts/market','runtime/actions','components/table','charts/graph','components/media',
-  'components/gallery','components/map','components/inputs','components/strategy')+plots+join('charts/matrix','charts/composite','charts/exhibit')+
+  'components/gallery','components/map','components/inputs','protocol/portfolio','components/strategy')+plots+join('charts/matrix','charts/composite','charts/exhibit')+
   'const kinds='+renderers(core)+';\nconst coreSamples='+samples(core)+
   join('runtime/playground','runtime/reading','runtime/mount','runtime/bridge').replace('@VERSION@',version));
 

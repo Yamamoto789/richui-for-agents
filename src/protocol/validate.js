@@ -112,7 +112,7 @@ function validateStrategy(b,p){
   const t=b.type,nodes=b.nodes,seen=new Set();
   const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck'],scenario:['inputs']};
   const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
-  const bcg=/^bcg$/i.test(b.framework?.trim());
+  const bcg=isBCG(b);
   if(bcg)check(t==='quadrant'&&b.cuts[0]===1&&b.reverseX!==false,p+' BCG needs a relative share cut of 1, high on the left');
   if(b.grid)check(nodes.length===4,p+' a labeled grid needs four cells');
   if(t==='relationship')check(nodes.length<=12,p+' use at most twelve relationships');

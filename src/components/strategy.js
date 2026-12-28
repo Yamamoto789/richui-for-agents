@@ -1,7 +1,18 @@
 // Shared selection, evidence, assumptions and reviewed handoff across business views.
 function strategyView(b,demo){
   const out=box('stack strategy'),plot=box('stack'),info=box('stack reasoning'),buttons=[];
-  const nodes=b.nodes,unit=b.unit||'',fmt=n=>Number.isFinite(n)?n.toLocaleString(lang,{maximumFractionDigits:3}):'—';
+  const nodes=b.nodes,unit=b.unit||'',fmt=(n,cut)=>{
+    if(!Number.isFinite(n))return '—';
+    if(!n)return '0';
+    // Keep small nonzero values and the correct side of a classification boundary visible.
+    if(Math.abs(n)<0.001||Number.isFinite(cut)&&Math.abs(n-cut)<0.001){
+      const rounded=Number(n.toPrecision(6));
+      const crossesCut=Number.isFinite(cut)&&Math.sign(rounded-cut)!==Math.sign(n-cut);
+      const digits=crossesCut?17:6;
+      return n.toLocaleString(lang,{maximumSignificantDigits:digits});
+    }
+    return n.toLocaleString(lang,{maximumFractionDigits:3});
+  };
   let selected=0,metrics=()=>'',extra=()=>[];
   if(b.framework||b.why){
     const why=el('details','why');
@@ -29,14 +40,14 @@ function strategyView(b,demo){
   }
   nodes.forEach((n,i)=>buttons.push(button(n.label,()=>select(i),'node')));
   if(b.type==='quadrant'){
-    const bcg=/^bcg$/i.test(b.framework?.trim()),reverse=bcg||b.reverseX;
+    const bcg=isBCG(b),reverse=bcg||b.reverseX;
     const xy=nodes.map(n=>[bcg?n.x/n.rival:n.x,n.y]);
     const cuts=b.cuts.slice(),portfolioPlot=box('portfolioPlot'),choices=el('select'),caption=status();
     choices.setAttribute('aria-label',tr('選取項目','Select item','选取项目'));
     const read=()=>cuts.slice();
     const zone=i=>(xy[i][1]>=cuts[1]?0:2)+((xy[i][0]>=cuts[0])===!!reverse?0:1);
-    metrics=i=>b.zones[zone(i)]+' · '+b.axes[0]+' '+fmt(xy[i][0])+(bcg?'× ('+nodes[i].x+'% ÷ '+nodes[i].rival+'%)':'')+' · '+b.axes[1]+' '+fmt(xy[i][1])+(bcg?'%':'')+(nodes[i].size?' · '+fmt(nodes[i].size)+unit:'');
-    extra=()=>[tr('分界值','Thresholds','分界值')+' · '+cuts.map(fmt).join(' / ')];
+    metrics=i=>b.zones[zone(i)]+' · '+b.axes[0]+' '+fmt(xy[i][0],cuts[0])+(bcg?'× ('+nodes[i].x+'% ÷ '+nodes[i].rival+'%)':'')+' · '+b.axes[1]+' '+fmt(xy[i][1],cuts[1])+(bcg?'%':'')+(nodes[i].size?' · '+fmt(nodes[i].size)+unit:'');
+    extra=()=>[tr('分界值','Thresholds','分界值')+' · '+cuts.join(' / ')];
     const maxSize=Math.max(...nodes.map(n=>n.size||1));
     const fields=cuts.map((v,i)=>{
       const input=el('input');input.type='number';input.step='any';input.value=v;input.disabled=bcg&&i===0;
@@ -136,9 +147,10 @@ function strategyView(b,demo){
         results[i].textContent=missing?tr('待補','Missing','待补'):Number.isFinite(v)?fmt(v)+(formula==='roi'?'%':unit):tr('無效','Invalid','无效');
         return v;
       });
-      const max=Math.max(...values);
-      total.textContent=!Number.isFinite(max)?tr('有缺值或無效輸入，暫不排名。','Complete or correct the inputs before comparing.','有缺值或无效输入，暂不排名。'):
-        tr('最高值','Maximum')+' · '+nodes.flatMap((n,i)=>values[i]===max?[n.label]:[]).join(' / ')+' · '+results[values.indexOf(max)].textContent;
+      const threshold=formula==='breakEven';
+      const best=threshold?Math.min(...values):Math.max(...values);
+      total.textContent=!values.every(Number.isFinite)?tr('有缺值或無效輸入，暫不排名。','Complete or correct the inputs before comparing.','有缺值或无效输入，暂不排名。'):
+        (threshold?tr('最低損益兩平量','Lowest break-even volume','最低盈亏平衡量'):tr('最高值','Maximum'))+' · '+nodes.flatMap((n,i)=>values[i]===best?[n.label]:[]).join(' / ')+' · '+results[values.indexOf(best)].textContent;
       select(selected);
     }
     const history=revisionControls(read,restore,()=>nodes.map((n,i)=>n.label+' · '+metrics(i)).join('\n'));

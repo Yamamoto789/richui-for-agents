@@ -96,13 +96,11 @@ function show(view){
           nav.children[k].setAttribute('aria-pressed',String(index===j));
         });
       }
+      mounted.originals[lenses[0]].before(nav,panels);
       for(const j of lenses){
         nav.append(button(view.blocks[j].perspective,()=>choose(j)));
         panels.append(box('lensPanel',mounted.originals[j]));
       }
-      const target=columns||root;
-      target.prepend(nav,panels);
-      if(!columns)root.querySelector('.playground').after(nav,panels);
       choose(lenses[0]);
     }
     if(view.footnote)root.append(el('footer','footnote',view.footnote));

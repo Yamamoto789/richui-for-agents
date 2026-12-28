@@ -45,3 +45,20 @@ test('reject unsupported strategy assumptions and malformed relationships',()=>{
   const untrusted={type:'canvas',nodes:[{label:'</script><script>bad()</script>',detail:'<img onerror=alert(1)>'}]};
   assert(!render(check(untrusted)).includes('<script>bad()'));
 });
+
+test('critical advice survives 2048-byte MCP descriptions in every presentation mode',()=>{
+  for(const mode of ['auto','rich','minimal','explicit']){
+    const header=Buffer.from(describe(inputSchema,mode)).subarray(0,2048).toString();
+    for(const rule of ['Never invent metrics','Select a framework','Never invent scores, shares or costs','Ask for both shares if missing.'])
+      assert(header.includes(rule),mode+' missing '+rule);
+  }
+});
+test('localized portfolio names require raw shares and a left-hand high share axis',()=>{
+  for(const framework of ['BCG','ＢＣＧ 矩陣','BCG矩阵','波士頓矩陣','波士顿矩阵','Boston Matrix','BCG Growth-Share Matrix']){
+    const b={...portfolio,framework};
+    check(b);
+    assert.throws(()=>check({...b,nodes:[{label:'A',x:1.8,y:16}]}),/rival/);
+    assert.throws(()=>check({...b,reverseX:false}),/BCG/);
+  }
+  check({...portfolio,framework:'Impact',nodes:[{label:'A',x:1.8,y:16}]});
+});
