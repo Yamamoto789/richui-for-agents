@@ -21,6 +21,8 @@ function paintTable(b,demo=false){
   scope.onchange=()=>mark();
   const all=el('input'),chosen=el('input'),picks=status();
   const display=(value,i)=>{
+    const custom=b.columnFormat?.[i];
+    if(custom&&Object.keys(custom).length)return financeNumber(value,custom);
     const format=b.formats?.[i],v=Number(value);
     return format==='changePct'?percent(v):format==='changeUSD'?
       (v<0?'('+dollars.format(-v)+')':(v>0?'+':'')+dollars.format(v)):
@@ -125,7 +127,7 @@ function paintTable(b,demo=false){
       }
       row.forEach((value,i)=>{
         const format=b.formats?.[i],v=Number(value);
-        const delta=format==='changeUSD'||format==='changePct';
+        const delta=b.columnFormat?.[i]?.sign==='always'||format==='changeUSD'||format==='changePct';
         const sign=delta&&v!==0?(v>0?' gain':' loss'):'';
         line.append(el('td',(numeric[i]?'numeric':'')+sign,display(value,i)));
       });

@@ -80,9 +80,11 @@ function show(view){
     if(view.description)top.append(el('p','hint',view.description));
     root.append(top,playground());
     mounted={current:view,originals:[],latest:[]};
+    const columns=view.layout==='columns'?box('reportColumns'):null;
+    if(columns)root.append(columns);
     view.blocks.forEach((b,i)=>{
       const part=renderPart(b,i);
-      mounted.originals.push(part);root.append(part);
+      mounted.originals.push(part);(columns||root).append(part);
     });
     if(view.footnote)root.append(el('footer','footnote',view.footnote));
     reading(view);

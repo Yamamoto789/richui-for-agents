@@ -31,7 +31,7 @@ test('model declarations and validation respect the same host capabilities',()=>
     adapter.tools.claude[0].input_schema,adapter.tools.gemini[0].functionDeclarations[0].parametersJsonSchema]){
     const fields=schema.properties.blocks.items.properties;
     assert.deepEqual(fields.type.enum,['bar']);
-    assert.deepEqual(Object.keys(fields),['type','title','unit','labels','values']);
+    assert.deepEqual(Object.keys(fields),['format','type','title','unit','labels','values']);
   }
   for(const [provider,,call] of calls){
     const result=adapter.renderCall(provider,call);

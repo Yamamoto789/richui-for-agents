@@ -55,7 +55,7 @@ function samples(list){
 write('extensions/views.js',insert(read('extensions/views.js'),'EXTENSION_RENDERERS',
   'Object.assign(kinds,'+renderers(extras)+');\nextraSamples='+samples(extras)));
 const plots=insert(read('charts/analytics.js'),'PLOTS',join('charts/waterfall','charts/scatter','charts/stacked','charts/series'));
-write('ui.js',join('runtime/dom','runtime/actions','components/table','charts/graph','components/media',
+write('ui.js',join('runtime/dom','runtime/finance','charts/market','runtime/actions','components/table','charts/graph','components/media',
   'components/gallery','components/map','components/inputs')+plots+join('charts/matrix','charts/composite','charts/exhibit')+
   'const kinds='+renderers(core)+';\nconst coreSamples='+samples(core)+
   join('runtime/playground','runtime/reading','runtime/mount','runtime/bridge').replace('@VERSION@',version));

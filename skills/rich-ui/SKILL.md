@@ -46,7 +46,7 @@ When a spatial relationship, mechanism or visible difference is hard to explain 
 
 ## Agent interface
 
-When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 17 components** / **試用 17 種元件** / **试用 17 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
+When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 19 components** / **試用 19 種元件** / **试用 19 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
 
 For fictional prices, sales or finance demos, use USD. Keep the currency of supplied data. On Antigravity use `rich_ui_render` inline, or `rich_ui_workspace` with `{"view":...}` for an explicitly requested side panel. The full-page menu opens a sample. Claude Code can use the local renderer when the terminal returns text only.
 
@@ -102,6 +102,13 @@ Example of a form block
 ```
 
 Forms and drafts preview locally. Users explicitly send reviewed text back only when supported. Otherwise they can select and paste it. Do not assume a reply, silently execute submitted content, collect passwords or replace the host's permission prompts.
+
+## Financial exhibits
+
+- Use market for prices and financial series, independently of the optional --market connector. Supply kind, 2–240 ordered labels and aligned values. Give linked charts identical labels and the same sync key. Use layout "columns" for paired exhibits and density "compact" for tight reports.
+- candlestick requires open, high, low and closes in values, optional volume. price, drawdown (nonpositive), volatility (nonnegative), yieldCurve (tenors in order) and valuation (lower and upper bands) can include named comparison series. For events use [{index,label,detail?}] with zero-based index. Never infer causation from their timing.
+- Supply precomputed data. Disclose sources, dates, adjustments, currency and rolling window. correlation uses 2–6 labels and matching named series, symmetric in [-1,1] with ones on the diagonal.
+- format accepts digits 0–8, sign auto/always/accounting, and currency (USD, etc.) or suffix (%, bp, ×). A suffix does not scale values. For tables use columnFormat with one entry per column, {} for text and plain decimal strings for numbers.
 
 ## Figure interactions
 

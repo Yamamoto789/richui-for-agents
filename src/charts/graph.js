@@ -1,9 +1,9 @@
 function graph(b,demo=false){
   const node=box('stack'),graphic=box('chart'),data=box('data'),tabs=box('group'),slider=el('input','index');
   const labels=b.labels,values=b.values,count=labels.length;
-  const fmt=(v)=>Number(v.toPrecision(12)).toLocaleString(lang,{maximumSignificantDigits:10});
+  const fmt=(v)=>b.format?financeNumber(v,b.format):Number(v.toPrecision(12)).toLocaleString(lang,{maximumSignificantDigits:10});
   const axis=new Intl.NumberFormat(lang,{notation:'compact',maximumSignificantDigits:3});
-  const sheet=paintTable({columns:[tr('項目','Item','项目'),b.unit||tr('數值','Value','数值')],rows:values.map((v,i)=>[labels[i],String(v)])});
+  const sheet=paintTable({columnFormat:[null,b.format],columns:[tr('項目','Item','项目'),b.unit||tr('數值','Value','数值')],rows:values.map((v,i)=>[labels[i],String(v)])});
   sheet.hidden=true;
   let mode=b.type,selected=b.type==='bar'?values.indexOf(Math.max(...values)):count-1,frame=0;
   const amount=v=>fmt(v)+(b.unit||'');

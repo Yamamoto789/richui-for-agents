@@ -11,7 +11,7 @@
 使用 Node.js 20 以上版本。偵測會檢查 PATH 和 macOS 應用程式目錄，只列出候選項目。下列指令每次只安裝一個指定目標。
 
 ```sh
-npx -y richui-for-agents@2.7.0 detect
+npx -y richui-for-agents@2.8.0 detect
 ```
 
 T3 Code 可分別填入命令和參數。支援 `mcpServers` 的客戶端可用以下 JSON。
@@ -21,41 +21,41 @@ T3 Code 可分別填入命令和參數。支援 `mcpServers` 的客戶端可用�
   "mcpServers": {
     "rich-ui": {
       "command": "npx",
-      "args": ["-y", "richui-for-agents@2.7.0"]
+      "args": ["-y", "richui-for-agents@2.8.0"]
     }
   }
 }
 ```
 
-連線後確認有 `rich_ui_render`。若無法使用 npm Registry，可將套件名稱改成 [GitHub tgz 網址](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.7.0/richui-for-agents-2.7.0.tgz)。
+連線後確認有 `rich_ui_render`。若無法使用 npm Registry，可將套件名稱改成 [GitHub tgz 網址](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.8.0/richui-for-agents-2.8.0.tgz)。
 
 ## Claude Code
 
 ```sh
-npx -y richui-for-agents@2.7.0 install claude-code
+npx -y richui-for-agents@2.8.0 install claude-code
 claude mcp get rich-ui
 ```
 
-透過 Claude CLI 在使用者範圍註冊 stdio，程式副本存於 ~/.local/share/richui-for-agents/2.7.0。若同名服務已存在，先檢查再決定是否更換。移除註冊請執行 `claude mcp remove --scope user rich-ui`. 終端機可顯示文字摘要，互動內容請開啟本機 HTML。若要選裝 Skill，使用 `node install-skill.mjs --install`.
+透過 Claude CLI 在使用者範圍註冊 stdio，程式副本存於 ~/.local/share/richui-for-agents/2.8.0。若同名服務已存在，先檢查再決定是否更換。移除註冊請執行 `claude mcp remove --scope user rich-ui`. 終端機可顯示文字摘要，互動內容請開啟本機 HTML。若要選裝 Skill，使用 `node install-skill.mjs --install`.
 
 ## Claude Desktop
 
-[下載未簽章的桌面安裝包](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.7.0/richui.mcpb)
+[下載未簽章的桌面安裝包](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.8.0/richui.mcpb)
 
 用 Claude Desktop 開啟 MCPB，或從 Extensions 匯入。確認來源與權限後再安裝。下方指令可在 macOS 開啟安裝介面。若組織限制未簽章套件，請使用離線檢視器。可在桌面設定移除擴充功能。
 
 ```sh
-npx -y richui-for-agents@2.7.0 install claude-desktop
+npx -y richui-for-agents@2.8.0 install claude-desktop
 ```
 
 ## Google Antigravity
 
-[下載外掛 ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.7.0/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
+[下載外掛 ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.8.0/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
 
 請先安裝 agy 並讓 PATH 找得到 node。可選用第一行安裝，或將 ZIP 解壓到新目錄後使用下方兩行手動安裝。
 
 ```sh
-npx -y richui-for-agents@2.7.0 install antigravity
+npx -y richui-for-agents@2.8.0 install antigravity
 
 # Manual / 手動 / 手动
 agy plugin validate ./richui-antigravity --strict
@@ -85,7 +85,7 @@ agy plugin install ./richui-antigravity
 在 T3 Code 中，將 `structuredContent.view` 的 JSON 交給下方指令。把產生的 HTML 傳給 `html_preview`，再將相同內容和量測高度交給 `html_render`，收到顯示確認後才算交付。
 
 ```sh
-npx -y richui-for-agents@2.7.0 render --t3 < view.json > answer.html
+npx -y richui-for-agents@2.8.0 render --t3 < view.json > answer.html
 ```
 
 `createAdapter({target:"t3"})`
@@ -118,17 +118,17 @@ MCP 啟動時依序採用命令列、RICHUI_PRESENTATION、已儲存設定、aut
 ### MCP · CLI
 
 ```sh
-npx -y richui-for-agents@2.7.0 --presentation rich
+npx -y richui-for-agents@2.8.0 --presentation rich
 ```
 
 ```json
-{"mcpServers":{"rich-ui":{"command":"npx","args":["-y","richui-for-agents@2.7.0"],"env":{"RICHUI_PRESENTATION":"minimal"}}}}
+{"mcpServers":{"rich-ui":{"command":"npx","args":["-y","richui-for-agents@2.8.0"],"env":{"RICHUI_PRESENTATION":"minimal"}}}}
 ```
 
 ### macOS / Linux · ~/.richui/config.json
 
 ```sh
-npx -y richui-for-agents@2.7.0 setup
+npx -y richui-for-agents@2.8.0 setup
 node ~/.richui/launcher.mjs presentation rich
 node ~/.richui/launcher.mjs presentation
 node ~/.richui/launcher.mjs presentation auto
@@ -145,7 +145,7 @@ const {instructions, tools} = createAdapter({presentation: 'auto'});
 
 ## 選用模組與範例
 
-在 main 的伺服器指令後加上 `--extended`，即可用現有資料呈現 `comparison`、`decision` 與金融格式，無須開啟任何資料工具。使用這些欄位的舊 MCP 設定請加上此參數。離線檢視器與本機 HTML 指令仍可直接讀取舊文件。完整體驗頁包含 19 種元件。
+在 main 的伺服器指令後加上 `--extended`，即可用現有資料呈現 `comparison`、`decision` 與金融格式，無須開啟任何資料工具。使用這些欄位的舊 MCP 設定請加上此參數。離線檢視器與本機 HTML 指令仍可直接讀取舊文件。完整體驗頁包含 21 種元件。
 
 優先使用 Agent 既有的資料來源。舊參數 `--market`、`--compare`、`--offers`、`--routes` 與 `--library` 也會載入擴充視圖。請按需啟用。查詢外部供應商可能送出輸入內容，收藏功能會寫入本機檔案。`--management` 可另行開啟版本查詢與更新檢查。
 
@@ -155,9 +155,9 @@ const {instructions, tools} = createAdapter({presentation: 'auto'});
 
 ### [選用小時行情 · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.zh-Hant.md)
 
-用 `npx -y richui-for-agents@2.7.0 --market` 啟用小時行情。離線檢視器不會自行取價。
+用 `npx -y richui-for-agents@2.8.0 --market` 啟用小時行情。離線檢視器不會自行取價。
 
-2.7.0 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
+2.8.0 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
 
 ### [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
 
@@ -202,3 +202,23 @@ npm test
 ## 開發計畫與參與方式
 
 候選項目包含按版本記錄客戶端測試、多數列圖表、通用元件連動篩選。尚未排定交付日期。歡迎依[貢獻指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/CONTRIBUTING.md)提供可重現的範例。
+
+## 金融研究
+
+**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hant.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.8.0/markets.zh-Hant.html)
+
+用十字游標對照 K 線、成交量與事件，聯動檢視回撤和滾動波動率，再比較殖利率曲線、估值區間與資產相關性。範例使用模擬資料。
+
+用 `layout: "columns"` 及 `density: "compact"` 並排顯示兩張圖。要聯動的市場圖表需共用 `sync` 及相同順序的時間標籤。
+
+提供 2–240 個對齊的觀察值。K 線的 values 代表收盤價。估值需附上下界。由上游計算回撤、相關係數與滾動波動率，註明期間、單位與來源。事件索引從 0 開始。
+
+小數位 digits 為 0–8，sign 可選 auto、always 或 accounting。currency 與 suffix 擇一，後綴不改變數值。表格每欄設定一個 columnFormat，文字欄填 {}。
+
+```json
+{"title":"USD","layout":"columns","blocks":[{"type":"market","kind":"candlestick","labels":["D1","D2"],"values":[102,101],"open":[100,102],"high":[103,104],"low":[99,100],"volume":[350,450],"format":{"currency":"USD","digits":2},"events":[{"index":1,"label":"EPS"}],"sync":"demo"},{"type":"market","kind":"drawdown","labels":["D1","D2"],"values":[0,-0.98],"unit":"%","sync":"demo"}]}
+```
+
+橫向拖曳或聚焦滑桿後按 Shift 加方向鍵選取，Enter 放大選取區間。用 + 和 − 縮放，方向鍵平移，Escape 依序清除選取與重設。name 標示主曲線，最多可加五條對照線。殖利率以 % 表示時，利差以基點顯示。期限採等距排列。
+
+用 npm 指令安裝 Claude Desktop 時，才會在暫存目錄使用本機檔案組裝未簽章的 MCPB。GitHub 發行版仍提供可直接匯入的檔案。

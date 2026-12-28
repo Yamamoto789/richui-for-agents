@@ -65,7 +65,7 @@ function reading(view){
     setFocus(false);bar.append(focus);
     toggle.addEventListener('click',()=>{focus.hidden=!plain.hidden});
   }
-  if(view.blocks.filter(b=>['table','bar','line'].includes(b.type)).length>1){
+  if(view.blocks.filter(b=>['table','bar','line','market'].includes(b.type)).length>1){
     const combined=button(tr('合併選取追問','Ask across selections','合并选取追问'),()=>{
       const sources=[...root.querySelectorAll('section button')].filter(b=>b.selectionText&&!b.hidden&&!b.disabled&&!b.closest('section[hidden]'));
       const parts=sources.map(b=>b.selectionText());

@@ -1,6 +1,7 @@
 export function validate(doc,schema=extendedSchema){
   inspect(doc,schema,'view');
   check(new TextEncoder().encode(JSON.stringify(doc)).length<=maxDocumentBytes,'View exceeds 640 KB. Reduce rows, resize images or split the view.');
+  const groups=new Map();
   doc.blocks.forEach((b,i)=>{
     const p='blocks['+i+']';
     const allowed=properties[b.type];
@@ -8,6 +9,21 @@ export function validate(doc,schema=extendedSchema){
       check(['type','title',...allowed].includes(key),p+'.'+key+' does not apply to '+b.type);
     }
     for(const k of required[b.type])check(Object.hasOwn(b,k),p+'.'+k+' is required');
+    if(b.labels&&b.type!=='market')check(b.labels.length<=60,p+' supports up to 60 labels');
+    if(b.type==='comparison')check(quoteFields.kind.enum.includes(b.kind),p+' invalid comparison kind');
+    if(b.format||b.columnFormat){
+      for(const f of b.columnFormat||[b.format]){
+        if(f.currency)check(/^[A-Z]{3}$/.test(f.currency),p+' expected a three-letter currency');
+        check(!(f.currency&&f.suffix),p+' choose currency or suffix');
+      }
+      if(b.columnFormat){
+        check(!b.formats&&b.columnFormat.length===b.columns.length,p+' provide one columnFormat per column and omit formats');
+        for(const row of b.rows)b.columnFormat.forEach((f,j)=>{
+          if(Object.keys(f).length)check(/^[+-]?\d+(?:\.\d+)?$/.test(row[j])&&Math.abs(Number(row[j]))<=1e18,p+' requires plain decimals');
+        });
+      }
+    }
+    if(b.type==='market')validateMarket(b,p,groups);
     if(b.series){
       check(new Set(b.series.map(s=>s.name)).size===b.series.length,p+' duplicate series name');
       for(const s of b.series){
@@ -15,10 +31,17 @@ export function validate(doc,schema=extendedSchema){
         if(b.type==='stacked')check(s.values.every(n=>n>=0),p+' stacks require nonnegative values');
       }
     }
+    if(b.type==='correlation'){
+      check(b.labels.length>=2&&b.labels.length===b.series.length,p+' expected a square matrix');
+      for(const [j,s] of b.series.entries()){
+        check(s.name===b.labels[j]&&s.values[j]===1,p+' align labels and use 1 on diagonal');
+        check(s.values.every((v,k)=>Math.abs(v)<=1&&b.series[k].values[j]===v),p+' require symmetric coefficients in [-1,1]');
+      }
+    }
     if(['waterfall','multiline','multiples','composite'].includes(b.type))check(b.labels.length>1,p+' needs two or more points');
     if(b.breakdown)check(b.breakdown.every(d=>d.value>=0)&&b.breakdown.some(d=>d.value>0),p+' invalid breakdown');
     if(b.xValues)check(b.xValues.length===b.labels.length&&(!b.sizes||b.sizes.length===b.labels.length&&b.sizes.every(n=>n>0)),p+' align X and positive sizes');
-    if(b.lower){
+    if(b.type==='forecast'){
       check(Number.isInteger(b.actualCount)&&b.actualCount>0&&b.actualCount<b.labels.length,p+' separate observations and forecast');
       check([b.lower,b.upper].every(a=>a.length===b.labels.length)&&b.values.every((n,j)=>b.lower[j]<=n&&n<=b.upper[j]),p+' check forecast bounds');
     }
@@ -54,3 +77,29 @@ export function validate(doc,schema=extendedSchema){
   return doc;
 }
 // Sum the decimal representations supplied by the host. Only SVG coordinates need binary floats.
+
+function validateMarket(b,p,groups){
+  const n=b.labels.length,candle=b.kind==='candlestick',band=b.kind==='valuation';
+  check(marketKinds.includes(b.kind)&&n>=2,p+' choose a market kind and 2–240 points');
+  for(const key of ['open','high','low','volume','lower','upper']){
+    const allowed=['lower','upper'].includes(key)?band:candle;
+    if(allowed&&key!=='volume')check(b[key],p+' requires '+key);
+    if(b[key])check(allowed&&b[key].length===n,p+' invalid or misaligned '+key);
+  }
+  if(b.series)check(b.series.length<=5&&!b.series.some(s=>s.name===b.name),p+' use up to five distinct comparison series');
+  if(candle){
+    check(!b.series&&b.values.every((v,j)=>b.low[j]<=Math.min(v,b.open[j])&&Math.max(v,b.open[j])<=b.high[j]),p+' invalid candles');
+    if(b.volume)check(b.volume.every(v=>v>=0),p+' negative volume');
+  }
+  if(band)check(b.lower.every((v,j)=>v<=b.upper[j]),p+' inverted valuation band');
+  for(const values of [b.values,...(b.series||[]).map(s=>s.values)]){
+    if(b.kind==='drawdown')check(values.every(v=>v<=0),p+' drawdown must be nonpositive');
+    if(b.kind==='volatility')check(values.every(v=>v>=0),p+' volatility must be nonnegative');
+  }
+  if(b.events)check(b.events.every(e=>e.index<n),p+' event outside series');
+  if(b.sync){
+    const labels=JSON.stringify(b.labels);
+    check(!groups.has(b.sync)||groups.get(b.sync)===labels,p+' linked charts need identical labels');
+    groups.set(b.sync,labels);
+  }
+}

@@ -2,17 +2,17 @@
 // Samples are compiled into the playground and exercised against the validator.
 export const components={
     bar: {
-      summary:['values'], renderer:'graph', required:['labels', 'values'], optional:['unit'],
+      summary:['values'], renderer:'graph', required:['labels', 'values'], optional:['format','unit'],
       hint:"Match labels to numeric values. Use bars for categories and rankings.",
       sample:({tr,labels,values,orders,images,series})=>[tr('長條圖','Bar chart','条形图'),{type:'bar',labels,values},tr('用長條圖比較週一至週三的訂單數 12、17、14。','Compare Mon–Wed orders (12, 17, 14) in a bar chart.','用条形图比较周一至周三的订单数 12、17、14。')]
     },
     line: {
-      summary:['values'], renderer:'graph', required:['labels', 'values'], optional:['unit', 'equity'],
+      summary:['values'], renderer:'graph', required:['labels', 'values'], optional:['format','unit', 'equity'],
       hint:"Match labels to numeric values. Use lines for ordered trends.",
       sample:({tr,labels,values,orders,images,series})=>[tr('折線圖','Line chart','折线图'),{type:'line',labels,values},tr('用折線圖顯示三天的訂單趨勢 12、17、14。','Plot the three-day order trend (12, 17, 14) as a line.','用折线图显示三天的订单趋势 12、17、14。')]
     },
     table: {
-      summary:['table'], renderer:'paintTable', required:['columns', 'rows'], optional:['formats'],
+      summary:['table'], renderer:'paintTable', required:['columns', 'rows'], optional:['formats','columnFormat'],
       hint:"Use strings for table cells. Use sortable rows for work records and dated milestones.",
       sample:({tr,labels,values,orders,images,series})=>[tr('表格','Table','表格'),{type:'table',columns:[tr('日期','Day'),orders],rows:labels.map((day,i)=>[day,String(values[i])])},tr('將週一至週三的訂單數 12、17、14 做成可排序表格。','Make a sortable table of Mon–Wed orders (12, 17, 14).','将周一至周三的订单数 12、17、14 做成可排序表格。')]
     },
@@ -47,44 +47,55 @@ export const components={
       sample:({tr,labels,values,orders,images,series})=>[tr('草稿','Draft'),{type:'editor',text:tr('週二有 17 筆訂單，是這三天最多的一天。','Tuesday led the three days with 17 orders.','周二有 17 笔订单，是这三天最多的一天。')},tr('把「週二有 17 筆訂單」放入可編輯草稿。','Create an editable draft saying Tuesday had 17 orders.','把「周二有 17 笔订单」放入可编辑草稿。')]
     },
     waterfall: {
-      summary:['values', 'waterfall'], renderer:'exhibit', required:['labels', 'values'], optional:['unit'],
+      summary:['values', 'waterfall'], renderer:'exhibit', required:['labels', 'values'], optional:['format','unit'],
       hint:"Waterfall starts with an opening value then signed changes. Total is automatic.",
       sample:({tr,labels,values,orders,images,series})=>[tr('瀑布','Waterfall'),{type:'waterfall',labels,values:[12,5,-3]}]
     },
     stacked: {
-      summary:['series'], renderer:'exhibit', required:['labels', 'series'], optional:['unit'],
+      summary:['series'], renderer:'exhibit', required:['labels', 'series'], optional:['format','unit'],
       hint:"Show additive parts.",
       sample:({tr,labels,values,orders,images,series})=>[tr('堆疊','Stacked','堆叠'),{type:'stacked',labels,series}]
     },
     multiline: {
-      summary:['series'], renderer:'exhibit', required:['labels', 'series'], optional:['unit'],
+      summary:['series'], renderer:'exhibit', required:['labels', 'series'], optional:['format','unit'],
       hint:"Compare aligned series.",
       sample:({tr,labels,values,orders,images,series})=>[tr('多線','Lines','多线'),{type:'multiline',labels,series}]
     },
     multiples: {
-      summary:['series'], renderer:'exhibit', required:['labels', 'series'], optional:['unit'],
+      summary:['series'], renderer:'exhibit', required:['labels', 'series'], optional:['format','unit'],
       hint:"Use small multiples for separate trends.",
       sample:({tr,labels,values,orders,images,series})=>[tr('分面','Panels'),{type:'multiples',labels,series}]
     },
     forecast: {
-      summary:['values'], renderer:'exhibit', required:['labels', 'values', 'lower', 'upper', 'actualCount'], optional:['unit'],
+      summary:['values'], renderer:'exhibit', required:['labels', 'values', 'lower', 'upper', 'actualCount'], optional:['format','unit'],
       hint:"Forecast actualCount counts historical points. Include aligned lower and upper arrays for all points. State assumptions.",
       sample:({tr,labels,values,orders,images,series})=>[tr('預測','Forecast','预测'),{type:'forecast',labels,values,lower:[12,17,9],upper:[12,17,19],actualCount:2}]
     },
     scatter: {
-      summary:['values'], renderer:'exhibit', required:['labels', 'values', 'xValues'], optional:['sizes', 'xUnit', 'unit'],
+      summary:['values'], renderer:'exhibit', required:['labels', 'values', 'xValues'], optional:['format','sizes', 'xUnit', 'unit'],
       hint:"Scatter values are y. Optional sizes encode area.",
       sample:({tr,labels,values,orders,images,series})=>[tr('散點','Scatter','散点'),{type:'scatter',labels,values,xValues:[1,3,4],sizes:[3,6,9]}]
     },
     matrix: {
-      summary:['series', 'matrix'], renderer:'scenarioGrid', required:['labels', 'series', 'baseline'], optional:['unit'],
+      summary:['series', 'matrix'], renderer:'scenarioGrid', required:['labels', 'series', 'baseline'], optional:['format','unit'],
       hint:"Matrix labels are columns, series are rows, baseline is a numeric reference. Supply precomputed scenarios.",
       sample:({tr,labels,values,orders,images,series})=>[tr('情境','Matrix'),{type:'matrix',labels,series,baseline:14}]
     },
     composite: {
-      summary:['values', 'composite'], renderer:'composite', required:['labels', 'values', 'breakdown'], optional:['unit'],
+      summary:['values', 'composite'], renderer:'composite', required:['labels', 'values', 'breakdown'], optional:['format','unit'],
       hint:"Composite pairs a trend with a nonnegative breakdown in the same unit.",
       sample:({tr,labels,values,orders,images,series})=>[tr('組合','Composite','组合'),{type:'composite',labels,values,breakdown:[{name:'A',value:30},{name:'B',value:13}]}]
+    },
+    market: {
+      summary:['market'], renderer:'exhibit', required:['kind','labels','values'],
+      optional:['name','unit','format','open','high','low','volume','lower','upper','series','events','sync'],
+      hint:'Market: 2–240 ordered points. Candlestick uses open/high/low and values as close. Valuation needs lower/upper. Supply drawdown and rolling volatility. Match labels and sync for linked charts. Events use zero-based index. Set layout to columns for pairs.',
+      sample:({tr,labels,values})=>[tr('價量','Candles','价量'),{type:'market',kind:'candlestick',unit:' USD',labels,values,open:[11,12,16],high:[14,18,17],low:[10,11,13],volume:[60,90,55],events:[{index:1,label:tr('財報','Results','财报')}]}]
+    },
+    correlation: {
+      summary:['series'], renderer:'scenarioGrid', required:['labels','series'], optional:[],
+      hint:'Correlation needs a symmetric 2–6 asset matrix in label order, with unit diagonal.',
+      sample:({tr})=>[tr('相關性','Correlation','相关性'),{type:'correlation',labels:['A','B','C'],series:[{name:'A',values:[1,-.6,.3]},{name:'B',values:[-.6,1,.1]},{name:'C',values:[.3,.1,1]}]}]
     },
     comparison: {
       summary:['comparison'], renderer:'comparison', extension:true, required:['kind', 'quotes'], optional:['origin'],

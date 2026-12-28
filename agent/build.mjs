@@ -8,7 +8,7 @@ const docs={},media=[],index=new Map();
 for(const lang of ['en','zh-Hant','zh-Hans']){
   const group=docs[lang]=figures(lang);
   group.research=validate(researchExample(JSON.parse(read('../examples/research.json')),lang));
-  for(const key of ['products','comparison','finance','decision']){
+  for(const key of ['markets','products','comparison','finance','decision']){
     group[key]=validate(JSON.parse(read('../examples/'+key+'.'+lang+'.json')));
   }
   for(const doc of Object.values(group))for(const b of doc.blocks)for(const item of b.items||[]){

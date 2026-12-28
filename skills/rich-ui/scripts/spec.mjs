@@ -3,7 +3,7 @@ const themeHint='Select theme by user intent. Respect explicit preference. Use l
 export function resolveTheme(view){
 if(view.theme && view.theme!=='auto')return view.theme;
 const blocks=view.blocks;
-if(blocks.some(b=>['matrix','waterfall','forecast'].includes(b.type)))return 'research';
+if(blocks.some(b=>['market','correlation','matrix','waterfall','forecast'].includes(b.type)))return 'research';
 if(blocks.some(b=>['stacked','multiples','multiline','scatter','composite'].includes(b.type)))return 'consulting';
 if(blocks.some(b=>b.type==='decision'||b.type==='comparison'||b.equity))return 'consulting';
 if(blocks.some(b=>b.type==='gallery'&&b.mode==='layers'))return 'engineering';
@@ -52,11 +52,20 @@ equity:{type:'boolean',description:'Line only. Positive USD equity observations,
 formats:list(choice('text','usd','changeUSD','changePct'),16),
 };
 
-const properties={"bar":["labels","values","unit"],"line":["labels","values","unit","equity"],"table":["columns","rows","formats"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values","unit"],"stacked":["labels","series","unit"],"multiline":["labels","series","unit"],"multiples":["labels","series","unit"],"forecast":["labels","values","lower","upper","actualCount","unit"],"scatter":["labels","values","xValues","sizes","xUnit","unit"],"matrix":["labels","series","baseline","unit"],"composite":["labels","values","breakdown","unit"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
-const required={"bar":["labels","values"],"line":["labels","values"],"table":["columns","rows"],"cards":["items"],"gallery":["items"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values"],"stacked":["labels","series"],"multiline":["labels","series"],"multiples":["labels","series"],"forecast":["labels","values","lower","upper","actualCount"],"scatter":["labels","values","xValues"],"matrix":["labels","series","baseline"],"composite":["labels","values","breakdown"],"comparison":["kind","quotes"],"decision":["criteria","options"]};
-export const coreComponents=Object.freeze(["bar","line","table","cards","gallery","sources","map","form","editor","waterfall","stacked","multiline","multiples","forecast","scatter","matrix","composite"]);
+const properties={"bar":["labels","values","format","unit"],"line":["labels","values","format","unit","equity"],"table":["columns","rows","formats","columnFormat"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values","format","unit"],"stacked":["labels","series","format","unit"],"multiline":["labels","series","format","unit"],"multiples":["labels","series","format","unit"],"forecast":["labels","values","lower","upper","actualCount","format","unit"],"scatter":["labels","values","xValues","format","sizes","xUnit","unit"],"matrix":["labels","series","baseline","format","unit"],"composite":["labels","values","breakdown","format","unit"],"market":["kind","labels","values","name","unit","format","open","high","low","volume","lower","upper","series","events","sync"],"correlation":["labels","series"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
+const required={"bar":["labels","values"],"line":["labels","values"],"table":["columns","rows"],"cards":["items"],"gallery":["items"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values"],"stacked":["labels","series"],"multiline":["labels","series"],"multiples":["labels","series"],"forecast":["labels","values","lower","upper","actualCount"],"scatter":["labels","values","xValues"],"matrix":["labels","series","baseline"],"composite":["labels","values","breakdown"],"market":["kind","labels","values"],"correlation":["labels","series"],"comparison":["kind","quotes"],"decision":["criteria","options"]};
+export const coreComponents=Object.freeze(["bar","line","table","cards","gallery","sources","map","form","editor","waterfall","stacked","multiline","multiples","forecast","scatter","matrix","composite","market","correlation"]);
+const financial=record({
+digits:{type:'integer',minimum:0,maximum:8},
+sign:choice('auto','always','accounting'),currency:string(3,'ISO currency code, e.g. USD'),
+suffix:string(12,'Display only, e.g. %, bp or ×. No scaling.')
+});
+const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
 const block = record({
 ...domainFields,
+name:string(80),format:financial,columnFormat:list(financial,16),
+open:list(number,240),high:list(number,240),low:list(number,240),volume:list(number,240),
+sync:string(64),events:list(record({index:{type:'integer',minimum:0,maximum:239},label:string(60),detail:string(320)},'index','label'),32),
 type:choice(...Object.keys(properties)),
 series:list(record({name:string(80),values:list(number,60)},'name','values'),6),
 breakdown:list(record({name:string(80),value:number},'name','value'),12),
@@ -68,6 +77,7 @@ rows:list(list({type:'string',maxLength:600},16),500),
 mode:choice('steps','split','wipe','layers'),items:list(item,36), fields:list(field,16), text:string(16000)
 },'type');
 const fullSchema=record({
+layout:choice('single','columns'),
 density:choice('normal','compact','comfortable'),
 contrast:choice('auto','normal','high'),
 interaction:choice('standard','minimal','rich'),
@@ -93,6 +103,10 @@ for(const [key,v] of Object.entries(value)){
 check(Object.hasOwn(schema.properties,key),path+' contains an unknown property');
 inspect(v,schema.properties[key],path+'.'+key);
 }
+return;
+}
+if(schema.type==='integer'){
+check(Number.isInteger(value)&&value>=schema.minimum&&value<=schema.maximum,path+' is outside the integer range');
 return;
 }
 check(typeof value===schema.type,path+' must be '+schema.type);
@@ -126,6 +140,10 @@ components.some(c=>!supported.includes(c)))throw Error('Invalid RichUI component
 const schema=structuredClone(fullSchema);
 const fields=schema.properties.blocks.items.properties;
 fields.type.enum=[...components];
+if(components.includes('market')){
+fields.kind=choice(...marketKinds,...(components.includes('comparison')?domainFields.kind.enum:[]));
+for(const a of [fields.labels,fields.values,fields.lower,fields.upper,fields.series.items.properties.values])a.maxItems=240;
+}
 
 schema.properties.blocks.items.required.push(...required[components[0]].filter(
 key=>components.every(id=>required[id].includes(key))));
@@ -169,6 +187,8 @@ if(kinds.includes("forecast"))hints.push("Forecast actualCount counts historical
 if(kinds.includes("scatter"))hints.push("Scatter values are y. Optional sizes encode area.");
 if(kinds.includes("matrix"))hints.push("Matrix labels are columns, series are rows, baseline is a numeric reference. Supply precomputed scenarios.");
 if(kinds.includes("composite"))hints.push("Composite pairs a trend with a nonnegative breakdown in the same unit.");
+if(kinds.includes("market"))hints.push("Market: 2–240 ordered points. Candlestick uses open/high/low and values as close. Valuation needs lower/upper. Supply drawdown and rolling volatility. Match labels and sync for linked charts. Events use zero-based index. Set layout to columns for pairs.");
+if(kinds.includes("correlation"))hints.push("Correlation needs a symmetric 2–6 asset matrix in label order, with unit diagonal.");
 if(kinds.includes("comparison"))hints.push("Compare quotes on matching terms.");
 if(kinds.includes("decision"))hints.push("Evaluate weighted criteria.");
 hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Confirm display. For large views use a standalone file.');
@@ -259,6 +279,7 @@ if(f!=='text')check(/^[+-]?\d+(?:\.\d+)?$/.test(row[j]) && Math.abs(Number(row[j
 export function validate(doc,schema=extendedSchema){
 inspect(doc,schema,'view');
 check(new TextEncoder().encode(JSON.stringify(doc)).length<=maxDocumentBytes,'View exceeds 640 KB. Reduce rows, resize images or split the view.');
+const groups=new Map();
 doc.blocks.forEach((b,i)=>{
 const p='blocks['+i+']';
 const allowed=properties[b.type];
@@ -266,6 +287,21 @@ for(const key of Object.keys(b)){
 check(['type','title',...allowed].includes(key),p+'.'+key+' does not apply to '+b.type);
 }
 for(const k of required[b.type])check(Object.hasOwn(b,k),p+'.'+k+' is required');
+if(b.labels&&b.type!=='market')check(b.labels.length<=60,p+' supports up to 60 labels');
+if(b.type==='comparison')check(quoteFields.kind.enum.includes(b.kind),p+' invalid comparison kind');
+if(b.format||b.columnFormat){
+for(const f of b.columnFormat||[b.format]){
+if(f.currency)check(/^[A-Z]{3}$/.test(f.currency),p+' expected a three-letter currency');
+check(!(f.currency&&f.suffix),p+' choose currency or suffix');
+}
+if(b.columnFormat){
+check(!b.formats&&b.columnFormat.length===b.columns.length,p+' provide one columnFormat per column and omit formats');
+for(const row of b.rows)b.columnFormat.forEach((f,j)=>{
+if(Object.keys(f).length)check(/^[+-]?\d+(?:\.\d+)?$/.test(row[j])&&Math.abs(Number(row[j]))<=1e18,p+' requires plain decimals');
+});
+}
+}
+if(b.type==='market')validateMarket(b,p,groups);
 if(b.series){
 check(new Set(b.series.map(s=>s.name)).size===b.series.length,p+' duplicate series name');
 for(const s of b.series){
@@ -273,10 +309,17 @@ check(s.values.length===b.labels.length,p+' align series with labels');
 if(b.type==='stacked')check(s.values.every(n=>n>=0),p+' stacks require nonnegative values');
 }
 }
+if(b.type==='correlation'){
+check(b.labels.length>=2&&b.labels.length===b.series.length,p+' expected a square matrix');
+for(const [j,s] of b.series.entries()){
+check(s.name===b.labels[j]&&s.values[j]===1,p+' align labels and use 1 on diagonal');
+check(s.values.every((v,k)=>Math.abs(v)<=1&&b.series[k].values[j]===v),p+' require symmetric coefficients in [-1,1]');
+}
+}
 if(['waterfall','multiline','multiples','composite'].includes(b.type))check(b.labels.length>1,p+' needs two or more points');
 if(b.breakdown)check(b.breakdown.every(d=>d.value>=0)&&b.breakdown.some(d=>d.value>0),p+' invalid breakdown');
 if(b.xValues)check(b.xValues.length===b.labels.length&&(!b.sizes||b.sizes.length===b.labels.length&&b.sizes.every(n=>n>0)),p+' align X and positive sizes');
-if(b.lower){
+if(b.type==='forecast'){
 check(Number.isInteger(b.actualCount)&&b.actualCount>0&&b.actualCount<b.labels.length,p+' separate observations and forecast');
 check([b.lower,b.upper].every(a=>a.length===b.labels.length)&&b.values.every((n,j)=>b.lower[j]<=n&&n<=b.upper[j]),p+' check forecast bounds');
 }
@@ -312,6 +355,32 @@ if(f.options) check(new Set(f.options).size===f.options.length,p+' requires dist
 return doc;
 }
 
+
+function validateMarket(b,p,groups){
+const n=b.labels.length,candle=b.kind==='candlestick',band=b.kind==='valuation';
+check(marketKinds.includes(b.kind)&&n>=2,p+' choose a market kind and 2–240 points');
+for(const key of ['open','high','low','volume','lower','upper']){
+const allowed=['lower','upper'].includes(key)?band:candle;
+if(allowed&&key!=='volume')check(b[key],p+' requires '+key);
+if(b[key])check(allowed&&b[key].length===n,p+' invalid or misaligned '+key);
+}
+if(b.series)check(b.series.length<=5&&!b.series.some(s=>s.name===b.name),p+' use up to five distinct comparison series');
+if(candle){
+check(!b.series&&b.values.every((v,j)=>b.low[j]<=Math.min(v,b.open[j])&&Math.max(v,b.open[j])<=b.high[j]),p+' invalid candles');
+if(b.volume)check(b.volume.every(v=>v>=0),p+' negative volume');
+}
+if(band)check(b.lower.every((v,j)=>v<=b.upper[j]),p+' inverted valuation band');
+for(const values of [b.values,...(b.series||[]).map(s=>s.values)]){
+if(b.kind==='drawdown')check(values.every(v=>v<=0),p+' drawdown must be nonpositive');
+if(b.kind==='volatility')check(values.every(v=>v>=0),p+' volatility must be nonnegative');
+}
+if(b.events)check(b.events.every(e=>e.index<n),p+' event outside series');
+if(b.sync){
+const labels=JSON.stringify(b.labels);
+check(!groups.has(b.sync)||groups.get(b.sync)===labels,p+' linked charts need identical labels');
+groups.set(b.sync,labels);
+}
+}
 export function decimalSum(values){
 let sum=0n,places=0;
 for(const value of values){
@@ -353,7 +422,7 @@ if(b.text) lines.push(b.text);
 if(["waterfall"].includes(b.type)){
 if(b.type==='waterfall')lines.push((en?'Total ':'合計 ')+decimalSum(b.values)+(b.unit||''));
 }
-if(["stacked","multiline","multiples","matrix"].includes(b.type)){
+if(["stacked","multiline","multiples","matrix","correlation"].includes(b.type)){
 if(b.series)lines.push(b.labels.join(' | '),...b.series.map(s=>s.name+' · '+s.values.join(' | ')+(b.unit||'')));
 }
 if(["matrix"].includes(b.type)){
@@ -361,6 +430,14 @@ if(b.type==='matrix')lines.push((en?'Baseline ':'基準 ')+b.baseline);
 }
 if(["composite"].includes(b.type)){
 if(b.breakdown)for(const d of b.breakdown)lines.push(d.name+' · '+d.value+(b.unit||''));
+}
+if(["market"].includes(b.type)){
+lines.push((b.name||b.kind)+' · '+(b.unit||b.format?.currency||b.format?.suffix||''));
+const fields=['open','high','low','values','volume','lower','upper'].filter(k=>b[k]);
+const names={values:b.open?'close':'value'};
+lines.push(['',...fields.map(k=>names[k]||k),...(b.series||[]).map(s=>s.name)].join(' | '));
+b.labels.forEach((label,i)=>lines.push([label,...fields.map(k=>b[k][i]),...(b.series||[]).map(s=>s.values[i])].join(' | ')));
+for(const e of b.events||[])lines.push([b.labels[e.index],e.label,e.detail].filter(Boolean).join(' · '));
 }
 if(["comparison"].includes(b.type)){
 if(b.quotes)for(const q of normalizeQuotes(b))lines.push([q.title,q.source,q.currency,q.total===null?'listed '+q.listed+' (fees unknown)':'total '+q.total,q.rating10===null?'':q.rating10+'/10',q.distance===null?'':q.distance+' km',q.policy,q.asOf,q.url].filter(Boolean).join(' | '));

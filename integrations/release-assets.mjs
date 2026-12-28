@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const pkg=JSON.parse(readFileSync('package.json'));
 export const tag='v'+pkg.version;
 export const tarball=pkg.name+'-'+pkg.version+'.tgz';
-export const examples=['research','comparison.en','comparison.zh-Hant','comparison.zh-Hans',
+export const examples=['research','markets.en','markets.zh-Hant','markets.zh-Hans','comparison.en','comparison.zh-Hant','comparison.zh-Hans',
   'finance.zh-Hant','decision.zh-Hant','decision.en','decision.zh-Hans'];
 const sources={
   'LICENSE':'LICENSE','server.json':'server.json','compare.html':'examples/compare.html',
