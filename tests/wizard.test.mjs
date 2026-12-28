@@ -76,7 +76,7 @@ test('no implicit persistent guidance, edited clients survive disconnect',t=>{
   ok('install',both,'--no-skill','--yes');
   assert(!fs.existsSync(at('.codex/AGENTS.md')));
   assert(!fs.existsSync(at('.agents')));
-  const edited=read('.claude.json')+'\n';
+  const edited=read('.claude.json').replace('serve','custom');
   save('.claude.json',edited);
   assert.match(run('disconnect',both,'--yes').out,/Edited configuration/);
   assert.equal(read('.claude.json'),edited);
@@ -99,4 +99,23 @@ test('all clients preflight before writing and reject alternate locations or amb
   fs.symlinkSync(at('other'),at('.codex'),process.platform==='win32'?'junction':'dir');
   assert.equal(run('install',both,'--yes').status,1);
   assert(!fs.existsSync(at('.richui')));
+});
+test('disconnect after client reformat preserves unrelated numbers, other servers and nested lookalikes',t=>{
+  const {ok,read,save}=fixture(t);
+  ok('install','--agents=claude,gemini,cursor','--no-skill','--yes');
+  for(const [i,f] of ['.claude.json','.gemini/settings.json','.cursor/mcp.json'].entries()){
+    const entry=JSON.parse(read(f)).mcpServers['rich-ui'];
+    const servers={first:{args:['{,}']},last:{}};
+    const items=Object.entries(servers);
+    items.splice(i,0,['rich-ui',entry]);
+    const value={nested:{mcpServers:{'rich-ui':'keep'}},mcpServers:Object.fromEntries(items),id:'big'};
+    save(f,JSON.stringify(value,null,2).replace('"big"','9999999999999999999'));
+  }
+  ok('disconnect','--agents=claude,gemini,cursor','--yes');
+  for(const f of ['.claude.json','.gemini/settings.json','.cursor/mcp.json']){
+    const text=read(f),value=JSON.parse(text);
+    assert.match(text,/9999999999999999999/);
+    assert.equal(value.nested.mcpServers['rich-ui'],'keep');
+    assert.deepEqual(value.mcpServers,{first:{args:['{,}']},last:{}});
+  }
 });

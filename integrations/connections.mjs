@@ -129,3 +129,45 @@ export function registration(key){
   const {at,insert}=change;
   return {key,path,before,after:text.slice(0,at)+insert+text.slice(at),receipt:{insert,at,created:before===null}};
 }
+
+// A client may rewrite unrelated settings on first launch. Locate just one property
+// in a validated object. Keep all unrelated text, including large integer literals.
+function member(text,start,name,msg){
+  const tokens=/"(?:\\.|[^"\\])*"|[{}\[\],:]/g;
+  tokens.lastIndex=start+1;
+  let depth=0,from=start+1,hit=null,found=null,m;
+  while((m=tokens.exec(text))){
+    const ch=m[0];
+    if(!depth&&(ch===','||ch==='}')){
+      if(hit){
+        check(!found,msg);
+        found={...hit,end:m.index,from:ch==='}'&&from>start+1?from-1:from,to:m.index+(ch===','?1:0)};
+      }
+      if(ch==='}')break;
+      from=m.index+1;
+      hit=null;
+    }else if(!depth&&ch[0]==='"'&&JSON.parse(ch)===name){
+      const tail=/^\s*:\s*\{/.exec(text.slice(tokens.lastIndex));
+      if(tail)hit={value:tokens.lastIndex+tail[0].length-1};
+    }else if(ch==='{'||ch==='[')depth++;
+    else if(ch==='}'||ch===']')depth--;
+  }
+  check(found,msg);
+  return found;
+}
+export function withoutEntry(key,text,receipt,msg){
+  check(key!=='codex'&&text,msg);
+  const group=key==='opencode'?'mcp':'mcpServers';
+  const original=json('{'+receipt.insert.replace(/,$/,'')+'}',msg);
+  const expected=(original[group]||original)['rich-ui'];
+  const parsed=json(text,msg);
+  const entry=parsed?.[group]?.['rich-ui'];
+  check(object(entry)&&object(expected)&&Object.keys(entry).length===Object.keys(expected).length&&
+    Object.keys(expected).every(k=>Object.hasOwn(entry,k)&&JSON.stringify(entry[k])===JSON.stringify(expected[k])),msg);
+  const parent=member(text,text.indexOf('{'),group,msg);
+  const item=member(text,parent.value,'rich-ui',msg);
+  const next=text.slice(0,item.from)+text.slice(item.to);
+  const rest=json(next,msg)[group];
+  check(object(rest)&&!Object.hasOwn(rest,'rich-ui'),msg);
+  return next;
+}

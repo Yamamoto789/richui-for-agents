@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createInterface} from 'node:readline/promises';
 import {parseArgs} from 'node:util';
 import {createHash} from 'node:crypto';
-import {agents,base,check,detected,registration,safeParent,server,snapshot,stat,write,location} from './connections.mjs';
+import {agents,base,check,detected,registration,safeParent,server,snapshot,stat,write,location,withoutEntry} from './connections.mjs';
 
 const home=homedir(),win=process.platform==='win32',cli=fileURLToPath(new URL('install.mjs',import.meta.url));
 const run=(...args)=>execFileSync(process.execPath,[cli,...args],{encoding:'utf8',stdio:['ignore','pipe','inherit'],timeout:90000});
@@ -119,10 +119,12 @@ function disconnect(keys,yes){
     const row=records[key];
     if(!row)continue;
     const path=location(key),text=snapshot(path);
-    check(text&&digest(text)===row.hash&&Number.isSafeInteger(row.at)&&row.at>=0&&text.startsWith(row.insert,row.at),'Edited configuration kept: '+path);
-    const next=text.slice(0,row.at)+text.slice(row.at+row.insert.length);
-    check(!row.created||next===(key==='codex'?'':'{}\n'),'File changed. Kept '+path);
-    plans.push({key,path,text,next:row.created?null:next});
+    const msg='Edited configuration kept: '+path;
+    const intact=text&&digest(text)===row.hash&&Number.isSafeInteger(row.at)&&row.at>=0&&text.startsWith(row.insert,row.at);
+    const next=intact?text.slice(0,row.at)+text.slice(row.at+row.insert.length):withoutEntry(key,text,row,msg);
+    const remove=intact&&row.created;
+    check(!remove||next===(key==='codex'?'':'{}\n'),msg);
+    plans.push({key,path,text,next:remove?null:next});
   }
   const linked=ruleKeys(keys).map(key=>join(home,agents[key].dir,'skills/rich-ui')).filter(path=>records.links?.includes(path));
   for(const path of linked)linkPlan(path,shared);
