@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {validate} from '../skills/rich-ui/scripts/spec.mjs';
+import {validate,inputSchema,extendedSchema} from '../skills/rich-ui/scripts/spec.mjs';
 for(const [file,lang] of [['README.md','en'],['README.zh-Hant.md','zh-Hant'],['README.zh-Hans.md','zh-Hans']]){
   test(file+' registry links and agent setup',()=>{
     const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
@@ -12,6 +12,16 @@ for(const [file,lang] of [['README.md','en'],['README.zh-Hant.md','zh-Hant'],['R
     assert.ok(body.includes('](https://registry.modelcontextprotocol.io/v0.1/servers/'+encodeURIComponent(mcpName)+'/versions/latest)'));
     assert.ok(body.includes('](#clients)') && body.includes('<a id="clients"></a>'));
     const spec=name+'@'+version;
+    assert.ok(body.includes('npx -y '+name+'@latest'));
+    assert.ok(body.includes('/releases/tag/v'+version+')'));
+    for(const [,label] of body.matchAll(/RichUI v?(\d+\.\d+(?:\.\d+)?)/g)){
+      assert.equal(label,version,'Outdated RichUI version in '+file);
+    }
+    for(const schema of [inputSchema,extendedSchema]){
+      const types=schema.properties.blocks.items.properties.type.enum;
+      assert.ok(body.includes('**'+types.length+' '),'Missing component count in '+file);
+      for(const type of types)assert.ok(body.includes('`'+type+'`'),'Missing '+type+' in '+file);
+    }
     for(const action of ['detect','install claude-code','install claude-desktop','install antigravity']){
       const command='npx -y '+spec+' '+action;
       assert.ok(body.includes(command) && guide.includes(command),command);
