@@ -132,10 +132,10 @@ function owned(){check(token&&owner()?.token===token,'Another command took over 
 // Windows has no ps. The script is fixed, and Base64 keeps paths intact in every console code page.
 function processes(){
   const script="$ErrorActionPreference='Stop';"+
-    "$list=@(Get-CimInstance Win32_Process -Property ProcessId,CreationDate,CommandLine|ForEach-Object{"+
+    "$json=Get-CimInstance Win32_Process -Property ProcessId,CreationDate,CommandLine|ForEach-Object{"+
     "$started=$null;if($_.CreationDate){$started=$_.CreationDate.ToUniversalTime().ToString('o')};"+
-    "New-Object PSObject -Property @{pid=$_.ProcessId;started=$started;command=$_.CommandLine}});"+
-    "[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $list -Compress)))";
+    "New-Object PSObject -Property @{pid=$_.ProcessId;started=$started;command=$_.CommandLine}}|ConvertTo-Json -Compress;"+
+    "[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json))";
   // Module paths inherited from PowerShell 7 break the built-in version.
   const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toLowerCase()!=='psmodulepath'));
   const exe=join(process.env.SystemRoot||'C:\\Windows','System32/WindowsPowerShell/v1.0/powershell.exe');
