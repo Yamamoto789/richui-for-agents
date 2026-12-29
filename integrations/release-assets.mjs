@@ -67,7 +67,9 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   }
   if(mode){
     checkPublished(await (await get('https://registry.npmjs.org/richui-for-agents/latest')).json(),integrity);
-    console.log('npm latest verified');
+    const response=await get('https://registry.npmjs.org/richui-for-agents/-/'+tarball);
+    assert(Buffer.from(await response.arrayBuffer()).equals(readFileSync(join(dir,tarball))),'Public npm bytes differ from release');
+    console.log('npm latest and public bytes verified');
   }
   if(mode==='all'){
     const {server}=await (await get('https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest')).json();

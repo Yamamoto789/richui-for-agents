@@ -51,7 +51,7 @@ node tests/strategy.cjs
 
 ## Releases · 發布 · 发布
 
-The eight original checks keep their names. `ci-ok` checks every matrix, macOS upgrade and Chromium result, including cancellations and skipped jobs. Enable it as a required check after its first green PR. The six browser suites use synthetic data. Failed runs retain screenshots and logs for seven days. Use `BROWSER_ARTIFACTS` to capture them locally.
+The eight original checks keep their names. `ci-ok` checks every matrix, macOS upgrade and Chromium result, including cancellations and skipped jobs. Enable it as a required check after its first green PR. The seven browser suites use synthetic data. Failed runs retain screenshots and logs for seven days. Use `BROWSER_ARTIFACTS` to capture them locally.
 
 Run **Release RichUI** from the tested tip of main with the exact package tag (vX.Y.Z). Finish a release before merging unrelated changes to main. Use Node 24, npm 11.15.0 or later and a clean checkout for local checks. The publisher needs Git, tar, zip and unzip. Update all manifests, lockfile, UI, CLI and translations together. Use `npm ci --ignore-scripts` followed by `node integrations/release.mjs --rehearse` to build without a tag. Only use the newly printed directory, never the contents of dist as a whole.
 
@@ -70,11 +70,30 @@ Run **Release RichUI** from the tested tip of main with the exact package tag (v
 
 ### npm authentication · npm 身分驗證 · npm 身份验证
 
-Use `npm trust list richui-for-agents --json` as a maintainer to check the exact repository and workflow above. Leave the environment empty. Only staging needs permission. A local npm login cannot authenticate a GitHub runner. The preflight requires the pinned CLI's positive OIDC exchange message because a dry run may return success without authentication. Verify that marker when upgrading npm. A successful exchange alone does not prove stage permission. If a stage is interrupted, use `npm stage list richui-for-agents` before retrying.
+Use `npm trust list richui-for-agents` as a maintainer to check the exact repository and workflow above. Leave the environment empty. Only staging needs permission. A local npm login cannot authenticate a GitHub runner. The preflight requires the pinned CLI's positive OIDC exchange message because a dry run may return success without authentication. Verify that marker when upgrading npm. A successful exchange alone does not prove stage permission. If a stage is interrupted, use `npm stage list richui-for-agents` before retrying.
 
 **繁體中文**　維護者請用上方指令核對倉庫與 `release.yml`，環境留空，只授予暫存權限。本機登入只供管理使用。演練可能在未登入時成功，因此預檢還會確認身分交換。實際暫存仍須 npm 授權。中斷時先查暫存清單再重試。
 
 **简体中文**　维护者请用上方命令核对仓库与 `release.yml`，环境留空，只授予暂存权限。本机登录只供管理使用。演练可能在未登录时成功，因此预检还会确认身份交换。实际暂存仍需 npm 授权。中断时先查暂存列表再重试。
+
+### Approval and recovery · 核准與復原 · 批准与恢复
+
+Run **check-trust** before the first release or after any change to the npm identity. It exercises the pinned CLI in dry-run mode with a disposable manifest. It does not create a draft or upload anything. A successful exchange establishes identity. Only a real staging receipt proves upload permission.
+
+For **prepare** or **stage**, select **finish** to wait up to 20 minutes for the exact version and integrity to appear on npm. Review the draft and approve once in [npm Staged Packages](https://www.npmjs.com/settings/yamamoto789/staged-packages). Delivery then continues automatically. The default leaves publication manual. If the wait expires, finish approval and run **publish** on the same tested main commit. Publication checks the downloaded tarball and main again.
+
+| Last confirmed step | Recovery |
+| --- | --- |
+| Unexpected interruption while staging | Check the npm list first. A stage ID is a receipt even if the CLI exits late. Never submit a second copy. A GitHub re-run blocks staging. If the package is absent, dispatch **stage** as a fresh run against the same draft. |
+| npm approved, GitHub still a draft | Use **publish**. Keep the original commit on main until publication succeeds. |
+| A public release is missing one destination | Dispatch **registry** or **pages** independently, then **verify**. Recovery checks the latest public tag, its original commit, current assets and public npm bytes. |
+| Only verification failed | Inspect the destination and retry **verify** after propagation. |
+
+Pages uploads use the run ID and attempt. The deploy step waits for a single nonexpired artifact matching the upload ID. Only metadata reads are retried. The workflow summary lists results and recovery steps. Before upgrading npm, run `RICHUI_STAGE_CLI=/path/to/temp node --test tests/stage-npm-log.test.mjs` with the CLI installed under `/path/to/temp/cli/node_modules`. Node 24 CI runs that test against a loopback fixture and checks a real Pages upload without deployment rights.
+
+**繁體中文**　初次設定或變更信任後先執行 `check-trust`。它只驗證身分交換，實際暫存權限須由 npm 暫存編號確認。`prepare` 或 `stage` 可勾選 `finish`，在上方 npm 頁面核准一次，系統最多等候 20 分鐘並核對公開套件後接續發布。預設仍需手動執行 `publish`。若超時，核准後從同一個 main 提交執行 `publish`。暫存中斷先查 npm 清單，取得編號就不要重送。重跑舊工作會阻擋暫存，確認沒有套件才另開一次 `stage`。公開後可單獨執行 `registry` 或 `pages`，再用 `verify` 核對。每次部署只接受本次上傳編號唯一相符的產物。
+
+**简体中文**　首次设置或更改信任后先运行 `check-trust`。它只验证身份交换，实际暂存权限由 npm 暂存编号确认。`prepare` 或 `stage` 可勾选 `finish`，在上方 npm 页面批准一次，系统最多等待 20 分钟并核对公开软件包后继续发布。默认仍需手动执行 `publish`。若超时，批准后从同一个 main 提交执行 `publish`。暂存中断先查 npm 列表，拿到编号就不要重复提交。重跑旧任务会阻止暂存，确认没有软件包才新建一次 `stage`。公开后可单独执行 `registry` 或 `pages`，再用 `verify` 核对。每次部署只接受本次上传编号唯一匹配的产物。
 
 ## Component development · 元件開發
 

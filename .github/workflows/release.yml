@@ -1,4 +1,5 @@
 name: Release RichUI
+run-name: "RichUI ${{ inputs.tag }} · ${{ inputs.operation }}"
 on:
   workflow_dispatch:
     inputs:
@@ -6,10 +7,14 @@ on:
         description: Exact version from main (vX.Y.Z)
         type: string
         required: true
+      finish:
+        description: After prepare or stage, wait up to 20 minutes for npm approval and finish delivery
+        type: boolean
+        default: false
       operation:
-        description: Rehearse, prepare draft + stage, manual draft only, retry staging, publish after npm approval, redeploy Pages, or verify
+        description: Choose a release step or recover one destination without republishing npm
         type: choice
-        options: [rehearse, prepare, manual-draft, stage, publish, pages, verify]
+        options: [rehearse, check-trust, prepare, manual-draft, stage, publish, registry, pages, verify]
         default: rehearse
         required: true
 
@@ -44,6 +49,27 @@ jobs:
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
           gh api "repos/$GH_REPO/actions/workflows/test.yml/runs?event=push&branch=main&head_sha=$GITHUB_SHA" |
             jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | .head_sha == $sha and .conclusion == "success"'
+
+  trust:
+    needs: gate
+    if: inputs.operation == 'check-trust'
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Test only the identity exchange without a draft or upload
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund npm@11.15.0
+          node integrations/check-trust.mjs
 
   build:
     needs: gate
@@ -171,11 +197,29 @@ jobs:
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund npm@11.15.0
           node integrations/stage-npm.mjs stage downloaded
-          echo "Approve $TAG in npm Staged Packages with 2FA, then run publish on this commit." >> "$GITHUB_STEP_SUMMARY"
+          echo "Approve $TAG with 2FA in [npm Staged Packages](https://www.npmjs.com/settings/yamamoto789/staged-packages)." >> "$GITHUB_STEP_SUMMARY"
+
+  approval:
+    needs: stage
+    if: always() && !cancelled() && inputs.finish && needs.stage.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: checked-${{ github.sha }}
+          path: downloaded
+      - name: Wait for the approved public npm version without staging again
+        run: node integrations/wait-npm.mjs downloaded
 
   publish:
-    needs: gate
-    if: inputs.operation == 'publish'
+    needs: [gate, approval]
+    if: >-
+      always() && !cancelled() && needs.gate.result == 'success' &&
+      (inputs.operation == 'publish' || needs.approval.result == 'success')
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -191,13 +235,31 @@ jobs:
           set -euo pipefail
           bash integrations/fetch-release.sh either
           node integrations/release-assets.mjs downloaded npm
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
           if [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" == true ]]; then
             gh release edit "$TAG" --draft=false --latest
           fi
           test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
 
+  recover-registry:
+    needs: gate
+    if: inputs.operation == 'registry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Require matching public release and npm bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash integrations/check-public.sh
+
   registry:
-    needs: publish
+    needs: [publish, recover-registry]
+    if: >-
+      always() && !cancelled() &&
+      (needs.publish.result == 'success' || needs.recover-registry.result == 'success')
     permissions:
       contents: read
       id-token: write
@@ -211,9 +273,12 @@ jobs:
       always() && !cancelled() && needs.gate.result == 'success' &&
       (inputs.operation == 'pages' || needs.publish.result == 'success')
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
+    env:
+      PAGES_NAME: richui-pages-${{ github.run_id }}-${{ github.run_attempt }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -238,11 +303,20 @@ jobs:
           mkdir _site
           cp downloaded/agent.html _site/index.html
           cp downloaded/{viewer,compare}.html _site/
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - id: upload
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
+          name: ${{ env.PAGES_NAME }}
+      - name: Wait for this attempt's artifact to be visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: node integrations/pages-artifact.mjs
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ env.PAGES_NAME }}
 
   verify:
     needs: [gate, pages, registry]
@@ -259,9 +333,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          bash integrations/fetch-release.sh public
+          bash integrations/check-public.sh
           for attempt in {1..12}; do
             if node integrations/release-assets.mjs downloaded all; then exit 0; fi
             sleep 15
           done
           exit 1
+
+  report:
+    needs: [gate, trust, build, preflight, draft, stage, approval, publish, recover-registry, registry, pages, verify]
+    if: always() && github.repository == 'Yamamoto789/richui-for-agents' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Show completed steps and the next safe operation
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          OPERATION: ${{ inputs.operation }}
+        run: node integrations/release-report.mjs >> "$GITHUB_STEP_SUMMARY"
