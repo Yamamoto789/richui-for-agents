@@ -83,7 +83,7 @@ Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 
 
 ## 30 秒快速上手
 
-開啟 [JSON 體驗頁](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hant)，展開 **試用 29 種元件**。選「表單」，挑一天並預覽，再選「表格」按訂單排序。按「複製提示詞」就能貼到 Agent 裡試用。示範使用本機範例，不會改動原回答。
+開啟 [JSON 體驗頁](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hant)，展開 **推薦試用**，再選 **全部 29 種元件**。選「表單」，挑一天並預覽，再選「表格」按訂單排序。按「複製提示詞」就能貼到 Agent 裡試用。示範使用本機範例，不會改動原回答。
 
 ### 試用銷售報表示範
 
@@ -116,7 +116,7 @@ node install-skill.mjs --install
 
 ## 在 Agent 裡操作
 
-在核心版回答中展開 **試用 27 種元件**。點選元件即可操作並複製提示詞。輪播提示詞需搭配兩張圖片。示範表單只在本機預覽。
+展開 **推薦試用**，RichUI 會依元件類型與表格結構，在本機推薦三種呈現方式。例如，工作流程會推薦流程、表格和資訊卡，含日期與數值的表格會優先推薦趨勢圖。可用示範資料預覽，複製提示詞請 Agent 套用到原回答，或選 **全部 27 種元件** 查看範例提示詞。選取元件不會自動傳送訊息。
 
 [![長條圖、折線圖、表格、資訊卡、圖片輪播、來源、位置圖、表單與草稿](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/components.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hant)
 

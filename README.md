@@ -83,7 +83,7 @@ The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the se
 
 ## 30-second quick start
 
-Open the [JSON playground](https://yamamoto789.github.io/richui-for-agents/viewer.html#en) and expand **Try 29 components**. Pick **Form**, choose a day and preview your answer. Switch to **Table** and sort by orders. Copy a prompt to reuse it in your agent. The tour uses local samples and keeps your original reply intact.
+Open the [JSON playground](https://yamamoto789.github.io/richui-for-agents/viewer.html#en) and expand **Suggested examples**, then choose **All 29 components**. Pick **Form**, choose a day and preview your answer. Switch to **Table** and sort by orders. Copy a prompt to reuse it in your agent. The tour uses local samples and keeps your original reply intact.
 
 ### Explore the sales example
 
@@ -116,7 +116,7 @@ The optional [Skill](skills/rich-ui/SKILL.md) installs to `~/.agents/skills/rich
 
 ## Inside an agent
 
-Open **Try 27 components** in a core reply. Choose a component to see its controls and copy its prompt. Gallery prompts need two images. Demo forms stay local.
+Open **Suggested examples** to see three options selected locally from the component types and table structure. A workflow suggests Process, Table and Cards. A table of dated values suggests a trend chart. Preview sample data and copy a prompt for the current answer, or browse **All 27 components** for example prompts. The selection sends nothing to the agent.
 
 [![Bar, line, table, cards, gallery, sources, locations, form and draft](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/components.en.png)](https://yamamoto789.github.io/richui-for-agents/viewer.html#en)
 

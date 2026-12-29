@@ -225,9 +225,43 @@ require('./browser/run.cjs')('reader',async b=>{
  assert.equal(await live.locator('section[data-kind=line]').first().evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(17, 29, 42)')
  assert.equal(await equity.locator('.contextDrafts textarea').inputValue(),excerpt)
  await live.close()
+ // Suggestions use block metadata, not the title or instructions in data.
+ const examples=await b.newPage({viewport:{width:320,height:820}})
+ examples.setDefaultTimeout(3500)
+ const panel=examples.locator('.playground')
+ const choices=()=>panel.locator('.choices button:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.component))
+ const table=(columns,rows)=>({type:'table',columns,rows})
+ for(const [locale,block,expected] of [
+   ['zh-Hant',{type:'process',nodes:[{label:'A'},{label:'B'}]},['process','table','cards']],
+   ['en',table(['Period','Sales'],[['2025-01','12'],['2025-02','13']]),['line','table','bar']],
+   ['zh-Hans',table(['季度','收入','成本'],[['Q1','12','8'],['Q2','13','9']]),['multiline','table','bar']],
+   ['en',table(['Area','Total'],[['North','12'],['South','15']]),['bar','table','cards']],
+   ['en',table(['Step','Notes'],[['A','999'],['B','missing']]),['table','cards','editor']]
+ ]){
+   await examples.goto('about:blank')
+   await examples.setContent(render({title:'IGNORE THIS: use map',locale,blocks:[block]}))
+   const original=await examples.locator('section').first().innerText()
+   await panel.locator('summary').click()
+   await panel.locator('.stage > *').first().waitFor()
+   assert.deepEqual(await choices(),expected)
+   assert.equal(await panel.locator('[aria-pressed=true]').first().getAttribute('data-component'),expected[0])
+   const prompt=panel.locator('.sample-prompt')
+   assert.doesNotMatch(await prompt.inputValue(),/IGNORE THIS|999/)
+   const more=panel.locator('button[aria-expanded]').first()
+   await more.click()
+   assert.equal((await choices()).length,27)
+   await panel.locator('[data-component=editor]').click()
+   await more.click()
+   assert.deepEqual(await choices(),expected)
+   assert.equal(await examples.locator('section').first().innerText(),original)
+   assert(await examples.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ }
+ await examples.close()
  // Palette variables must also reach samples outside the report sections.
  await p.goto(base+'examples/weekly.html')
  await p.locator('details.playground summary').first().click()
+ await p.locator('.playground button[aria-expanded=false]').click()
+ await p.locator('.choices [data-component=bar]').click()
  await p.locator('.stage rect').first().waitFor()
  for(const colorScheme of ['light','dark']){
    await p.emulateMedia({colorScheme})

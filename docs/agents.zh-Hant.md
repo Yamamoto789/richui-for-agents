@@ -109,7 +109,7 @@ agy plugin install ./richui-antigravity
 
 表格篩選會保留已選列，追問時可只選符合篩選的資料。同一畫面更新失敗或取消時，原草稿會保留。
 
-在 T3 Code 中，將 `structuredContent.view` 的 JSON 交給下方指令。把產生的 HTML 傳給 `html_preview`，再將相同內容和量測高度交給 `html_render`，收到顯示確認後才算交付。
+T3 Code 的 RichUI 工具輸出若已有有效的 `t3McpApp.attachmentId`，表示宿主已附上畫面，請直接停止。僅在無法原生顯示時，將 `structuredContent.view` 的 JSON 交給下方指令。先以 `html_preview` 量測，再將相同 HTML 與高度交給 `html_render` 一次，並確認顯示回執。
 
 ```sh
 npx -y richui-for-agents@2.12.0 render --t3 < view.json > answer.html

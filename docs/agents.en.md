@@ -109,7 +109,7 @@ For a fixed installation, `install claude-code --replace` or `install antigravit
 
 Table selections persist across filters. Choose selected matches to exclude hidden rows from a draft. If an update fails or is cancelled in a reused frame, the existing draft remains available.
 
-For T3 Code, pipe the JSON from `structuredContent.view` into the command below. Pass the resulting HTML to `html_preview`, then the same HTML and measured height to `html_render`. Confirm the display receipt.
+In T3 Code, a valid `t3McpApp.attachmentId` on the RichUI tool output means the host has already attached the view. Stop there. If native display is unavailable, pipe `structuredContent.view` into the command below. Pass the HTML to `html_preview`, then the same HTML and measured height to `html_render` once. Confirm the display receipt.
 
 ```sh
 npx -y richui-for-agents@2.12.0 render --t3 < view.json > answer.html

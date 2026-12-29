@@ -69,9 +69,17 @@ export function createAdapter({components,delivery='html',target='standalone',ex
   }
   const present=args=>deliver(resolveView(args));
   // Host callbacks are trusted application code. Never obtain them from a model response.
-  async function deliverToHost(input,host={}){
-    if(input?.isError)throw Error('MCP rendering failed');
-    const view=structuredClone(input?.structuredContent ? validate(input.structuredContent.view,schema) : resolveView(input));
+  async function deliverToHost(input,host={},fromTool=false){
+    // T3 attaches its native app receipt beside the MCP result, never inside view data.
+    const envelope=input?.output?.result?.structuredContent?input.output:input;
+    const result=envelope?.result?.structuredContent?envelope.result:envelope;
+    if(input?.isError||envelope?.isError||result?.isError)throw Error('MCP rendering failed');
+    if(fromTool&&!result?.structuredContent)throw Error('Missing RichUI result');
+    const view=structuredClone(result?.structuredContent ? validate(result.structuredContent.view,schema) : resolveView(result));
+    const app=envelope?.t3McpApp;
+    if(result?.structuredContent&&app?.tool===name&&typeof app.attachmentId==='string'&&app.attachmentId.trim()){
+      return {status:'already-displayed',attachmentId:app.attachmentId};
+    }
     return deliverView(view,host,{extended,target});
   }
   const base={name,description:instructions};
@@ -118,8 +126,7 @@ export function createAdapter({components,delivery='html',target='standalone',ex
       if(!host.callTool)return deliverView(approved,host,{extended,target});
       try{
         const result=await host.callTool({name,arguments:structuredClone(approved)});
-        if(!result?.structuredContent?.view||result.isError)throw Error('Missing RichUI result');
-        return {...await deliverToHost(result,host),source:'host-mcp'};
+        return {...await deliverToHost(result,host,true),source:'host-mcp'};
       }catch{
         return {status:'text',text:summary(approved),source:'host-mcp',failed:true};
       }

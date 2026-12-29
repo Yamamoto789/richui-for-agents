@@ -57,7 +57,7 @@ addEventListener('message',e=>{
       choice.click();
       if(!dom.querySelector('.stage')?.firstChild || !dom.querySelector('.playground textarea.sample-prompt[readonly]').value.includes('RichUI'))return say('FAIL component');
     }
-    choices[8].click();
+    dom.querySelector('.choices button[data-component=editor]').click();
     const demo=dom.querySelector('.stage form');
     demo.requestSubmit();
     if(!demo.querySelector('button.primary[type=button]').hidden)return say('FAIL demo send');

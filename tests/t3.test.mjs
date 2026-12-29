@@ -171,3 +171,28 @@ test('T3 keeps linked charts and perspective switches together, respecting a sin
     assert.equal(result.attachmentId,'one');
   }
 });
+
+test('native T3 app receipts suppress HTML for the same call, including the proactive path',async()=>{
+  const t3McpApp={tool:'rich_ui_render',server:'rich-ui',attachmentId:'app-id'};
+  const result={structuredContent:{view}};
+  const output={t3McpApp,result};
+  const calls=[];
+  const host={html_preview(){calls.push('preview');return {contentHeight:280}},
+    html_render(){calls.push('render');return {htmlRender:{attachmentId:'fallback'}}}};
+  for(const payload of [output,{output},{...result,t3McpApp}]){
+    assert.deepEqual(await deliverToHost(payload,host),{status:'already-displayed',attachmentId:'app-id'});
+  }
+  const present=createAdapter().createPresenter({...host,callTool:async()=>output});
+  const context={requested:true,hasReliableData:true};
+  assert.equal((await present(context,view)).status,'already-displayed');
+  assert.equal((await present(context,view)).reason,'duplicate');
+  await assert.rejects(deliverToHost({...output,result:{...result,isError:true}},host));
+  await assert.rejects(deliverToHost({...output,result:{structuredContent:{view:{}}}},host));
+  assert.deepEqual(calls,[]);
+  for(const receipt of [undefined,{...t3McpApp,attachmentId:'  '},{...t3McpApp,tool:'other'}]){
+    assert.equal((await deliverToHost({t3McpApp:receipt,result},host)).attachmentId,'fallback');
+  }
+  assert.equal((await deliverToHost({structuredContent:{view,t3McpApp}},host)).attachmentId,'fallback');
+  assert.deepEqual(calls,Array(4).fill(['preview','render']).flat());
+  assert.match(describe(inputSchema,'rich'),/t3McpApp\.attachmentId/);
+});
