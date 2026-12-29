@@ -1,4 +1,4 @@
-import {isT3,t3Limits} from './targets.mjs';
+import {isT3,t3Limits,t3HTMLNotice} from './targets.mjs';
 import {readFileSync,realpathSync,statSync} from 'node:fs';
 import {basename,dirname,join,resolve} from 'node:path';
 import {homedir} from 'node:os';
@@ -34,10 +34,10 @@ function presentation(){
 // Some hosts proxy their client identity. Allow explicit selection for those sessions.
 // Explicit per-server transport choice for T3 installations with an HTML display surface.
 const delivery=process.env.RICHUI_T3_DELIVERY;
-let t3=delivery==='html'||delivery==='native'||process.env.RICHUI_HOST==='t3';
-let htmlOnly=delivery==='html';
+const forcedT3=delivery==='html'||delivery==='native'||process.env.RICHUI_HOST==='t3';
+let sessionRoute=chooseDelivery();
 const mode=presentation();
-let instructions=describe(inputSchema,mode);
+const baseInstructions=describe(inputSchema,mode);
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
@@ -49,7 +49,7 @@ const legacyUri='ui://rich-ui/view-v1.html';
 const knownUri=/^ui:\/\/rich-ui\/view-(v1|[0-9a-f]{16})\.html$/;
 const uri='ui://rich-ui/view-'+createHash('sha256').update(html).digest('hex').slice(0,16)+'.html';
 const tool={
-  name:'rich_ui_render',title:'RichUI',description:instructions,
+  name:'rich_ui_render',title:'RichUI',description:baseInstructions,
   inputSchema:{...inputSchema,properties:{...inputSchema.properties,reviseBlock:{
     type:'integer',minimum:0,description:'Optional zero-based block index. Send the complete view with only this block changed to revise an existing answer in a reused frame.'
   }}},
@@ -68,23 +68,21 @@ const workspace={
 if(mode==='rich'||mode==='auto')tool._meta['anthropic/alwaysLoad']=true;
 
 // Negotiate before tools/list. A native route is not proof of display.
-function chooseDelivery(capabilities){
-  if(!t3)return;
+function chooseDelivery(client,capabilities){
+  if(!forcedT3&&!isT3(client?.name))return null;
   const types=capabilities?.extensions?.['io.modelcontextprotocol/ui']?.mimeTypes;
   const apps=Array.isArray(types)&&types.includes('text/html;profile=mcp-app');
-  htmlOnly=delivery==='html'||(delivery!=='native'&&!apps);
-  if(htmlOnly){
-    delete tool._meta.ui;
-    delete tool._meta['ui/resourceUri'];
-  }else{
-    tool._meta.ui={resourceUri:uri,visibility:['model']};
-    tool._meta['ui/resourceUri']=uri;
-  }
-  tool.description=instructions=describe(inputSchema,mode)+(htmlOnly?
-    ' T3 HTML only. Render the returned view once via html_preview and html_render.':
-    ' T3 native only. A hidden receipt is not a failure. Never replay this call via HTML.');
+  return delivery==='html'||(delivery!=='native'&&!apps)?'html':'native';
 }
-chooseDelivery();
+function advertisedTools(route,description){
+  if(!route)return tools;
+  const meta={...tool._meta};
+  if(route==='html'){
+    delete meta.ui;
+    delete meta['ui/resourceUri'];
+  }
+  return [{...tool,description,_meta:meta},...tools.slice(1)];
+}
 const tools=process.argv.includes('--antigravity')?[tool,workspace]:[tool];
 const extensions=modules||flags.includes('--management')
   ?await (await import('./extensions/index.mjs')).loadExtensions(flags,tool,info,true):null;
@@ -161,14 +159,21 @@ async function handle(line){
   const current=version===modern || method==='server/discover';
   if(current && (version!==modern || !record(params._meta?.['io.modelcontextprotocol/clientCapabilities'])))
     return problem(id,-32602,'Expected protocolVersion and clientCapabilities in _meta');
+  // Sessionless clients can skip discovery. Keep per-call metadata out of the legacy session.
+  if(!current&&method==='initialize')sessionRoute=chooseDelivery(params.clientInfo,params.capabilities);
+  const route=current?chooseDelivery(params._meta['io.modelcontextprotocol/clientInfo'],
+    params._meta['io.modelcontextprotocol/clientCapabilities']):sessionRoute;
+  const htmlOnly=route==='html';
+  const instructions=baseInstructions+(!route?'':htmlOnly?
+    ' T3 HTML only. Render the returned view once via html_preview and html_render.':
+    ' T3 native only. A hidden receipt is not a failure. Never replay this call via HTML.');
   const done=result=>{
-    if(t3&&method==='tools/call'&&params.name===tool.name&&result.structuredContent?.view){
-      if(!htmlOnly)result._meta={...result._meta,'io.github.yamamoto789/t3Delivery':'native'};
-      result.content.unshift({type:'text',text:htmlOnly?
-        'T3 HTML delivery only. Preview and display this view once unless already shown. Do not duplicate it in Markdown.':
+    if(route&&method==='tools/call'&&params.name===tool.name&&result.structuredContent?.view){
+      result._meta={...result._meta,'io.github.yamamoto789/t3Delivery':route};
+      result.content.unshift({type:'text',text:htmlOnly?t3HTMLNotice:
         'T3 native delivery only. Do not replay via HTML or call again. A missing attachment receipt means display is unconfirmed.'});
     }
-    if(t3&&result.structuredContent&&Buffer.byteLength(JSON.stringify(result))>t3Limits.result){
+    if(route&&result.structuredContent&&Buffer.byteLength(JSON.stringify(result))>t3Limits.result){
       result={isError:true,content:[{type:'text',text:'RichUI result exceeds the T3 inline budget. Split the view or use richui-for-agents render with the original view JSON to save an HTML file. No rows were silently removed.'}]};
     }
     const old=['tools/call','resources/read'].includes(method)&&replaced();
@@ -183,15 +188,12 @@ async function handle(line){
   };
   switch(method){
     case 'initialize':
-      t3 ||= isT3(params.clientInfo?.name);
-      chooseDelivery(params.capabilities);
       return done({protocolVersion:legacy.includes(params.protocolVersion)?params.protocolVersion:legacy[0],
         capabilities,serverInfo:info,instructions});
     case 'server/discover':
-      chooseDelivery(params._meta['io.modelcontextprotocol/clientCapabilities']);
       return done({supportedVersions:[modern,...legacy],capabilities,instructions});
     case 'ping':return done({});
-    case 'tools/list': return done({tools});
+    case 'tools/list': return done({tools:advertisedTools(route,instructions)});
     case 'resources/list':return done({resources:[resource,catalogue,...Array.from(guides.values(),g=>g.entry)]});
     case 'resources/templates/list':return done({resourceTemplates:[]});
     case 'resources/read':{

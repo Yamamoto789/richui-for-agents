@@ -1,4 +1,5 @@
 import {deliverView} from './skills/rich-ui/scripts/delivery.mjs';
+import {t3HTMLNotice} from './skills/rich-ui/scripts/targets.mjs';
 export {hostCapabilities} from './skills/rich-ui/scripts/targets.mjs';
 /** Optional integration for an application that owns its model API requests.
  * No network or credentials. The caller displays html in a sandboxed frame
@@ -223,7 +224,8 @@ export function createAdapter({components,delivery='html',target='standalone',ex
   }
   const present=args=>deliver(resolveView(args));
   // T3 attaches its native app receipt beside the MCP result, never inside view data.
-  function openResult(input,fromTool=false){
+  function openResult(input,fromTool=false,host={}){
+    const t3=target==='t3'||typeof host.html_preview==='function'&&typeof host.html_render==='function';
     const envelope=input?.output?.result?.structuredContent?input.output:input;
     const result=envelope?.result?.structuredContent?envelope.result:envelope;
     if(input?.isError||envelope?.isError||result?.isError)throw Error('MCP rendering failed');
@@ -231,12 +233,18 @@ export function createAdapter({components,delivery='html',target='standalone',ex
     const view=structuredClone(result?.structuredContent ? validate(result.structuredContent.view,schema) : resolveView(result));
     const app=envelope?.t3McpApp;
     const native=result?.structuredContent&&app?.tool===name&&typeof app.attachmentId==='string'&&app.attachmentId.trim();
-    const nativeOnly=result?.structuredContent&&result._meta?.['io.github.yamamoto789/t3Delivery']==='native';
+    // A T3 proxy may expose just the MCP content and view after attaching the app.
+    // Only a server-issued HTML-only notice permits replay of that envelope.
+    const route=result?._meta?.['io.github.yamamoto789/t3Delivery'];
+    const parts=result?.content;
+    const stripped=t3&&Array.isArray(parts)&&!route;
+    const htmlNotice=parts?.length>=2&&parts[0]?.type==='text'&&parts[0].text===t3HTMLNotice;
+    const nativeOnly=result?.structuredContent&&(route==='native'||(stripped&&!htmlNotice));
     return {view,attachmentId:native?app.attachmentId:null,nativeOnly};
   }
   // Host callbacks are trusted application code. Never obtain them from a model response.
   async function deliverToHost(input,host={},fromTool=false){
-    const {view,attachmentId,nativeOnly}=openResult(input,fromTool);
+    const {view,attachmentId,nativeOnly}=openResult(input,fromTool,host);
     if(attachmentId)return {status:'already-displayed',attachmentId};
     if(nativeOnly&&host.displayed!==true)return {status:'text',reason:'unconfirmed',text:summary(view)};
     return deliverView(view,host,{extended,target});
@@ -342,7 +350,7 @@ export function createAdapter({components,delivery='html',target='standalone',ex
           const reply=replies instanceof Map?replies.get(id):replies&&Object.hasOwn(replies,id)?replies[id]:null;
           delete d.error;
           if(reply==null){d.outcome={status:'text',reason:'declined'};continue}
-          try{d.reply=openResult(reply)}catch(error){d.error=error.message}
+          try{d.reply=openResult(reply,false,screen)}catch(error){d.error=error.message}
         }
         pending=pending.filter(d=>d.error);
         if(!pending.length)return;

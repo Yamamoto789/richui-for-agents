@@ -36,7 +36,7 @@ export function describe(schema,mode='auto',detailed=false){
   priority.push('Read relevant richui://guide/ resources.');
   if(!detailed&&kinds.length>8){
     const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
-    return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. T3: t3McpApp.attachmentId confirms this view only. Skip its duplicate. Only without native display use render.mjs --t3, html_preview then html_render once per part with identical HTML. Use full contentHeight. Split tall reports and remeasure.';
+    return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. T3: t3McpApp.attachmentId confirms this view only. Missing receipt alone never warrants replay. Only for confirmed HTML delivery use render.mjs --t3, html_preview then html_render once per part with identical HTML. Use full contentHeight. Split tall reports and remeasure.';
   }
   const hints=[themeHint];
   /* HINTS */

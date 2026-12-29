@@ -250,3 +250,44 @@ test('T3 auto delivery never replays an unacknowledged native chart or table',as
     }
   }
 });
+
+test('sessionless MCP chooses a route per request, even without initialize or discovery',async()=>{
+  const apps={extensions:{'io.modelcontextprotocol/ui':{mimeTypes:['text/html;profile=mcp-app']}}};
+  const cases=[['T3 Code',apps,'native'],['T3-Code',{},'html'],['Other',{},undefined],['T3 Code',apps,'native']];
+  const input=cases.flatMap(([client,caps],i)=>['tools/list','tools/call'].map((method,j)=>JSON.stringify({
+    jsonrpc:'2.0',id:i*2+j,method,params:{_meta:{'io.modelcontextprotocol/protocolVersion':'2026-07-28',
+      'io.modelcontextprotocol/clientInfo':{name:client,version:'1'},
+      'io.modelcontextprotocol/clientCapabilities':caps},...(j?{name:'rich_ui_render',arguments:view}:{})}
+  }))).join('\n')+'\n';
+  const results=execFileSync(process.execPath,['skills/rich-ui/scripts/server.mjs'],{input,encoding:'utf8',
+    env:{...process.env,RICHUI_T3_DELIVERY:'',RICHUI_HOST:''}}).trim().split('\n').map(line=>JSON.parse(line).result);
+  for(const [i,[,,route]] of cases.entries()){
+    const tool=results[2*i].tools[0],result=results[2*i+1];
+    assert.equal(!!tool._meta.ui?.resourceUri,route!=='html');
+    assert.equal(!!tool._meta['ui/resourceUri'],route!=='html');
+    assert.equal(result._meta['io.github.yamamoto789/t3Delivery'],route);
+    assert.deepEqual(result.structuredContent.view,view);
+    if(!route)continue;
+    const {content,structuredContent}=result;
+    let renders=0;
+    const r=await createAdapter({target:'t3'}).deliverToHost({content,structuredContent},{
+      html_preview:()=>({contentHeight:230}),html_render(){renders++;return {htmlRender:{attachmentId:'one'}}}
+    });
+    assert.equal(renders,Number(route==='html'));
+    assert.equal(r.status,route==='html'?'displayed':'text');
+  }
+});
+
+test('T3 proxy hides the native receipt and all metadata, never infer that a second copy is needed',async()=>{
+  const wrapped={content:[{type:'text',text:'Sample'}],structuredContent:{view}};
+  let calls=0;
+  const host={html_preview(){calls++;return {contentHeight:300}},html_render(){calls++;return {htmlRender:{attachmentId:'two'}}}};
+  const adapter=createAdapter({target:'t3'});
+  assert.equal((await deliverToHost(wrapped,host)).reason,'unconfirmed');
+  const outcome=await adapter.deliverToHost(wrapped,host);
+  assert.equal(outcome.status,'text');
+  assert.equal(outcome.reason,'unconfirmed');
+  assert.equal(calls,0);
+  assert.equal((await adapter.deliverToHost(view,host)).status,'displayed');
+  assert.equal(calls,2);
+});

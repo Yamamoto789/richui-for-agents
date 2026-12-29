@@ -98,13 +98,16 @@ function graph(b,demo=false){
     const shortBars=mode==='bar' && chartLabels.every(label=>Array.from(label).reduce((n,c)=>n+(c.charCodeAt(0)>127?12:8),0)+5<=step);
     const maxLabels=shortBars?count:Math.max(2,Math.floor((right-left)/66));
     const slots=Math.min(count,maxLabels);
+    const categories=[];
     for(let j=0;j<slots;j++){
       const i=slots===1?0:Math.round(j*(count-1)/(slots-1));
       const text=chartLabels[i];
       let at=x(i),anchor='middle';
       if(!shortBars && at<left+27){at=left;anchor='start'}
       else if(!shortBars && at>right-27){at=right;anchor='end'}
-      shape('text',{x:at,y:202,'text-anchor':anchor},text);
+      const expand=shortBars&&text.endsWith('…')&&text!==labels[i];
+      const tickLabel=shape('text',{x:at,y:202,'text-anchor':anchor},expand?labels[i]:text);
+      if(expand)categories.push({tickLabel,text});
     }
     if(mode==='bar'){
       const size=Math.min(64,step*.69);
@@ -189,6 +192,9 @@ function graph(b,demo=false){
     };
     graphic.onclick=e=>select(point(e));
     graphic.replaceChildren(g);
+    // Read widths together after insertion so labels use the actual host font.
+    const crowded=categories.filter(({tickLabel})=>tickLabel.getComputedTextLength()+6>step);
+    for(const {tickLabel,text} of crowded)tickLabel.textContent=text;
   }
   function select(i){
     selected=i;slider.value=String(i);
