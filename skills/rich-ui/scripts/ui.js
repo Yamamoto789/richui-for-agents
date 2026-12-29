@@ -2032,7 +2032,7 @@ more.append(el('summary','',tr('資料明細','Data','数据明细')),paintTable
 return append(node,more);
 }
 const kinds={bar:graph,line:graph,table:paintTable,cards:cards,gallery:gallery,sources:sources,map:coordinates,form:response,action:actionView,editor:response,waterfall:exhibit,stacked:exhibit,multiline:exhibit,multiples:exhibit,forecast:exhibit,scatter:exhibit,matrix:scenarioGrid,composite:composite,market:exhibit,correlation:scenarioGrid,quadrant:strategyView,canvas:strategyView,relationship:strategyView,tree:strategyView,funnel:strategyView,scorecard:strategyView,process:strategyView,scenario:strategyView};
-const coreSamples=ctx=>[
+/* SAMPLES */const coreSamples=ctx=>[
 (({tr,labels,values,orders,images,series})=>[tr('長條圖','Bar chart','条形图'),{type:'bar',labels,values},tr('用長條圖比較週一至週三的訂單數 12、17、14。','Compare Mon–Wed orders (12, 17, 14) in a bar chart.','用条形图比较周一至周三的订单数 12、17、14。')])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('折線圖','Line chart','折线图'),{type:'line',labels,values},tr('用折線圖顯示三天的訂單趨勢 12、17、14。','Plot the three-day order trend (12, 17, 14) as a line.','用折线图显示三天的订单趋势 12、17、14。')])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('表格','Table','表格'),{type:'table',columns:[tr('日期','Day'),orders],rows:labels.map((day,i)=>[day,String(values[i])])},tr('將週一至週三的訂單數 12、17、14 做成可排序表格。','Make a sortable table of Mon–Wed orders (12, 17, 14).','将周一至周三的订单数 12、17、14 做成可排序表格。')])(ctx),
@@ -2062,8 +2062,9 @@ const coreSamples=ctx=>[
 (({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:tr('製作','Build','制作')},{label:tr('審核','Review','审核'),bottleneck:true},{label:tr('發布','Ship','发布')}]},tr('以流程圖呈現製作、審核與發布，標出審核瓶頸。','Show Build, Review and Ship as a process with Review as the bottleneck.','以流程图呈现制作、审核与发布，标出审核瓶颈。')])(ctx),
 (({tr})=>[tr('情境試算','Scenario','情景试算'),{type:'scenario',formula:'difference',drivers:[tr('營收','Sales','营收'),tr('成本','Cost')],unit:' USD',nodes:[{label:'A',inputs:[340,90]},{label:'B',inputs:[480]}]}])(ctx)
 ];
-let renderSpecial=()=>null,extraSamples=()=>[];
+/* END_SAMPLES */let renderSpecial=()=>null,extraSamples=()=>[];
 /* OPTIONAL_VIEWS */
+/* PLAYGROUND */
 function suggestedTypes(blocks){
 const used=[...new Set(blocks.map(b=>b.type))];
 const [first]=blocks;
@@ -2157,6 +2158,7 @@ box('stack',box('row',menu,more),
 note,
 stage,prompt,box('row',copy,hint)));
 }
+/* END_PLAYGROUND */
 /* READING_SUMMARY */
 function reading(view){
 const plain=el('div','readingText');

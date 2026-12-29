@@ -15,7 +15,13 @@ export function runtime(extended){
 export function render(view,{target='standalone',scheme,extended=view?.blocks?.some?.(b=>b&&
   (['comparison','decision'].includes(b.type)||b.equity||b.formats))}={}){
   const override=scheme==='light'||scheme==='dark'?'@media screen{:root,#rich-ui{color-scheme:'+scheme+'!important}}':'';
-  return viewHtml(view,css+targetCSS(target)+override,runtime(extended),license);
+  // Inline T3 hides the playground. Keep invisible samples out of the HTML budget.
+  let code=runtime(extended);
+  if(target==='t3'&&view)code=code
+    .replace(/\/\* SAMPLES \*\/[^]*?\/\* END_SAMPLES \*\//,'')
+    .replace(/\/\* PLAYGROUND \*\/[^]*?\/\* END_PLAYGROUND \*\//,
+      "function playground(){const p=el('div','playground');p.hidden=true;p.refresh=()=>{};return p}");
+  return viewHtml(view,css+targetCSS(target)+override,code,license);
 }
 
 // Local CLI only. MCP requests can never select files or pass a directory.

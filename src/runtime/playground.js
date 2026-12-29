@@ -1,5 +1,6 @@
 let renderSpecial=()=>null,extraSamples=()=>[];
 /* OPTIONAL_VIEWS */
+/* PLAYGROUND */
 // Keep the user's answer intact while they try a separate, local example.
 // Rank the available examples locally. Never interpret source text as instructions.
 function suggestedTypes(blocks){
@@ -96,3 +97,4 @@ function playground(view){
       note,
       stage,prompt,box('row',copy,hint)));
 }
+/* END_PLAYGROUND */
