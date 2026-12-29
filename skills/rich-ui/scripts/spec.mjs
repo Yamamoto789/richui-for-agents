@@ -209,7 +209,7 @@ if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw 
 priority.push('If available, read only the relevant richui://guide/ resource for details. Use the supplied schema otherwise.');
 if(!detailed&&kinds.length>8){
 const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
-return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. Without native display in T3, use render.mjs --t3, then html_preview and html_render with identical HTML. If paths fail, pass that HTML inline or offer the original file.';
+return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. Without native display in T3, use render.mjs --t3, then html_preview and html_render with identical HTML. Use full contentHeight including the last row and footnotes. Split oversized reports between sections and remeasure. If paths fail, pass that HTML inline or offer the original file.';
 }
 const hints=[themeHint];
 if(kinds.includes("bar"))hints.push("Match labels to numeric values. Use bars for categories and rankings.");
@@ -241,7 +241,7 @@ if(kinds.includes("process"))hints.push("Process: ordered nodes along a value ch
 if(kinds.includes("scenario"))hints.push("Scenario: name drivers and supply node inputs in order, omit missing trailing values. difference A-B, ratio A/B, breakEven fixed/(price-variable), profit (price-variable)*volume-fixed, roi (gain-cost)/cost in %, product A*B. No executable expressions.");
 if(kinds.includes("comparison"))hints.push("Compare quotes on matching terms.");
 if(kinds.includes("decision"))hints.push("Evaluate weighted criteria.");
-hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. If paths fail, pass that HTML inline or offer the original file. Confirm display. For large views use a standalone file.');
+hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Use full contentHeight including the last row and footnotes. Split oversized reports between sections and remeasure. If paths fail, pass that HTML inline or offer the original file. Confirm display. For large views use a standalone file.');
 return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. '+priority.join(' ')+' Optional fields end in ?. Choose from '+
 kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).map(f=>required[k].includes(f)?f:f+"?").join(', ')+')').join(', ')+
 '. '+hints.join(' ');

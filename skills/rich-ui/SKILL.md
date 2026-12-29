@@ -45,7 +45,8 @@ Use frameworkId for stable rules and framework for localized display. For a busi
 
 1. Take `structuredContent.view` from `rich_ui_render` or the original validated view. Pass only its JSON through stdin to `node "$SKILL_DIR/scripts/render.mjs" --t3`. Preserve the data and do not send the MCP envelope.
 2. Call `html_preview` with the absolute file path where allowed, otherwise pass the complete HTML inline (up to 512,000 characters). Use file or text fallback for oversized views. If the host rejects paths, pass the renderer output inline without rewriting it. If that is impossible, offer the original HTML file or a text fallback. Do not substitute a new chart and claim RichUI was displayed. Check errors, layout and contentHeight. If needed, fix and preview again.
-3. Call `html_render` once with the same unchanged HTML or path, title and measured height within host limits. Confirm the returned display receipt. If unavailable or rejected, provide the file or text fallback and state the limitation. Never start a server.
+3. Keep the main chart and table expanded in the reply. Include the last row and footnote in the measured height. Use the actual frame width when known. Avoid fixed-height wrappers, collapsed summaries and nested vertical scrolling. If the preview exceeds the host limit, split independent sections, preserve their context and sources and preview each part again. Keep linked views together and offer the complete standalone file if they cannot fit.
+4. Call `html_render` once per measured part with the same unchanged HTML or path, title and full rounded-up contentHeight within host limits. Confirm the returned display receipt. If unavailable or rejected, provide the file or text fallback and state the limitation. Never start a server.
 
 
 On other hosts use native MCP Apps when available. Otherwise return the supported local HTML or text fallback. For detailed delivery and follow-ups see [interaction](references/interaction.md).

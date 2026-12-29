@@ -110,7 +110,7 @@ function paintTable(b,demo=false){
     const rows=b.rows.filter(row=>row.some((c,i)=>c.toLowerCase().includes(query)||display(c,i).toLowerCase().includes(query)));
     headers.forEach(({th,control},i)=>{
       th.setAttribute('aria-sort',i!==sort?'none':dir>0?'ascending':'descending');
-      control.textContent=b.columns[i]+(i!==sort?' ↕':dir>0?' ↑':' ↓');
+      control.textContent=b.columns[i]+'\u00a0'+(i!==sort?'↕':dir>0?'↑':'↓');
     });
     matches=arrange(rows);visible=[];
     const start=page*limit;
@@ -135,11 +135,14 @@ function paintTable(b,demo=false){
     }
     mark();
     report.textContent=rows.length? (start+1)+'–'+Math.min(rows.length,start+limit)+' / '+rows.length :tr('找不到符合的資料','No matches','没有匹配结果');
+    // A short, unfiltered table is already fully visible. Keep search feedback and paging.
+    counts.hidden=!query&&rows.length>0&&rows.length<=limit;
     pager.node.hidden=rows.length<=limit;
     pager.update(page,Math.max(1,Math.ceil(rows.length/limit)));
   }
   append(wrap,append(table,append(el('thead'),header),body));
-  append(node,input,wrap,box('row apart',report,pager.node));
+  const counts=box('row apart',report,pager.node);
+  append(node,input,wrap,counts);
   if(selectable){
     const th=el('th','pick');
     th.scope='col';

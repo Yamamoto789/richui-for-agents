@@ -31,7 +31,9 @@ export async function deliverView(view,host,{extended,target}){
       route='t3';
       const {title,html}=page('t3');
       if(new TextEncoder().encode(html).length>t3Limits.html)throw Error('T3 size limit');
-      const preview=await host.html_preview({html});
+      // Measure at the chat column width when supplied. Narrow tables wrap onto more lines.
+      const width=host.capabilities?.width;
+      const preview=await host.html_preview(Number.isInteger(width)&&width>=240&&width<=1600?{html,width}:{html});
       if(receipt(preview,'consoleMessages')?.some(m=>m.level==='error'))throw Error('Preview error');
       const height=receipt(preview,'contentHeight');
       if(!Number.isFinite(height)||height<=0)throw Error('Invalid preview');

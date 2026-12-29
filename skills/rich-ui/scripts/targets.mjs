@@ -3,6 +3,8 @@ const t3CSS=`
 html,body,#rich-ui{background:transparent;border:0;height:auto;max-height:none}
 body,#rich-ui{margin:0;padding:0}
 #rich-ui>.playground{display:none}
+#rich-ui section[data-kind=table],#rich-ui section[data-kind=table]>.stack,#rich-ui .footnote{height:auto;max-height:none}
+#rich-ui section[data-kind=table] .scroll{max-height:none}
 #rich-ui .scroll,#rich-ui .matrix{max-width:100%;overflow-x:auto}
 `;
 

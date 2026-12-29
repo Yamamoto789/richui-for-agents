@@ -113,3 +113,20 @@ test('host appearance constraints stay out of standalone exports and cannot inje
   assert.equal(pages[1].html,render(view));
   assert.equal(render(view,{scheme:'</style>bad'}),render(view));
 });
+
+test('T3 measures the actual panel width and passes the entire report height to the host',async()=>{
+  for(const width of [390,728,undefined,-1]){
+    const result=await deliverToHost(view,{
+      capabilities:{width},
+      html_preview(options){
+        assert.equal(options.width,width>0?width:undefined);
+        return {contentHeight:1250.5};
+      },
+      html_render({height}){
+        assert.equal(height,1251);
+        return {htmlRender:{attachmentId:'full'}};
+      }
+    });
+    assert.equal(result.attachmentId,'full');
+  }
+});

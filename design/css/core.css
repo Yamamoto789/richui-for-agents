@@ -56,6 +56,12 @@ body{margin:0}
 #rich-ui .numeric{text-align:right}
 #rich-ui th button{font:inherit;padding:0 2px;background:none;border:0;min-height:25px;white-space:nowrap}
 #rich-ui th{font-weight:550;color:var(--ru-dim)}
+/* Give short reports room to wrap at phone and side-panel widths. */
+#rich-ui section[data-kind=table] .scroll{container-type:inline-size}
+@container (max-width:460px){
+  #rich-ui section[data-kind=table] th button{white-space:normal;overflow-wrap:anywhere;text-align:inherit;text-wrap:balance}
+  #rich-ui section[data-kind=table] :is(th,td):not(.pick){min-width:58px;padding-inline:5px}
+}
 #rich-ui tbody tr:hover{background:var(--ru-fill)}
 #rich-ui .photo{width:100%;height:clamp(150px,45vw,310px);object-fit:contain;display:block;background:var(--ru-fill);border-radius:var(--ru-round)}
 #rich-ui .pager{font-size:var(--ru-text-xs);font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:9px}

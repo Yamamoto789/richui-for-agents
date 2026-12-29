@@ -108,8 +108,8 @@ function show(view){
     if(!embedded){
       let last=-1;
       reportHeight=()=>{
-        const cap=doc.dataset.mode==='inline'?Math.min(780,maxHeight):maxHeight;
-        const height=Math.min(cap,Math.ceil(root.getBoundingClientRect().height)+2);
+        // Inline replies grow with their content. Only the host can impose a viewport limit.
+        const height=Math.min(maxHeight,Math.ceil(root.getBoundingClientRect().height)+2);
         if(last!==height){last=height;notify('ui/notifications/size-changed',{height})}
       };
       const observer=new ResizeObserver(reportHeight);
