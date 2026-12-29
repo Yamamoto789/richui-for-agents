@@ -56,10 +56,22 @@ font-size:var(--ru-text-md);line-height:1.55;overflow-wrap:anywhere;min-width:0}
 #rich-ui .numeric{text-align:right}
 #rich-ui th button{font:inherit;padding:0 2px;background:none;border:0;min-height:25px;white-space:nowrap}
 #rich-ui th{font-weight:550;color:var(--ru-dim)}
-#rich-ui section[data-kind=table] .scroll{container-type:inline-size}
-@container (max-width:460px){
-#rich-ui section[data-kind=table] th button{white-space:normal;overflow-wrap:anywhere;text-align:inherit;text-wrap:balance}
-#rich-ui section[data-kind=table] :is(th,td):not(.pick){min-width:58px;padding-inline:5px}
+#rich-ui .scroll{container-type:inline-size}
+@container (max-width:470px){
+#rich-ui .scroll :is(th,td):not(.pick){min-width:44px;padding-inline:4px}
+#rich-ui .scroll th button{white-space:normal;overflow-wrap:normal;text-wrap:balance;text-align:inherit}
+}
+@container (max-width:370px){
+#rich-ui .scroll table:has(th:nth-child(5)){font-size:12px}
+#rich-ui .scroll table:has(th:nth-child(5)) th:not(.pick):not(.numeric){padding-right:5px}
+#rich-ui .scroll table:has(th:nth-child(5)) :is(th,td):not(.pick){padding-inline:2px;min-width:40px}
+#rich-ui .scroll table:has(th:nth-child(5)) :is(th:not(.pick),th button){padding-inline:0}
+}
+@container (max-width:470px){
+#rich-ui .scroll table:not(:has(th:nth-child(7))):is(:lang(en),:not(:has(th:nth-child(5)))) td:nth-child(1 of :not(.pick)):not(.numeric){min-width:5.6em}
+}
+@container (max-width:360px){
+#rich-ui[data-theme=consulting] section[data-kind=table]:has(th:nth-child(6)){padding-inline:4px}
 }
 #rich-ui tbody tr:hover{background:var(--ru-fill)}
 #rich-ui .photo{width:100%;height:clamp(150px,45vw,310px);object-fit:contain;display:block;background:var(--ru-fill);border-radius:var(--ru-round)}
@@ -117,7 +129,7 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .wipe .photo{pointer-events:none}
 #rich-ui .wipe .photo:nth-child(2){position:absolute;inset:0;height:100%;object-fit:contain;background:var(--ru-bg)}
 #rich-ui .divider{height:100%;width:3px;background:white;box-shadow:0 0 5px #111;position:absolute;top:0}
-#rich-ui .illustrations input[type=range]{padding:0;accent-color:var(--ru-hue);cursor:ew-resize}
+#rich-ui .illustrations input[type=range]{margin:0;padding:0;accent-color:var(--ru-hue);cursor:ew-resize}
 #rich-ui .viewport{width:100%;margin-inline:auto}
 #rich-ui .wipe .divider::after{content:'‹  ›';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#17334b;background:white;box-shadow:0 1px 8px #0004;border-radius:24px;white-space:pre;font:600 18px/36px sans-serif;text-align:center;width:36px}
 #rich-ui .viewport:has([style*="200%"]) img{cursor:zoom-out}
@@ -126,25 +138,23 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .viewModes button{background:transparent;border:0;font-weight:550;color:var(--ru-dim);padding:6px 10px}
 #rich-ui .viewModes button[aria-pressed=true]{background:var(--ru-bg);color:var(--accent);box-shadow:0 1px 4px #0002}
 #rich-ui :is(.timeline,.landmarks){position:relative;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:0;align-items:stretch;padding:4px 0}
-#rich-ui .timeline .milestone{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;flex:1 0 100px;background:none;border:none;padding:4px 6px;color:var(--ru-dim);font-size:var(--ru-text-xs)}
-#rich-ui .milestone::before{content:'';position:absolute;top:18px;left:0;width:100%;height:2px;background:var(--ru-line)}
-#rich-ui .milestone:first-child::before{left:50%;width:50%}
-#rich-ui .milestone:last-child::before{width:50%}
-#rich-ui .ordinal{position:relative;display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;font:650 11px/1 ui-monospace,monospace;color:var(--ru-dim);background:var(--ru-bg);border:1px solid var(--ru-line);box-shadow:0 0 0 4px var(--ru-bg)}
-#rich-ui .milestone[aria-current=step],#rich-ui .milestone:hover:enabled{font-weight:400;color:var(--accent)}
-#rich-ui .milestone[aria-current] .ordinal,#rich-ui .landmarks [aria-pressed=true] .ordinal{background:var(--accent);color:var(--ru-bg);border-color:var(--accent);box-shadow:0 0 0 4px var(--wash)}
+#rich-ui .timeline .milestone{position:relative;display:flex;align-items:baseline;justify-content:center;gap:7px;flex:1 0 125px;background:none;border-radius:0;border:0;font-weight:400;padding:8px 6px;color:var(--ru-dim);font-size:var(--ru-text-xs)}
+#rich-ui .timeline .milestone[aria-current]{background:var(--wash)}
+#rich-ui .milestone[aria-current=step],#rich-ui .milestone:hover:enabled{color:var(--accent)}
+#rich-ui .ordinal{position:relative;flex:none;font:400 12px/1.35 system-ui;font-variant-numeric:tabular-nums}
+#rich-ui .timeline .stepName{white-space:normal;text-align:start}
 #rich-ui .milestone:focus-visible,#rich-ui .landmarks button:focus-visible{outline-offset:-2px}
 #rich-ui .stepName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;min-width:0}
-#rich-ui .milestone{grid-template-columns:minmax(0,1fr)}
 #rich-ui .landmarks{gap:6px}
-#rich-ui .landmarks button{flex:none;display:flex;align-items:center;gap:7px;max-width:100%;padding:5px 11px 5px 6px;border-radius:22px;color:var(--ru-dim)}
-#rich-ui .landmarks .ordinal{width:23px;height:23px;box-shadow:none}
-#rich-ui .landmarks button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+#rich-ui .landmarks:not(:has(button:nth-child(5))){flex-wrap:wrap}
+#rich-ui .landmarks button{flex:none;display:flex;align-items:center;gap:7px;max-width:100%;border:0;font-weight:400;border-radius:0;background:none;padding:6px 10px;color:var(--ru-dim)}
+#rich-ui .landmarks button[aria-pressed=true]{color:var(--accent);background:var(--wash)}
+#rich-ui .landmarks .ordinal{display:inline-grid;place-items:center;height:23px;line-height:1}
 #rich-ui .reading{display:flex;gap:12px;align-items:baseline;background:var(--wash);color:var(--ru-ink);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:11px 14px;font-size:var(--ru-text-md)}
 #rich-ui .reading .index{font:400 12px ui-monospace,monospace;color:var(--accent)}
 #rich-ui .reading strong{font-weight:400}
 #rich-ui .reading p{margin-top:3px;color:var(--ru-dim)}
-@container (max-width:440px){#rich-ui .timeline .milestone{flex-basis:83px}#rich-ui .twins .callout{display:none}#rich-ui .viewModes button{font-size:12px;padding-inline:7px}}
+@container (max-width:440px){#rich-ui .twins .callout{display:none}#rich-ui .viewModes button{font-size:12px;padding-inline:7px}}
 #rich-ui .eyebrow{display:block;font-size:var(--ru-text-xs);font-weight:650;letter-spacing:.06em;color:var(--ru-hue);margin-bottom:6px}
 #rich-ui .footnote{font-size:var(--ru-text-xs);color:var(--ru-dim);padding-top:var(--ru-pad-sm);border-top:1px solid var(--ru-line)}
 #rich-ui[data-theme=learning]{--ru-hue:light-dark(#086b59,#78debf);--ru-soft:color-mix(in srgb,var(--ru-hue) 8%,var(--ru-bg));--ru-round:15px;--ru-title:22px;line-height:1.7}
@@ -208,9 +218,6 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .leaders polyline{stroke:var(--ru-ink);stroke-width:1.25;fill:none;filter:drop-shadow(0 0 1px var(--ru-bg)) drop-shadow(0 0 1px var(--ru-bg))}
 #rich-ui .plane.annotated button.pin{transform:translateY(-50%);background:none;box-shadow:none;border:none;border-radius:0;min-width:0;min-height:36px;padding:0 5px;line-height:1.2;font-size:clamp(12px,2vw,15px);font-weight:400;text-decoration:none;color:var(--ru-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:lining-nums tabular-nums}
 #rich-ui .plane.annotated button.pin:is(:hover,[aria-pressed=true]){color:var(--accent);text-decoration:none;background:transparent}
-#rich-ui .landmarks button,#rich-ui .landmarks button[aria-pressed=true]{border:0;font-weight:400;border-radius:0;background:none;padding:6px 10px}
-#rich-ui .landmarks button[aria-pressed=true]{color:var(--accent);background:var(--wash)}
-#rich-ui .landmarks button .ordinal,#rich-ui .landmarks [aria-pressed=true] .ordinal{width:auto;box-shadow:none;background:none;color:inherit;border:0;font:400 12px/1 system-ui;font-variant-numeric:tabular-nums}
 #rich-ui .sourceText{white-space:pre-wrap;line-height:1.65;overflow:auto;max-height:360px;padding:var(--ru-pad-sm);background:var(--ru-fill)}
 #rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck .tile strong{font-family:Arial,system-ui,sans-serif;font-weight:700;line-height:1.22;letter-spacing:-.025em;white-space:nowrap}
 #rich-ui[data-theme=consulting] .tile{min-width:0}
@@ -220,11 +227,6 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui[data-theme=consulting] h3{font-weight:700}
 #rich-ui[data-theme=consulting] .numeric{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:480px){#rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck{grid-template-columns:1fr}#rich-ui[data-theme=consulting] :is(.metrics,.equity) .tile{display:flex;align-items:baseline;flex-flow:row wrap;justify-content:space-between;border-left:0;padding:8px 10px}}
-#rich-ui .timeline .milestone{display:flex;align-items:baseline;justify-content:center;gap:7px;flex-basis:125px;border-radius:0;border:0;font-weight:400;padding:8px 6px}
-#rich-ui .timeline .milestone::before{display:none}
-#rich-ui .timeline .milestone[aria-current]{background:var(--wash)}
-#rich-ui .timeline .milestone .ordinal{display:inline;width:auto;height:auto;border:0;box-shadow:none;background:none;color:inherit;font:400 12px/1.35 system-ui;font-variant-numeric:tabular-nums}
-#rich-ui .timeline .stepName{white-space:normal;text-align:start}
 #rich-ui .versionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--ru-section);align-items:start}
 #rich-ui .versionText{white-space:pre-wrap;font-variant-numeric:tabular-nums;font-size:var(--ru-text-sm);max-height:22rem;overflow:auto;border-top:1px solid var(--ru-line);padding-top:9px}
 #rich-ui .revisions button{font-size:var(--ru-text-sm);padding:4px 10px}
@@ -276,7 +278,11 @@ font-family:Arial,"PingFang TC",sans-serif
 #rich-ui[data-theme=research] h3{line-height:1.45}
 #rich-ui[data-theme=research] thead th,#rich-ui .matrix thead th{background:#114982;color:white}
 #rich-ui[data-theme=research] thead button{color:inherit}
-#rich-ui .matrix{overflow:auto}
+#rich-ui .matrix{overflow:auto;container-type:inline-size}
+@container (max-width:450px){
+#rich-ui .matrix :is(th,td){min-width:44px}
+#rich-ui .matrix th,#rich-ui .matrix td button{padding-inline:4px}
+}
 #rich-ui .matrix :is(th,td){text-align:right;white-space:nowrap;font-size:var(--ru-text-sm)}
 #rich-ui .matrix td{padding:1px}
 #rich-ui .matrix button{border:0;border-radius:0;width:100%;color:inherit;text-align:right;font-variant-numeric:tabular-nums}
@@ -336,8 +342,7 @@ font-family:Arial,"PingFang TC",sans-serif
 #rich-ui .portfolioPlot button:is(:focus-visible,:hover,[aria-pressed=true]){z-index:2}
 #rich-ui .portfolioPlot .bubble{aspect-ratio:1;border-radius:50%;position:absolute;background:var(--ru-hue);opacity:.65}
 #rich-ui .portfolioPlot [aria-pressed=true] .bubble{opacity:1;outline:2px solid var(--ru-hue);outline-offset:3px}
-#rich-ui .pointName{position:absolute;max-width:100px;font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--ru-ink)}
-@container(max-width:420px){#rich-ui .pointName{max-width:54px}}
+#rich-ui .pointName{position:absolute;width:max-content;font-size:12px;white-space:nowrap;color:var(--ru-ink)}
 #rich-ui .pointId{position:relative;background:var(--ru-bg);color:var(--ru-ink);font-weight:600;padding:0 3px;border-radius:3px;font-size:12px}
 #rich-ui [data-kind=funnel] .node,#rich-ui .strategy .node:has(.flowBar){display:flex;justify-content:space-between;position:relative;isolation:isolate;gap:6px}
 #rich-ui .flowBar{position:absolute;inset:0 auto 0 0;background:var(--ru-hue);opacity:.17;z-index:-1}

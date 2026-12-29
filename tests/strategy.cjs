@@ -12,6 +12,13 @@ require('./browser/run.cjs')('strategy', async browser=>{
    await page.setContent(render(view,{target:'t3'}))
  }
  const q=s=>page.locator(s)
+ const touch=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:320,height:800}})
+ await touch.setContent(render(JSON.parse(readFileSync('examples/strategy.en.json')),{target:'t3'}))
+ const scroll=touch.locator('[data-kind=table] .scroll')
+ assert(await scroll.evaluate(n=>n.scrollWidth<=n.clientWidth),'All five data columns fit alongside the touch selection control')
+ await scroll.locator('th button').nth(1).tap()
+ assert.equal(await scroll.locator('th[aria-sort=ascending]').count(),1)
+ await touch.close()
  for(const [width,colorScheme,lang] of [[760,'light','en'],[760,'light','zh-Hans'],[760,'light','zh-Hant'],[360,'dark','zh-Hans'],[320,'light','en'],[1050,'dark','en']]){
    await page.setViewportSize({width,height:950})
    await page.emulateMedia({colorScheme})
@@ -20,6 +27,16 @@ require('./browser/run.cjs')('strategy', async browser=>{
    const lens=q('.lenses button')
    assert.equal(await lens.count(),3)
    await q('.portfolioPlot .node').first().waitFor()
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+   assert(await q('.portfolioPlot').evaluate(plot=>{
+     const bounds=plot.getBoundingClientRect()
+     return [...plot.querySelectorAll('.node')].every(btn=>{
+       const name=btn.querySelector('.pointName'),id=btn.querySelector('.pointId')
+       if(!name||name.hidden)return !id.hidden
+       const r=name.getBoundingClientRect()
+       return id.hidden&&name.scrollWidth<=name.clientWidth+1&&r.left>=bounds.left&&r.right<=bounds.right
+     })
+   }),'Show either a complete label or its number')
    if(process.env.STRATEGY_SHOTS)await page.screenshot({path:process.env.STRATEGY_SHOTS+'/strategy-'+lang+'-'+width+'.png',fullPage:true})
    assert((await q('.portfolioPlot').boundingBox()).width>200)
    await q('.portfolioPlot .node').nth(2).click()

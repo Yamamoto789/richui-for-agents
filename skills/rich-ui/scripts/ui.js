@@ -133,7 +133,7 @@ const q=document.createElementNS(g.namespaceURI,tag);
 for(const k in attrs)q.setAttribute(k,attrs[k]);
 Object.assign(q.style,css);
 if(text!=null)q.textContent=text;
-parent.append(q);
+parent.append(q);return q;
 };
 const word=(x,y,text,anchor='middle',css)=>put('text',{x,y,'text-anchor':anchor},css,text);
 const path=(d,stroke,more)=>d&&put('path',{d,fill:'none',stroke,'stroke-linejoin':'round',...more});
@@ -154,9 +154,10 @@ lanes[e.lane]=x(e.index);
 const head=(unit?20:0)+lanes.length*19,top=head+8,bottom=top+(W<480?180:220),vt=bottom+24,base=sv?vt+50:bottom,H=base+27;
 const y=v=>round(s.map(v,bottom,top)),vy=v=>round(sv.map(v,base,vt));
 const trace=(list,order=ids)=>order.map((i,k)=>(k?'L':'M')+x(i)+' '+y(list[i])).join('');
+const xticks=[],yticks=[];
 const rules=(q,at,ticks=q.ticks)=>ticks.forEach(v=>{
 path('M'+left+' '+at(v)+'H'+right,v===0?dim:rule);
-word(left-8,at(v)+4,q.text[q.ticks.indexOf(v)],'end');
+yticks.push({mid:at(v),node:word(left-8,at(v)+4,q.text[q.ticks.indexOf(v)],'end')});
 });
 if(unit)word(0,12,tr('單位：','Unit: ','单位：')+unit.trim(),'start');
 rules(s,y);
@@ -209,7 +210,7 @@ for(let i=to,edge=Infinity;i>=from;i-=stride){
 const text=cut(labels[i],120),half=size(text)/2,mid=Math.max(half,Math.min(W-half,x(i)));
 if(mid+half>edge)continue;
 edge=mid-half-6;
-word(mid,base+18,text);
+xticks.push({mid,half,node:word(mid,base+18,text)});
 }
 g.append(layer);
 g.setAttribute('viewBox','0 0 '+W+' '+H);
@@ -218,7 +219,7 @@ graphic.style.height=H+'px';
 graphic.replaceChildren(g);
 slider.style.marginLeft=x(from)-7+'px';
 slider.style.width=x(to)-x(from)+14+'px';
-geo={W,x,y,step,left,right,top,base,put:(tag,attrs,css,text)=>put(tag,attrs,css,text,layer),layer};
+geo={W,x,y,step,left,right,top,base,xticks,yticks,put:(tag,attrs,css,text)=>put(tag,attrs,css,text,layer),layer};
 mark();
 }
 function mark(){
@@ -227,13 +228,16 @@ const tag=(text,from,y)=>{
 const w=size(text)+10,x=Math.max(0,Math.min(W-w,from(w)));
 put('rect',{x,y,width:w,height:18,rx:3,fill:ink});
 put('text',{x:x+w/2,y:y+13,'text-anchor':'middle'},{fill:bg},text);
+return {x,w};
 };
 layer.replaceChildren();
 put('path',{d:'M'+cx+' '+top+(candle?'V'+Math.max(top,y(b.high[at])-2)+'M'+cx+' '+(y(b.low[at])+2):'')+'V'+base,stroke:dim});
 put('path',{d:'M'+left+' '+cy+'H'+right,stroke:dim,'stroke-dasharray':'3 3'});
 lines.forEach((q,k)=>put('circle',{cx,cy:y(q.values[at]),r:4.5,fill:tone(k),stroke:bg,'stroke-width':2}));
 tag(financeNumber(values[at],b.format),w=>left-4-w,cy-9);
-tag(cut(labels[at],150),w=>cx-w/2,base+5);
+const badge=tag(cut(labels[at],150),w=>cx-w/2,base+5);
+for(const t of geo.xticks)t.node.style.visibility=t.mid+t.half>badge.x-3&&t.mid-t.half<badge.x+badge.w+3?'hidden':'';
+for(const t of geo.yticks)t.node.style.visibility=Math.abs(t.mid-cy)<17?'hidden':'';
 }
 const tool=(sign,label,run)=>{
 const t=button(sign,run);
@@ -605,7 +609,7 @@ const query=input.value.trim().toLowerCase();
 const rows=b.rows.filter(row=>row.some((c,i)=>c.toLowerCase().includes(query)||display(c,i).toLowerCase().includes(query)));
 headers.forEach(({th,control},i)=>{
 th.setAttribute('aria-sort',i!==sort?'none':dir>0?'ascending':'descending');
-control.textContent=b.columns[i]+'\u00a0'+(i!==sort?'↕':dir>0?'↑':'↓');
+control.textContent=b.columns[i]+' '+(i!==sort?'↕':dir>0?'↑':'↓');
 });
 matches=arrange(rows);visible=[];
 const start=page*limit;
@@ -1330,6 +1334,25 @@ btn.addEventListener('click',()=>{choices.selectedIndex=i});
 portfolioPlot.append(btn);
 });
 choices.onchange=()=>select(choices.selectedIndex);
+function placeNames(){
+const bounds=portfolioPlot.getBoundingClientRect();
+if(!bounds.width)return;
+const names=buttons.map(btn=>btn.querySelector('.pointName'));
+for(const label of names)if(label)label.hidden=false;
+const blocked=[...counts,...buttons].map(n=>n.getBoundingClientRect());
+const boxes=names.map(label=>label?.getBoundingClientRect());
+boxes.forEach((r,i)=>{
+if(!r)return;
+const hide=r.left<bounds.left+3||r.right>bounds.right-3||
+blocked.some(q=>r.left<q.right+3&&r.right>q.left-3&&r.top<q.bottom+2&&r.bottom>q.top-2);
+names[i].hidden=hide;
+buttons[i].querySelector('.pointId').hidden=!hide;
+if(!hide)blocked.push(r);
+});
+}
+const resize=new ResizeObserver(placeNames);
+resize.observe(portfolioPlot);
+cleanups.add(()=>resize.disconnect());
 function draw(){
 const spans=cuts.map((v,j)=>Math.max(...xy.map(a=>Math.abs(a[j]-v)))||1);
 choices.replaceChildren();
@@ -1341,7 +1364,6 @@ const tag=btn.querySelector('.pointName');
 if(tag){
 const left=parseFloat(btn.style.left)>50;
 tag.style.left=left?'auto':'53px';tag.style.right=left?'53px':'auto';
-tag.hidden=xy.some((pair,k)=>k!==i&&Math.abs(pair[1]-y)/spans[1]<.46&&Math.abs(pair[0]-x)/spans[0]<1.15);
 }
 btn.querySelector('.pointId').hidden=!!tag&&!tag.hidden;
 btn.title=nodes[i].label+' · '+metrics(i);
@@ -1350,7 +1372,7 @@ choices.add(new Option((i+1)+' · '+nodes[i].label+' · '+b.zones[zone(i)]));
 });
 counts.forEach((label,j)=>label.textContent=b.zones[j]+' · '+nodes.filter((_,i)=>zone(i)===j).length);
 caption.textContent=(reverse?'← ':'→ ')+b.axes[0]+'　↑ '+b.axes[1]+(nodes[0].size?'　○ '+(unit||tr('規模','Size','规模')):'');
-choices.selectedIndex=selected;select(selected);
+choices.selectedIndex=selected;select(selected);placeNames();
 }
 const history=revisionControls(read,values=>{values.forEach((v,k)=>{cuts[k]=v;fields[k].value=v});draw()},()=>extra()[0]);
 plot.append(caption,portfolioPlot,choices,box('thresholds',...fields.map((f,i)=>append(el('label','hint',b.axes[i]+' · '+tr('分界','Cut')),f))),history.node);

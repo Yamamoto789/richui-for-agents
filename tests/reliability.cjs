@@ -4,6 +4,15 @@ require('./browser/run.cjs')('reliability',async b=>{
  const {render}=await import('../skills/rich-ui/scripts/render.mjs');
   const p=await b.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(3000);
+  const {figures}=await import('../examples/illustrations.mjs');
+  const {aral,photo}=figures('en');
+  for(const width of [320,390,728])for(const doc of [aral,photo]){
+    await p.setViewportSize({width,height:900});
+    await p.goto('about:blank');await p.setContent(render(doc,{target:'t3'}));
+    await p.locator('.illustrations').first().waitFor();
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+      [...document.querySelectorAll('.landmarks')].every(n=>n.scrollWidth<=n.clientWidth+1)));
+  }
   const view={title:'Review',locale:'en',theme:'consulting',blocks:[
    {type:'table',columns:['Region','Growth','Revenue'],rows:[['A','-10%','$1,100'],['B','-2%','($2)'],['C','','—'],['D','1.5%','$3'],['E','1.25%','$0.5']]},
    {type:'waterfall',labels:['Opening','Sales','Fees','Other'],values:[.1,.2,0,-.3]},

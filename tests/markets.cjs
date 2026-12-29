@@ -5,7 +5,7 @@ require('./browser/run.cjs')('markets',async browser=>{
  const p=await browser.newPage(),errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.setDefaultTimeout(3000)
- for(const [width,colorScheme,lang] of [[728,'dark','en'],[360,'light','zh-Hant'],[1024,'light','zh-Hans'],[320,'dark','en']]){
+ for(const [width,colorScheme,lang] of [[728,'dark','en'],[360,'light','zh-Hant'],[1024,'light','zh-Hans'],[320,'dark','en'],[320,'light','zh-Hant']]){
    const doc=JSON.parse(readFileSync('examples/markets.'+lang+'.json'))
    await p.setViewportSize({width,height:900})
    await p.emulateMedia({colorScheme})
@@ -13,11 +13,17 @@ require('./browser/run.cjs')('markets',async browser=>{
    await p.setContent(render(doc,{target:'t3'}))
    const charts=p.locator('.market'),candle=charts.first(),s=candle.locator('.index')
    await candle.locator('svg').waitFor()
+   const endTick=()=>candle.locator('svg > text').evaluateAll((ticks,end)=>
+     ticks.find(t=>t.textContent===end)?.style.visibility,doc.blocks[0].labels.at(-1))
+   assert.equal(await endTick(),'hidden','The current date badge replaces its tick')
+   assert(await p.locator('.matrix').evaluate(m=>m.scrollWidth<=m.clientWidth+1))
    assert.equal(await charts.count(),5)
    assert.equal(await p.locator('.reportColumns').evaluate(x=>getComputedStyle(x).gridTemplateColumns.split(' ').length),width>680?2:1)
+   assert(await p.locator('[data-kind=table] .scroll').evaluate(t=>t.scrollWidth<=t.clientWidth+1),'Keep return amounts visible')
    const linked=async()=>charts.locator('.index').evaluateAll(xs=>xs.slice(0,4).map(x=>x.value))
    await candle.locator('.events button').first().click()
    assert.deepEqual(await linked(),Array(4).fill('5'))
+   assert.equal(await endTick(),'','Moving the cursor restores the end tick')
    await s.press('Shift+ArrowRight')
    await s.press('Shift+ArrowRight')
    await s.press('Enter')

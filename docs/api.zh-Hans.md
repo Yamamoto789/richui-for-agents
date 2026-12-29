@@ -84,6 +84,8 @@ RichUI 按下列顺序采用第一个可用的显示方式。
 
 以原名传入两个 T3 工具。RichUI 生成 T3 版面，用 `html_preview` 测量高度，再将相同的 HTML 和高度交给 `html_render`。未收到 `htmlRender.attachmentId` 时，不会报告为已显示。
 
+长报告会按独立区段分开预览。成功显示后，适配器会依次返回 `attachmentIds`，并保留第一个 `attachmentId`。联动图表与切换视角会保留在同一画面，小屏幕仍可能需要滚动。若宿主只能显示一个画面，请设置 `host.capabilities.multipleViews` 为 `false`。
+
 ```js
 // mcpResult: rich_ui_render 的响应
 // callTool: 宿主执行 T3 工具的函数

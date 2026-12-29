@@ -32,7 +32,11 @@
 #rich-ui[data-theme=research] h3{line-height:1.45}
 #rich-ui[data-theme=research] thead th,#rich-ui .matrix thead th{background:#114982;color:white}
 #rich-ui[data-theme=research] thead button{color:inherit}
-#rich-ui .matrix{overflow:auto}
+#rich-ui .matrix{overflow:auto;container-type:inline-size}
+@container (max-width:450px){
+  #rich-ui .matrix :is(th,td){min-width:44px}
+  #rich-ui .matrix th,#rich-ui .matrix td button{padding-inline:4px}
+}
 #rich-ui .matrix :is(th,td){text-align:right;white-space:nowrap;font-size:var(--ru-text-sm)}
 #rich-ui .matrix td{padding:1px}
 #rich-ui .matrix button{border:0;border-radius:0;width:100%;color:inherit;text-align:right;font-variant-numeric:tabular-nums}

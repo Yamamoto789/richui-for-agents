@@ -130,3 +130,44 @@ test('T3 measures the actual panel width and passes the entire report height to 
     assert.equal(result.attachmentId,'full');
   }
 });
+
+test('T3 measures separate sections before showing them in order, retaining sources and the original theme',async()=>{
+  const doc={...view,footnote:'Survey',blocks:[view.blocks[0],{type:'table',columns:['Item'],rows:[['A'],['B']]}]};
+  const measured=[],shown=[];
+  const host={
+    html_preview({html}){
+      const data=JSON.parse(html.match(/id="rich-data">([^<]+)/)[1]);
+      measured.push(html);
+      return {contentHeight:data.blocks.length===2?2380:1120.1};
+    },
+    html_render({html,height}){
+      assert.equal(measured.length,3);
+      shown.push(html);
+      assert.equal(height,1121);
+      return {htmlRender:{attachmentId:'id'+shown.length}};
+    }
+  };
+  const result=await deliverToHost(doc,host);
+  assert.deepEqual(result,{status:'displayed',route:'t3',attachmentId:'id1',attachmentIds:['id1','id2']});
+  assert.deepEqual(shown,measured.slice(1));
+  assert.deepEqual(shown,doc.blocks.map(block=>render({...doc,theme:'consulting',blocks:[block]},{target:'t3'})));
+  let calls=0;
+  const failed=await deliverToHost(doc,{...host,html_render(){return ++calls===1?{htmlRender:{attachmentId:'ok'}}:{}}});
+  assert.equal(failed.status,'text');
+  assert.equal(calls,2);
+});
+
+test('T3 keeps linked charts and perspective switches together, respecting a single-frame host',async()=>{
+  for(const [file,count,multipleViews] of [['markets',4,true],['strategy',3,true],['research',8,false]]){
+    const doc=JSON.parse(readFileSync(new URL('../examples/'+file+(file==='research'?'':'.en')+'.json',import.meta.url)));
+    doc.blocks=doc.blocks.slice(0,count);
+    let previews=0;
+    const result=await deliverAny(doc,{
+      capabilities:{multipleViews},
+      html_preview(){previews++;return {contentHeight:2400}},
+      html_render(){return {htmlRender:{attachmentId:'one'}}}
+    });
+    assert.equal(previews,1);
+    assert.equal(result.attachmentId,'one');
+  }
+});
