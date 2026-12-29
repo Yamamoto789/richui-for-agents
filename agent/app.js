@@ -302,7 +302,7 @@ function translate(){
  stories=storybook();document.documentElement.lang=lang;$('locale').value=lang;
  const nav=document.querySelector('nav');nav.replaceChildren();
  for(const [key,[name]] of Object.entries(stories)){
-   if(key==='strategy')nav.append(el('small','','RICHUI 2.15.0'));
+   if(key==='strategy')nav.append(el('small','','RICHUI 2.15.1'));
    if(key==='aral'||key==='products')nav.append(el('small','',key==='aral'?t('VISUAL EXPLANATIONS','圖解對話','图解对话'):t('DATA & DECISIONS','資料與決策','数据与决策')));
    const tab=action(name,()=>start(key));tab.dataset.key=key;tab.prepend(icon(key));tab.setAttribute('aria-current',String(key===current));nav.append(tab);
  }
