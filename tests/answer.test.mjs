@@ -233,3 +233,40 @@ test('unconfirmed native delivery keeps the section and does not issue a second 
   assert.equal(host.views.length,0);
   assert(out.sections.slice(1).every(s=>s.diagrams[0].reason==='unconfirmed'));
 });
+
+// #31: different source text can resolve to the same view in one answer.
+for(const receipt of ['visible','hidden','lost','attached-first','attached-last','confirmed-last']){
+  test('equivalent drawings attempt native delivery once with receipt '+receipt,async()=>{
+    const labels=['Plan','Build','Test','Release'];
+    const same=process('Stages',...labels),other=process('Stages',...labels,'Archive');
+    const markdown=[labels.join(' → '),flow(...labels),flow(...labels,'Archive')]
+      .map((text,i)=>'## Part '+i+'\n\n'+fence(text)).join('\n\n');
+    const wrapped=view=>({content:[{type:'text',text:'Stages'}],structuredContent:{view}});
+    const calls=[];
+    let html=0;
+    const host={
+      requestViews:items=>Object.fromEntries(items.map(({id,text},i)=>{
+        const view=text.includes('Archive')?other:same;
+        if((receipt==='attached-first'&&i===0)||(receipt==='attached-last'&&i===1))return [id,wrapped(view)];
+        if(receipt==='confirmed-last'&&i===1)return [id,{result:wrapped(view),
+          t3McpApp:{tool:'rich_ui_render',attachmentId:'existing'}}];
+        return [id,i===1?{blocks:view.blocks,title:view.title}:view];
+      })),
+      callTool({name,arguments:view}){
+        calls.push(view);
+        if(receipt==='lost')throw Error('Delivery interrupted after attachment');
+        const result=wrapped(view);
+        return receipt==='visible'?{result,t3McpApp:{tool:name,attachmentId:'app-'+calls.length}}:result;
+      },
+      html_preview(){html++;return {contentHeight:300}},
+      html_render(){html++;return {htmlRender:{attachmentId:'extra'}}}
+    };
+    const run=createAdapter({target:'t3',presentation:'rich'}).createAnswerPresenter(host);
+    const [out]=await Promise.all([run(markdown,facts),run(markdown,facts)]);
+    assert.deepEqual(calls,receipt.startsWith('attached-')||receipt==='confirmed-last'?[other]:[same,other]);
+    assert.equal(html,0);
+    if(receipt==='visible')assert.deepEqual(out.sections.map(s=>s.status),['already-displayed','duplicate','already-displayed']);
+    else if(receipt==='confirmed-last')assert.deepEqual(out.sections.map(s=>s.status),['duplicate','already-displayed','text']);
+    else assert.equal(out.body,markdown);
+  });
+}

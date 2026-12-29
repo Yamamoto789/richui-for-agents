@@ -333,7 +333,7 @@ export function createAdapter({components,delivery='html',target='standalone',ex
     for(const key of ['showView','html_preview','html_render','showHtml','saveHtml','callTool']){
       if(typeof host[key]==='function')screen[key]=host[key].bind(host);
     }
-    const views=new Set(),handled=new Map();
+    const views=new Set(),attempted=new Set(),handled=new Map();
     for(const item of shown)try{views.add(viewKey(openResult(item).view))}catch{} // A failed result was never shown.
     async function request(items){
       let pending=items;
@@ -350,20 +350,28 @@ export function createAdapter({components,delivery='html',target='standalone',ex
           const reply=replies instanceof Map?replies.get(id):replies&&Object.hasOwn(replies,id)?replies[id]:null;
           delete d.error;
           if(reply==null){d.outcome={status:'text',reason:'declined'};continue}
-          try{d.reply=openResult(reply,false,screen)}catch(error){d.error=error.message}
+          try{
+            d.reply=openResult(reply,false,screen);
+            // A later section may already have attached an earlier section's view.
+            const {view,attachmentId,nativeOnly}=d.reply;
+            if(attachmentId)views.add(viewKey(view));
+            else if(nativeOnly)attempted.add(viewKey(view));
+          }catch(error){d.error=error.message}
         }
         pending=pending.filter(d=>d.error);
         if(!pending.length)return;
       }
       for(const d of pending)d.outcome={status:'text',reason:'invalid',error:d.error};
     }
-    async function display({view,attachmentId,nativeOnly}){
+    async function display({view,attachmentId}){
+      if(attachmentId)return {status:'already-displayed',attachmentId};
       const key=viewKey(view);
-      if(attachmentId){views.add(key);return {status:'already-displayed',attachmentId}}
-      if(nativeOnly)return {status:'text',reason:'unconfirmed'};
       // The drawing differs from what that view replaced, so its text stays.
       if(views.has(key))return {status:'duplicate',reason:'identical-view'};
+      // An attachment can outlive its receipt. Keep the text without resending.
+      if(attempted.has(key))return {status:'text',reason:'unconfirmed'};
       if(views.size&&host.capabilities?.multipleViews===false)return {status:'skipped',reason:'single-view'};
+      attempted.add(key);
       try{
         const {text,...result}=await send(view,screen);
         if(['displayed','already-displayed'].includes(result.status))views.add(key);
