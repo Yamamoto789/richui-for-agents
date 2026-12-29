@@ -325,6 +325,7 @@ font-family:Arial,"PingFang TC",sans-serif
 #rich-ui .board .hint{display:block;margin-top:6px}
 #rich-ui .hub{grid-column:1/-1;text-align:center;padding:10px;color:var(--ru-hue);border-bottom:2px solid currentColor}
 #rich-ui .relationship button{border-top:2px solid var(--ru-hue)}
+#rich-ui .process .stepNumber{margin-inline-end:.3em}
 #rich-ui .process .bottleneck{border-left:4px solid var(--loss)}
 #rich-ui .drivers,#rich-ui .drivers ul{list-style:none;padding:0;margin:0}
 #rich-ui .drivers ul{padding-left:12px;margin-left:12px;border-left:1px solid var(--ru-line)}

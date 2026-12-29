@@ -156,7 +156,7 @@ function strategyView(b,demo){
     table.append(append(el('thead'),head));
     const body=el('tbody');table.append(body);
     inputs.forEach((row,i)=>body.append(append(el('tr'),...[buttons[i],...row,results[i]].map(child=>append(el('td'),child)))));
-    metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' → '+results[i].textContent;
+    metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' · '+tr('結果','Result','结果')+' '+results[i].textContent;
     extra=()=>[labels[formula],total.textContent];
     function update(){
       const values=inputs.map((row,i)=>{
@@ -217,9 +217,12 @@ function strategyView(b,demo){
     nodes.forEach((n,i)=>{
       if(b.grid&&i%2===0)layout.append(el('small','',b.grid[2+i/2]));
       const btn=buttons[i];
-      if(b.type==='process')btn.prepend(el('small','',String(i+1).padStart(2,'0')+(n.bottleneck?' · '+tr('瓶頸','Bottleneck','瓶颈'):'')+' → '));
+      if(b.type==='process'){
+        const number=String(i+1).padStart(2,'0');
+        const step=n.bottleneck?number+' · '+tr('瓶頸','Bottleneck','瓶颈'):number;
+        btn.prepend(el('small','stepNumber',step),' ');
+      }
       if(n.bottleneck)btn.classList.add('bottleneck');
-      if(b.center)btn.prepend(el('span','', '↳ '));
       if(n.detail)btn.append(el('span','hint',n.detail));
       layout.append(btn);
     });

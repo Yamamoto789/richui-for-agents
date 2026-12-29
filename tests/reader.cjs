@@ -290,7 +290,9 @@ require('./browser/run.cjs')('reader',async b=>{
  result.forEach(([dx,dy,x,y,h,w],j)=>{assert(dx<1&&dy<1);for(const other of result.slice(j+1))assert(Math.abs(x-other[2])>=w-1||Math.abs(y-other[3])>=h-1)})
  await p.locator('.plane img').click()
  }
+ assert.equal(await p.locator('.sourceInfo summary').innerText(),'example.org')
  await p.locator('.sourceInfo summary').hover()
+ assert.equal(await p.locator('.sourceInfo a').innerText(),'Open original ↗')
  assert.equal(await p.locator('.sourceText').innerText(),'<script>literal</script>')
  const gallery=p.locator('.illustrations').first()
  const askFigure=gallery.getByRole('button',{name:'Ask about figure'})

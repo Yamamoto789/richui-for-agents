@@ -420,6 +420,7 @@ font-family:Arial,"PingFang TC",sans-serif
 #rich-ui .board .hint{display:block;margin-top:6px}
 #rich-ui .hub{grid-column:1/-1;text-align:center;padding:10px;color:var(--ru-hue);border-bottom:2px solid currentColor}
 #rich-ui .relationship button{border-top:2px solid var(--ru-hue)}
+#rich-ui .process .stepNumber{margin-inline-end:.3em}
 #rich-ui .process .bottleneck{border-left:4px solid var(--loss)}
 #rich-ui .drivers,#rich-ui .drivers ul{list-style:none;padding:0;margin:0}
 #rich-ui .drivers ul{padding-left:12px;margin-left:12px;border-left:1px solid var(--ru-line)}
@@ -1034,6 +1035,7 @@ th.scope='col';
 const control=button(label,()=>{
 dir=i===sort?-dir:1;sort=i;page=0;draw();
 });
+control.title=tr('依此欄排序','Sort by this column','按此列排序');
 header.append(append(th,control));
 return {th,control};
 });
@@ -1107,7 +1109,7 @@ const query=input.value.trim().toLowerCase();
 const rows=b.rows.filter(row=>row.some((c,i)=>c.toLowerCase().includes(query)||display(c,i).toLowerCase().includes(query)));
 headers.forEach(({th,control},i)=>{
 th.setAttribute('aria-sort',i!==sort?'none':dir>0?'ascending':'descending');
-control.textContent=b.columns[i]+' '+(i!==sort?'↕':dir>0?'↑':'↓');
+control.textContent=b.columns[i]+(i!==sort?'':dir>0?' ↑':' ↓');
 });
 matches=arrange(rows);visible=[];
 const start=page*limit;
@@ -1424,7 +1426,7 @@ if(item.detail)card.append(el('p','hint',item.detail));
 if(item.url){
 const info=el('details','sourceInfo');
 const name=new URL(item.url).hostname;
-info.append(el('summary','',name+' ↗'),el('p','hint',item.url));
+info.append(el('summary','',name),el('p','hint',item.url));
 if(item.preview){
 info.append(el('div','sourceText',item.preview));
 let pinned=false;
@@ -1911,7 +1913,7 @@ for(const h of ['…',...b.drivers.map((s,k)=>'ABCD'[k]+' · '+s),tr('結果','R
 table.append(append(el('thead'),head));
 const body=el('tbody');table.append(body);
 inputs.forEach((row,i)=>body.append(append(el('tr'),...[buttons[i],...row,results[i]].map(child=>append(el('td'),child)))));
-metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' → '+results[i].textContent;
+metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' · '+tr('結果','Result','结果')+' '+results[i].textContent;
 extra=()=>[labels[formula],total.textContent];
 function update(){
 const values=inputs.map((row,i)=>{
@@ -1972,9 +1974,12 @@ if(b.grid||nodes.length===4)layout.classList.add(b.grid?'labeled':'four');
 nodes.forEach((n,i)=>{
 if(b.grid&&i%2===0)layout.append(el('small','',b.grid[2+i/2]));
 const btn=buttons[i];
-if(b.type==='process')btn.prepend(el('small','',String(i+1).padStart(2,'0')+(n.bottleneck?' · '+tr('瓶頸','Bottleneck','瓶颈'):'')+' → '));
+if(b.type==='process'){
+const number=String(i+1).padStart(2,'0');
+const step=n.bottleneck?number+' · '+tr('瓶頸','Bottleneck','瓶颈'):number;
+btn.prepend(el('small','stepNumber',step),' ');
+}
 if(n.bottleneck)btn.classList.add('bottleneck');
-if(b.center)btn.prepend(el('span','', '↳ '));
 if(n.detail)btn.append(el('span','hint',n.detail));
 layout.append(btn);
 });

@@ -34,6 +34,7 @@ function paintTable(b,demo=false){
     const control=button(label,()=>{
       dir=i===sort?-dir:1;sort=i;page=0;draw();
     });
+    control.title=tr('依此欄排序','Sort by this column','按此列排序');
     header.append(append(th,control));
     return {th,control};
   });
@@ -110,7 +111,7 @@ function paintTable(b,demo=false){
     const rows=b.rows.filter(row=>row.some((c,i)=>c.toLowerCase().includes(query)||display(c,i).toLowerCase().includes(query)));
     headers.forEach(({th,control},i)=>{
       th.setAttribute('aria-sort',i!==sort?'none':dir>0?'ascending':'descending');
-      control.textContent=b.columns[i]+' '+(i!==sort?'↕':dir>0?'↑':'↓');
+      control.textContent=b.columns[i]+(i!==sort?'':dir>0?' ↑':' ↓');
     });
     matches=arrange(rows);visible=[];
     const start=page*limit;

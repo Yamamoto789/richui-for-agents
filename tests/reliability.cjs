@@ -27,8 +27,11 @@ require('./browser/run.cjs')('reliability',async b=>{
    await p.locator('[data-kind=forecast] svg').waitFor();
    const table=p.locator('section[data-kind=table]'),heads=table.locator('thead button');
    const order=()=>table.locator('tbody td:nth-child(2)').allTextContents();
+   assert.deepEqual(await heads.allTextContents(),['Region','Growth','Revenue']);
    await heads.nth(1).click();assert.deepEqual(await order(),['A','B','E','D','C']);
+   assert.deepEqual(await heads.allTextContents(),['Region','Growth ↑','Revenue']);
    await heads.nth(1).click();assert.deepEqual(await order(),['D','E','B','A','C']);
+   assert.deepEqual(await heads.allTextContents(),['Region','Growth ↓','Revenue']);
    await heads.nth(2).click();assert.deepEqual(await order(),['B','E','D','A','C']);
    await table.locator('tbody input').first().check();
    await table.locator('input[type=search]').fill('D');
