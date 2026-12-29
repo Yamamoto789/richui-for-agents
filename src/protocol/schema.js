@@ -41,12 +41,13 @@ const block = record({
   reverseX:{type:'boolean'},grid:list(string(60),4,4),center:string(100),
   headings:list(string(80),12),drivers:list(string(80),4,2),
   formula:choice('difference','ratio','breakEven','profit','roi','product'),
+  edges:list(record({from:string(90,'Source node label'),to:string(90,'Destination node label'),label:string(90,'Condition or connection')},'from','to'),72),
   nodes:list(record({
     label:string(90),detail:string(700),source:string(300),assumption:string(400),action:string(400),
     x:number,y:number,rival:number,size:number,value:number,parent:string(90),
     cells:list(string(180),12),inputs:list(number,4,0),bottleneck:{type:'boolean'},
     via:string(90,'Process only. Label the connection from the previous step.'),
-    modules:list(record({label:string(90),detail:string(400)},'label'),16)
+    modules:list(record({label:string(90),detail:string(400),parts:list(string(90),12)},'label'),16)
   },'label'),24),
 
   name:string(80),format:financial,columnFormat:list(financial,16),

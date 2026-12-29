@@ -30,7 +30,7 @@ Node 20+ and npm must be on PATH. Run setup once. Configure a stdio client with 
 Close Claude Desktop before installing. The wizard checks both the classic roaming profile and Store profiles under `%LOCALAPPDATA%/Packages/Claude_*/LocalCache/Roaming/Claude`. If several profiles exist, choose the active one manually. Run `prune` without arguments to review protected builds first.
 
 ```sh
-npx -y richui-for-agents@2.14.0 setup
+npx -y richui-for-agents@2.15.0 setup
 node ~/.richui/launcher.mjs status
 node ~/.richui/launcher.mjs doctor
 node ~/.richui/launcher.mjs check-update

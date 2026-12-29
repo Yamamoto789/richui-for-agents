@@ -14,6 +14,7 @@ export function targetCSS(target){
   if(target==='t3')return t3CSS;
   throw Error('Unknown render target');
 }
+export const t3HTMLNotice='T3 HTML delivery only. Preview and display this view once unless already shown. Do not duplicate it in Markdown.';
 export function isT3(name){
   return typeof name==='string'&&/^t3[ _-]?code\b/i.test(name);
 }

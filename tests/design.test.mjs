@@ -34,7 +34,9 @@ test('ui.css is the current build and stays small',()=>{
   const withActions=gzipSync(buildCSS({pipeline:false}),{level:9}).length;
   assert.ok(withActions<=baseline+640);
   // Keep the pipeline controls within a separate 640 compressed bytes.
-  assert.ok(gzipSync(css,{level:9}).length<=withActions+640);
+  const withPipeline=gzipSync(buildCSS({network:false}),{level:9}).length;
+  assert.ok(withPipeline<=withActions+640);
+  assert.ok(gzipSync(css,{level:9}).length<=withPipeline+576);
 });
 test('default colours stay readable in light and dark',()=>{
   const hues=Object.fromEntries(Object.entries(presets).map(([name,set])=>[name+' hue',set['--ru-hue']]));

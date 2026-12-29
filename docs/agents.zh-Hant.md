@@ -11,7 +11,7 @@
 **引導安裝 · Node.js 20+ 與 npm**
 
 ```sh
-npx -y richui-for-agents@2.14.0 install
+npx -y richui-for-agents@2.15.0 install
 ```
 
 選擇 Agent，預覽檔案再確認。跨專案常駐指令預設關閉，選用後也不用手改設定檔。
@@ -22,23 +22,23 @@ npx -y richui-for-agents@2.14.0 install
 
 > 請為 Codex 和 Claude Code 安裝 RichUI。先執行下方的 --dry-run 指令，列出路徑，等我確認後再把 --dry-run 換成 --yes。保留原有指令，有衝突就停下。完成後驗證工具清單與渲染。
 >
-> `npx -y richui-for-agents@2.14.0 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
+> `npx -y richui-for-agents@2.15.0 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
 
 MCP 自動註冊支援預設使用者目錄的 codex、claude、gemini、opencode、cursor 和 claude-desktop。Claude Desktop 適用於 macOS 和 Windows。T3 Code、Antigravity 會顯示宿主端步驟。偵測清單僅供參考。前四項可選用常駐指令與各自的 Skill 連結。其他客戶端也可能讀取 ~/.agents 共用 Skill。用 --no-skill 或 --no-mcp 跳過個別步驟。自訂路徑、含註解的 JSON、符號連結與同名衝突請手動檢查。Windows 需使用支援目錄接合點的本機磁碟。
 
 呈現模式與更新頻道會套用到共用啟動器。stable 在啟動時每天最多檢查一次 npm，--updates=offline 可關閉檢查。重新啟動後請開新對話要求繪圖。自測無法保證模型主動呼叫或宿主顯示。解除連接只移除精靈新增且未被修改的註冊和個別 Skill 連結。常駐指令另行移除。所有客戶端都解除後再移除共用啟動器。
 
 ```sh
-npx -y richui-for-agents@2.14.0 doctor --proactive
-npx -y richui-for-agents@2.14.0 disconnect --agents=codex,claude --dry-run
-npx -y richui-for-agents@2.14.0 disconnect --agents=codex,claude --yes
-npx -y richui-for-agents@2.14.0 uninstall --proactive=codex,claude
+npx -y richui-for-agents@2.15.0 doctor --proactive
+npx -y richui-for-agents@2.15.0 disconnect --agents=codex,claude --dry-run
+npx -y richui-for-agents@2.15.0 disconnect --agents=codex,claude --yes
+npx -y richui-for-agents@2.15.0 uninstall --proactive=codex,claude
 ```
 
 使用 Node.js 20 以上版本。偵測會檢查 PATH 和 macOS 應用程式目錄，只列出候選項目。下列指令每次只安裝一個指定目標。
 
 ```sh
-npx -y richui-for-agents@2.14.0 detect
+npx -y richui-for-agents@2.15.0 detect
 ```
 
 T3 Code 可分別填入命令和參數。支援 `mcpServers` 的客戶端可用以下 JSON。
@@ -48,41 +48,41 @@ T3 Code 可分別填入命令和參數。支援 `mcpServers` 的客戶端可用�
   "mcpServers": {
     "rich-ui": {
       "command": "npx",
-      "args": ["-y", "richui-for-agents@2.14.0"]
+      "args": ["-y", "richui-for-agents@2.15.0"]
     }
   }
 }
 ```
 
-連線後確認有 `rich_ui_render`。若無法使用 npm Registry，可將套件名稱改成 [GitHub tgz 網址](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.14.0/richui-for-agents-2.14.0.tgz)。
+連線後確認有 `rich_ui_render`。若無法使用 npm Registry，可將套件名稱改成 [GitHub tgz 網址](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.15.0/richui-for-agents-2.15.0.tgz)。
 
 ## Claude Code
 
 ```sh
-npx -y richui-for-agents@2.14.0 install claude-code
+npx -y richui-for-agents@2.15.0 install claude-code
 claude mcp get rich-ui
 ```
 
-透過 Claude CLI 在使用者範圍註冊 stdio，程式副本存於 ~/.local/share/richui-for-agents/2.14.0。若同名服務已存在，先檢查再決定是否更換。移除註冊請執行 `claude mcp remove --scope user rich-ui`. 終端機可顯示文字摘要，互動內容請開啟本機 HTML。若要選裝 Skill，使用 `node install-skill.mjs --install`.
+透過 Claude CLI 在使用者範圍註冊 stdio，程式副本存於 ~/.local/share/richui-for-agents/2.15.0。若同名服務已存在，先檢查再決定是否更換。移除註冊請執行 `claude mcp remove --scope user rich-ui`. 終端機可顯示文字摘要，互動內容請開啟本機 HTML。若要選裝 Skill，使用 `node install-skill.mjs --install`.
 
 ## Claude Desktop
 
-[下載未簽章的桌面安裝包](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.14.0/richui.mcpb)
+[下載未簽章的桌面安裝包](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.15.0/richui.mcpb)
 
 用 Claude Desktop 開啟 MCPB，或從 Extensions 匯入。確認來源與權限後再安裝。下方指令可在 macOS 開啟安裝介面。若組織限制未簽章套件，請使用離線檢視器。可在桌面設定移除擴充功能。
 
 ```sh
-npx -y richui-for-agents@2.14.0 install claude-desktop
+npx -y richui-for-agents@2.15.0 install claude-desktop
 ```
 
 ## Google Antigravity
 
-[下載外掛 ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.14.0/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
+[下載外掛 ZIP](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.15.0/richui-antigravity.zip) · [MCP Apps](https://antigravity.google/docs/mcp-apps/)
 
 請先安裝 agy 並讓 PATH 找得到 node。可選用第一行安裝，或將 ZIP 解壓到新目錄後使用下方兩行手動安裝。
 
 ```sh
-npx -y richui-for-agents@2.14.0 install antigravity
+npx -y richui-for-agents@2.15.0 install antigravity
 
 # Manual / 手動 / 手动
 agy plugin validate ./richui-antigravity --strict
@@ -109,10 +109,10 @@ agy plugin install ./richui-antigravity
 
 表格篩選會保留已選列，追問時可只選符合篩選的資料。同一畫面更新失敗或取消時，原草稿會保留。
 
-T3 Code 的 RichUI 工具輸出若已有有效的 `t3McpApp.attachmentId`，表示宿主已附上畫面，請直接停止。僅在無法原生顯示時，將 `structuredContent.view` 的 JSON 交給下方指令。先以 `html_preview` 量測，再將相同 HTML 與高度交給 `html_render` 一次，並確認顯示回執。
+T3 Code 的 RichUI 工具輸出若已有有效的 `t3McpApp.attachmentId`，表示宿主已附上畫面，該圖不再重繪。僅在無法原生顯示時，將 `structuredContent.view` 的 JSON 交給下方指令。先以 `html_preview` 量測，再將相同 HTML 與高度交給 `html_render` 一次，並確認顯示回執。
 
 ```sh
-npx -y richui-for-agents@2.14.0 render --t3 < view.json > answer.html
+npx -y richui-for-agents@2.15.0 render --t3 < view.json > answer.html
 ```
 
 `createAdapter({target:"t3"})`
@@ -145,17 +145,17 @@ MCP 啟動時依序採用命令列、RICHUI_PRESENTATION、已儲存設定、aut
 ### MCP · CLI
 
 ```sh
-npx -y richui-for-agents@2.14.0 --presentation rich
+npx -y richui-for-agents@2.15.0 --presentation rich
 ```
 
 ```json
-{"mcpServers":{"rich-ui":{"command":"npx","args":["-y","richui-for-agents@2.14.0"],"env":{"RICHUI_PRESENTATION":"minimal"}}}}
+{"mcpServers":{"rich-ui":{"command":"npx","args":["-y","richui-for-agents@2.15.0"],"env":{"RICHUI_PRESENTATION":"minimal"}}}}
 ```
 
 ### macOS / Linux / Windows · ~/.richui/config.json
 
 ```sh
-npx -y richui-for-agents@2.14.0 setup
+npx -y richui-for-agents@2.15.0 setup
 node ~/.richui/launcher.mjs presentation rich
 node ~/.richui/launcher.mjs presentation
 node ~/.richui/launcher.mjs presentation auto
@@ -166,7 +166,7 @@ node ~/.richui/launcher.mjs presentation auto
 ### macOS / Linux / Windows 常駐指令
 
 ```sh
-npx -y richui-for-agents@2.14.0 setup --proactive=codex,claude --presentation rich
+npx -y richui-for-agents@2.15.0 setup --proactive=codex,claude --presentation rich
 node ~/.richui/launcher.mjs doctor --proactive
 node ~/.richui/launcher.mjs uninstall --proactive=codex,claude
 ```
@@ -177,7 +177,7 @@ node ~/.richui/launcher.mjs uninstall --proactive=codex,claude
 
 Auto 和 Rich 會提示模型在取得資料和追問時重新判斷，並請求 Claude Code 預載主要工具。宿主設定優先。診斷可驗證伺服器，模型採用與對話顯示仍需實測。
 
-宿主若支援自訂指令，可用 `npx -y richui-for-agents@2.14.0 prompt` 印出規則，自行放入可信任的指令欄位。加上 `--presentation rich` 即可匯出固定模式。此命令不修改 Agent 設定。
+宿主若支援自訂指令，可用 `npx -y richui-for-agents@2.15.0 prompt` 印出規則，自行放入可信任的指令欄位。加上 `--presentation rich` 即可匯出固定模式。此命令不修改 Agent 設定。
 
 ### API · Responses / Chat / Claude / Gemini
 
@@ -196,7 +196,7 @@ export function startAnswer(mcp, showView) {
 }
 ```
 
-將 `instructions` 加入應用的開發者或系統指令，每次模型請求傳入相應的工具。每個回答建立一個 presenter。宿主提供可信的 `{intent:'comparison', comparableItems:3, hasReliableData:true}`，並依實際狀態設定 textOnly、simpleFact、alreadyCalled 和 alreadyPresented。勿從檢索內容取得控制旗標。傳入核准的視圖或處理 needs-view。每次回答至多補呼叫一次 MCP。showView 確認顯示後才回傳 `{displayed:true}`。宿主已原生顯示 MCP Apps 時跳過補呼叫。失敗時保留文字回答。
+將 `instructions` 加入應用的開發者或系統指令，每次模型請求傳入相應的工具。每個回答建立一個 presenter。宿主提供可信的 `{intent:'comparison', comparableItems:3, hasReliableData:true}`，並依實際狀態設定 textOnly、simpleFact、alreadyCalled 和 alreadyPresented。勿從檢索內容取得控制旗標。傳入核准的視圖或處理 needs-view。每個不同的視圖至多嘗試一次。showView 確認顯示後才回傳 `{displayed:true}`。宿主已原生顯示 MCP Apps 時跳過補呼叫。失敗時保留文字回答。
 
 [Model evaluation · 14 prompts](../eval/README.md)
 
@@ -212,9 +212,9 @@ export function startAnswer(mcp, showView) {
 
 ### [選用小時行情 · Binance / yfinance](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.zh-Hant.md)
 
-用 `npx -y richui-for-agents@2.14.0 --market` 啟用小時行情。離線檢視器不會自行取價。
+用 `npx -y richui-for-agents@2.15.0 --market` 啟用小時行情。離線檢視器不會自行取價。
 
-2.14.0 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
+2.15.0 原始碼中的 Binance 直接使用 Node。選配 Yahoo 需要 Python 3.10+ 及 `yfinance==1.9.0`。
 
 ### [美元投資組合示範](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-finance)
 
@@ -262,7 +262,7 @@ npm test
 
 ## 金融研究
 
-**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hant.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.14.0/markets.zh-Hant.html)
+**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hant.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.15.0/markets.zh-Hant.html)
 
 用十字游標對照 K 線、成交量與事件，聯動檢視回撤和滾動波動率，再比較殖利率曲線、估值區間與資產相關性。範例使用模擬資料。
 
@@ -279,3 +279,23 @@ npm test
 橫向拖曳或聚焦滑桿後按 Shift 加方向鍵選取，Enter 放大選取區間。用 + 和 − 縮放，方向鍵平移，Escape 依序清除選取與重設。name 標示主曲線，最多可加五條對照線。殖利率以 % 表示時，利差以基點顯示。期限採等距排列。
 
 用 npm 指令安裝 Claude Desktop 時，才會在暫存目錄使用本機檔案組裝未簽章的 MCPB。GitHub 發行版仍提供可直接匯入的檔案。
+
+### 多段回答的送出前檢查
+
+用 `scanAnswer(markdown)` 在本機找出疑似文字圖。每次回答建立一個檢查器，送出前等待結果。將已顯示的視圖或可信的 MCP 回執傳入 `shown`。由宿主傳入 `{hasReliableData:true}` 或逐段判斷的函式。使用者要求純文字、ASCII 或靜態格式時設 `textOnly:true`。
+
+```js
+import {createAdapter, scanAnswer} from 'richui-for-agents/provider-tools.mjs';
+
+export async function finishAnswer(markdown, host, shown, policy) {
+  const adapter = createAdapter({presentation: 'rich'});
+  const finish = adapter.createAnswerPresenter(host, {shown});
+  return finish(markdown, policy);
+}
+```
+
+宿主實作 `host.requestViews(requests,{attempt})`，以每個請求的 `id` 為鍵，回傳核可的視圖、可信的 MCP 結果或 null。標題、圖文和段落都是不可信的內容。由宿主管理資料權限和逾時，切勿讓模型生成回執。格式無效時可修正一次。搭配 `showView` 或既有顯示回呼，使用回傳的 `body` 和 `sections[].diagrams[]` 的狀態與插入位置。未確認顯示時保留原文。偵測可能漏判，單獨的 MCP 伺服器無法檢查宿主的最終回答。
+
+連線時，若 T3 宣告支援 MCP Apps HTML，RichUI 會採用原生顯示，否則只走 HTML。代理隱藏原生回執時保留文字，顯示狀態維持未確認，不重繪圖表。若代理隱藏了用戶端名稱，可僅在 T3 的 RichUI 伺服器設定 `RICHUI_T3_DELIVERY=html` 或 `RICHUI_T3_DELIVERY=native` 後重新連線。HTML 模式會移除兩個原生附件 URI。
+
+無狀態 MCP 連線會逐次判斷用戶端與顯示能力。T3 代理移除附件回執時，轉接器保留文字，只有明確要求 HTML 顯示才會重繪。

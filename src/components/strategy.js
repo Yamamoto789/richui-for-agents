@@ -20,7 +20,7 @@ function strategyView(b,demo){
     if(b.why)why.append(el('p','',b.why));
     why.open=!!b.why;out.append(why);
   }
-  if(b.type==='process'&&(nodes.some(n=>n.via||n.modules)||(!demo&&root.dataset.theme==='engineering'&&!b.frameworkId)))
+  if(b.type==='process'&&(b.edges||nodes.some(n=>n.via||n.modules)||(!demo&&root.dataset.theme==='engineering'&&!b.frameworkId)))
     return pipelineView(b,demo,out);
   const compose=()=>{
     const n=nodes[selected];

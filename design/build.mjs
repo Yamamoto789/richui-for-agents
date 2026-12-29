@@ -4,7 +4,7 @@ const read=path=>readFileSync(new URL(path,import.meta.url),'utf8').replace(/\r\
 const target=new URL('../skills/rich-ui/scripts/ui.css',import.meta.url);
 
 // Later files win at equal specificity, so modes always follow the presets they adjust.
-const files=['core','figures','presets','reading','exhibits','strategy','action','pipeline','modes'];
+const files=['core','figures','presets','reading','exhibits','strategy','action','pipeline','network','modes'];
 export const tokens=JSON.parse(read('tokens.json'));
 
 // A pair is [light, dark]. Anything else is written as is.
@@ -16,11 +16,11 @@ function declare(path){
 }
 const expand=css=>css.replace(/\/\* @tokens ([\w. ]+?) \*\//g,(_,paths)=>paths.split(' ').map(declare).join(''));
 
-export function buildCSS({actions=true,pipeline=true}={}){
+export function buildCSS({actions=true,pipeline=true,network=pipeline}={}){
   const contrast=read('css/contrast.css').replace(/\/\*(?! @tokens)[^]*?\*\/\n?/g,'').trim();
   const high=contrast.replaceAll('&','#rich-ui[data-contrast=high]');
   const system='@media (prefers-contrast:more){\n'+contrast.replaceAll('&','#rich-ui:not([data-contrast])')+'\n}';
-  const css=expand(files.filter(f=>(actions||f!=='action')&&(pipeline||f!=='pipeline')).map(file=>read('css/'+file+'.css')).join('\n').replace('/* @contrast */',()=>high+'\n'+system))
+  const css=expand(files.filter(f=>(actions||f!=='action')&&(pipeline||f!=='pipeline')&&(network||f!=='network')).map(file=>read('css/'+file+'.css')).join('\n').replace('/* @contrast */',()=>high+'\n'+system))
     .replace(/\/\*[^]*?\*\//g,'').replace(/;\s*\}/g,'}').replace(/\n\s*/g,'\n').trim();
   // Host variables always carry a fallback, so a bare reference must be ours. The renderer sets --score per card.
   const defined=new Set(['--score',...css.match(/--[\w-]+(?=:)/g)]);

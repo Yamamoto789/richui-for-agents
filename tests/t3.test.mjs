@@ -196,3 +196,98 @@ test('native T3 app receipts suppress HTML for the same call, including the proa
   assert.deepEqual(calls,Array(4).fill(['preview','render']).flat());
   assert.match(describe(inputSchema,'rich'),/t3McpApp\.attachmentId/);
 });
+
+test('T3 HTML mode has exactly one route for each chart, other clients retain native Apps',async()=>{
+  const view={title:'Example',blocks:[{type:'bar',labels:['A','B','C'],values:[405.6,267.8,225.6],unit:' ms'}]};
+  for(const mode of ['html','native']){
+    const input=[['initialize',{clientInfo:{name:'T3 Code'}}],['tools/list',{}],['tools/call',{name:'rich_ui_render',arguments:view}]]
+      .map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n';
+    const [init,tools,result]=execFileSync(process.execPath,['skills/rich-ui/scripts/server.mjs'],{encoding:'utf8',input,
+      env:{...process.env,RICHUI_T3_DELIVERY:mode,RICHUI_PRESENTATION:'rich'}}).trim().split('\n').map(s=>JSON.parse(s).result);
+    const tool=tools.tools[0],native=mode==='native';
+    assert.equal(tool.description,init.instructions);
+    assert(Buffer.byteLength(tool.description)<=2048);
+    for(const uri of [tool._meta.ui?.resourceUri,tool._meta['ui/resourceUri']])assert.equal(!!uri,native);
+    assert.deepEqual(result.structuredContent.view,view);
+    const output=native?{result,t3McpApp:{tool:tool.name,attachmentId:'first'}}:{result};
+    let previews=0,renders=0;
+    await deliverToHost({output},{html_preview(){previews++;return {contentHeight:400}},
+      html_render(){renders++;return {htmlRender:{attachmentId:'second'}}}});
+    assert.equal(previews,Number(!native));
+    assert.equal(Number(native)+renders,1);
+  }
+});
+
+test('T3 auto delivery never replays an unacknowledged native chart or table',async()=>{
+  const capabilities={extensions:{'io.modelcontextprotocol/ui':{mimeTypes:['text/html;profile=mcp-app']}}};
+  for(const block of [{type:'bar',labels:['A','B','C'],values:[405.6,267.8,225.6],unit:' ms'},
+    {type:'table',columns:['Framework','ms'],rows:[['A','405.6'],['B','267.8'],['C','225.6']]}]){
+    const doc={title:'Benchmark',blocks:[block]};
+    for(const apps of [false,true]){
+      const input=[['initialize',{clientInfo:{name:'T3 Code'},capabilities:apps?capabilities:{}}],
+        ['tools/list',{}],['tools/call',{name:'rich_ui_render',arguments:doc}]]
+        .map(([method,params],i)=>JSON.stringify({jsonrpc:'2.0',id:i,method,params})).join('\n')+'\n';
+      const [init,list,result]=execFileSync(process.execPath,['skills/rich-ui/scripts/server.mjs'],{encoding:'utf8',input,
+        env:{...process.env,RICHUI_T3_DELIVERY:'',RICHUI_PRESENTATION:'rich'}}).trim().split('\n').map(s=>JSON.parse(s).result);
+      assert.equal(list.tools[0].description,init.instructions);
+      assert(Buffer.byteLength(init.instructions)<=2048);
+      const meta=list.tools[0]._meta;
+      assert.equal(!!meta.ui?.resourceUri,apps);
+      assert.equal(!!meta['ui/resourceUri'],apps);
+      assert.deepEqual(result.structuredContent.view,doc);
+      let renders=0,previews=0;
+      const callbacks={html_preview(){previews++;return {contentHeight:280}},
+        html_render(){renders++;return {htmlRender:{attachmentId:'chart'}}}};
+      const outcome=await deliverToHost(result,callbacks);
+      if(apps){
+        assert.equal(outcome.status,'text');
+        assert.equal(outcome.reason,'unconfirmed');
+        assert.equal((await deliverToHost(result,{...callbacks,displayed:true})).status,'already-displayed');
+        assert.equal((await deliverToHost({result,t3McpApp:{tool:'rich_ui_render',attachmentId:'native'}},callbacks)).attachmentId,'native');
+      }else assert.equal(outcome.attachmentId,'chart');
+      assert.equal(previews,Number(!apps));
+      assert.equal(renders+Number(apps),1);
+    }
+  }
+});
+
+test('sessionless MCP chooses a route per request, even without initialize or discovery',async()=>{
+  const apps={extensions:{'io.modelcontextprotocol/ui':{mimeTypes:['text/html;profile=mcp-app']}}};
+  const cases=[['T3 Code',apps,'native'],['T3-Code',{},'html'],['Other',{},undefined],['T3 Code',apps,'native']];
+  const input=cases.flatMap(([client,caps],i)=>['tools/list','tools/call'].map((method,j)=>JSON.stringify({
+    jsonrpc:'2.0',id:i*2+j,method,params:{_meta:{'io.modelcontextprotocol/protocolVersion':'2026-07-28',
+      'io.modelcontextprotocol/clientInfo':{name:client,version:'1'},
+      'io.modelcontextprotocol/clientCapabilities':caps},...(j?{name:'rich_ui_render',arguments:view}:{})}
+  }))).join('\n')+'\n';
+  const results=execFileSync(process.execPath,['skills/rich-ui/scripts/server.mjs'],{input,encoding:'utf8',
+    env:{...process.env,RICHUI_T3_DELIVERY:'',RICHUI_HOST:''}}).trim().split('\n').map(line=>JSON.parse(line).result);
+  for(const [i,[,,route]] of cases.entries()){
+    const tool=results[2*i].tools[0],result=results[2*i+1];
+    assert.equal(!!tool._meta.ui?.resourceUri,route!=='html');
+    assert.equal(!!tool._meta['ui/resourceUri'],route!=='html');
+    assert.equal(result._meta['io.github.yamamoto789/t3Delivery'],route);
+    assert.deepEqual(result.structuredContent.view,view);
+    if(!route)continue;
+    const {content,structuredContent}=result;
+    let renders=0;
+    const r=await createAdapter({target:'t3'}).deliverToHost({content,structuredContent},{
+      html_preview:()=>({contentHeight:230}),html_render(){renders++;return {htmlRender:{attachmentId:'one'}}}
+    });
+    assert.equal(renders,Number(route==='html'));
+    assert.equal(r.status,route==='html'?'displayed':'text');
+  }
+});
+
+test('T3 proxy hides the native receipt and all metadata, never infer that a second copy is needed',async()=>{
+  const wrapped={content:[{type:'text',text:'Sample'}],structuredContent:{view}};
+  let calls=0;
+  const host={html_preview(){calls++;return {contentHeight:300}},html_render(){calls++;return {htmlRender:{attachmentId:'two'}}}};
+  const adapter=createAdapter({target:'t3'});
+  assert.equal((await deliverToHost(wrapped,host)).reason,'unconfirmed');
+  const outcome=await adapter.deliverToHost(wrapped,host);
+  assert.equal(outcome.status,'text');
+  assert.equal(outcome.reason,'unconfirmed');
+  assert.equal(calls,0);
+  assert.equal((await adapter.deliverToHost(view,host)).status,'displayed');
+  assert.equal(calls,2);
+});

@@ -402,6 +402,22 @@ font-family:Arial,"PingFang TC",sans-serif
 #rich-ui .pipePanel{padding:12px}
 }
 @container (max-width:270px){#rich-ui .pipeParts{grid-template-columns:minmax(0,1fr)}}
+#rich-ui .pipeline.networkLayout{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+#rich-ui .network{position:relative;padding:16px 12px;gap:32px;min-width:0}
+#rich-ui .network>svg{position:absolute;inset:0;pointer-events:none;fill:none;stroke:var(--ru-dim);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round}
+#rich-ui .network path.connected{stroke:var(--flow-accent);stroke-width:2}
+#rich-ui .netRow{display:flex;flex-wrap:wrap;gap:32px 8px;justify-content:center}
+#rich-ui .netRow .pipeStop{flex:1 1 72px;max-width:280px;min-height:46px;justify-content:center;flex-direction:column;gap:2px;padding:8px 5px;text-align:center;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+#rich-ui .netRow .pipeStop>*{max-width:100%}
+#rich-ui .netRow .pipeStop small{font-size:11px;color:var(--ru-dim)}
+#rich-ui .pipeAdjacent button{display:block;text-align:left;margin-top:5px;width:100%;padding:6px 8px;font-size:13px;min-height:40px}
+#rich-ui .pipePanel ul{padding-inline-start:18px;margin:4px 0}
+@container (max-width:640px){
+#rich-ui .pipeline.networkLayout{grid-template-columns:minmax(0,1fr);gap:0}
+#rich-ui .network{padding-inline:10px}
+#rich-ui .netRow{column-gap:5px}
+#rich-ui .netRow .pipeStop{flex-basis:64px}
+}
 #rich-ui:is([data-density=compact],[data-compact]){--ru-flow:8px;--ru-section:8px;--ru-pad:10px;--ru-pad-sm:8px;--ru-gap:5px;--ru-gap-sm:6px;--ru-cell:4px;--ru-input:5px;--ru-control:28px}
 #rich-ui[data-density=comfortable]{--ru-text-xs:13px;--ru-text-sm:14px;--ru-text-md:15px;--ru-flow:24px;--ru-section:20px;--ru-pad:20px;--ru-pad-sm:16px;--ru-gap:14px;--ru-gap-sm:10px;--ru-cell:12px;--ru-input:10px;--ru-control:40px}
 #rich-ui[data-monochrome] .chart svg{filter:grayscale(1)}

@@ -39,6 +39,30 @@ require('./browser/run.cjs')('appearance',async b=>{
  assert.equal(await p.locator('h2').evaluate(n=>getComputedStyle(n).color),'rgb(18, 25, 35)')
  console.log('PASS mobile labels, five distinct ranks, print')
  await p.close()
+ const names=['React 19.2','Leptos 0.7','Solid 1.9']
+ const sample={title:'Rendering time',density:'compact',locale:'zh-Hant',
+   blocks:[{type:'bar',labels:names,values:[405.6,267.8,225.6],unit:' ms'}]}
+ for(const width of [320,390,728,960]){
+   const page=await b.newPage({viewport:{width,height:800},colorScheme:'dark',isMobile:true,hasTouch:true})
+   for(const target of ['t3','standalone']){
+     await page.goto('about:blank')
+     await page.setContent(render(sample,{target}))
+     const pane=page.locator('section[data-kind=bar]')
+     const ticks=pane.locator('.chart svg text[y="202"]')
+     await ticks.first().waitFor({timeout:4000})
+     assert.deepEqual(await ticks.allTextContents(),names)
+     const bounds=await ticks.evaluateAll(nodes=>nodes.map(n=>[n.getBoundingClientRect().left,n.getBoundingClientRect().right]))
+     assert(bounds.every(([left,right],i)=>left>=0&&right<=width&&(!i||left>bounds[i-1][1])))
+     await pane.getByRole('button',{name:'明細',exact:true}).tap()
+     assert.equal(await pane.locator('tbody tr:visible').count(),3)
+     await pane.getByRole('button',{name:'長條',exact:true}).tap()
+     await ticks.first().waitFor({timeout:4000})
+     assert.equal(await pane.locator('svg:visible').count(),1)
+     assert.equal(await pane.locator('table:visible').count(),0)
+   }
+   await page.close()
+ }
+ console.log('PASS mobile and desktop category labels and single visible chart after switching')
  await preferences(b)
 })
 
