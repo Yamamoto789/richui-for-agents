@@ -1,0 +1,7 @@
+# Embedded resources must use the same byte budget on Windows and Unix.
+skills/rich-ui/LICENSE text eol=lf
+skills/rich-ui/scripts/*.mjs text eol=lf
+skills/rich-ui/scripts/*.css text eol=lf
+skills/rich-ui/scripts/*.js text eol=lf
+skills/rich-ui/scripts/extensions/*.js text eol=lf
+LICENSE text eol=lf

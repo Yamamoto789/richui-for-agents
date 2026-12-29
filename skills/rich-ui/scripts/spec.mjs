@@ -3,6 +3,7 @@ const themeHint='Select theme by user intent. Respect explicit preference. Use l
 export function resolveTheme(view){
 if(view.theme && view.theme!=='auto')return view.theme;
 const blocks=view.blocks;
+if(blocks.some(b=>b.type==='process'&&b.nodes?.some(n=>n.modules||n.via)))return 'engineering';
 if(blocks.some(b=>b.nodes))return 'consulting';
 if(blocks.some(b=>['market','correlation','matrix','waterfall','forecast'].includes(b.type)))return 'research';
 if(blocks.some(b=>['stacked','multiples','multiline','scatter','composite'].includes(b.type)))return 'consulting';
@@ -81,7 +82,9 @@ formula:choice('difference','ratio','breakEven','profit','roi','product'),
 nodes:list(record({
 label:string(90),detail:string(700),source:string(300),assumption:string(400),action:string(400),
 x:number,y:number,rival:number,size:number,value:number,parent:string(90),
-cells:list(string(180),12),inputs:list(number,4,0),bottleneck:{type:'boolean'}
+cells:list(string(180),12),inputs:list(number,4,0),bottleneck:{type:'boolean'},
+via:string(90,'Process only. Label the connection from the previous step.'),
+modules:list(record({label:string(90),detail:string(400)},'label'),16)
 },'label'),24),
 
 name:string(80),format:financial,columnFormat:list(financial,16),
@@ -173,6 +176,9 @@ const allowed=new Set(['type','title',...components.flatMap(c=>properties[c])]);
 for(const key of Object.keys(fields)){
 if(!allowed.has(key)||(!extended&&['equity','formats'].includes(key)))delete fields[key];
 }
+if(fields.nodes&&!components.includes('process')){
+for(const key of ['via','modules','bottleneck'])delete fields.nodes.items.properties[key];
+}
 if(fields.frameworkId)fields.frameworkId.enum=fields.frameworkId.enum.filter(id=>components.includes(frameworkTypes[id]));
 if(fields.items&&!components.includes('gallery'))delete fields.items.items.properties.points;
 if(fields.items&&!components.includes('cards'))delete fields.items.items.properties.emphasis;
@@ -213,7 +219,8 @@ const priority=['Never invent metrics. Use theme auto unless the purpose or requ
 if(schema.properties.blocks.items.properties.nodes)priority.push('Select a framework by intent or use arithmetic. Give framework, why and nodes with label, detail, source, assumption and action. Separate facts from hypotheses. Never invent scores, shares or costs. Ask for missing inputs. Use distinct perspective labels.');
 if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
 if(kinds.includes('action'))priority.push('Use action for host-backed requests. Secrets and login stay in the native host. Submission is not success.');
-priority.push('Choose the component by task. Read only relevant richui://guide/ resources.');
+if(kinds.includes('process'))priority.push('Data flow: process nodes with via (incoming link) and modules [{label,detail}].');
+priority.push('Read relevant richui://guide/ resources.');
 if(!detailed&&kinds.length>8){
 const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
 return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. T3: t3McpApp.attachmentId means already shown. Stop. Only without native display use render.mjs --t3, html_preview then html_render once per part with identical HTML. Use full contentHeight including the last row and footnotes. Split tall reports at independent sections and remeasure. If paths fail, use inline HTML or a file.';
@@ -245,7 +252,7 @@ if(kinds.includes("relationship"))hints.push("Relationship: name a center and su
 if(kinds.includes("tree"))hints.push("Tree: one root, then each node names its earlier parent. Use for OKRs, causes and drivers.");
 if(kinds.includes("funnel"))hints.push("Funnel: non-increasing node value counts from the same cohort, in stage order.");
 if(kinds.includes("scorecard"))hints.push("Scorecard: headings and matching string cells on each node. Use for VRIO, RACI. Mark unknowns explicitly.");
-if(kinds.includes("process"))hints.push("Process: ordered nodes along a value chain or workflow, with optional bottleneck flag.");
+if(kinds.includes("process"))hints.push("Process: ordered nodes, optional bottleneck. For data flows use via for incoming links after the first node and modules:[{label,detail}] for parts inside a node.");
 if(kinds.includes("scenario"))hints.push("Scenario: name drivers and supply node inputs in order, omit missing trailing values. difference A-B, ratio A/B, breakEven fixed/(price-variable), profit (price-variable)*volume-fixed, roi (gain-cost)/cost in %, product A*B. No executable expressions.");
 if(kinds.includes("comparison"))hints.push("Compare quotes on matching terms.");
 if(kinds.includes("decision"))hints.push("Evaluate weighted criteria.");
@@ -462,7 +469,7 @@ groups.set(b.sync,labels);
 
 function validateStrategy(b,p){
 const t=b.type,nodes=b.nodes,seen=new Set();
-const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck'],scenario:['inputs']};
+const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck','via','modules'],scenario:['inputs']};
 const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
 if(b.frameworkId){
 check(frameworkTypes[b.frameworkId]===t,p+' incompatible frameworkId and component');
@@ -483,6 +490,8 @@ nodes.forEach((n,j)=>{
 const q=p+'.nodes['+j+']';
 for(const key of Object.keys(n))check(allowed.includes(key),q+'.'+key+' does not apply to '+t);
 check(!seen.has(n.label.trim()),q+' duplicate node label');
+if(n.via)check(j>0,q+' first step has no incoming connection');
+if(n.modules)check(new Set(n.modules.map(m=>m.label.trim())).size===n.modules.length,q+' duplicate module label');
 if(t==='quadrant'){
 check(n.x!==undefined&&n.y!==undefined,q+' requires x and y');
 if(bcg)check(n.x>=0&&n.x<=100&&n.rival>0&&n.rival<=100&&n.x+n.rival<=100+1e-9&&Number.isFinite(n.x/n.rival)&&n.y>=-100,q+' BCG needs own share, positive rival share and market growth in percent');
@@ -569,8 +578,10 @@ lines.push([b.perspective,b.framework||b.frameworkId,b.why,b.center].filter(Bool
 if(b.axes)lines.push(b.axes.join(' / ')+' · '+b.cuts.join(' / ')+' · '+b.zones.join(' / '));
 for(const a of [b.grid,b.headings,b.drivers])if(a)lines.push([b.formula,...a].filter(Boolean).join(' / '));
 for(const n of b.nodes){
-const fields=Object.entries(n).filter(([k])=>k!=='label').map(([k,v])=>k+' = '+(Array.isArray(v)?v.join(' / '):v));
-lines.push(n.label+' · '+fields.join(' · ')+(b.unit?' '+b.unit:''));
+const fields=Object.entries(n).filter(([k])=>!['label','via','modules'].includes(k)).map(([k,v])=>k+' = '+(Array.isArray(v)?v.join(' / '):v));
+if(n.via)lines.push('  └─ '+n.via);
+lines.push([n.label,...fields].join(' · ')+(b.unit?' '+b.unit:''));
+for(const m of n.modules||[])lines.push('    • '+[m.label,m.detail].filter(Boolean).join(' · '));
 }
 }
 if(["comparison"].includes(b.type)){

@@ -469,6 +469,34 @@ font-family:Arial,"PingFang TC",sans-serif
 #rich-ui .actionCard :is(form,button){display:none}
 #rich-ui .actionCard .actionInfo[hidden]{display:grid!important}
 }
+#rich-ui .pipeline{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:20px;align-items:stretch;--flow-accent:color-mix(in srgb,var(--ru-hue) 69%,var(--ru-ink))}
+#rich-ui .pipeRail{display:flex;flex-direction:column;align-self:start}
+#rich-ui .pipeStop{display:flex;align-items:center;text-align:left;gap:12px;background:var(--ru-fill);padding:12px 14px;min-height:54px;border-radius:8px;font-size:14px}
+#rich-ui .pipeStop svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ru-dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#rich-ui .pipeStop[aria-pressed=true]{border-color:var(--flow-accent)}
+#rich-ui .pipeStop:not([aria-pressed=true]):hover:enabled{background:var(--ru-soft)}
+#rich-ui .pipeStop[aria-pressed=true] svg{stroke:var(--flow-accent)}
+#rich-ui .pipeStop.bottleneck{border-left:3px solid var(--loss)}
+#rich-ui .pipeLink{margin-left:24px;position:relative;border-left:1px solid var(--ru-dim);min-height:32px;display:flex;align-items:center;padding:6px 0 6px 21px;flex:1}
+#rich-ui .pipeLink:after{content:"";position:absolute;bottom:2px;left:-4px;width:6px;height:6px;transform:rotate(45deg);border:solid var(--ru-dim);border-width:0 1px 1px 0}
+#rich-ui .pipeLink small{font:12px ui-monospace,monospace}
+#rich-ui .pipePanel{background:color-mix(in srgb,var(--ru-hue) 5%,var(--ru-fill));padding:16px 18px;border-top:2px solid var(--flow-accent);font-size:13px;line-height:1.65;display:grid;gap:8px;align-content:start;grid-template-columns:minmax(0,1fr)}
+#rich-ui .pipeTitle{font-size:18px;line-height:1.2;font-weight:600}
+#rich-ui .pipePosition,#rich-ui .pipePanel [role=status] span{color:var(--flow-accent);font-weight:550}
+#rich-ui .pipeParts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:4px 0}
+#rich-ui .pipePart{font-size:12.5px;padding:6px 8px;border-radius:5px;text-align:left;min-height:38px;background:color-mix(in srgb,var(--ru-bg) 58%,transparent)}
+#rich-ui .pipePart[aria-pressed=true]{color:var(--flow-accent);background:var(--ru-soft);border-color:currentColor}
+#rich-ui .pipePanel [role=status],#rich-ui .pipeAdjacent{border-top:1px solid var(--ru-line);padding-top:10px;color:var(--ru-ink)}
+#rich-ui .pipePanel [role=status]{min-height:78px}
+#rich-ui .pipePanel >button:last-child{justify-self:start}
+#rich-ui .pipeline+.contextDrafts:empty{display:none}
+@container (max-width:570px){
+#rich-ui .pipeline{grid-template-columns:minmax(0,1fr);gap:12px}
+#rich-ui .pipeStop{min-height:40px;padding-block:8px}
+#rich-ui .pipeLink{min-height:20px;padding-block:3px}
+#rich-ui .pipePanel{padding:12px}
+}
+@container (max-width:270px){#rich-ui .pipeParts{grid-template-columns:minmax(0,1fr)}}
 #rich-ui:is([data-density=compact],[data-compact]){--ru-flow:8px;--ru-section:8px;--ru-pad:10px;--ru-pad-sm:8px;--ru-gap:5px;--ru-gap-sm:6px;--ru-cell:4px;--ru-input:5px;--ru-control:28px}
 #rich-ui[data-density=comfortable]{--ru-text-xs:13px;--ru-text-sm:14px;--ru-text-md:15px;--ru-flow:24px;--ru-section:20px;--ru-pad:20px;--ru-pad-sm:16px;--ru-gap:14px;--ru-gap-sm:10px;--ru-cell:12px;--ru-input:10px;--ru-control:40px}
 #rich-ui[data-monochrome] .chart svg{filter:grayscale(1)}
@@ -512,6 +540,7 @@ font-family:Arial,"PingFang TC",sans-serif
 <script>function resolveTheme(view){
 if(view.theme && view.theme!=='auto')return view.theme;
 const blocks=view.blocks;
+if(blocks.some(b=>b.type==='process'&&b.nodes?.some(n=>n.modules||n.via)))return 'engineering';
 if(blocks.some(b=>b.nodes))return 'consulting';
 if(blocks.some(b=>['market','correlation','matrix','waterfall','forecast'].includes(b.type)))return 'research';
 if(blocks.some(b=>['stacked','multiples','multiline','scatter','composite'].includes(b.type)))return 'consulting';
@@ -1957,6 +1986,80 @@ const name=block.framework?.normalize('NFKC').trim()||'';
 return /^bcg$/i.test(name)||block.type==='quadrant'&&
 /\bbcg\b|波士[頓顿].*矩[陣阵]|\bboston(?: consulting group)?(?: growth[-– ]share)? matrix\b/i.test(name);
 }
+function pipelineView(b,demo,out){
+const nodes=b.nodes,rail=box('pipeRail'),panel=box('pipePanel'),detail=status();
+const icons={
+start:'M3 13h4l3-9 4 16 3-9h4',
+group:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+step:'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4',
+end:'M3 4h18v13H3z M12 17v3M8 20h8'
+};
+const current=new Map();
+let selected;
+rail.setAttribute('role','group');
+rail.setAttribute('aria-label',tr('流程節點','Flow stages','流程节点'));
+const stops=nodes.map((n,i)=>{
+if(i){
+const link=box('pipeLink');
+if(n.via)link.append(el('small','',n.via));
+rail.append(link);
+}
+const btn=button('',()=>choose(i),'node pipeStop'+(n.bottleneck?' bottleneck':''));
+const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+const path=document.createElementNS(icon.namespaceURI,'path');
+icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
+path.setAttribute('d',n.modules?icons.group:!i?icons.start:i===nodes.length-1?icons.end:icons.step);
+icon.append(path);
+btn.append(icon,el('span','',n.label));
+if(n.bottleneck)btn.append(el('small','',tr('瓶頸','Bottleneck','瓶颈')));
+btn.onkeydown=e=>{
+const j={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:nodes.length-1}[e.key];
+if(Number.isInteger(j)&&stops[j]){e.preventDefault();stops[j].focus();choose(j)}
+};
+rail.append(btn);
+return btn;
+});
+const {ask,drafts}=followup(b,()=>{
+const n=nodes[selected],m=current.get(n);
+return [b.framework||b.frameworkId,b.why,nodes[selected-1]?.label,n.via,n.label,n.detail,
+m?.label,m?.detail,nodes[selected+1]?.via,nodes[selected+1]?.label,n.source,n.assumption,n.action,
+tr('請解釋這一段的輸入、處理與輸出。','Explain the inputs, processing and outputs here.','请解释这一段的输入、处理与输出。')];
+},demo);
+function choose(i){
+const n=nodes[i];
+selected=i;
+stops.forEach((s,j)=>s.setAttribute('aria-pressed',String(i===j)));
+const head=box('row apart',el('small','pipePosition',tr('節點','Stage','节点')+' '+(i+1)+' / '+nodes.length));
+if(n.modules)head.append(el('small','',n.modules.length+tr(' 個模組',' modules',' 个模块')));
+panel.replaceChildren(head,el('div','pipeTitle',n.label));
+if(n.detail)panel.append(el('p','',n.detail));
+if(n.modules){
+const list=box('pipeParts');
+const pick=m=>{
+current.set(n,m);
+[...list.children].forEach((s,j)=>s.setAttribute('aria-pressed',String(n.modules[j]===m)));
+detail.replaceChildren(el('span','',m.label));
+if(m.detail)detail.append(el('p','',m.detail));
+};
+for(const m of n.modules)list.append(button(m.label,()=>pick(m),'pipePart'));
+panel.append(list,detail);
+pick(current.get(n)||n.modules[0]);
+}else{
+for(const [label,other,link] of [
+[tr('上游','Upstream','上游'),nodes[i-1],n.via],
+[tr('下游','Downstream','下游'),nodes[i+1],nodes[i+1]?.via]
+])if(other)panel.append(box('pipeAdjacent',el('small','',label),el('p','',[other.label,link].filter(Boolean).join(' · '))));
+}
+for(const [key,name] of [['source',tr('依據','Evidence','依据')],['assumption',tr('假設','Assumption','假设')],['action',tr('下一步','Next step')]])
+if(n[key])panel.append(el('p','hint',name+' · '+n[key]));
+if(!demo&&root.dataset.interaction!=='minimal')panel.append(ask);
+}
+panel.setAttribute('aria-live','polite');
+const first=nodes.findIndex(n=>n.modules);
+choose(first<0?0:first);
+const layout=box('pipeline',rail,panel);
+return append(out,layout,drafts);
+}
 function strategyView(b,demo){
 const out=box('stack strategy'),plot=box('stack'),info=box('stack reasoning'),buttons=[];
 const nodes=b.nodes,unit=b.unit||'',fmt=(n,cut)=>{
@@ -1977,6 +2080,8 @@ why.append(el('summary','',b.framework||b.frameworkId||tr('分析依據','Reason
 if(b.why)why.append(el('p','',b.why));
 why.open=!!b.why;out.append(why);
 }
+if(b.type==='process'&&(nodes.some(n=>n.via||n.modules)||(!demo&&root.dataset.theme==='engineering'&&!b.frameworkId)))
+return pipelineView(b,demo,out);
 const compose=()=>{
 const n=nodes[selected];
 return [b.framework||b.frameworkId,b.why,n.label,metrics(selected),n.detail,
@@ -2756,8 +2861,10 @@ lines.push([b.perspective,b.framework||b.frameworkId,b.why,b.center].filter(Bool
 if(b.axes)lines.push(b.axes.join(' / ')+' · '+b.cuts.join(' / ')+' · '+b.zones.join(' / '));
 for(const a of [b.grid,b.headings,b.drivers])if(a)lines.push([b.formula,...a].filter(Boolean).join(' / '));
 for(const n of b.nodes){
-const fields=Object.entries(n).filter(([k])=>k!=='label').map(([k,v])=>k+' = '+(Array.isArray(v)?v.join(' / '):v));
-lines.push(n.label+' · '+fields.join(' · ')+(b.unit?' '+b.unit:''));
+const fields=Object.entries(n).filter(([k])=>!['label','via','modules'].includes(k)).map(([k,v])=>k+' = '+(Array.isArray(v)?v.join(' / '):v));
+if(n.via)lines.push('  └─ '+n.via);
+lines.push([n.label,...fields].join(' · ')+(b.unit?' '+b.unit:''));
+for(const m of n.modules||[])lines.push('    • '+[m.label,m.detail].filter(Boolean).join(' · '));
 }
 }
 if(["comparison"].includes(b.type)){
@@ -3118,7 +3225,7 @@ show(content?.view??initial);
 if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
 });
 try{
-const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.13.0'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
+const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.14.0'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
 doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
 }catch{
 if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

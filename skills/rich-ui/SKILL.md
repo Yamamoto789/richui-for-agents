@@ -28,7 +28,7 @@ The model chooses the content and composes the answer. Use the host's existing t
 
 Use the active tool schema as the capability list. Reuse the same blocks across topics. For example, present a test run as a bar chart of outcomes, a searchable table of failures and an editable follow-up. Omit any block the host lacks. Preserve a useful text answer if there is no interactive surface.
 
-Choose the best component yourself. Use process for an ordered workflow, table for auditing records, bar for comparing categories and line for ordered trends. Never ask the user to choose from the full component library. The optional local examples suggest related components without changing the answer.
+Choose the best component yourself. Use process for a workflow. Prefer a process diagram over ASCII for data flows. Use via on the receiving node and modules [{label,detail}] for grouped internals when the schema supports them. Use table for auditing records, bar for comparing categories and line for ordered trends. Never ask the user to choose from the full component library. The optional local examples suggest related components without changing the answer.
 
 ## Business questions
 

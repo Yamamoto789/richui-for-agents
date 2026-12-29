@@ -1,0 +1,52 @@
+{
+  "title": "From a sensor reading to a dashboard",
+  "locale": "en",
+  "blocks": [
+    {
+      "type": "process",
+      "nodes": [
+        {
+          "label": "Sensor",
+          "detail": "Measures temperature and attaches the observation time."
+        },
+        {
+          "label": "Gateway",
+          "via": "MQTT",
+          "detail": "Receives messages from the device."
+        },
+        {
+          "label": "Event processor",
+          "via": "JSON decoding",
+          "detail": "Checks each reading and prepares a series.",
+          "modules": [
+            {
+              "label": "Validation",
+              "detail": "Reject incomplete records."
+            },
+            {
+              "label": "Deduplication",
+              "detail": "Ignore repeated event IDs."
+            },
+            {
+              "label": "Unit conversion",
+              "detail": "Normalize temperature units."
+            },
+            {
+              "label": "Aggregation",
+              "detail": "Compute hourly means."
+            }
+          ]
+        },
+        {
+          "label": "Read API",
+          "via": "SQL query"
+        },
+        {
+          "label": "Dashboard",
+          "via": "HTTPS",
+          "detail": "Displays the hourly series."
+        }
+      ]
+    }
+  ]
+}
