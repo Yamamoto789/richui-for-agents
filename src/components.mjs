@@ -45,6 +45,11 @@ export const components={
       hint:"Collect structured input.",
       sample:({tr,labels,values,orders,images,series})=>[tr('表單','Form','表单'),{type:'form',fields:[{type:'choice',label:tr('交貨日','Delivery day','交货日'),options:labels,required:true},{type:'text',label:tr('備註','Notes','备注')}]},tr('做一個交貨表單，可選週一至週三並填寫備註。','Make a delivery form with Mon–Wed choices and notes.','做一个交货表单，可选周一至周三并填写备注。')]
     },
+    action: {
+      summary:['action'],renderer:'actionView',required:['id','kind','title'],optional:['detail','choices','label','url','state'],
+      hint:'Use a unique id. Selection needs choices, input needs label, status needs state. Only authentication allows a public HTTPS URL. Never request secrets as text. Host receipts alone confirm execution.',
+      sample:({tr})=>[tr('互動請求','Action','交互请求'),{type:'action',id:'format',kind:'selection',title:tr('報告格式','Report format','报告格式'),choices:['HTML','PDF']},tr('讓我選擇報告格式。','Let me choose a report format.','让我选择报告格式。')]
+    },
     editor: {
       summary:['editor'], renderer:'response', required:['text'], optional:[],
       hint:"Revise a draft.",

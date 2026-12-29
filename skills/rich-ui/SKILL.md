@@ -22,6 +22,8 @@ Honor the requested format first. Skip greetings, simple facts, translation, rou
 
 ## Model and host responsibilities
 
+For user decisions, use an `action` block when the host supports it. Include a unique id, title and kind. Use selection with choices, input with a non-secret label, confirmation, approval, retry, authentication, secureInput or status with state. Only public HTTPS sign-in pages are allowed. A submitted card or a link opened is not a successful operation. Verify actual results separately. Keep secrets, codes, login links with tokens and secret references outside RichUI, tool arguments and chat. Prefer the host’s private prompt (such as T3 request_secret) for any credential. If action handling is unavailable, use native controls or a plain non-sensitive question. Never repeat an uncertain action automatically.
+
 The model chooses the content and composes the answer. Use the host's existing tools and permissions to gather and verify missing facts. Ask for missing inputs when needed. RichUI only presents supplied data. Never require a domain-specific connector, network call or custom app to show an answer.
 
 Use the active tool schema as the capability list. Reuse the same blocks across topics. For example, present a test run as a bar chart of outcomes, a searchable table of failures and an editable follow-up. Omit any block the host lacks. Preserve a useful text answer if there is no interactive surface.

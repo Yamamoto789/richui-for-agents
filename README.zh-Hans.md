@@ -14,7 +14,7 @@
 **引导安装 · Node.js 20+ 与 npm**
 
 ```sh
-npx -y richui-for-agents@2.12.0 install
+npx -y richui-for-agents@2.13.0 install
 ```
 
 选择 Agent，预览文件再确认。跨项目常驻指令默认关闭，选用后也不用手改配置文件。
@@ -23,7 +23,7 @@ npx -y richui-for-agents@2.12.0 install
 
 > 请为 Codex 和 Claude Code 安装 RichUI。先执行下方的 --dry-run 命令，列出路径，等我确认后再把 --dry-run 换成 --yes。保留原有指令，有冲突就停下。完成后验证工具列表与渲染。
 >
-> `npx -y richui-for-agents@2.12.0 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
+> `npx -y richui-for-agents@2.13.0 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
 
 使用 Node.js 20+ 和 npm 启动 MCP 服务。首次下载需要网络，启动后会等待客户端通过 stdio 连接。
 
@@ -33,13 +33,21 @@ npx -y richui-for-agents@latest
 
 **[可选常驻指令](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hans.md#proactive)** · macOS / Linux / Windows · `setup --proactive=codex,claude` · `doctor --proactive`
 
-默认只提供 `rich_ui_render` 一个工具，内含 **27 种核心组件**。已有数据可离线渲染，无需额外的 npm 运行时依赖、Python 或 API 密钥。
+默认只提供 `rich_ui_render` 一个工具，内含 **28 种核心组件**。已有数据可离线渲染，无需额外的 npm 运行时依赖、Python 或 API 密钥。
+
+### 交互请求
+
+[试用八种操作](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-actions) · [宿主接入指南](docs/actions.md)
+
+先选格式，再批准草稿，另看交付进度。操作完成后卡片会收成一行，点「详细内容」可回看。确认、审批、选择、普通输入、登录、私密输入、状态与重试共用 `action` 组件。示例在本机模拟，不会实际发送数据。
+
+实际操作需要宿主接入并授权。登录与机密由宿主处理，打开链接或提交请求都不代表成功。独立 HTML 可复制非敏感回复。安装 MCP 本身不会授予执行权限。
 
 **模型指南** · `frameworkId` 决定分析规则，`framework` 显示翻译名称。MCP 提供 `richui://guide/components` 和商业、金融、呈现、工程、科学与交互六份指南，Skill 可按需读取。旧版数据仍可使用。
 
 [跨模型评估](https://github.com/Yamamoto789/richui-for-agents/tree/main/evals/README.zh-Hans.md)提供 100 道多语言题目，可离线评估已保存的回复。示例数据仅用于验证工具。
 
-**[商业战略](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-strategy)** · [框架指南](skills/rich-ui/frameworks.md) · [示例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.12.0/strategy.zh-Hans.html)
+**[商业战略](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-strategy)** · [框架指南](skills/rich-ui/frameworks.md) · [示例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.13.0/strategy.zh-Hans.html)
 
 直接问“该投哪条产品线”“怎么扩张”或“卖多少能回本”。Agent 根据问题与证据选择分析框架。可以切换已提供的视角、查看依据与假设、在本机试算。缺失成本会保留空值。离线演示使用虚构美元数据与预设问题，新的定性分析需交给 Agent。
 
@@ -51,11 +59,11 @@ npx -y richui-for-agents@latest
 
 </details>
 
-**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.12.0/markets.zh-Hans.html)
+**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.13.0/markets.zh-Hans.html)
 
 用十字光标对照 K 线、成交量与事件，联动查看回撤和滚动波动率，再比较收益率曲线、估值区间与资产相关性。示例使用模拟数据。
 
-**[RichUI v2.12.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v2.12.0)** · [八种交互图表](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+**[RichUI v2.13.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v2.13.0)** · [八种交互图表](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 为什么营收增长，毛利却没跟上？点开瀑布图，逐项查看各渠道对毛利的贡献。演示使用预先编写的回答与模拟美元数据。
 
@@ -67,15 +75,15 @@ npx -y richui-for-agents@latest
 
 | 用途 | 指令 |
 | --- | --- |
-| 检测客户端 | `npx -y richui-for-agents@2.12.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.12.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.12.0/richui.mcpb) | `npx -y richui-for-agents@2.12.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.12.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.12.0 install antigravity` |
-| 启动 MCP 服务 | `npx -y richui-for-agents@2.12.0` |
+| 检测客户端 | `npx -y richui-for-agents@2.13.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.13.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.13.0/richui.mcpb) | `npx -y richui-for-agents@2.13.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.13.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.13.0 install antigravity` |
+| 启动 MCP 服务 | `npx -y richui-for-agents@2.13.0` |
 
 Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 指令在 macOS 开启未签名的 MCPB，需手动确认。其他系统可点表格中的下载链接。Antigravity 需要 agy CLI。
 
-**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.12.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
+**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@2.13.0` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
 
 [npm 软件包](https://www.npmjs.com/package/richui-for-agents) 可启动服务。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收录 MCPB 安装包，识别名称为 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -83,7 +91,7 @@ Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 
 
 ## 30 秒快速上手
 
-打开 [JSON 体验页](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hans)，展开 **推荐试用**，再选 **全部 29 种组件**。选「表单」，挑一天并预览，再选「表格」按订单排序。按「复制提示词」就能贴到 Agent 里试用。示范使用本机示例，不会改动原回答。
+打开 [JSON 体验页](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hans)，展开 **推荐试用**，再选 **全部 30 种组件**。选「表单」，挑一天并预览，再选「表格」按订单排序。按「复制提示词」就能贴到 Agent 里试用。示范使用本机示例，不会改动原回答。
 
 ### 试用销售报表示例
 
@@ -116,7 +124,7 @@ node install-skill.mjs --install
 
 ## 在 Agent 里操作
 
-展开 **推荐试用**，RichUI 会根据组件类型和表格结构，在本地推荐三种呈现方式。例如，工作流程会推荐流程、表格和信息卡，含日期与数值的表格会优先推荐趋势图。可用示例数据预览，复制提示词请 Agent 应用到原回答，或选 **全部 27 种组件** 查看示例提示词。选择组件不会自动发送消息。
+展开 **推荐试用**，RichUI 会根据组件类型和表格结构，在本地推荐三种呈现方式。例如，工作流程会推荐流程、表格和信息卡，含日期与数值的表格会优先推荐趋势图。可用示例数据预览，复制提示词请 Agent 应用到原回答，或选 **全部 28 种组件** 查看示例提示词。选择组件不会自动发送消息。
 
 [![条形图、折线图、表格、信息卡、图片轮播、来源、位置图、表单与草稿](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/components.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hans)
 
@@ -221,7 +229,7 @@ node skills/rich-ui/scripts/render.mjs --schema
 
 ## 选用模组与示例
 
-加上 `--extended` 可使用 **29 种组件**，新增 `comparison`、`decision` 和金融格式，沿用 Agent 提供的数据。查看器和 HTML 命令行也能读取这些文档。数据工具仍保持关闭。
+加上 `--extended` 可使用 **30 种组件**，新增 `comparison`、`decision` 和金融格式，沿用 Agent 提供的数据。查看器和 HTML 命令行也能读取这些文档。数据工具仍保持关闭。
 
 [行情数据](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/market.zh-Hans.md) · 需要查价时另加 `--market`。Binance 默认使用 Node.js，Yahoo Finance 需要 Python 和 `yfinance`。
 

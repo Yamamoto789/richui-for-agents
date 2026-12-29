@@ -1,0 +1,26 @@
+/* The mark repeats the state as a shape. The words beside it always carry the meaning. */
+#rich-ui .actionCard{display:grid;gap:var(--ru-gap);padding:var(--ru-pad-sm) var(--ru-pad);border:1px solid var(--ru-line);border-radius:var(--ru-round);font-size:var(--ru-text-sm)}
+#rich-ui .actionLine{display:flex;gap:var(--ru-gap-sm);align-items:center}
+#rich-ui .actionLine .hint{flex:1;min-width:0;color:var(--ru-ink);font-size:inherit;font-weight:600}
+#rich-ui .actionMark{flex:none;width:18px;height:18px;border:2px solid;border-radius:50%;color:var(--ru-hue);font:700 11px/14px system-ui;text-align:center}
+#rich-ui [data-state=succeeded] .actionMark{color:var(--ru-up)}
+#rich-ui [data-state=succeeded] .actionMark::before{content:'✓'}
+#rich-ui [data-state=failed] .actionMark{color:var(--ru-down)}
+#rich-ui [data-state=failed] .actionMark::before{content:'!'}
+#rich-ui [data-state=unknown] .actionMark::before{content:'?'}
+#rich-ui :is([data-state=cancelled],[data-state=declined],[data-state=unavailable],[data-reported]) .actionMark{color:var(--ru-dim)}
+#rich-ui :is([data-state=cancelled],[data-state=declined],[data-state=unavailable]) .actionMark::before{content:'–'}
+#rich-ui :is([data-state=sending],[data-state=running]:not([data-reported])) .actionMark{border-right-color:transparent;animation:actionSpin 1s linear infinite}
+@keyframes actionSpin{to{transform:rotate(1turn)}}
+#rich-ui :is(.actionInfo,.actionCard form,.actionCard fieldset){display:grid;gap:var(--ru-gap-sm);min-width:0;margin:0;padding:0;border:0}
+#rich-ui :is(.actionInfo :empty,.actionInfo:not(:has(:not(:empty)))){display:none}
+#rich-ui .actionValue{white-space:pre-wrap}
+#rich-ui .actionChoices{display:flex;flex-wrap:wrap;gap:var(--ru-gap-sm)}
+#rich-ui .actionChoices label{flex-direction:row;align-items:center;min-height:var(--ru-control);padding:4px 12px;border:1px solid var(--ru-line);border-radius:var(--ru-round);cursor:pointer}
+#rich-ui .actionChoices label:has(:checked){border-color:var(--ru-hue);background:var(--ru-soft)}
+#rich-ui .actionChoices input[type=radio]{flex:none;width:16px;height:16px;margin:0;accent-color:var(--ru-hue)}
+@media (pointer:coarse){#rich-ui .actionChoices label{min-height:44px}}
+@media print{
+  #rich-ui .actionCard :is(form,button){display:none}
+  #rich-ui .actionCard .actionInfo[hidden]{display:grid!important}
+}

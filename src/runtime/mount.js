@@ -37,6 +37,8 @@ function revise(view,index){
   const without=v=>JSON.stringify({...v,theme:undefined,blocks:v.blocks.map((b,i)=>i===index?null:b)},
     (_,value)=>value&&typeof value==='object'&&!Array.isArray(value)
       ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
+  // Never leave a live action in revision history.
+  if(current.blocks[index].type==='action'||view.blocks[index].type==='action')return false;
   if(current.blocks[index].perspective!==view.blocks[index].perspective)return false;
   if(!originals[index]||without(view)!==without(current))return false;
   const first=originals[index],previous=latest[index];

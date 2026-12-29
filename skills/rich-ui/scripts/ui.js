@@ -1254,6 +1254,179 @@ preview.hidden=false;update(true);
 });
 return append(form,fields,box('row',review,el('small','hint',tr('請勿填入密碼或金鑰','Keep passwords and keys out','请勿填写密码或密钥'))),preview);
 }
+function actionView(b,demo=false,index){
+const verbs={
+confirm:[tr('確認','Confirm','确认')],
+approve:[tr('核准','Approve','批准')],
+decline:[tr('拒絕','Decline','拒绝')],
+select:[tr('送出選擇','Send choice','发送选择'),tr('選擇','Choice','选择')],
+submit:[tr('送出回覆','Send reply','发送回复'),tr('回覆','Reply','回复')],
+authenticate:[tr('由宿主登入','Sign in via host','由宿主登录'),tr('登入','Sign-in','登录')],
+secure:[tr('開啟安全輸入','Open secure input','打开安全输入'),tr('安全輸入','Secure input','安全输入')],
+retry:[tr('重試','Retry','重试')]
+};
+const states={
+pending:tr('等待中','Pending'),sending:tr('傳送中','Sending','发送中'),submitted:tr('已送出','Submitted','已发送'),
+running:tr('執行中','In progress','进行中'),succeeded:tr('已完成','Completed'),failed:tr('未完成','Failed'),
+cancelled:tr('已取消','Cancelled'),declined:tr('已拒絕','Declined','已拒绝'),unknown:tr('結果不明','Outcome unknown','结果不明'),
+simulated:tr('示範，未送出','Demo, nothing sent','示例，未发送')
+};
+const [prompt,...offers]={
+confirmation:[tr('等待確認','Needs confirmation','等待确认'),'confirm','decline'],
+approval:[tr('等待核准','Needs approval','等待批准'),'approve','decline'],
+selection:[tr('請選擇一項','Choose one','请选择一项'),'select'],
+input:[tr('等待回覆','Needs a reply','等待回复'),'submit'],
+authentication:[tr('需要登入','Sign-in required','需要登录'),'authenticate'],
+secureInput:[tr('需要安全輸入','Secure input required','需要安全输入'),'secure'],
+retry:[tr('可以重試','Ready to retry','可以重试'),'retry'],
+status:[]
+}[b.kind];
+const hostOnly=['authentication','secureInput'].includes(b.kind),answers=!!(b.choices||b.kind==='input');
+const card=box('actionCard'),mark=el('span','actionMark'),line=status(),info=box('actionInfo');
+const form=el('form'),fields=el('fieldset'),full=el('p','actionValue'),note=el('p','hint'),copied=el('output');
+const toggle=button(tr('詳細內容','Details','详细内容'),()=>open(info.hidden));
+const say=text=>{if(line.textContent!==text)line.textContent=text};
+function open(on){info.hidden=!on;toggle.setAttribute('aria-expanded',String(on))}
+card.dataset.action=b.kind;card.tabIndex=-1;
+card.setAttribute('role','group');card.setAttribute('aria-label',b.title);
+mark.setAttribute('aria-hidden','true');
+copied.hidden=toggle.hidden=true;form.autocomplete='off';
+let held=false,settled=false;
+function paint(next){
+const state=Object.hasOwn(states,next.state)?next.state:'unknown',{intent}=next;
+const again=state==='failed'&&b.kind==='retry',waiting=state==='sending';
+const value=['select','submit'].includes(intent)&&typeof next.value==='string'?next.value:'';
+const letters=[...value],long=letters.length>40;
+let name=state==='declined'?'':verbs[intent]?.at(-1)||'';
+if(state==='succeeded'&&intent==='approve')name=tr('已核准','Approved','已批准');
+if(value)name+=tr('：',': ')+(long?letters.slice(0,40).join('')+'…':value);
+card.dataset.state=state;
+delete card.dataset.reported;
+say([name,state==='succeeded'&&intent==='approve'?'':states[state],b.kind==='status'?tr('宿主回報','Reported by host','宿主报告'):''].filter(Boolean).join(' · '));
+full.textContent=long?value:'';
+note.textContent={
+submitted:tr('結果尚未確認。','The result is not confirmed yet.','结果尚未确认。'),
+failed:again?tr('可以再試一次。','You can try again.','可以再试一次。'):
+tr('不會自動重試，請在對話中繼續。','Nothing is retried automatically. Continue in the conversation.','不会自动重试，请在对话中继续。'),
+unknown:tr('請先查看對話，避免重複操作。','Check the conversation first to avoid repeating the action.','请先查看对话，避免重复操作。')
+}[state]||'';
+fields.disabled=!again;
+form.hidden=!waiting&&!again;
+if(waiting)return;
+toggle.hidden=!info.textContent;
+if(['failed','unknown'].includes(state))open(true);
+else if(!settled)open(false);
+settled=true;
+const active=document.activeElement;
+if(held&&(active===document.body||card.contains(active)))
+(again?fields.querySelector('button'):toggle.hidden?card:toggle).focus({preventScroll:true});
+held=false;
+}
+const channel=actionChannel(b,demo,index,paint);
+const live=channel.available||demo&&!hostOnly;
+const read=()=>b.choices?form.querySelector(':checked')?.value||'':form.querySelector('[type=text]').value.trim();
+async function copy(text){
+try{
+await navigator.clipboard.writeText(text);
+copied.hidden=true;
+say(tr('已複製，請貼回對話','Copied. Paste it into the conversation.','已复制，请粘贴到对话'));
+}catch{
+copied.textContent=text;copied.hidden=false;
+getSelection().selectAllChildren(copied);
+say(tr('請手動複製以下文字','Copy the text below','请手动复制以下文字'));
+}
+}
+function act(intent){
+if(fields.disabled||!offers.length||!live&&!answers)return;
+const value=answers?read():undefined;
+if(value===''){
+say(b.choices?tr('請先選擇一項','Choose an option first','请先选择一项'):tr('請先填寫回覆','Enter a reply first','请先填写回复'));
+form.querySelector('input').focus();
+}else if(!live)copy(b.title+' · '+value);
+else{
+held=card.contains(document.activeElement);
+if(demo)paint({state:'simulated',intent,value});
+else channel.send(intent,value);
+}
+}
+if(b.choices){
+const list=box('actionChoices',...b.choices.map(choice=>{
+const input=el('input');
+input.type='radio';input.name='choice';input.value=choice;
+return append(el('label'),input,el('span','',choice));
+}));
+list.setAttribute('role','radiogroup');list.setAttribute('aria-label',b.title);
+fields.append(list);
+}else if(b.kind==='input'){
+const input=el('input');
+input.type='text';input.maxLength=600;
+fields.append(append(el('label'),el('span','',b.label),input));
+}
+if(live&&offers.length)fields.append(box('row',...offers.map((intent,i)=>button(verbs[intent][0],()=>act(intent),i?'':'primary'))));
+else if(answers)fields.append(box('row',button(tr('複製回覆','Copy reply','复制回复'),()=>act())));
+if(fields.childElementCount)form.append(fields,copied);
+if(b.url){
+const link=external(b.url,b.url),anchor=link.querySelector('a');
+if(anchor)anchor.textContent=tr('開啟 ','Open ','打开 ')+new URL(b.url).hostname;
+form.append(link,el('small','hint',tr('開啟連結不代表已登入。','Opening the link does not confirm sign-in.','打开链接不代表已登录。')));
+}
+form.hidden=!form.childElementCount;
+form.addEventListener('submit',e=>{e.preventDefault();act(offers[0])});
+const idle=b.kind==='status'?states[b.state]+' · '+tr('Agent 回報，未經驗證','Reported by the agent, not verified','Agent 报告，未经验证'):
+demo?tr('示範 · ','Demo · ','示例 · ')+prompt:live||answers?prompt:tr('此處無法操作','Not available here','此处无法操作');
+form.addEventListener('input',()=>{copied.hidden=true;say(idle)});
+say(idle);
+if(b.kind==='status')card.dataset.reported='';
+card.dataset.state=b.kind==='status'?b.state:live?'ready':'unavailable';
+if(b.kind!=='status')note.textContent=
+hostOnly?live?tr('由宿主處理，內容不會出現在這裡。','Handled by the host. Nothing you enter appears here.','由宿主处理，内容不会出现在这里。'):
+tr('僅限受信任的宿主處理。請勿在此或對話中貼上密碼或金鑰。','Only a trusted host can handle this. Keep passwords and keys out of this card and the chat.','仅限受信任的宿主处理。请勿在此或对话中粘贴密码或密钥。'):
+!live?tr('沒有可用的宿主連線，','No trusted host connection. ','没有可用的宿主连接，')+
+(answers?tr('請複製回覆並貼到對話。','Copy your reply into the conversation.','请复制回复并粘贴到对话。'):tr('請直接在對話中回覆。','Reply in the conversation instead.','请直接在对话中回复。')):'';
+if(b.kind==='input')note.textContent+=tr('',note.textContent?' ':'')+tr('請勿填入密碼或金鑰。','Keep passwords and keys out.','请勿填写密码或密钥。');
+if(demo)info.append(el('strong','',b.title));
+if(b.detail)info.append(el('p','',b.detail));
+info.append(full,note);
+return append(card,box('actionLine',mark,line,toggle),info,form);
+}
+const actionKey='io.github.Yamamoto789/richui-actions';
+const actionListeners=new Set();
+let hostOrigin=null;
+function actionChannel(b,demo,index,paint){
+const cap=capabilities.experimental?.[actionKey];
+const available=!demo&&!embedded&&hostOrigin!==null&&cap?.version===1&&
+typeof cap.session==='string'&&Array.isArray(cap.ids)&&cap.ids.includes(b.id);
+if(!available)return {available:false,send(){}};
+let request=null,timer,closed=false;
+function display(state){
+clearTimeout(timer);
+if(request)request.state=state;
+if(['succeeded','declined','cancelled','failed'].includes(state))closed=true;
+else if(state!=='unknown')timer=setTimeout(()=>display('unknown'),60000);
+paint({...request,state});
+}
+function receive(p){
+if(closed||p?.session!==cap.session||p.id!==b.id||p.index!==index||p.kind!==b.kind)return;
+if(b.kind==='status'){
+if(p.requestId!==null)return;
+}else if(!request||p.requestId!==request.requestId||p.intent!==request.intent)return;
+if(!['submitted','running','failed','succeeded','cancelled','declined','unknown'].includes(p.state))return;
+if(p.state==='submitted'&&request?.state==='running')return;
+if(p.state==='declined'&&request?.intent!=='decline'||p.state==='succeeded'&&request?.intent==='decline')return;
+display(p.state);
+}
+actionListeners.add(receive);
+cleanups.add(()=>{closed=true;clearTimeout(timer);actionListeners.delete(receive)});
+return {available:true,send(intent,value){
+if(disposed||b.kind==='status'||(request&&!(closed&&b.kind==='retry'&&request.state==='failed')))return;
+closed=false;
+request={intent,value,requestId:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')};
+display('sending');
+parent.postMessage({jsonrpc:'2.0',method:'richui/action',params:{
+session:cap.session,index,block:b,intent,value,requestId:request.requestId
+}},hostOrigin==='null'?'*':hostOrigin);
+}};
+}
 function isBCG(block){
 if(block.frameworkId)return block.frameworkId==='bcg';
 const name=block.framework?.normalize('NFKC').trim()||'';
@@ -1858,8 +2031,8 @@ if(b.type==='waterfall')rows.push([tr('合計','Total','合计'),decimalSum(b.va
 more.append(el('summary','',tr('資料明細','Data','数据明细')),paintTable({columns,rows,columnFormat},true));
 return append(node,more);
 }
-const kinds={bar:graph,line:graph,table:paintTable,cards:cards,gallery:gallery,sources:sources,map:coordinates,form:response,editor:response,waterfall:exhibit,stacked:exhibit,multiline:exhibit,multiples:exhibit,forecast:exhibit,scatter:exhibit,matrix:scenarioGrid,composite:composite,market:exhibit,correlation:scenarioGrid,quadrant:strategyView,canvas:strategyView,relationship:strategyView,tree:strategyView,funnel:strategyView,scorecard:strategyView,process:strategyView,scenario:strategyView};
-const coreSamples=ctx=>[
+const kinds={bar:graph,line:graph,table:paintTable,cards:cards,gallery:gallery,sources:sources,map:coordinates,form:response,action:actionView,editor:response,waterfall:exhibit,stacked:exhibit,multiline:exhibit,multiples:exhibit,forecast:exhibit,scatter:exhibit,matrix:scenarioGrid,composite:composite,market:exhibit,correlation:scenarioGrid,quadrant:strategyView,canvas:strategyView,relationship:strategyView,tree:strategyView,funnel:strategyView,scorecard:strategyView,process:strategyView,scenario:strategyView};
+/* SAMPLES */const coreSamples=ctx=>[
 (({tr,labels,values,orders,images,series})=>[tr('長條圖','Bar chart','条形图'),{type:'bar',labels,values},tr('用長條圖比較週一至週三的訂單數 12、17、14。','Compare Mon–Wed orders (12, 17, 14) in a bar chart.','用条形图比较周一至周三的订单数 12、17、14。')])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('折線圖','Line chart','折线图'),{type:'line',labels,values},tr('用折線圖顯示三天的訂單趨勢 12、17、14。','Plot the three-day order trend (12, 17, 14) as a line.','用折线图显示三天的订单趋势 12、17、14。')])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('表格','Table','表格'),{type:'table',columns:[tr('日期','Day'),orders],rows:labels.map((day,i)=>[day,String(values[i])])},tr('將週一至週三的訂單數 12、17、14 做成可排序表格。','Make a sortable table of Mon–Wed orders (12, 17, 14).','将周一至周三的订单数 12、17、14 做成可排序表格。')])(ctx),
@@ -1868,6 +2041,7 @@ const coreSamples=ctx=>[
 (({tr,labels,values,orders,images,series})=>[tr('來源','Sources','来源'),{type:'sources',items:[{title:'RichUI',url:'https://github.com/Yamamoto789/richui-for-agents'},{title:'MCP',url:'https://modelcontextprotocol.io'}]},tr('用來源清單列出 RichUI 專案和 MCP 官網。','List the RichUI repository and MCP website as sources.','用来源清单列出 RichUI 项目和 MCP 官网。')])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('位置圖','Locations','位置图'),{type:'map',items:[{title:'A',lat:-33.86,lon:151.21},{title:'B',lat:-33.88,lon:151.23}]},tr('標出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相對位置。','Plot A (-33.86,151.21) and B (-33.88,151.23).','标出 A (-33.86,151.21) 和 B (-33.88,151.23) 的相对位置。')])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('表單','Form','表单'),{type:'form',fields:[{type:'choice',label:tr('交貨日','Delivery day','交货日'),options:labels,required:true},{type:'text',label:tr('備註','Notes','备注')}]},tr('做一個交貨表單，可選週一至週三並填寫備註。','Make a delivery form with Mon–Wed choices and notes.','做一个交货表单，可选周一至周三并填写备注。')])(ctx),
+(({tr})=>[tr('互動請求','Action','交互请求'),{type:'action',id:'format',kind:'selection',title:tr('報告格式','Report format','报告格式'),choices:['HTML','PDF']},tr('讓我選擇報告格式。','Let me choose a report format.','让我选择报告格式。')])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('草稿','Draft'),{type:'editor',text:tr('週二有 17 筆訂單，是這三天最多的一天。','Tuesday led the three days with 17 orders.','周二有 17 笔订单，是这三天最多的一天。')},tr('把「週二有 17 筆訂單」放入可編輯草稿。','Create an editable draft saying Tuesday had 17 orders.','把「周二有 17 笔订单」放入可编辑草稿。')])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('瀑布','Waterfall'),{type:'waterfall',labels,values:[12,5,-3]}])(ctx),
 (({tr,labels,values,orders,images,series})=>[tr('堆疊','Stacked','堆叠'),{type:'stacked',labels,series}])(ctx),
@@ -1888,13 +2062,14 @@ const coreSamples=ctx=>[
 (({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:tr('製作','Build','制作')},{label:tr('審核','Review','审核'),bottleneck:true},{label:tr('發布','Ship','发布')}]},tr('以流程圖呈現製作、審核與發布，標出審核瓶頸。','Show Build, Review and Ship as a process with Review as the bottleneck.','以流程图呈现制作、审核与发布，标出审核瓶颈。')])(ctx),
 (({tr})=>[tr('情境試算','Scenario','情景试算'),{type:'scenario',formula:'difference',drivers:[tr('營收','Sales','营收'),tr('成本','Cost')],unit:' USD',nodes:[{label:'A',inputs:[340,90]},{label:'B',inputs:[480]}]}])(ctx)
 ];
-let renderSpecial=()=>null,extraSamples=()=>[];
+/* END_SAMPLES */let renderSpecial=()=>null,extraSamples=()=>[];
 /* OPTIONAL_VIEWS */
+/* PLAYGROUND */
 function suggestedTypes(blocks){
 const used=[...new Set(blocks.map(b=>b.type))];
 const [first]=blocks;
 const alternatives={
-process:['table','cards'],cards:['table','editor'],form:['editor','table'],editor:['form','sources'],
+action:['form','process'],process:['table','cards'],cards:['table','editor'],form:['editor','table'],editor:['form','sources'],
 gallery:['cards','sources'],sources:['table','cards'],map:['table','cards'],
 bar:['table','cards'],line:['table','bar'],waterfall:['bar','table'],
 stacked:['multiples','table'],multiline:['multiples','table'],multiples:['multiline','table'],
@@ -1983,6 +2158,7 @@ box('stack',box('row',menu,more),
 note,
 stage,prompt,box('row',copy,hint)));
 }
+/* END_PLAYGROUND */
 /* READING_SUMMARY */
 function reading(view){
 const plain=el('div','readingText');
@@ -2132,6 +2308,7 @@ const {current,originals,latest}=mounted;
 const without=v=>JSON.stringify({...v,theme:undefined,blocks:v.blocks.map((b,i)=>i===index?null:b)},
 (_,value)=>value&&typeof value==='object'&&!Array.isArray(value)
 ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
+if(current.blocks[index].type==='action'||view.blocks[index].type==='action')return false;
 if(current.blocks[index].perspective!==view.blocks[index].perspective)return false;
 if(!originals[index]||without(view)!==without(current))return false;
 const first=originals[index],previous=latest[index];
@@ -2296,9 +2473,15 @@ const message=el('p','hint updateError',text);
 message.setAttribute('role','alert');
 parent.append(message);
 }
+const initId=uid+1;
 window.addEventListener('message',e=>{
 const m=e.data;
 if(disposed||e.source!==parent||m?.jsonrpc!=='2.0')return;
+if(!ready&&!m.method&&m.id===initId&&pending.has(initId))hostOrigin=e.origin;
+if(ready&&m.method==='richui/receipt'){
+if(e.origin===hostOrigin)for(const receive of actionListeners)receive(m.params);
+return;
+}
 if(!m.method && pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);return}
 if(m.method==='ui/resource-teardown'){
 post({id:m.id,result:{}});disposed=true;
@@ -2324,7 +2507,7 @@ show(content?.view??initial);
 if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
 });
 try{
-const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.12.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.13.0'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
 doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
 }catch{
 if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const paths={
+ actions:'M5 3h14v18H5z M8 8h8 M8 12l3 3 5-5',
  strategy:'M3 3h18v18H3z M12 3v18 M3 12h18',
  logo:'M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5',
  aral:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15',
@@ -36,6 +37,13 @@ function storybook(){
    t('Why not rank by revenue?','為什麼不能只看營收？','为什么不能只看营收？'),
    t('Revenue omits costs. Market growth also differs from product growth.','營收沒有扣除成本。市場整體成長也不等於個別產品成長。','营收没有扣除成本。市场整体增长也不等于单个产品增长。'),
    /BCG|Ansoff|product strategy|product line|產品策略|产品战略|產品線|产品线|安索夫/i],
+ actions:[
+   t('Action cards','互動請求','交互请求'),
+   t('Can I review a report before it goes out?','報告交付前可以先讓我審閱嗎？','报告交付前可以先让我审阅吗？'),
+   t('Try approving a draft. Watch the delivery status change when the simulated host responds.','試著核准草稿，觀察示範宿主回覆後的交付狀態。','试着批准草稿，观察示范宿主回复后的交付状态。'),
+   t('Does approval mean delivery?','核准就代表已交付嗎？','批准就代表已交付吗？'),
+   t('Approval records your decision. Delivery needs its own receipt.','核准會記錄你的決定，實際交付仍須另外確認。','批准会记录你的决定，实际交付仍须另外确认。'),
+   /action cards|approval|互動請求|交互请求|核准|審批|审批/i],
  research:[
    t('Sales research','銷售研究','销售研究'),
    t('Why did profit grow more slowly than sales in Q4?','第四季營收成長，為什麼毛利沒跟上？','第四季度营收增长，为什么毛利没跟上？'),
@@ -73,6 +81,7 @@ function choices(target){
  target.append(row);
 }
 function reset(){
+ for(const f of frames.values())f.actions?.dispose();
  frames.clear();thread.replaceChildren();prompt.value='';prompt.oninput();document.body.classList.remove('open');
 }
 function start(key,question,existing,route=null){
@@ -188,7 +197,21 @@ function start(key,question,existing,route=null){
    });
    update.className='reviseChart';next.prepend(update);
  }
- frames.set(app,{view,key,page});app.srcdoc=preview;
+ let actions;
+ if(key==='actions'){
+   let tries=0;
+   const handlers={};
+   for(const b of view.blocks)if(b.kind!=='status')handlers[b.id]={kind:b.kind,async run({running,signal}){
+     running();
+     if(b.id==='review')actions.report('delivery','running');
+     await new Promise(resolve=>setTimeout(resolve,650));
+     if(signal.aborted||['secureInput','authentication'].includes(b.kind))return 'cancelled';
+     if(b.id==='review')actions.report('delivery','succeeded');
+     return b.kind==='retry'&&++tries===1?'failed':'succeeded';
+   }};
+   actions=createActionHost(app,view,handlers,{origin:'null'});
+ }
+ frames.set(app,{view,key,page,actions});app.srcdoc=preview;
  for(const [index,turn] of active.turns.entries()){editTurn(turn.text,index);agent(turn.reply)}
 }
 function exactStory(text){
@@ -238,13 +261,14 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',event=>{
 window.addEventListener('message',event=>{
  const pair=[...frames].find(([f])=>event.source===f.contentWindow);
  if(!pair||event.data?.jsonrpc!=='2.0')return;
- const [app,{view}]=pair,{method,id,params}=event.data;
+ const [app,{view,actions}]=pair,{method,id,params}=event.data;
  if(method==='demo/decision'&&active&&Number.isInteger(params?.index)&&view.blocks[params.index]?.type==='decision'){
    (active.decisions??={})[params.index]=params.state;
    return;
  }
  const post=m=>app.contentWindow.postMessage({jsonrpc:'2.0',...m},'*');
- if(method==='ui/initialize')post({id,result:{protocolVersion:params.protocolVersion,hostCapabilities:{message:{text:{}},openLinks:{}},hostContext:{displayMode:'fullscreen',theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}}});
+ if(method==='richui/action'){actions?.accept(event);return}
+ if(method==='ui/initialize')post({id,result:{protocolVersion:params.protocolVersion,hostCapabilities:{experimental:actions?.experimental,message:{text:{}},openLinks:{}},hostContext:{displayMode:'fullscreen',theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}}});
  else if(method==='ui/notifications/initialized'){
    post({method:'ui/notifications/tool-result',params:{structuredContent:{view}}});
    app.contentWindow.postMessage({type:'reading-options',prefs:preference()},'*');
@@ -278,7 +302,7 @@ function translate(){
  stories=storybook();document.documentElement.lang=lang;$('locale').value=lang;
  const nav=document.querySelector('nav');nav.replaceChildren();
  for(const [key,[name]] of Object.entries(stories)){
-   if(key==='strategy')nav.append(el('small','','RICHUI 2.12.0'));
+   if(key==='strategy')nav.append(el('small','','RICHUI 2.13.0'));
    if(key==='aral'||key==='products')nav.append(el('small','',key==='aral'?t('VISUAL EXPLANATIONS','圖解對話','图解对话'):t('DATA & DECISIONS','資料與決策','数据与决策')));
    const tab=action(name,()=>start(key));tab.dataset.key=key;tab.prepend(icon(key));tab.setAttribute('aria-current',String(key===current));nav.append(tab);
  }

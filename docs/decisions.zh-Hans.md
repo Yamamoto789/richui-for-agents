@@ -30,7 +30,7 @@ PATH 需有 Node 20 以上版本和 npm。执行一次 setup，在各个 stdio �
 请先关闭 Claude Desktop。安装向导会检查普通版的漫游设置和 `%LOCALAPPDATA%/Packages/Claude_*/LocalCache/Roaming/Claude` 下的商店版设置。若找到多份设置，请手动确认生效的位置。清理前先执行不带参数的 `prune` 检查受保护版本。
 
 ```sh
-npx -y richui-for-agents@2.12.0 setup
+npx -y richui-for-agents@2.13.0 setup
 node ~/.richui/launcher.mjs status
 node ~/.richui/launcher.mjs doctor
 node ~/.richui/launcher.mjs check-update

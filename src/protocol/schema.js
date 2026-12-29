@@ -24,11 +24,16 @@ const financial=record({
   sign:choice('auto','always','accounting'),currency:string(3,'ISO currency code, e.g. USD'),
   suffix:string(12,'Display only, e.g. %, bp or ×. No scaling.')
 });
+const actionKinds=['confirmation','approval','selection','input','authentication','secureInput','status','retry'];
 const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
 const frameworkTypes={"bcg":"quadrant","ansoff":"canvas","swot":"canvas","vrio":"scorecard","porter-five-forces":"relationship","bmc":"canvas","raci":"scorecard","okr":"tree","toc":"process","aarrr":"funnel","ltv-cac":"scenario","break-even":"scenario"};
 const block = record({
   frameworkId:choice(...Object.keys(frameworkTypes)),
   ...domainFields,
+  id:string(64,'Unique action ID. Use letters, digits, dot, hyphen or underscore.'),
+  detail:string(600),choices:list(string(120),16,2),label:string(90,'Public, non-sensitive input only.'),
+  url:string(2048,'Public HTTPS sign-in page only. Never include credentials or one-time links.'),
+  state:choice('pending','running','failed','cancelled','succeeded'),
   framework:string(80,'Localized display name. Prefer frameworkId for machine-readable classification.'),
   why:string(400,'Why this lens answers the question, including evidence gaps.'),
   perspective:string(60,'Alternative view button label. Use distinct labels across blocks.'),
@@ -119,8 +124,9 @@ export function schemaFor({extended=false,components=extended?block.properties.t
   const schema=structuredClone(fullSchema);
   const fields=schema.properties.blocks.items.properties;
   fields.type.enum=[...components];
+  fields.kind=choice(...(components.includes('market')?marketKinds:[]),
+    ...(components.includes('comparison')?domainFields.kind.enum:[]),...(components.includes('action')?actionKinds:[]));
   if(components.includes('market')){
-    fields.kind=choice(...marketKinds,...(components.includes('comparison')?domainFields.kind.enum:[]));
     for(const a of [fields.labels,fields.values,fields.lower,fields.upper,fields.series.items.properties.values])a.maxItems=240;
   }
   // Avoid conditional schemas on hosts supporting only the common JSON subset.

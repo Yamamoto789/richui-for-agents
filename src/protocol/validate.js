@@ -3,7 +3,7 @@ export function validate(doc,schema=extendedSchema){
   check(new TextEncoder().encode(JSON.stringify(doc)).length<=maxDocumentBytes,'View exceeds 640 KB. Reduce rows, resize images or split the view.');
   const lenses=doc.blocks.filter(b=>b.perspective).map(b=>b.perspective.trim());
   check(new Set(lenses).size===lenses.length,'Use distinct perspective labels');
-  const groups=new Map();
+  const groups=new Map(),actions=new Set();
   doc.blocks.forEach((b,i)=>{
     const p='blocks['+i+']';
     const allowed=properties[b.type];
@@ -69,6 +69,15 @@ export function validate(doc,schema=extendedSchema){
       if(b.type==='map') check(Math.abs(a.lat)<=90 && Math.abs(a.lon)<=180,q+' needs valid lat and lon');
       if(b.type!=='map') check(a.lat===undefined && a.lon===undefined,q+' coordinates require map');
     });
+    if(b.type==='action'){
+      check(actionKinds.includes(b.kind),p+' unknown action kind');
+      check(/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(b.id)&&!actions.has(b.id),p+' needs a unique action id');
+      actions.add(b.id);
+      for(const [kind,field] of [['selection','choices'],['input','label'],['status','state']])
+        check((b.kind===kind)===Object.hasOwn(b,field),p+' '+field+' is required only for '+kind);
+      if(b.choices)check(new Set(b.choices.map(v=>v.trim())).size===b.choices.length,p+' duplicate choice');
+      if(b.url)check(b.kind==='authentication'&&publicLink(b.url)&&!/[?#]/.test(b.url),p+' use a public HTTPS sign-in page without query or fragment');
+    }
     if(b.fields){
       check(new Set(b.fields.map(f=>f.label.trim())).size===b.fields.length,p+' requires unique field labels');
       for(const f of b.fields){

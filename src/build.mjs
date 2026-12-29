@@ -56,8 +56,8 @@ write('extensions/views.js',insert(read('extensions/views.js'),'EXTENSION_RENDER
   'Object.assign(kinds,'+renderers(extras)+');\nextraSamples='+samples(extras)));
 const plots=insert(read('charts/analytics.js'),'PLOTS',join('charts/waterfall','charts/scatter','charts/stacked','charts/series'));
 write('ui.js',join('runtime/dom','runtime/finance','charts/market','runtime/actions','components/table','charts/graph','components/media',
-  'components/gallery','components/map','components/inputs','protocol/portfolio','components/strategy')+plots+join('charts/matrix','charts/composite','charts/exhibit')+
-  'const kinds='+renderers(core)+';\nconst coreSamples='+samples(core)+
+  'components/gallery','components/map','components/inputs','components/action','runtime/action-channel','protocol/portfolio','components/strategy')+plots+join('charts/matrix','charts/composite','charts/exhibit')+
+  'const kinds='+renderers(core)+';\n/* SAMPLES */const coreSamples='+samples(core)+'/* END_SAMPLES */'+
   join('runtime/playground','runtime/reading','runtime/mount','runtime/bridge').replace('@VERSION@',version));
 
 const rows=entries.map(([name,c])=>[name,c.required.join(', '),c.optional.join(', ')||'—',c.extension?'opt-in':'core']);
