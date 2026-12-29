@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {Script} from 'node:vm';
 import {spawnSync} from 'node:child_process';
 import {decimalSum,summary} from '../skills/rich-ui/scripts/spec.mjs';
+import {t3Limits} from '../skills/rich-ui/scripts/targets.mjs';
 import {render} from '../skills/rich-ui/scripts/render.mjs';
 import {prepareIllustrations,createAdapter} from '../provider-tools.mjs';
 
@@ -35,10 +36,24 @@ test('T3 oversized inline HTML falls back intact without a preview or duplicate 
   let count=0;
   const calls={html_preview(){count++},html_render(){count++},saveHtml:()=>({path:'saved.html'})};
   assert.equal((await deliverToHost(view,{...calls,displayed:true})).status,'already-displayed');
-  view.blocks[0].rows.forEach(row=>row[0]='漢'.repeat(220));
+  // Fill the UTF-8 budget exactly, independent of the runtime's current size.
+  const rows=view.blocks[0].rows;
+  rows.forEach(row=>row[0]='漢');
+  const bytes=()=>Buffer.byteLength(render(view,{target:'t3'}));
+  const extra=t3Limits.html-bytes();
+  const each=Math.floor(extra/rows.length);
+  rows.forEach((row,i)=>{
+    const n=each+Number(i<extra%rows.length);
+    row[0]+='漢'.repeat(Math.floor(n/3))+'x'.repeat(n%3);
+  });
+  assert.equal(bytes(),t3Limits.html);
   assert.equal((await deliverToHost(view,{...calls,html_preview(){count++;return {isError:true}}})).status,'saved');
   assert.equal(count,1);
-  view.blocks[0].rows.forEach(row=>row[0]='<'.repeat(200));
+  rows[0][0]+='x';
+  assert.equal(bytes(),t3Limits.html+1);
+  assert.equal((await deliverToHost(view,calls)).status,'saved');
+  assert.equal(count,1);
+  rows.forEach(row=>row[0]='<'.repeat(200));
   assert.equal((await deliverToHost(view,calls)).status,'saved');
   assert.equal(count,1);
 });
