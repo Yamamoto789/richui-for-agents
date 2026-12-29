@@ -81,7 +81,7 @@ function market(b,demo=false){
       for(const k in attrs)q.setAttribute(k,attrs[k]);
       Object.assign(q.style,css);
       if(text!=null)q.textContent=text;
-      parent.append(q);
+      parent.append(q);return q;
     };
     const word=(x,y,text,anchor='middle',css)=>put('text',{x,y,'text-anchor':anchor},css,text);
     const path=(d,stroke,more)=>d&&put('path',{d,fill:'none',stroke,'stroke-linejoin':'round',...more});
@@ -104,9 +104,10 @@ function market(b,demo=false){
     const head=(unit?20:0)+lanes.length*19,top=head+8,bottom=top+(W<480?180:220),vt=bottom+24,base=sv?vt+50:bottom,H=base+27;
     const y=v=>round(s.map(v,bottom,top)),vy=v=>round(sv.map(v,base,vt));
     const trace=(list,order=ids)=>order.map((i,k)=>(k?'L':'M')+x(i)+' '+y(list[i])).join('');
+    const xticks=[],yticks=[];
     const rules=(q,at,ticks=q.ticks)=>ticks.forEach(v=>{
       path('M'+left+' '+at(v)+'H'+right,v===0?dim:rule);
-      word(left-8,at(v)+4,q.text[q.ticks.indexOf(v)],'end');
+      yticks.push({mid:at(v),node:word(left-8,at(v)+4,q.text[q.ticks.indexOf(v)],'end')});
     });
     if(unit)word(0,12,tr('單位：','Unit: ','单位：')+unit.trim(),'start');
     rules(s,y);
@@ -162,7 +163,7 @@ function market(b,demo=false){
       const text=cut(labels[i],120),half=size(text)/2,mid=Math.max(half,Math.min(W-half,x(i)));
       if(mid+half>edge)continue;
       edge=mid-half-6;
-      word(mid,base+18,text);
+      xticks.push({mid,half,node:word(mid,base+18,text)});
     }
     g.append(layer);
     g.setAttribute('viewBox','0 0 '+W+' '+H);
@@ -172,7 +173,7 @@ function market(b,demo=false){
     // Keep the slider thumb under the crosshair.
     slider.style.marginLeft=x(from)-7+'px';
     slider.style.width=x(to)-x(from)+14+'px';
-    geo={W,x,y,step,left,right,top,base,put:(tag,attrs,css,text)=>put(tag,attrs,css,text,layer),layer};
+    geo={W,x,y,step,left,right,top,base,xticks,yticks,put:(tag,attrs,css,text)=>put(tag,attrs,css,text,layer),layer};
     mark();
   }
   // Only the crosshair moves with the pointer. The plot underneath stays as drawn.
@@ -182,13 +183,17 @@ function market(b,demo=false){
       const w=size(text)+10,x=Math.max(0,Math.min(W-w,from(w)));
       put('rect',{x,y,width:w,height:18,rx:3,fill:ink});
       put('text',{x:x+w/2,y:y+13,'text-anchor':'middle'},{fill:bg},text);
+      return {x,w};
     };
     layer.replaceChildren();
     put('path',{d:'M'+cx+' '+top+(candle?'V'+Math.max(top,y(b.high[at])-2)+'M'+cx+' '+(y(b.low[at])+2):'')+'V'+base,stroke:dim});
     put('path',{d:'M'+left+' '+cy+'H'+right,stroke:dim,'stroke-dasharray':'3 3'});
     lines.forEach((q,k)=>put('circle',{cx,cy:y(q.values[at]),r:4.5,fill:tone(k),stroke:bg,'stroke-width':2}));
     tag(financeNumber(values[at],b.format),w=>left-4-w,cy-9);
-    tag(cut(labels[at],150),w=>cx-w/2,base+5);
+    const badge=tag(cut(labels[at],150),w=>cx-w/2,base+5);
+    // A moving value tag replaces its tick. Restore the original label as it passes.
+    for(const t of geo.xticks)t.node.style.visibility=t.mid+t.half>badge.x-3&&t.mid-t.half<badge.x+badge.w+3?'hidden':'';
+    for(const t of geo.yticks)t.node.style.visibility=Math.abs(t.mid-cy)<17?'hidden':'';
   }
 
   const tool=(sign,label,run)=>{

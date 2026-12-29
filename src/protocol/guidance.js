@@ -31,14 +31,14 @@ export function describe(schema,mode='auto',detailed=false){
   const priority=['Never invent metrics. Use theme auto unless the purpose or requested style is clear.'];
   if(schema.properties.blocks.items.properties.nodes)priority.push('Select a framework by the question, without waiting for a framework name. Prefer direct arithmetic for a simple question. Include framework, why and nodes with label, detail, source, assumption and action when known. Separate evidence from hypotheses. Never invent scores, shares or costs. Ask for missing inputs or use a partial scenario. Give alternatives distinct perspective labels to switch without losing edits.');
   if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
-  priority.push('If available, read only the relevant richui://guide/ resource for details. Use the supplied schema otherwise.');
+  priority.push('Choose the component by task. Read only relevant richui://guide/ resources.');
   if(!detailed&&kinds.length>8){
     const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
-    return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. Without native display in T3, use render.mjs --t3, then html_preview and html_render with identical HTML. If paths fail, pass that HTML inline or offer the original file.';
+    return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. T3: t3McpApp.attachmentId means already shown. Stop. Only without native display use render.mjs --t3, html_preview then html_render once per part with identical HTML. Use full contentHeight including the last row and footnotes. Split tall reports at independent sections and remeasure. If paths fail, use inline HTML or a file.';
   }
   const hints=[themeHint];
   /* HINTS */
-  hints.push('Skip extra rendering when the host already displays RichUI. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. If paths fail, pass that HTML inline or offer the original file. Confirm display. For large views use a standalone file.');
+  hints.push('Skip extra rendering when the host already displays RichUI or returns t3McpApp.attachmentId. In T3 Code without native display, use render.mjs --t3 on the view, then html_preview and html_render with identical HTML. Use full contentHeight including the last row and footnotes. Split tall reports at independent sections and remeasure. If paths fail, use inline HTML or a file. Confirm display. For large views use a standalone file.');
   return presentationGuide(mode)+' Present supplied data. The agent gathers and verifies facts first. Use the user’s language, preserve units and sources, label examples. No secrets or executable code. '+priority.join(' ')+' Optional fields end in ?. Choose from '+
     kinds.map(k=>k+' ('+properties[k].filter(f=>Object.hasOwn(schema.properties.blocks.items.properties,f)).map(f=>required[k].includes(f)?f:f+"?").join(', ')+')').join(', ')+
     '. '+hints.join(' ');

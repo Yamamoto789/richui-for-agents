@@ -113,3 +113,86 @@ test('host appearance constraints stay out of standalone exports and cannot inje
   assert.equal(pages[1].html,render(view));
   assert.equal(render(view,{scheme:'</style>bad'}),render(view));
 });
+
+test('T3 measures the actual panel width and passes the entire report height to the host',async()=>{
+  for(const width of [390,728,undefined,-1]){
+    const result=await deliverToHost(view,{
+      capabilities:{width},
+      html_preview(options){
+        assert.equal(options.width,width>0?width:undefined);
+        return {contentHeight:1250.5};
+      },
+      html_render({height}){
+        assert.equal(height,1251);
+        return {htmlRender:{attachmentId:'full'}};
+      }
+    });
+    assert.equal(result.attachmentId,'full');
+  }
+});
+
+test('T3 measures separate sections before showing them in order, retaining sources and the original theme',async()=>{
+  const doc={...view,footnote:'Survey',blocks:[view.blocks[0],{type:'table',columns:['Item'],rows:[['A'],['B']]}]};
+  const measured=[],shown=[];
+  const host={
+    html_preview({html}){
+      const data=JSON.parse(html.match(/id="rich-data">([^<]+)/)[1]);
+      measured.push(html);
+      return {contentHeight:data.blocks.length===2?2380:1120.1};
+    },
+    html_render({html,height}){
+      assert.equal(measured.length,3);
+      shown.push(html);
+      assert.equal(height,1121);
+      return {htmlRender:{attachmentId:'id'+shown.length}};
+    }
+  };
+  const result=await deliverToHost(doc,host);
+  assert.deepEqual(result,{status:'displayed',route:'t3',attachmentId:'id1',attachmentIds:['id1','id2']});
+  assert.deepEqual(shown,measured.slice(1));
+  assert.deepEqual(shown,doc.blocks.map(block=>render({...doc,theme:'consulting',blocks:[block]},{target:'t3'})));
+  let calls=0;
+  const failed=await deliverToHost(doc,{...host,html_render(){return ++calls===1?{htmlRender:{attachmentId:'ok'}}:{}}});
+  assert.equal(failed.status,'text');
+  assert.equal(calls,2);
+});
+
+test('T3 keeps linked charts and perspective switches together, respecting a single-frame host',async()=>{
+  for(const [file,count,multipleViews] of [['markets',4,true],['strategy',3,true],['research',8,false]]){
+    const doc=JSON.parse(readFileSync(new URL('../examples/'+file+(file==='research'?'':'.en')+'.json',import.meta.url)));
+    doc.blocks=doc.blocks.slice(0,count);
+    let previews=0;
+    const result=await deliverAny(doc,{
+      capabilities:{multipleViews},
+      html_preview(){previews++;return {contentHeight:2400}},
+      html_render(){return {htmlRender:{attachmentId:'one'}}}
+    });
+    assert.equal(previews,1);
+    assert.equal(result.attachmentId,'one');
+  }
+});
+
+test('native T3 app receipts suppress HTML for the same call, including the proactive path',async()=>{
+  const t3McpApp={tool:'rich_ui_render',server:'rich-ui',attachmentId:'app-id'};
+  const result={structuredContent:{view}};
+  const output={t3McpApp,result};
+  const calls=[];
+  const host={html_preview(){calls.push('preview');return {contentHeight:280}},
+    html_render(){calls.push('render');return {htmlRender:{attachmentId:'fallback'}}}};
+  for(const payload of [output,{output},{...result,t3McpApp}]){
+    assert.deepEqual(await deliverToHost(payload,host),{status:'already-displayed',attachmentId:'app-id'});
+  }
+  const present=createAdapter().createPresenter({...host,callTool:async()=>output});
+  const context={requested:true,hasReliableData:true};
+  assert.equal((await present(context,view)).status,'already-displayed');
+  assert.equal((await present(context,view)).reason,'duplicate');
+  await assert.rejects(deliverToHost({...output,result:{...result,isError:true}},host));
+  await assert.rejects(deliverToHost({...output,result:{structuredContent:{view:{}}}},host));
+  assert.deepEqual(calls,[]);
+  for(const receipt of [undefined,{...t3McpApp,attachmentId:'  '},{...t3McpApp,tool:'other'}]){
+    assert.equal((await deliverToHost({t3McpApp:receipt,result},host)).attachmentId,'fallback');
+  }
+  assert.equal((await deliverToHost({structuredContent:{view,t3McpApp}},host)).attachmentId,'fallback');
+  assert.deepEqual(calls,Array(4).fill(['preview','render']).flat());
+  assert.match(describe(inputSchema,'rich'),/t3McpApp\.attachmentId/);
+});

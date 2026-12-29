@@ -134,7 +134,7 @@ export const components={
     process: {
       ...strategy(),
       hint:'Process: ordered nodes along a value chain or workflow, with optional bottleneck flag.',
-      sample:({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:'Build'},{label:'Review',bottleneck:true},{label:'Ship'}]}]
+      sample:({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:tr('製作','Build','制作')},{label:tr('審核','Review','审核'),bottleneck:true},{label:tr('發布','Ship','发布')}]},tr('以流程圖呈現製作、審核與發布，標出審核瓶頸。','Show Build, Review and Ship as a process with Review as the bottleneck.','以流程图呈现制作、审核与发布，标出审核瓶颈。')]
     },
     scenario: {
       ...strategy(['formula','drivers'],['unit']),

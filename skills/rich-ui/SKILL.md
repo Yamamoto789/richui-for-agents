@@ -26,6 +26,8 @@ The model chooses the content and composes the answer. Use the host's existing t
 
 Use the active tool schema as the capability list. Reuse the same blocks across topics. For example, present a test run as a bar chart of outcomes, a searchable table of failures and an editable follow-up. Omit any block the host lacks. Preserve a useful text answer if there is no interactive surface.
 
+Choose the best component yourself. Use process for an ordered workflow, table for auditing records, bar for comparing categories and line for ordered trends. Never ask the user to choose from the full component library. The optional local examples suggest related components without changing the answer.
+
 ## Business questions
 
 Use frameworkId for stable rules and framework for localized display. For a business question use the user's goal and previous turns to choose one lens. Read [the framework guide](frameworks.md) on demand. Use BCG for portfolio position, Ansoff for expansion, VRIO for defensibility, RACI for ownership, Five Forces for industry pressure, a funnel for cohort conversion or direct calculations for profit. Never force a framework into plain discussion. Explain why it fits. Cite evidence and mark assumptions separately. Missing costs, market shares and personal performance are never inferred from revenue or activity. Only use supported components. Give alternatives distinct perspective labels to preserve the original data and local edits. New qualitative reasoning stays in the agent.
@@ -41,11 +43,12 @@ Use frameworkId for stable rules and framework for localized display. For a busi
 
 ## Delivery
 
-**T3 Code** — If both native HTML tools are available, finish delivery in this turn. A successful MCP call alone only confirms data delivery. Skip these steps if the host already showed the interactive view. When a T3 result may exceed 256 KiB (especially images), use local file rendering or split the view before calling MCP. Never drop rows silently.
+**T3 Code** — Check the tool output first. A nonempty `t3McpApp.attachmentId` for `rich_ui_render` (also under `output`) confirms a native attachment. Stop there. Do not send the same view through HTML tools, call RichUI again, or repeat it in Markdown. A visible native view also takes priority. Only use the following fallback when the host has no native display and returns just the view. When a T3 result may exceed 256 KiB (especially images), use local file rendering or split the view before calling MCP. Never drop rows silently.
 
 1. Take `structuredContent.view` from `rich_ui_render` or the original validated view. Pass only its JSON through stdin to `node "$SKILL_DIR/scripts/render.mjs" --t3`. Preserve the data and do not send the MCP envelope.
 2. Call `html_preview` with the absolute file path where allowed, otherwise pass the complete HTML inline (up to 512,000 characters). Use file or text fallback for oversized views. If the host rejects paths, pass the renderer output inline without rewriting it. If that is impossible, offer the original HTML file or a text fallback. Do not substitute a new chart and claim RichUI was displayed. Check errors, layout and contentHeight. If needed, fix and preview again.
-3. Call `html_render` once with the same unchanged HTML or path, title and measured height within host limits. Confirm the returned display receipt. If unavailable or rejected, provide the file or text fallback and state the limitation. Never start a server.
+3. Keep the main chart and table expanded in the reply. Include the last row and footnote in the measured height. Use the actual frame width when known. Avoid fixed-height wrappers, collapsed summaries and nested vertical scrolling. If the preview exceeds the host limit, split independent sections, preserve their context and sources and preview each part again. Keep linked views together and offer the complete standalone file if they cannot fit.
+4. Call `html_render` once per measured part with the same unchanged HTML or path, title and full rounded-up contentHeight within host limits. Confirm the returned display receipt. If unavailable or rejected, provide the file or text fallback and state the limitation. Never start a server.
 
 
 On other hosts use native MCP Apps when available. Otherwise return the supported local HTML or text fallback. For detailed delivery and follow-ups see [interaction](references/interaction.md).

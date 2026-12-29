@@ -490,7 +490,7 @@ new ResizeObserver(draw).observe(el('plot'));
 const fields=[['id','訂單',''],['date','日期','wide'],['name','商品',''],['channel','通路','wide'],['qty','件數','qty numeric'],['amount','金額','numeric money']];
 const headers=fields.map(([key,title,cls])=>{
   const cell=txt('th',null,cls),button=txt('button',title,'sort');
-  cell.scope='col';button.type='button';
+  cell.scope='col';button.type='button';button.title='依此欄排序';
   button.onclick=()=>{dir=sort===key?-dir:(key==='amount'||key==='qty'||key==='date'?-1:1);sort=key;page=0;expanded='';tableUpdate();saveState()};
   cell.append(button);el('head').append(cell);return {cell,key,title,button};
 });
@@ -519,7 +519,7 @@ function tableUpdate(){
   headers.forEach(({key,button,cell,title})=>{
     const active=key===sort;
     if(active)cell.setAttribute('aria-sort',dir>0?'ascending':'descending');else cell.removeAttribute('aria-sort');
-    button.textContent=title+(active?dir===1?' ↑':' ↓':' ↕︎');
+    button.textContent=title+(active?dir===1?' ↑':' ↓':'');
   });
   const rows=el('orders');rows.replaceChildren();
   for(const r of detail.slice(page*size,(page+1)*size)){

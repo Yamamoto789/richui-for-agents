@@ -82,7 +82,9 @@ RichUI uses the first display option available in this order.
 
 #### T3 Code
 
-Pass both T3 tools under their original names. RichUI renders the T3 layout, measures it with `html_preview`, then sends the same HTML and height to `html_render`. Without `htmlRender.attachmentId`, the view is not reported as displayed.
+Pass the complete T3 tool output to `deliverToHost`. A `t3McpApp.attachmentId` for `rich_ui_render` beside the MCP `result` returns `already-displayed` without invoking HTML tools. If the host strips the receipt after displaying the app, set `host.displayed` to `true`. For the HTML fallback, pass both T3 tools under their original names. The adapter previews the HTML and requires `htmlRender.attachmentId` from the renderer.
+
+For a tall report, the adapter previews independent sections separately and returns ordered `attachmentIds` plus the first `attachmentId`. Linked charts and perspective tabs stay together and may still scroll on a small screen. Set `host.capabilities.multipleViews` to `false` for a single frame.
 
 ```js
 // mcpResult: the rich_ui_render response

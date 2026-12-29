@@ -75,6 +75,26 @@ function strategyView(b,demo){
       portfolioPlot.append(btn);
     });
     choices.onchange=()=>select(choices.selectedIndex);
+    // Use a numbered marker only when the full name cannot fit around its bubble.
+    function placeNames(){
+      const bounds=portfolioPlot.getBoundingClientRect();
+      if(!bounds.width)return;
+      const names=buttons.map(btn=>btn.querySelector('.pointName'));
+      for(const label of names)if(label)label.hidden=false;
+      const blocked=[...counts,...buttons].map(n=>n.getBoundingClientRect());
+      const boxes=names.map(label=>label?.getBoundingClientRect());
+      boxes.forEach((r,i)=>{
+        if(!r)return;
+        const hide=r.left<bounds.left+3||r.right>bounds.right-3||
+          blocked.some(q=>r.left<q.right+3&&r.right>q.left-3&&r.top<q.bottom+2&&r.bottom>q.top-2);
+        names[i].hidden=hide;
+        buttons[i].querySelector('.pointId').hidden=!hide;
+        if(!hide)blocked.push(r);
+      });
+    }
+    const resize=new ResizeObserver(placeNames);
+    resize.observe(portfolioPlot);
+    cleanups.add(()=>resize.disconnect());
     function draw(){
       const spans=cuts.map((v,j)=>Math.max(...xy.map(a=>Math.abs(a[j]-v)))||1);
       choices.replaceChildren();
@@ -86,7 +106,6 @@ function strategyView(b,demo){
         if(tag){
           const left=parseFloat(btn.style.left)>50;
           tag.style.left=left?'auto':'53px';tag.style.right=left?'53px':'auto';
-          tag.hidden=xy.some((pair,k)=>k!==i&&Math.abs(pair[1]-y)/spans[1]<.46&&Math.abs(pair[0]-x)/spans[0]<1.15);
         }
         btn.querySelector('.pointId').hidden=!!tag&&!tag.hidden;
         btn.title=nodes[i].label+' · '+metrics(i);
@@ -95,7 +114,7 @@ function strategyView(b,demo){
       });
       counts.forEach((label,j)=>label.textContent=b.zones[j]+' · '+nodes.filter((_,i)=>zone(i)===j).length);
       caption.textContent=(reverse?'← ':'→ ')+b.axes[0]+'　↑ '+b.axes[1]+(nodes[0].size?'　○ '+(unit||tr('規模','Size','规模')):'');
-      choices.selectedIndex=selected;select(selected);
+      choices.selectedIndex=selected;select(selected);placeNames();
     }
     const history=revisionControls(read,values=>{values.forEach((v,k)=>{cuts[k]=v;fields[k].value=v});draw()},()=>extra()[0]);
     plot.append(caption,portfolioPlot,choices,box('thresholds',...fields.map((f,i)=>append(el('label','hint',b.axes[i]+' · '+tr('分界','Cut')),f))),history.node);
@@ -137,7 +156,7 @@ function strategyView(b,demo){
     table.append(append(el('thead'),head));
     const body=el('tbody');table.append(body);
     inputs.forEach((row,i)=>body.append(append(el('tr'),...[buttons[i],...row,results[i]].map(child=>append(el('td'),child)))));
-    metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' → '+results[i].textContent;
+    metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' · '+tr('結果','Result','结果')+' '+results[i].textContent;
     extra=()=>[labels[formula],total.textContent];
     function update(){
       const values=inputs.map((row,i)=>{
@@ -198,9 +217,12 @@ function strategyView(b,demo){
     nodes.forEach((n,i)=>{
       if(b.grid&&i%2===0)layout.append(el('small','',b.grid[2+i/2]));
       const btn=buttons[i];
-      if(b.type==='process')btn.prepend(el('small','',String(i+1).padStart(2,'0')+(n.bottleneck?' · '+tr('瓶頸','Bottleneck','瓶颈'):'')+' → '));
+      if(b.type==='process'){
+        const number=String(i+1).padStart(2,'0');
+        const step=n.bottleneck?number+' · '+tr('瓶頸','Bottleneck','瓶颈'):number;
+        btn.prepend(el('small','stepNumber',step),' ');
+      }
       if(n.bottleneck)btn.classList.add('bottleneck');
-      if(b.center)btn.prepend(el('span','', '↳ '));
       if(n.detail)btn.append(el('span','hint',n.detail));
       layout.append(btn);
     });

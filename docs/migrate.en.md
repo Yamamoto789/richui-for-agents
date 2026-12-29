@@ -1,6 +1,6 @@
 # Migrate existing agents to automatic updates
 
-Use this guide for existing local stdio installations on macOS or Linux with Node 20+ and npm. Save your existing RichUI entry and back up any custom Skill first. Keep backups private. Imported MCPB bundles, plugins and fixed npx commands have separate update paths.
+Use this guide for existing local stdio installations on macOS / Linux / Windows with Node 20+ and npm. Save your existing RichUI entry and back up any custom Skill first. Keep backups private. Imported MCPB bundles, plugins and fixed npx commands have separate update paths.
 
 ## 1. Set up one shared installation
 
@@ -86,4 +86,4 @@ Run `node ~/.richui/launcher.mjs prune` to preview unused snapshots. Only after 
 
 The 2.1.1 CLI reuses a versioned Antigravity source under `~/.local/share/richui-for-agents/antigravity/`. Keep it while the plugin is installed. Changed files are preserved.
 
-After 2.1.1 is published, users of the 2.0.0 launcher must run `npx -y richui-for-agents@2.11.0 setup` once. Check `status` for build ID, file integrity and launcher state. If an ID contains `+`, switch back to a plain version with `rollback` before manually restoring a legacy launcher. Restart every agent before pruning. An open session may still depend on older files. Check custom host paths yourself. With HTTPS_PROXY set, the managed updater uses npm for registry metadata. The offline channel permits local pins only. Windows uses fixed npx installations.
+After 2.1.1 is published, users of the 2.0.0 launcher must run `npx -y richui-for-agents@2.12.0 setup` once. Check `status` for build ID, file integrity and launcher state. If an ID contains `+`, switch back to a plain version with `rollback` before manually restoring a legacy launcher. Restart every agent before pruning. An open session may still depend on older files. Check custom host paths yourself. With HTTPS_PROXY set, the managed updater uses npm for registry metadata. The offline channel permits local pins only. Windows uses fixed npx installations.

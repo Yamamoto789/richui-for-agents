@@ -21,12 +21,16 @@
 
 每次只查一个来源，没有订房、付款或下单功能。其他来源可直接提供符合规格的决策 JSON。加上 `--management` 可开启唯读的 `rich_ui_status` 和 `rich_ui_check_update`，后者会连到 npm。预设 stdio 只提供渲染工具。
 
-## macOS 与 Linux 受管理安装
+## macOS / Linux / Windows 受管理安装
 
-PATH 需有 Node 20 以上版本和 npm。执行一次 setup，在各个 stdio 客户端填入命令 `node`，将输出的 launcher 绝对路径和 `serve` 分成两个参数，选用旗标接在后面。重新启动客户端。多个宿主可共用同一入口。既有固定路径、MCPB、外挂及 Skill 副本不会自行迁移。Windows 可继续使用固定版本的 npx。
+PATH 需有 Node 20 以上版本和 npm。执行一次 setup，在各个 stdio 客户端填入命令 `node`，将输出的 launcher 绝对路径和 `serve` 分成两个参数，选用旗标接在后面。重新启动客户端。多个宿主可共用同一入口。既有固定路径、MCPB、外挂及 Skill 副本不会自行迁移。
+
+**Windows** · 托管更新需要位于本地 NTFS 或 ReFS 磁盘的用户目录。目录联接点无需开发人员模式。其他磁盘可用固定版本的 npx。请注册带有 `serve` 参数的启动器，以便切换版本中断后恢复。切换时避免直接读取 `current`。如果组织禁用 PowerShell 或 WMI，部分残留锁可能无法自动解除。
+
+请先关闭 Claude Desktop。安装向导会检查普通版的漫游设置和 `%LOCALAPPDATA%/Packages/Claude_*/LocalCache/Roaming/Claude` 下的商店版设置。若找到多份设置，请手动确认生效的位置。清理前先执行不带参数的 `prune` 检查受保护版本。
 
 ```sh
-npx -y richui-for-agents@2.11.0 setup
+npx -y richui-for-agents@2.12.0 setup
 node ~/.richui/launcher.mjs status
 node ~/.richui/launcher.mjs doctor
 node ~/.richui/launcher.mjs check-update
@@ -42,4 +46,4 @@ node ~/.richui/launcher.mjs check-update
 - `channel notify` 只检查并在标准错误输出提示。`channel pinned` 停止自动检查。`pin 2.0.0` 指定已发布版本。
 - `update --all` 或 `update` 只更新共用安装，不改写其他宿主设定。npm 校验完整性，停用安装脚本，MCP 测试失败时不切换。`rollback` 切回前一个已安装版本并固定。旧版备份保留在本机。
 - `link-skill` 在 ~/.agents/skills 的目标空缺时建立共用连结，保留既有副本。受管理的 Skill 跟随启用版本，已快取的宿主需要重新启动。
-- `status` 显示受管理版本，并尝试辨识 Claude Code、macOS Claude Desktop 及 Codex 的本机注册。`doctor` 测试受管理服务。`uninstall` 解除启动器与受管理的 Skill 连结，保留备份与设定。客户端项目需另行移除。
+- `status` 显示受管理版本，并尝试辨识 Claude Code、macOS 和 Windows 的 Claude Desktop 及 Codex 的本机注册。`doctor` 测试受管理服务。`uninstall` 解除启动器与受管理的 Skill 连结，保留备份与设定。客户端项目需另行移除。

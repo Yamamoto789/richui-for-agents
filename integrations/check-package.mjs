@@ -13,7 +13,16 @@ try{
   run('tar',['-xzf','dist/'+tar.filename,'-C',home]);
   const cwd=join(home,'package');
   const env={...process.env,HOME:home,USERPROFILE:home,npm_config_cache:join(home,'cache')};
+  for(const name of ['CODEX_HOME','CLAUDE_CONFIG_DIR','OPENCODE_CONFIG_DIR'])delete env[name];
   const options={cwd,env};
+  const clean=join(home,'first install');
+  mkdirSync(clean);
+  const isolated={cwd,env:{...env,HOME:clean,USERPROFILE:clean,PATH:''}};
+  const wizard=(...args)=>run(process.execPath,['integrations/install.mjs',...args],isolated);
+  assert.match(wizard('install','--agents=codex,claude','--proactive','--updates=offline','--yes'),/MCP render passed/);
+  wizard('disconnect','--agents=codex,claude','--yes');
+  assert(!existsSync(join(clean,'.claude.json')));
+  wizard('uninstall');
   const pkg=JSON.parse(readFileSync(join(cwd,'package.json')));
   const license=readFileSync('LICENSE');
   assert.equal(pkg.license,'SEE LICENSE IN LICENSE');

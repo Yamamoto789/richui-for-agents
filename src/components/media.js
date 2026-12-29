@@ -31,7 +31,7 @@ function caption(item,source=false){
   if(item.url){
     const info=el('details','sourceInfo');
     const name=new URL(item.url).hostname;
-    info.append(el('summary','',name+' ↗'),el('p','hint',item.url));
+    info.append(el('summary','',name),el('p','hint',item.url));
     if(item.preview){
       info.append(el('div','sourceText',item.preview));
       let pinned=false;

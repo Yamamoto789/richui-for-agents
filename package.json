@@ -1,6 +1,6 @@
 {
   "name": "richui-for-agents",
-  "version": "2.11.0",
+  "version": "2.12.0",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -39,7 +39,9 @@
     "integrations/manage.mjs",
     "examples/report.json",
     "examples/products.*.json",
-    "integrations/runtime-files.mjs"
+    "integrations/runtime-files.mjs",
+    "integrations/connections.mjs",
+    "integrations/wizard.mjs"
   ],
   "mcpName": "io.github.Yamamoto789/richui-for-agents",
   "publishConfig": {

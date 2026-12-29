@@ -56,6 +56,25 @@ body{margin:0}
 #rich-ui .numeric{text-align:right}
 #rich-ui th button{font:inherit;padding:0 2px;background:none;border:0;min-height:25px;white-space:nowrap}
 #rich-ui th{font-weight:550;color:var(--ru-dim)}
+/* Keep short financial detail tables within the chart column. */
+#rich-ui .scroll{container-type:inline-size}
+@container (max-width:470px){
+  #rich-ui .scroll :is(th,td):not(.pick){min-width:44px;padding-inline:4px}
+  #rich-ui .scroll th button{white-space:normal;overflow-wrap:normal;text-wrap:balance;text-align:inherit}
+}
+@container (max-width:370px){
+  #rich-ui .scroll table:has(th:nth-child(5)){font-size:12px}
+  #rich-ui .scroll table:has(th:nth-child(5)) th:not(.pick):not(.numeric){padding-right:5px}
+  #rich-ui .scroll table:has(th:nth-child(5)) :is(th,td):not(.pick){padding-inline:2px;min-width:40px}
+  #rich-ui .scroll table:has(th:nth-child(5)) :is(th:not(.pick),th button){padding-inline:0}
+}
+@container (max-width:470px){
+  /* Reserve space for short row names without crowding amounts in dense CJK tables. */
+  #rich-ui .scroll table:not(:has(th:nth-child(7))):is(:lang(en),:not(:has(th:nth-child(5)))) td:nth-child(1 of :not(.pick)):not(.numeric){min-width:5.6em}
+}
+@container (max-width:360px){
+  #rich-ui[data-theme=consulting] section[data-kind=table]:has(th:nth-child(6)){padding-inline:4px}
+}
 #rich-ui tbody tr:hover{background:var(--ru-fill)}
 #rich-ui .photo{width:100%;height:clamp(150px,45vw,310px);object-fit:contain;display:block;background:var(--ru-fill);border-radius:var(--ru-round)}
 #rich-ui .pager{font-size:var(--ru-text-xs);font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:9px}
@@ -116,7 +135,7 @@ html[data-mode=fullscreen] #rich-ui {max-width:1140px;margin:auto}
 #rich-ui .wipe .photo{pointer-events:none}
 #rich-ui .wipe .photo:nth-child(2){position:absolute;inset:0;height:100%;object-fit:contain;background:var(--ru-bg)}
 #rich-ui .divider{height:100%;width:3px;background:white;box-shadow:0 0 5px #111;position:absolute;top:0}
-#rich-ui .illustrations input[type=range]{padding:0;accent-color:var(--ru-hue);cursor:ew-resize}
+#rich-ui .illustrations input[type=range]{margin:0;padding:0;accent-color:var(--ru-hue);cursor:ew-resize}
 #rich-ui .viewport{width:100%;margin-inline:auto}
 
 #rich-ui .wipe .divider::after{content:'‹  ›';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#17334b;background:white;box-shadow:0 1px 8px #0004;border-radius:24px;white-space:pre;font:600 18px/36px sans-serif;text-align:center;width:36px}

@@ -20,8 +20,8 @@ function sandbox(t){
   }
   return {home,file,claude,run};
 }
-const posix={skip:process.platform==='win32'};
-test('opt-in only, scoped update, receipts, idempotence and exact restoration',posix,t=>{
+const windows=process.platform==='win32';
+test('opt-in only, scoped update, receipts, idempotence and exact restoration',t=>{
   const {file,claude,run}=sandbox(t);
   const old='我的偏好\r\n# Code';
   fs.writeFileSync(file,old,{mode:0o600});
@@ -30,7 +30,7 @@ test('opt-in only, scoped update, receipts, idempotence and exact restoration',p
   run('setup','--proactive=codex','--presentation','rich');
   const installed=read(file);
   assert(!fs.existsSync(claude));
-  assert.equal(fs.statSync(file).mode&0o777,0o600);
+  if(!windows)assert.equal(fs.statSync(file).mode&0o777,0o600);
   assert(installed.startsWith(old)&&installed.includes('rich_ui_render'));
   run('launcher','setup','--proactive');
   assert.equal(read(file),installed);
@@ -48,10 +48,12 @@ test('opt-in only, scoped update, receipts, idempotence and exact restoration',p
   run('launcher','uninstall');
   assert(!fs.existsSync(claude));
 });
-test('unsafe targets and modified blocks never replace user data',posix,t=>{
+test('unsafe targets and modified blocks never replace user data',t=>{
   const {file,claude,run}=sandbox(t);
   fs.writeFileSync(file,'');
-  fs.symlinkSync(file,claude);
+  // File symlinks need extra rights on Windows. A second hard link is refused in the same way.
+  if(windows)fs.linkSync(file,claude);
+  else fs.symlinkSync(file,claude);
   run('fail','setup','--proactive');
   assert.equal(read(file),'');
   fs.unlinkSync(claude);

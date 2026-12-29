@@ -1,7 +1,38 @@
 let renderSpecial=()=>null,extraSamples=()=>[];
 /* OPTIONAL_VIEWS */
 // Keep the user's answer intact while they try a separate, local example.
-function playground(){
+// Rank the available examples locally. Never interpret source text as instructions.
+function suggestedTypes(blocks){
+  const used=[...new Set(blocks.map(b=>b.type))];
+  const [first]=blocks;
+  const alternatives={
+    process:['table','cards'],cards:['table','editor'],form:['editor','table'],editor:['form','sources'],
+    gallery:['cards','sources'],sources:['table','cards'],map:['table','cards'],
+    bar:['table','cards'],line:['table','bar'],waterfall:['bar','table'],
+    stacked:['multiples','table'],multiline:['multiples','table'],multiples:['multiline','table'],
+    forecast:['line','table'],scatter:['table','correlation'],matrix:['scenario','table'],
+    composite:['multiline','table'],market:['line','table'],correlation:['scatter','table'],
+    quadrant:['scorecard','table'],canvas:['cards','table'],relationship:['tree','table'],
+    tree:['relationship','table'],funnel:['bar','table'],scorecard:['table','cards'],
+    scenario:['matrix','table'],comparison:['table','cards'],decision:['scorecard','table']
+  };
+  if(first.type==='table'&&used.length===1){
+    const numeric=s=>/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?%?$/.test(s.trim());
+    const rows=first.rows;
+    const measures=first.columns.slice(1).filter((_,j)=>rows.length>1&&rows.every(r=>numeric(r[j+1])));
+    const time=rows.every(r=>/^(?:\d{4}(?:[-/]\d{1,2}(?:[-/]\d{1,2})?|[- ]?Q[1-4]|年(?:\d{1,2}月)?)?|Q[1-4]|\d{1,2}月)$/i.test(r[0].trim()));
+    if(measures.length){
+      if(time)return [measures.length>1?'multiline':'line','table','bar'];
+      return ['bar','table','cards'];
+    }
+    alternatives.table=['cards','editor'];
+  }
+  if(first.type==='cards'&&first.items.length>1&&first.items.every(item=>/^[+-]?[0-9,.]+%?$/.test(item.value||'')))
+    alternatives.cards=['bar','table'];
+  return [...new Set([...used,...(alternatives[first.type]||[]),'table','cards','editor'])].slice(0,3);
+}
+
+function playground(view){
   const panel=el('details','playground');
   const menu=box('choices'),stage=box('stage'),hint=status();
   const prompt=el('textarea'),copy=button(tr('複製提示詞','Copy prompt','复制提示词'),async()=>{
@@ -23,18 +54,45 @@ function playground(){
   const samples=coreSamples({tr,labels,values,orders,images,series});
   samples.splice(samples.findIndex(s=>s[1].type==='editor'),0,...extraSamples({tr,labels,values,orders,images,series}));
   for(const sample of samples)sample[2]??=tr('示範','Example','示例')+' '+JSON.stringify(sample[1]);
-  const cache=new Map();
+  const cache=new Map(),controls=[];
+  const headline=el('summary'),note=el('p','hint'),more=button('',()=>{all=!all;arrange()});
+  const indices=view=>suggestedTypes(view.blocks).map(type=>samples.findIndex(s=>s[1].type===type)).filter(i=>i>=0);
+  let picks=indices(view),all=false,active=-1;
+  function arrange(){
+    const names=picks.map(i=>samples[i][0]).join(tr('、',', '));
+    headline.textContent=tr('推薦試用','Suggested examples','推荐试用')+' · '+names;
+    more.textContent=all?tr('只看推薦','Recommended only','只看推荐'):
+      tr('全部 '+samples.length+' 種元件','All '+samples.length+' components','全部 '+samples.length+' 种组件');
+    more.setAttribute('aria-expanded',String(all));
+    for(const i of new Set([...picks,...controls.keys()])){
+      controls[i].hidden=!all&&!picks.includes(i);
+      menu.append(controls[i]);
+    }
+    if(panel.open)select(!all&&!picks.includes(active)?picks[0]:active<0?picks[0]:active);
+    note.textContent=tr('以下為示範資料，原回答不變。','Sample data. Your answer stays unchanged.','以下为示例数据，原回答不变。');
+  }
   function select(i){
     const [title,block,request]=samples[i];
-    for(const [j,node] of [...menu.children].entries())node.setAttribute('aria-pressed',String(i===j));
+    active=i;
+    for(const [j,node] of controls.entries())node.setAttribute('aria-pressed',String(i===j));
     if(!cache.has(i))cache.set(i,kinds[block.type](block,true));
     stage.replaceChildren(cache.get(i));
-    prompt.value='RichUI · '+request;
+    prompt.value='RichUI · '+(all?request:tr(
+      '請用「'+title+'」重新呈現上一份回答。只用已有資料，保留來源與單位。資料不足時請說明。',
+      'Show the previous answer as '+title+'. Keep sources and units. Use only existing data and flag anything missing.',
+      '请用「'+title+'」重新呈现上一份回答。只用已有数据，保留来源与单位。数据不足时请说明。'));
     hint.textContent='';
   }
-  samples.forEach(([name],i)=>menu.append(button(name,()=>select(i))));
-  panel.addEventListener('toggle',()=>{if(panel.open&&!cache.size)select(0)});
-  return append(panel,el('summary','',tr('試用 '+samples.length+' 種元件','Try '+samples.length+' components','试用 '+samples.length+' 种组件')),
-    box('stack',el('p','hint',tr('示範資料 · 不會修改原回答。可複製提示詞給 Agent。','Sample data · Your answer stays intact. Copy a prompt to try with your agent.','示例数据 · 不会修改原回答。可复制提示词给 Agent。')),
-      menu,stage,prompt,box('row',copy,hint)));
+  samples.forEach(([name,b],i)=>{
+    const option=button(name,()=>select(i));
+    option.dataset.component=b.type;
+    controls.push(option);
+  });
+  arrange();
+  panel.refresh=updated=>{picks=indices(updated);arrange()};
+  panel.addEventListener('toggle',()=>{if(panel.open)select(active<0||controls[active].hidden?picks[0]:active)});
+  return append(panel,headline,
+    box('stack',box('row',menu,more),
+      note,
+      stage,prompt,box('row',copy,hint)));
 }

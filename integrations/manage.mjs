@@ -1,13 +1,16 @@
-// POSIX managed installs. Builds are never edited in place. Upgrades switch the current link, then the launcher.
+// Managed installs on macOS, Linux and Windows. Builds are never edited in place. Upgrades switch the current link, then the launcher.
 import {homedir,hostname} from 'node:os';
-import {join,resolve,dirname} from 'node:path';
+import {join,resolve,dirname,basename,delimiter,isAbsolute} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {execFileSync,spawn} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
 import * as fs from 'node:fs';
 
+const windows=process.platform==='win32';
 const here=fileURLToPath(import.meta.url),root=resolve(dirname(here),'..');
 const base=join(homedir(),'.richui'),versions=join(base,'versions'),link=join(base,'current');
+// Windows cannot replace a directory link in one step. The old link waits here while the new one moves in.
+const parked=join(base,'.current-old');
 const config=join(base,'config.json'),launcher=join(base,'launcher.mjs'),lock=join(base,'.lock');
 const skill=join(homedir(),'.agents/skills/rich-ui'),target=join(link,'skills/rich-ui');
 const name='richui-for-agents',registry='https://registry.npmjs.org/';
@@ -15,7 +18,26 @@ const parts=['skills/rich-ui','package.json','LICENSE'],manifest='.richui-build.
 const day=86400000,lockLimit=600000;
 // Launchers released before config.json recorded them. 1.5.0, 1.6.0 and 2.0.0 shipped the same file.
 const legacy=new Set(['c2f0029aa9bf656d67aff0ed7571e38d790d0acc857efb5d1f0cc98082596c5a']);
-const agentConfigs=[['Claude Code','.claude.json'],['Claude Desktop','Library/Application Support/Claude/claude_desktop_config.json'],['Codex','.codex/config.toml']];
+// Store installs can redirect Roaming settings to a private MSIX directory.
+export function desktopProfiles(){
+  if(!windows)return [join(homedir(),'Library/Application Support/Claude/claude_desktop_config.json')];
+  const name='claude_desktop_config.json';
+  const classic=join(process.env.APPDATA||join(homedir(),'AppData/Roaming'),'Claude',name);
+  const packages=join(process.env.LOCALAPPDATA||join(homedir(),'AppData/Local'),'Packages');
+  const profiles=[];
+  if(file(packages)){
+    for(const dir of fs.readdirSync(packages,{withFileTypes:true})){
+      if(!dir.isDirectory()||!/^Claude_[a-z0-9]+$/i.test(dir.name))continue;
+      const root=join(packages,dir.name,'LocalCache/Roaming/Claude');
+      if(file(root)?.isDirectory())profiles.push(join(root,name));
+    }
+  }
+  if(!profiles.length||file(classic))profiles.unshift(classic);
+  return profiles.sort();
+}
+function agentConfigs(){
+  return [['Claude Code','.claude.json'],...desktopProfiles().map((path,i)=>[i?'Claude Desktop ('+(i+1)+')':'Claude Desktop',path]),['Codex','.codex/config.toml']];
+}
 const commands=['setup','link-skill','channel','presentation','background','update','pin','rollback','prune','uninstall'];
 // When the server offers RichUI. The server resolves --presentation, RICHUI_PRESENTATION, then this saved choice.
 export const modes=['auto','rich','minimal','explicit'];
@@ -27,6 +49,61 @@ const sha=data=>createHash('sha256').update(data).digest('hex');
 const note=msg=>console.error('RichUI: '+msg);
 const newer=(a,b)=>a.localeCompare(b,'en',{numeric:true})>0;
 function check(ok,msg){if(!ok)throw Error(msg)}
+const same=(a,b)=>windows?a.toLowerCase()===b.toLowerCase():a===b;
+// Windows paths differ in case, and JSON or TOML files may escape or reverse their separators.
+const plain=text=>windows?text.replace(/[\\/]+/g,'/').toLowerCase():text;
+// Virus scanners and other readers briefly block renames and deletes on Windows.
+function retry(fn){
+  const start=Date.now();
+  for(let wait=10;;wait=Math.min(wait*2,250)){
+    try{return fn()}
+    catch(e){if(!windows||!['EPERM','EACCES','EBUSY','ENOTEMPTY'].includes(e.code)||Date.now()-start>10000)throw e}
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,wait);
+  }
+}
+const rename=(from,to)=>retry(()=>fs.renameSync(from,to));
+const unlink=path=>retry(()=>fs.unlinkSync(path));
+// For temporary entries. Links are removed and never followed. prune lists anything Windows keeps in use.
+function remove(path){
+  if(!windows)return fs.rmSync(path,{recursive:true,force:true});
+  const walk=p=>{
+    const s=file(p);
+    if(s?.isDirectory()){
+      for(const f of fs.readdirSync(p))walk(join(p,f));
+      fs.rmdirSync(p);
+    }else if(s)fs.unlinkSync(p);
+  };
+  try{retry(()=>walk(path))}
+  catch(e){note('Could not remove '+path+' ('+e.code+').')}
+}
+// Junctions need neither administrator rights nor Developer Mode.
+function linkTo(dir,path){
+  if(!windows)return fs.symlinkSync(dir,path);
+  let made;
+  try{
+    fs.symlinkSync(dir,path,'junction');
+    made=true;
+    fs.statSync(path);
+  }catch(e){
+    if(made)remove(path);
+    if(e.code==='EEXIST')throw e;
+    throw Error('Cannot create a directory junction at '+path+' ('+e.code+'). Managed installs need a home folder on a local NTFS or ReFS drive. Use npx instead.');
+  }
+}
+// Junction targets are returned with a trailing separator.
+function linked(path){
+  try{return retry(()=>fs.readlinkSync(path)).replace(/[\\/]+$/,'')}
+  catch(e){if(['ENOENT','ENOTDIR'].includes(e.code))return null;throw e}
+}
+// Windows only has npm.cmd, which needs a shell. Run the npm-cli.js behind it with this Node instead.
+function npm(args,options){
+  if(!windows)return execFileSync('npm',args,options);
+  const dirs=[dirname(process.execPath),...(process.env.PATH||'').split(delimiter).map(d=>d.replace(/"/g,''))];
+  const cli=[process.env.npm_execpath||'',...dirs.map(d=>join(d,'node_modules/npm/bin/npm-cli.js'))]
+    .find(p=>isAbsolute(p)&&basename(p)==='npm-cli.js'&&fs.existsSync(p));
+  if(!cli)throw Error('Cannot find npm. Install Node.js with npm, or add its folder to PATH.',{cause:{code:'npm not found'}});
+  return execFileSync(process.execPath,[cli,...args],{windowsHide:true,...options});
+}
 function version(v){
   check(typeof v==='string'&&/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v),'Expected stable x.y.z');
   return v;
@@ -38,7 +115,7 @@ const number=id=>id.split('+')[0];
 // Offline is stored as pinned so that a launcher without offline support also stops checking.
 function readConfig(){
   if(!file(config))return {channel:'stable',checked:0};
-  const {offline,...c}=json(config);
+  const {offline,...c}=retry(()=>json(config));
   if(offline&&c.channel==='pinned')c.channel='offline';
   return c;
 }
@@ -55,24 +132,49 @@ function replace(path,data,mode=0o600){
   const tmp=join(base,'.tmp-'+randomUUID());
   try{
     fs.writeFileSync(tmp,data,{flag:'wx',mode});
-    fs.renameSync(tmp,path);
-  }finally{fs.rmSync(tmp,{force:true})}
+    rename(tmp,path);
+  }finally{remove(tmp)}
 }
 
 // Older launchers only create and remove an empty .lock. An owner file inside it stops them from removing ours.
 // Whoever replaces a dead owner adds after-<token>. Exclusive links let one process win each takeover.
 function owner(){
   try{
-    let last=null,path=join(lock,'owner');
-    while(file(path)){last=json(path);path=join(lock,'after-'+last.token)}
-    return last;
+    return retry(()=>{
+      let last=null,path=join(lock,'owner');
+      while(file(path)){last=json(path);path=join(lock,'after-'+last.token)}
+      return last;
+    });
   }catch{return undefined}
 }
 function owned(){check(token&&owner()?.token===token,'Another command took over the RichUI lock. Run this command again.')}
+// Windows has no ps. The script is fixed, and Base64 keeps paths intact in every console code page.
+function processes(){
+  const script="$ErrorActionPreference='Stop';"+
+    "$json=Get-CimInstance Win32_Process -Property ProcessId,CreationDate,CommandLine|ForEach-Object{"+
+    "$started=$null;if($_.CreationDate){$started=$_.CreationDate.ToUniversalTime().ToString('o')};"+
+    "New-Object PSObject -Property @{pid=$_.ProcessId;started=$started;command=$_.CommandLine}}|ConvertTo-Json -Compress;"+
+    "[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json))";
+  // Module paths inherited from PowerShell 7 break the built-in version.
+  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toLowerCase()!=='psmodulepath'));
+  const exe=join(process.env.SystemRoot||'C:\\Windows','System32/WindowsPowerShell/v1.0/powershell.exe');
+  const out=execFileSync(exe,['-NoProfile','-NonInteractive','-Command',script],{encoding:'utf8',timeout:20000,maxBuffer:1<<26,windowsHide:true,stdio:['ignore','pipe','ignore'],env});
+  const list=JSON.parse(Buffer.from(out,'base64').toString());
+  check(list.some(p=>p.pid===process.pid),'Incomplete process list');
+  return list;
+}
 function dead({pid,created}){
   try{process.kill(pid,0)}
-  catch(e){return e.code==='ESRCH'}
+  catch(e){
+    if(e.code==='ESRCH')return true;
+    // Windows reuses numbers quickly, also for processes that this user cannot open.
+    if(!windows||e.code!=='EPERM')return false;
+  }
   try{
+    if(windows){
+      const found=processes().find(p=>p.pid===pid);
+      return !found||Date.parse(found.started)>created+2000;
+    }
     const [state,...start]=execFileSync('ps',['-o','stat=','-o','lstart=','-p',String(pid)],{encoding:'utf8',timeout:5000,stdio:['ignore','pipe','ignore'],env:{PATH:'/bin:/usr/bin',LC_ALL:'C',TZ:'UTC'}}).trim().split(/\s+/);
     // A process that started after the lock was taken only reuses the number.
     return state.startsWith('Z')||Date.parse(start.join(' ')+' UTC')>created+2000;
@@ -80,6 +182,8 @@ function dead({pid,created}){
 }
 function launcherRunning(){
   try{
+    if(windows)return processes().some(p=>p.pid!==process.pid&&[launcher,join(fs.realpathSync(base),'launcher.mjs')].some(path=>
+      commands.includes(plain(p.command||'').split(plain(path))[1]?.match(/^"?\s+"?([a-z-]+)/)?.[1])));
     const list=execFileSync('ps',['-A','-ww','-o','pid=','-o','command='],{encoding:'utf8',timeout:5000,maxBuffer:1<<26,stdio:['ignore','pipe','ignore'],env:{PATH:'/bin:/usr/bin'}});
     const paths=[launcher,fs.realpathSync(base)+'/launcher.mjs'];
     return list.split('\n').some(line=>parseInt(line)!==process.pid&&paths.some(p=>commands.includes(line.split(p+' ')[1]?.split(' ')[0])));
@@ -94,7 +198,7 @@ function abandoned(held){
 function acquire(command){
   const me={token:randomUUID(),pid:process.pid,host:hostname(),command,created:Date.now()};
   let entry=join(lock,'owner'),held,recovered;
-  try{fs.mkdirSync(lock,{mode:0o700})}
+  try{retry(()=>fs.mkdirSync(lock,{mode:0o700}))}
   catch(e){
     if(e.code!=='EEXIST')throw e;
     held=owner();
@@ -107,34 +211,55 @@ function acquire(command){
   const tmp=join(base,'.tmp-'+me.token);
   try{
     fs.writeFileSync(tmp,JSON.stringify(me),{flag:'wx',mode:0o600});
-    fs.linkSync(tmp,entry);
+    retry(()=>fs.linkSync(tmp,entry));
   }catch(e){
     // macOS can return EINVAL if the winner renames the lock directory during link().
     const lostRace=e.code==='EINVAL'&&e.syscall==='link'&&held&&owner()?.token!==held.token;
-    if(!lostRace&&!['EEXIST','ENOENT'].includes(e.code))throw e;
+    if(!lostRace&&!['EEXIST','ENOENT'].includes(e.code)){
+      // Drives without hard links would otherwise stay locked by an empty folder.
+      if(!recovered)try{fs.rmdirSync(lock)}catch{}
+      throw e;
+    }
   }
-  finally{fs.rmSync(tmp,{force:true})}
+  finally{remove(tmp)}
   if(owner()?.token!==me.token){
-    try{if(json(entry).token===me.token)fs.unlinkSync(entry)}catch{}
+    try{if(json(entry).token===me.token)unlink(entry)}catch{}
     throw Error('Another RichUI command started first. Try again when it finishes.');
   }
   token=me.token;
   if(recovered)note('Recovered a lock left by an interrupted command.');
+  try{unpark()}
+  catch(e){release();throw e}
 }
 function release(){
   if(owner()?.token===token){
     const tmp=join(base,'.tmp-'+randomUUID());
-    fs.renameSync(lock,tmp);
-    fs.rmSync(tmp,{recursive:true,force:true});
+    let old=tmp;
+    try{rename(lock,tmp)}
+    catch(e){
+      // A server keeps running after it recovers, so its lock must not stay behind.
+      if(!windows)throw e;
+      old=lock;
+    }
+    remove(old);
   }
   token=undefined;
 }
 
 function active(){
-  if(!file(link))return null;
-  const dir=fs.readlinkSync(link),id=dir.split('/').pop();
-  check(isBuild(id)&&dir===join(versions,id),'Unexpected current link');
+  // A switch can finish between the first two reads, so look at the link again.
+  const dir=linked(link)??(windows?linked(parked)??linked(link):null);
+  if(dir===null)return null;
+  const id=basename(dir);
+  check(isBuild(id)&&same(dir,join(versions,id)),'Unexpected current link');
   return id;
+}
+// Completes or reverts a Windows switch that was interrupted between its two renames.
+function unpark(){
+  if(!windows||!file(parked))return;
+  check(file(parked).isSymbolicLink(),'Unexpected entry at '+parked);
+  if(file(link))unlink(parked);
+  else rename(parked,link);
 }
 function builds(){
   if(!file(versions))return [];
@@ -170,7 +295,7 @@ function probe(args,v,[timeout,...retries]=[7000,15000]){
   // A fixed mode keeps a mistyped preference from looking like a broken build, which would trigger a rollback.
   const env={...process.env,RICHUI_PRESENTATION:'auto'};
   let out;
-  try{out=execFileSync(process.execPath,args,{timeout,encoding:'utf8',input,env})}
+  try{out=execFileSync(process.execPath,args,{timeout,encoding:'utf8',input,env,windowsHide:true})}
   catch(e){
     if(!retries.length||!stalled(e))throw e;
     return probe(args,v,retries);
@@ -205,22 +330,32 @@ function install(src,v,integrity){
   check(id,'Too many modified copies of '+v);
   const temp=fs.mkdtempSync(join(versions,'.stage-'));
   try{
-    for(const entry of parts)fs.cpSync(join(src,entry),join(temp,entry),{recursive:true,filter:f=>!f.endsWith('/.DS_Store')});
+    // Copy file by file. Some Node releases fail in cpSync when a Windows path has non-ASCII characters.
+    for(const f of Object.keys(files)){
+      fs.mkdirSync(dirname(join(temp,f)),{recursive:true});
+      fs.copyFileSync(join(src,f),join(temp,f));
+    }
     check(digest(contents(temp))===hash,'Package changed while copying');
     test(temp,v);
     record(temp);
     owned();
-    fs.renameSync(temp,join(versions,id));
-  }finally{fs.rmSync(temp,{recursive:true,force:true})}
+    rename(temp,join(versions,id));
+  }finally{remove(temp)}
   return id;
 }
 function point(id){
   owned();
   const tmp=join(base,'.tmp-'+randomUUID());
   try{
-    fs.symlinkSync(join(versions,id),tmp);
-    fs.renameSync(tmp,link);
-  }finally{fs.rmSync(tmp,{force:true})}
+    linkTo(join(versions,id),tmp);
+    unpark();
+    if(windows&&file(link)){
+      rename(link,parked);
+      try{rename(tmp,link)}
+      catch(e){rename(parked,link);throw e}
+      remove(parked);
+    }else rename(tmp,link);
+  }finally{remove(tmp)}
 }
 // next is {path, version, cmd, replace} of the launcher shipped with this build. Its replacement is the last step.
 function activate(id,c,next){
@@ -238,10 +373,10 @@ function activate(id,c,next){
     // The launcher is replaced last, so a failure leaves the old one in place.
     if(old!==id&&file(link)&&active()===id){
       if(old)point(old);
-      else fs.unlinkSync(link);
+      else unlink(link);
     }
     if(saved)replace(config,saved);
-    else fs.rmSync(config,{force:true});
+    else remove(config);
     throw e;
   }
   if(old&&old!==id)note('Open sessions keep using '+old+' until they reconnect or restart.');
@@ -285,9 +420,9 @@ function upgradeLauncher({path,version:v,cmd,replace},c){
     c.launchers={...c.launchers,[hash]:v};
     save(c);
     owned();
-    fs.renameSync(tmp,launcher);
+    rename(tmp,launcher);
     if(copy)note('Launcher updated. Previous file saved to '+copy);
-  }finally{fs.rmSync(tmp,{force:true})}
+  }finally{remove(tmp)}
 }
 function source(){
   const pkg=file(join(root,'package.json'))?json(join(root,'package.json')):{};
@@ -323,7 +458,7 @@ async function metadata(tag='latest'){
   try{
     if(process.env.HTTPS_PROXY||process.env.https_proxy||process.env.npm_config_https_proxy){
       // Delegate proxy, NO_PROXY and CA handling to the same npm used for installation.
-      const result=execFileSync('npm',['view','--registry='+registry,'--json','--prefer-online',
+      const result=npm(['view','--registry='+registry,'--json','--prefer-online',
         '--fetch-retries=0','--fetch-timeout=8000',name+'@'+tag,'name','mcpName','version','dist'],
         {cwd:homedir(),encoding:'utf8',timeout:12000,stdio:['ignore','pipe','pipe']});
       pkg=JSON.parse(result);
@@ -384,7 +519,7 @@ async function update(c,{pin,pkg,replace=!!pin}={}){
   const tmp=fs.realpathSync(fs.mkdtempSync(join(base,'.download-')));
   try{
     fs.writeFileSync(join(tmp,'package.json'),'{"private":true}');
-    execFileSync('npm',['install','--prefix',tmp,'--registry='+registry,'--ignore-scripts','--no-audit','--no-fund','--save','--package-lock=true','--fetch-retries=1',name+'@'+v],{cwd:tmp,timeout:90000,stdio:'pipe'});
+    npm(['install','--prefix',tmp,'--registry='+registry,'--ignore-scripts','--no-audit','--no-fund','--save','--package-lock=true','--fetch-retries=1',name+'@'+v],{cwd:tmp,timeout:90000,stdio:'pipe'});
     const record=json(join(tmp,'package-lock.json')).packages['node_modules/'+name];
     check(record?.integrity===integrity&&record.version===v,'Integrity mismatch');
     const dir=join(tmp,'node_modules',name),path=join(dir,'integrations/manage.mjs');
@@ -392,15 +527,15 @@ async function update(c,{pin,pkg,replace=!!pin}={}){
     const id=install(dir,v,integrity);
     if(pin)hold(id,c);
     activate(id,c,file(path)?.isFile()?{path,version:v,cmd:'update',replace}:undefined);
-  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+  }finally{remove(tmp)}
 }
 function agentVersions(){
   const result={};
-  for(const [label,path] of agentConfigs){
+  for(const [label,path] of agentConfigs()){
     try{
-      const p=join(homedir(),path);
+      const p=resolve(homedir(),path);
       const text=path.endsWith('json')?JSON.stringify(json(p).mcpServers?.['rich-ui']||{}):fs.readFileSync(p,'utf8').match(/\[mcp_servers\.(?:["']?rich-ui["']?)\][^]*?(?=\n\[|$)/)?.[0]||'';
-      result[label]=text.includes(launcher)?number(active()):text.match(/richui-for-agents[/@]([\d.]+|latest)/)?.[1]||'unknown';
+      result[label]=plain(text).includes(plain(launcher))?number(active()):plain(text).match(/richui-for-agents[/@]([\d.]+|latest)/)?.[1]||'unknown';
     }catch{result[label]='unknown'}
   }
   return result;
@@ -409,7 +544,7 @@ function report(){
   const c=readConfig(),id=active();
   console.log(JSON.stringify({installed:id&&number(id),build:id,files:id?inspect(id).state:undefined,previous:c.previous,channel:c.channel,presentation:presentation(c),launcher,launcherState:launcherState(c),skill:managedSkill(),agents:agentVersions(),latest:c.latest,checked:c.checked},null,2));
 }
-function managedSkill(){return !!file(skill)?.isSymbolicLink()&&fs.readlinkSync(skill)===target}
+function managedSkill(){return !!file(skill)?.isSymbolicLink()&&same(linked(skill)??'',target)}
 function doctor(){
   report();
   const id=active(),state=launcherState(readConfig());
@@ -427,9 +562,13 @@ function doctor(){
 // Paths that agents may open directly instead of using the launcher.
 function references(){
   const text=[];
-  for(const [,path] of agentConfigs)try{text.push(fs.readFileSync(join(homedir(),path),'utf8'))}catch{}
-  for(const dir of ['.agents','.claude','.codex'])try{text.push(fs.readlinkSync(join(homedir(),dir,'skills/rich-ui'))+'/')}catch{}
-  return text.join('\n');
+  const paths=agentConfigs().map(([,path])=>path).concat('.gemini/settings.json','.config/opencode/opencode.json','.config/opencode/opencode.jsonc','.cursor/mcp.json');
+  for(const path of paths){
+    try{text.push(fs.readFileSync(resolve(homedir(),path),'utf8'))}
+    catch(e){if(e.code!=='ENOENT')throw Error('Cannot check agent configuration before pruning: '+path)}
+  }
+  for(const dir of ['.agents','.claude','.codex','.gemini','.config/opencode'])try{text.push(fs.readlinkSync(join(homedir(),dir,'skills/rich-ui'))+'/')}catch{}
+  return plain(text.join('\n'));
 }
 function leftovers(){
   const list=(dir,pattern)=>file(dir)?fs.readdirSync(dir).filter(f=>pattern.test(f)).map(f=>join(dir,f)):[];
@@ -457,8 +596,8 @@ function prune(args){
     owned();
     // Only delete snapshots selected by this invocation. A prefix cannot establish ownership.
     const trash=join(base,'.tmp-'+randomUUID());
-    fs.renameSync(r.path,trash);
-    fs.rmSync(trash,{recursive:true,force:true});
+    rename(r.path,trash);
+    remove(trash);
   }
   const removed=chosen.map(r=>r.id);
   console.log(JSON.stringify({removed,kept:rows.filter(r=>!removed.includes(r.id)).map(r=>({id:r.id,reason:r.keep||(r.files==='modified'?'local edits':r.files==='unrecorded'?'no checksums, name it to remove it':'not selected')}))},null,2));
@@ -499,7 +638,7 @@ async function serve(){
   }
   if(!['pinned','offline'].includes(c.channel)&&!process.argv.includes('--self-test')){
     if(Date.now()-c.checked>=day){
-      const child=spawn(process.execPath,[launcher,'background'],{detached:true,stdio:'ignore',cwd:base});
+      const child=spawn(process.execPath,[launcher,'background'],{detached:true,windowsHide:true,stdio:'ignore',cwd:base});
       child.on('error',()=>{});
       child.unref();
     }
@@ -507,7 +646,7 @@ async function serve(){
   }
   await import(pathToFileURL(join(versions,v,'skills/rich-ui/scripts/server.mjs')));
 }
-// Optional, POSIX only. Managed launchers are single files, so load policy from the verified active build.
+// Optional. Managed launchers are single files, so load policy from the verified active build.
 const agentFiles={codex:'.codex/AGENTS.md',claude:'.claude/CLAUDE.md',gemini:'.gemini/GEMINI.md',opencode:'.config/opencode/AGENTS.md'};
 const begin='<!-- richui:begin -->',end='<!-- richui:end -->';
 function instructionFile(key,c){
@@ -521,6 +660,7 @@ function instructionFile(key,c){
   }
   const stat=file(path);
   if(stat&&(!stat.isFile()||stat.nlink!==1||stat.size>1048576))return {state:'unsafe'};
+  if(windows&&stat&&!(stat.mode&0o200))return {state:'read-only'};
   const bytes=stat?fs.readFileSync(path):Buffer.alloc(0);
   const text=bytes.toString();
   if(!Buffer.from(text).equals(bytes)||text.includes('\0'))return {state:'unsafe'};
@@ -534,7 +674,7 @@ function instructionFile(key,c){
   return {...original,state:'managed',start,stop:b,rest:text.slice(0,start)+text.slice(b+(text[b]==='\n'?1:0))};
 }
 function instructions(key,c){
-  try{return instructionFile(key,c)}catch{return {state:'unreadable'}}
+  try{return retry(()=>instructionFile(key,c))}catch{return {state:'unreadable'}}
 }
 async function policy(){
   check(active()&&inspect(active()).state==='intact','Run setup with an intact RichUI package first.');
@@ -551,12 +691,15 @@ function writeInstruction(key,c,before,after){
       fs.writeFileSync(tmp,after,{flag:'wx',mode:0o600});
       fs.chmodSync(tmp,mode);
     }
-    const fresh=instructions(key,c);
-    check(fresh.text===before.text&&fresh.exists===before.exists&&fresh.mode===before.mode,'Instruction file changed. Retry.');
-    if(after===null)fs.unlinkSync(path);
-    else if(!before.exists)fs.linkSync(tmp,path);
-    else fs.renameSync(tmp,path);
-  }finally{fs.rmSync(tmp,{force:true})}
+    // Compare on every attempt, since the program that blocks the file may be saving it.
+    retry(()=>{
+      const fresh=instructionFile(key,c);
+      check(fresh.text===before.text&&fresh.exists===before.exists&&fresh.mode===before.mode,'Instruction file changed. Retry.');
+      if(after===null)fs.unlinkSync(path);
+      else if(!before.exists)fs.linkSync(tmp,path);
+      else fs.renameSync(tmp,path);
+    });
+  }finally{remove(tmp)}
 }
 async function editInstructions(c,keys,remove=false){
   const block=remove?null:await policy();
@@ -605,7 +748,7 @@ function selection(args,c,remove){
 async function diagnostics(){
   const c=readConfig(),block=await policy();
   const input=['initialize','tools/list'].map((method,id)=>JSON.stringify({id,method,jsonrpc:'2.0',params:{}})).join('\n')+'\n';
-  const [init,list]=execFileSync(process.execPath,[join(target,'scripts/server.mjs')],{encoding:'utf8',input,timeout:15000}).trim().split('\n').map(JSON.parse);
+  const [init,list]=execFileSync(process.execPath,[join(target,'scripts/server.mjs')],{encoding:'utf8',input,timeout:15000,windowsHide:true}).trim().split('\n').map(JSON.parse);
   const tool=list.result.tools.find(t=>t.name==='rich_ui_render');
   check(tool&&init.result.instructions===tool.description,'MCP guidance mismatch');
   const agents={};
@@ -620,6 +763,8 @@ async function diagnostics(){
 
 export async function manage([cmd,...args]){
   const [arg]=args;
+  // Taking the lock also repairs an interrupted switch. If that is not possible now, active() still finds the version.
+  if(windows&&!file(link)&&file(parked))try{acquire('recover');release()}catch{}
   if(cmd==='serve')return serve();
   if(cmd==='status')return report();
   if(cmd==='doctor'){
@@ -634,7 +779,6 @@ export async function manage([cmd,...args]){
     check(args.length===1&&modes.includes(arg),'Expected '+modes.join(', '));
   }
   check(commands.includes(cmd),'Unknown management command');
-  check(process.platform!=='win32','Managed links require macOS or Linux. Use npx on Windows.');
   const packaged=cmd==='setup'?source():null;
   fs.mkdirSync(versions,{recursive:true,mode:0o700});
   acquire(cmd);
@@ -658,7 +802,7 @@ export async function manage([cmd,...args]){
     else if(cmd==='link-skill'){
       check(active(),'Run setup first');
       fs.mkdirSync(dirname(skill),{recursive:true});
-      if(!managedSkill())fs.symlinkSync(target,skill);
+      if(!managedSkill())linkTo(target,skill);
     }else if(cmd==='channel'){
       check(['stable','notify','pinned','offline'].includes(arg),'Expected stable, notify, pinned or offline');
       if(arg==='pinned')c.pinned=active()||undefined;
@@ -696,13 +840,13 @@ export async function manage([cmd,...args]){
         note('Persistent instructions removed. Installation retained.');return;
       }
       if(c.guidance)await editInstructions(c,Object.keys(agentFiles).filter(k=>c.guidance[k]),true);
-      if(managedSkill())fs.unlinkSync(skill);
-      fs.unlinkSync(link);
-      if(launcherVersion(c))fs.unlinkSync(launcher);
+      if(managedSkill())unlink(skill);
+      unlink(link);
+      if(launcherVersion(c))unlink(launcher);
       else if(file(launcher))note('Kept '+launcher+' because its contents are not from a RichUI release.');
       console.log('Detached. Version backups retained in '+versions);return;
     }
     report();
   }finally{release()}
 }
-if(process.argv[1]&&fs.realpathSync(process.argv[1])===here)await manage(process.argv.slice(2));
+if(process.argv[1]&&same(fs.realpathSync(process.argv[1]),here))await manage(process.argv.slice(2));

@@ -15,6 +15,7 @@
 #rich-ui .board .hint{display:block;margin-top:6px}
 #rich-ui .hub{grid-column:1/-1;text-align:center;padding:10px;color:var(--ru-hue);border-bottom:2px solid currentColor}
 #rich-ui .relationship button{border-top:2px solid var(--ru-hue)}
+#rich-ui .process .stepNumber{margin-inline-end:.3em}
 #rich-ui .process .bottleneck{border-left:4px solid var(--loss)}
 #rich-ui .drivers,#rich-ui .drivers ul{list-style:none;padding:0;margin:0}
 #rich-ui .drivers ul{padding-left:12px;margin-left:12px;border-left:1px solid var(--ru-line)}
@@ -32,8 +33,7 @@
 #rich-ui .portfolioPlot button:is(:focus-visible,:hover,[aria-pressed=true]){z-index:2}
 #rich-ui .portfolioPlot .bubble{aspect-ratio:1;border-radius:50%;position:absolute;background:var(--ru-hue);opacity:.65}
 #rich-ui .portfolioPlot [aria-pressed=true] .bubble{opacity:1;outline:2px solid var(--ru-hue);outline-offset:3px}
-#rich-ui .pointName{position:absolute;max-width:100px;font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--ru-ink)}
-@container(max-width:420px){#rich-ui .pointName{max-width:54px}}
+#rich-ui .pointName{position:absolute;width:max-content;font-size:12px;white-space:nowrap;color:var(--ru-ink)}
 #rich-ui .pointId{position:relative;background:var(--ru-bg);color:var(--ru-ink);font-weight:600;padding:0 3px;border-radius:3px;font-size:12px}
 #rich-ui [data-kind=funnel] .node,#rich-ui .strategy .node:has(.flowBar){display:flex;justify-content:space-between;position:relative;isolation:isolate;gap:6px}
 #rich-ui .flowBar{position:absolute;inset:0 auto 0 0;background:var(--ru-hue);opacity:.17;z-index:-1}

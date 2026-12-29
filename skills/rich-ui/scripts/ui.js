@@ -133,7 +133,7 @@ const q=document.createElementNS(g.namespaceURI,tag);
 for(const k in attrs)q.setAttribute(k,attrs[k]);
 Object.assign(q.style,css);
 if(text!=null)q.textContent=text;
-parent.append(q);
+parent.append(q);return q;
 };
 const word=(x,y,text,anchor='middle',css)=>put('text',{x,y,'text-anchor':anchor},css,text);
 const path=(d,stroke,more)=>d&&put('path',{d,fill:'none',stroke,'stroke-linejoin':'round',...more});
@@ -154,9 +154,10 @@ lanes[e.lane]=x(e.index);
 const head=(unit?20:0)+lanes.length*19,top=head+8,bottom=top+(W<480?180:220),vt=bottom+24,base=sv?vt+50:bottom,H=base+27;
 const y=v=>round(s.map(v,bottom,top)),vy=v=>round(sv.map(v,base,vt));
 const trace=(list,order=ids)=>order.map((i,k)=>(k?'L':'M')+x(i)+' '+y(list[i])).join('');
+const xticks=[],yticks=[];
 const rules=(q,at,ticks=q.ticks)=>ticks.forEach(v=>{
 path('M'+left+' '+at(v)+'H'+right,v===0?dim:rule);
-word(left-8,at(v)+4,q.text[q.ticks.indexOf(v)],'end');
+yticks.push({mid:at(v),node:word(left-8,at(v)+4,q.text[q.ticks.indexOf(v)],'end')});
 });
 if(unit)word(0,12,tr('單位：','Unit: ','单位：')+unit.trim(),'start');
 rules(s,y);
@@ -209,7 +210,7 @@ for(let i=to,edge=Infinity;i>=from;i-=stride){
 const text=cut(labels[i],120),half=size(text)/2,mid=Math.max(half,Math.min(W-half,x(i)));
 if(mid+half>edge)continue;
 edge=mid-half-6;
-word(mid,base+18,text);
+xticks.push({mid,half,node:word(mid,base+18,text)});
 }
 g.append(layer);
 g.setAttribute('viewBox','0 0 '+W+' '+H);
@@ -218,7 +219,7 @@ graphic.style.height=H+'px';
 graphic.replaceChildren(g);
 slider.style.marginLeft=x(from)-7+'px';
 slider.style.width=x(to)-x(from)+14+'px';
-geo={W,x,y,step,left,right,top,base,put:(tag,attrs,css,text)=>put(tag,attrs,css,text,layer),layer};
+geo={W,x,y,step,left,right,top,base,xticks,yticks,put:(tag,attrs,css,text)=>put(tag,attrs,css,text,layer),layer};
 mark();
 }
 function mark(){
@@ -227,13 +228,16 @@ const tag=(text,from,y)=>{
 const w=size(text)+10,x=Math.max(0,Math.min(W-w,from(w)));
 put('rect',{x,y,width:w,height:18,rx:3,fill:ink});
 put('text',{x:x+w/2,y:y+13,'text-anchor':'middle'},{fill:bg},text);
+return {x,w};
 };
 layer.replaceChildren();
 put('path',{d:'M'+cx+' '+top+(candle?'V'+Math.max(top,y(b.high[at])-2)+'M'+cx+' '+(y(b.low[at])+2):'')+'V'+base,stroke:dim});
 put('path',{d:'M'+left+' '+cy+'H'+right,stroke:dim,'stroke-dasharray':'3 3'});
 lines.forEach((q,k)=>put('circle',{cx,cy:y(q.values[at]),r:4.5,fill:tone(k),stroke:bg,'stroke-width':2}));
 tag(financeNumber(values[at],b.format),w=>left-4-w,cy-9);
-tag(cut(labels[at],150),w=>cx-w/2,base+5);
+const badge=tag(cut(labels[at],150),w=>cx-w/2,base+5);
+for(const t of geo.xticks)t.node.style.visibility=t.mid+t.half>badge.x-3&&t.mid-t.half<badge.x+badge.w+3?'hidden':'';
+for(const t of geo.yticks)t.node.style.visibility=Math.abs(t.mid-cy)<17?'hidden':'';
 }
 const tool=(sign,label,run)=>{
 const t=button(sign,run);
@@ -532,6 +536,7 @@ th.scope='col';
 const control=button(label,()=>{
 dir=i===sort?-dir:1;sort=i;page=0;draw();
 });
+control.title=tr('依此欄排序','Sort by this column','按此列排序');
 header.append(append(th,control));
 return {th,control};
 });
@@ -605,7 +610,7 @@ const query=input.value.trim().toLowerCase();
 const rows=b.rows.filter(row=>row.some((c,i)=>c.toLowerCase().includes(query)||display(c,i).toLowerCase().includes(query)));
 headers.forEach(({th,control},i)=>{
 th.setAttribute('aria-sort',i!==sort?'none':dir>0?'ascending':'descending');
-control.textContent=b.columns[i]+(i!==sort?' ↕':dir>0?' ↑':' ↓');
+control.textContent=b.columns[i]+(i!==sort?'':dir>0?' ↑':' ↓');
 });
 matches=arrange(rows);visible=[];
 const start=page*limit;
@@ -630,11 +635,13 @@ body.append(line);
 }
 mark();
 report.textContent=rows.length? (start+1)+'–'+Math.min(rows.length,start+limit)+' / '+rows.length :tr('找不到符合的資料','No matches','没有匹配结果');
+counts.hidden=!query&&rows.length>0&&rows.length<=limit;
 pager.node.hidden=rows.length<=limit;
 pager.update(page,Math.max(1,Math.ceil(rows.length/limit)));
 }
 append(wrap,append(table,append(el('thead'),header),body));
-append(node,input,wrap,box('row apart',report,pager.node));
+const counts=box('row apart',report,pager.node);
+append(node,input,wrap,counts);
 if(selectable){
 const th=el('th','pick');
 th.scope='col';
@@ -920,7 +927,7 @@ if(item.detail)card.append(el('p','hint',item.detail));
 if(item.url){
 const info=el('details','sourceInfo');
 const name=new URL(item.url).hostname;
-info.append(el('summary','',name+' ↗'),el('p','hint',item.url));
+info.append(el('summary','',name),el('p','hint',item.url));
 if(item.preview){
 info.append(el('div','sourceText',item.preview));
 let pinned=false;
@@ -1328,6 +1335,25 @@ btn.addEventListener('click',()=>{choices.selectedIndex=i});
 portfolioPlot.append(btn);
 });
 choices.onchange=()=>select(choices.selectedIndex);
+function placeNames(){
+const bounds=portfolioPlot.getBoundingClientRect();
+if(!bounds.width)return;
+const names=buttons.map(btn=>btn.querySelector('.pointName'));
+for(const label of names)if(label)label.hidden=false;
+const blocked=[...counts,...buttons].map(n=>n.getBoundingClientRect());
+const boxes=names.map(label=>label?.getBoundingClientRect());
+boxes.forEach((r,i)=>{
+if(!r)return;
+const hide=r.left<bounds.left+3||r.right>bounds.right-3||
+blocked.some(q=>r.left<q.right+3&&r.right>q.left-3&&r.top<q.bottom+2&&r.bottom>q.top-2);
+names[i].hidden=hide;
+buttons[i].querySelector('.pointId').hidden=!hide;
+if(!hide)blocked.push(r);
+});
+}
+const resize=new ResizeObserver(placeNames);
+resize.observe(portfolioPlot);
+cleanups.add(()=>resize.disconnect());
 function draw(){
 const spans=cuts.map((v,j)=>Math.max(...xy.map(a=>Math.abs(a[j]-v)))||1);
 choices.replaceChildren();
@@ -1339,7 +1365,6 @@ const tag=btn.querySelector('.pointName');
 if(tag){
 const left=parseFloat(btn.style.left)>50;
 tag.style.left=left?'auto':'53px';tag.style.right=left?'53px':'auto';
-tag.hidden=xy.some((pair,k)=>k!==i&&Math.abs(pair[1]-y)/spans[1]<.46&&Math.abs(pair[0]-x)/spans[0]<1.15);
 }
 btn.querySelector('.pointId').hidden=!!tag&&!tag.hidden;
 btn.title=nodes[i].label+' · '+metrics(i);
@@ -1348,7 +1373,7 @@ choices.add(new Option((i+1)+' · '+nodes[i].label+' · '+b.zones[zone(i)]));
 });
 counts.forEach((label,j)=>label.textContent=b.zones[j]+' · '+nodes.filter((_,i)=>zone(i)===j).length);
 caption.textContent=(reverse?'← ':'→ ')+b.axes[0]+'　↑ '+b.axes[1]+(nodes[0].size?'　○ '+(unit||tr('規模','Size','规模')):'');
-choices.selectedIndex=selected;select(selected);
+choices.selectedIndex=selected;select(selected);placeNames();
 }
 const history=revisionControls(read,values=>{values.forEach((v,k)=>{cuts[k]=v;fields[k].value=v});draw()},()=>extra()[0]);
 plot.append(caption,portfolioPlot,choices,box('thresholds',...fields.map((f,i)=>append(el('label','hint',b.axes[i]+' · '+tr('分界','Cut')),f))),history.node);
@@ -1389,7 +1414,7 @@ for(const h of ['…',...b.drivers.map((s,k)=>'ABCD'[k]+' · '+s),tr('結果','R
 table.append(append(el('thead'),head));
 const body=el('tbody');table.append(body);
 inputs.forEach((row,i)=>body.append(append(el('tr'),...[buttons[i],...row,results[i]].map(child=>append(el('td'),child)))));
-metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' → '+results[i].textContent;
+metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' · '+tr('結果','Result','结果')+' '+results[i].textContent;
 extra=()=>[labels[formula],total.textContent];
 function update(){
 const values=inputs.map((row,i)=>{
@@ -1450,9 +1475,12 @@ if(b.grid||nodes.length===4)layout.classList.add(b.grid?'labeled':'four');
 nodes.forEach((n,i)=>{
 if(b.grid&&i%2===0)layout.append(el('small','',b.grid[2+i/2]));
 const btn=buttons[i];
-if(b.type==='process')btn.prepend(el('small','',String(i+1).padStart(2,'0')+(n.bottleneck?' · '+tr('瓶頸','Bottleneck','瓶颈'):'')+' → '));
+if(b.type==='process'){
+const number=String(i+1).padStart(2,'0');
+const step=n.bottleneck?number+' · '+tr('瓶頸','Bottleneck','瓶颈'):number;
+btn.prepend(el('small','stepNumber',step),' ');
+}
 if(n.bottleneck)btn.classList.add('bottleneck');
-if(b.center)btn.prepend(el('span','', '↳ '));
 if(n.detail)btn.append(el('span','hint',n.detail));
 layout.append(btn);
 });
@@ -1857,12 +1885,41 @@ const coreSamples=ctx=>[
 (({tr})=>[tr('分解樹','Tree','分解树'),{type:'tree',nodes:[{label:'Sales'},{label:'Volume',parent:'Sales'},{label:'Price',parent:'Sales'}]}])(ctx),
 (({tr})=>[tr('漏斗','Funnel'),{type:'funnel',nodes:[{label:'Visits',value:120},{label:'Trial',value:60},{label:'Paid',value:20}]}])(ctx),
 (({tr})=>[tr('評估矩陣','Scorecard','评估矩阵'),{type:'scorecard',framework:'RACI',headings:['PM','Dev','QA'],nodes:[{label:'Build',cells:['A','R','C']},{label:'Test',cells:['A','C','R']}]}])(ctx),
-(({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:'Build'},{label:'Review',bottleneck:true},{label:'Ship'}]}])(ctx),
+(({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:tr('製作','Build','制作')},{label:tr('審核','Review','审核'),bottleneck:true},{label:tr('發布','Ship','发布')}]},tr('以流程圖呈現製作、審核與發布，標出審核瓶頸。','Show Build, Review and Ship as a process with Review as the bottleneck.','以流程图呈现制作、审核与发布，标出审核瓶颈。')])(ctx),
 (({tr})=>[tr('情境試算','Scenario','情景试算'),{type:'scenario',formula:'difference',drivers:[tr('營收','Sales','营收'),tr('成本','Cost')],unit:' USD',nodes:[{label:'A',inputs:[340,90]},{label:'B',inputs:[480]}]}])(ctx)
 ];
 let renderSpecial=()=>null,extraSamples=()=>[];
 /* OPTIONAL_VIEWS */
-function playground(){
+function suggestedTypes(blocks){
+const used=[...new Set(blocks.map(b=>b.type))];
+const [first]=blocks;
+const alternatives={
+process:['table','cards'],cards:['table','editor'],form:['editor','table'],editor:['form','sources'],
+gallery:['cards','sources'],sources:['table','cards'],map:['table','cards'],
+bar:['table','cards'],line:['table','bar'],waterfall:['bar','table'],
+stacked:['multiples','table'],multiline:['multiples','table'],multiples:['multiline','table'],
+forecast:['line','table'],scatter:['table','correlation'],matrix:['scenario','table'],
+composite:['multiline','table'],market:['line','table'],correlation:['scatter','table'],
+quadrant:['scorecard','table'],canvas:['cards','table'],relationship:['tree','table'],
+tree:['relationship','table'],funnel:['bar','table'],scorecard:['table','cards'],
+scenario:['matrix','table'],comparison:['table','cards'],decision:['scorecard','table']
+};
+if(first.type==='table'&&used.length===1){
+const numeric=s=>/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?%?$/.test(s.trim());
+const rows=first.rows;
+const measures=first.columns.slice(1).filter((_,j)=>rows.length>1&&rows.every(r=>numeric(r[j+1])));
+const time=rows.every(r=>/^(?:\d{4}(?:[-/]\d{1,2}(?:[-/]\d{1,2})?|[- ]?Q[1-4]|年(?:\d{1,2}月)?)?|Q[1-4]|\d{1,2}月)$/i.test(r[0].trim()));
+if(measures.length){
+if(time)return [measures.length>1?'multiline':'line','table','bar'];
+return ['bar','table','cards'];
+}
+alternatives.table=['cards','editor'];
+}
+if(first.type==='cards'&&first.items.length>1&&first.items.every(item=>/^[+-]?[0-9,.]+%?$/.test(item.value||'')))
+alternatives.cards=['bar','table'];
+return [...new Set([...used,...(alternatives[first.type]||[]),'table','cards','editor'])].slice(0,3);
+}
+function playground(view){
 const panel=el('details','playground');
 const menu=box('choices'),stage=box('stage'),hint=status();
 const prompt=el('textarea'),copy=button(tr('複製提示詞','Copy prompt','复制提示词'),async()=>{
@@ -1884,20 +1941,47 @@ const series=[{name:'A',values},{name:'B',values:[7,12,20]}];
 const samples=coreSamples({tr,labels,values,orders,images,series});
 samples.splice(samples.findIndex(s=>s[1].type==='editor'),0,...extraSamples({tr,labels,values,orders,images,series}));
 for(const sample of samples)sample[2]??=tr('示範','Example','示例')+' '+JSON.stringify(sample[1]);
-const cache=new Map();
+const cache=new Map(),controls=[];
+const headline=el('summary'),note=el('p','hint'),more=button('',()=>{all=!all;arrange()});
+const indices=view=>suggestedTypes(view.blocks).map(type=>samples.findIndex(s=>s[1].type===type)).filter(i=>i>=0);
+let picks=indices(view),all=false,active=-1;
+function arrange(){
+const names=picks.map(i=>samples[i][0]).join(tr('、',', '));
+headline.textContent=tr('推薦試用','Suggested examples','推荐试用')+' · '+names;
+more.textContent=all?tr('只看推薦','Recommended only','只看推荐'):
+tr('全部 '+samples.length+' 種元件','All '+samples.length+' components','全部 '+samples.length+' 种组件');
+more.setAttribute('aria-expanded',String(all));
+for(const i of new Set([...picks,...controls.keys()])){
+controls[i].hidden=!all&&!picks.includes(i);
+menu.append(controls[i]);
+}
+if(panel.open)select(!all&&!picks.includes(active)?picks[0]:active<0?picks[0]:active);
+note.textContent=tr('以下為示範資料，原回答不變。','Sample data. Your answer stays unchanged.','以下为示例数据，原回答不变。');
+}
 function select(i){
 const [title,block,request]=samples[i];
-for(const [j,node] of [...menu.children].entries())node.setAttribute('aria-pressed',String(i===j));
+active=i;
+for(const [j,node] of controls.entries())node.setAttribute('aria-pressed',String(i===j));
 if(!cache.has(i))cache.set(i,kinds[block.type](block,true));
 stage.replaceChildren(cache.get(i));
-prompt.value='RichUI · '+request;
+prompt.value='RichUI · '+(all?request:tr(
+'請用「'+title+'」重新呈現上一份回答。只用已有資料，保留來源與單位。資料不足時請說明。',
+'Show the previous answer as '+title+'. Keep sources and units. Use only existing data and flag anything missing.',
+'请用「'+title+'」重新呈现上一份回答。只用已有数据，保留来源与单位。数据不足时请说明。'));
 hint.textContent='';
 }
-samples.forEach(([name],i)=>menu.append(button(name,()=>select(i))));
-panel.addEventListener('toggle',()=>{if(panel.open&&!cache.size)select(0)});
-return append(panel,el('summary','',tr('試用 '+samples.length+' 種元件','Try '+samples.length+' components','试用 '+samples.length+' 种组件')),
-box('stack',el('p','hint',tr('示範資料 · 不會修改原回答。可複製提示詞給 Agent。','Sample data · Your answer stays intact. Copy a prompt to try with your agent.','示例数据 · 不会修改原回答。可复制提示词给 Agent。')),
-menu,stage,prompt,box('row',copy,hint)));
+samples.forEach(([name,b],i)=>{
+const option=button(name,()=>select(i));
+option.dataset.component=b.type;
+controls.push(option);
+});
+arrange();
+panel.refresh=updated=>{picks=indices(updated);arrange()};
+panel.addEventListener('toggle',()=>{if(panel.open)select(active<0||controls[active].hidden?picks[0]:active)});
+return append(panel,headline,
+box('stack',box('row',menu,more),
+note,
+stage,prompt,box('row',copy,hint)));
 }
 /* READING_SUMMARY */
 function reading(view){
@@ -2070,6 +2154,7 @@ pair.append(first,next);holder.append(tabs,pair);
 choose(1);
 latest[index]={holder,next};
 current.blocks[index]=view.blocks[index];
+mounted.examples.refresh(current);
 const plain=root.querySelector('.readingText');
 plain.replaceChildren();
 if(!plain.hidden)for(const line of summary(current,true).split('\n'))plain.append(el('p','',line));
@@ -2090,8 +2175,9 @@ const top=el('header');
 if(view.eyebrow)top.append(el('small','eyebrow',view.eyebrow));
 top.append(el('h2','',view.title));
 if(view.description)top.append(el('p','hint',view.description));
-root.append(top,playground());
-mounted={current:view,originals:[],latest:[]};
+const examples=playground(view);
+root.append(top,examples);
+mounted={current:view,examples,originals:[],latest:[]};
 const columns=view.layout==='columns'?box('reportColumns'):null;
 if(columns)root.append(columns);
 view.blocks.forEach((b,i)=>{
@@ -2119,8 +2205,7 @@ reading(view);
 if(!embedded){
 let last=-1;
 reportHeight=()=>{
-const cap=doc.dataset.mode==='inline'?Math.min(780,maxHeight):maxHeight;
-const height=Math.min(cap,Math.ceil(root.getBoundingClientRect().height)+2);
+const height=Math.min(maxHeight,Math.ceil(root.getBoundingClientRect().height)+2);
 if(last!==height){last=height;notify('ui/notifications/size-changed',{height})}
 };
 const observer=new ResizeObserver(reportHeight);
@@ -2239,7 +2324,7 @@ show(content?.view??initial);
 if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
 });
 try{
-const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.11.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.12.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
 doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
 }catch{
 if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

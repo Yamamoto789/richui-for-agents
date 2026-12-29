@@ -61,6 +61,8 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: node --test tests/core.test.mjs tests/market.test.mjs tests/publishing.test.mjs tests/presentation.test.mjs tests/research.test.mjs tests/strategy.test.mjs tests/t3.test.mjs tests/reliability.test.mjs tests/proactive-host.test.mjs
+      - name: Exercise guided setup and managed upgrades in isolated user profiles
+        run: node --test tests/wizard.test.mjs tests/windows-managed.test.mjs tests/proactive-install.test.mjs
   macos-upgrade:
     runs-on: macos-latest
     timeout-minutes: 10

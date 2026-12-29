@@ -11,13 +11,27 @@
 
 **Your agent supplies the data and chooses the view.** RichUI validates one JSON document and turns it into charts, sortable tables and forms. The same answer can appear inside a compatible host or travel as a standalone HTML file.
 
+**Guided install · Node.js 20+ and npm**
+
+```sh
+npx -y richui-for-agents@2.12.0 install
+```
+
+Choose your agents, preview the files and confirm once. Cross-project instructions are optional and off by default. No manual edits required.
+
+**Paste into an agent**
+
+> Install RichUI for Codex and Claude Code. Preview the command below with --dry-run. Show me the paths and ask before replacing --dry-run with --yes. Keep my existing instructions, stop on conflicts, then check tool discovery and rendering.
+>
+> `npx -y richui-for-agents@2.12.0 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
+
 Start the MCP server with Node.js 20+ and npm. It waits for a client on stdio. The first download needs internet access.
 
 ```sh
 npx -y richui-for-agents@latest
 ```
 
-**[Optional persistent instructions](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md#proactive)** · macOS / Linux · `setup --proactive=codex,claude` · `doctor --proactive`
+**[Optional persistent instructions](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md#proactive)** · macOS / Linux / Windows · `setup --proactive=codex,claude` · `doctor --proactive`
 
 The default server exposes one tool, `rich_ui_render`, with **27 core components**. Rendering supplied data works offline with zero runtime npm dependencies, no Python and no API keys.
 
@@ -25,7 +39,7 @@ The default server exposes one tool, `rich_ui_render`, with **27 core components
 
 [Evaluate a host](https://github.com/Yamamoto789/richui-for-agents/tree/main/evals) with 100 multilingual prompts. The offline scorer checks saved responses. The fixtures do not measure any model.
 
-**[Business strategy](https://yamamoto789.github.io/richui-for-agents/#en-strategy)** · [Framework guide](skills/rich-ui/frameworks.md) · [Example JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.11.0/strategy.en.html)
+**[Business strategy](https://yamamoto789.github.io/richui-for-agents/#en-strategy)** · [Framework guide](skills/rich-ui/frameworks.md) · [Example JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.12.0/strategy.en.html)
 
 Ask which product to invest in, how to expand or what volume covers costs. The agent selects a lens from your question and evidence. Switch supplied perspectives, inspect assumptions and edit inputs locally. Missing costs stay blank. The offline demo uses fictional USD data and preset questions. New qualitative analysis requires your agent.
 
@@ -37,11 +51,11 @@ Ask which product to invest in, how to expand or what volume covers costs. The a
 
 </details>
 
-**[Financial research](https://yamamoto789.github.io/richui-for-agents/#en-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.11.0/markets.en.html)
+**[Financial research](https://yamamoto789.github.io/richui-for-agents/#en-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.12.0/markets.en.html)
 
 Drag across candles to inspect price, volume, events and rolling risk together. Compare yields, valuation bands and correlations. All data is simulated.
 
-**[RichUI v2.11.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v2.11.0)** · [Eight interactive charts](https://yamamoto789.github.io/richui-for-agents/#en-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+**[RichUI v2.12.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v2.12.0)** · [Eight interactive charts](https://yamamoto789.github.io/richui-for-agents/#en-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 Why did gross profit grow more slowly than sales? Open the waterfall to inspect each channel’s contribution. The demo uses scripted replies and simulated USD figures.
 
@@ -53,15 +67,15 @@ Use `@latest` for the current npm release. The commands below pin the version fo
 
 | Target | Command |
 | --- | --- |
-| Detect clients | `npx -y richui-for-agents@2.11.0 detect` |
-| Claude Code | `npx -y richui-for-agents@2.11.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.11.0/richui.mcpb) | `npx -y richui-for-agents@2.11.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.11.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.11.0 install antigravity` |
-| Start MCP over stdio | `npx -y richui-for-agents@2.11.0` |
+| Detect clients | `npx -y richui-for-agents@2.12.0 detect` |
+| Claude Code | `npx -y richui-for-agents@2.12.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.12.0/richui.mcpb) | `npx -y richui-for-agents@2.12.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.12.0/richui-antigravity.zip) | `npx -y richui-for-agents@2.12.0 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@2.12.0` |
 
 Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
 
-**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.11.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@2.12.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
 
 The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
 
@@ -69,7 +83,7 @@ The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the se
 
 ## 30-second quick start
 
-Open the [JSON playground](https://yamamoto789.github.io/richui-for-agents/viewer.html#en) and expand **Try 29 components**. Pick **Form**, choose a day and preview your answer. Switch to **Table** and sort by orders. Copy a prompt to reuse it in your agent. The tour uses local samples and keeps your original reply intact.
+Open the [JSON playground](https://yamamoto789.github.io/richui-for-agents/viewer.html#en) and expand **Suggested examples**, then choose **All 29 components**. Pick **Form**, choose a day and preview your answer. Switch to **Table** and sort by orders. Copy a prompt to reuse it in your agent. The tour uses local samples and keeps your original reply intact.
 
 ### Explore the sales example
 
@@ -102,7 +116,7 @@ The optional [Skill](skills/rich-ui/SKILL.md) installs to `~/.agents/skills/rich
 
 ## Inside an agent
 
-Open **Try 27 components** in a core reply. Choose a component to see its controls and copy its prompt. Gallery prompts need two images. Demo forms stay local.
+Open **Suggested examples** to see three options selected locally from the component types and table structure. A workflow suggests Process, Table and Cards. A table of dated values suggests a trend chart. Preview sample data and copy a prompt for the current answer, or browse **All 27 components** for example prompts. The selection sends nothing to the agent.
 
 [![Bar, line, table, cards, gallery, sources, locations, form and draft](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/components.en.png)](https://yamamoto789.github.io/richui-for-agents/viewer.html#en)
 
@@ -215,7 +229,7 @@ The default renderer starts no worker. Optional network and local library operat
 
 ## Updates
 
-On macOS or Linux, run `npx -y richui-for-agents@latest setup` and point the host at the shared launcher. The stable channel checks for same-major updates on startup at most once per day. Reconnect to load a new build. Fixed commands and imported bundles update separately.
+On macOS / Linux / Windows, run `npx -y richui-for-agents@latest setup` and point the host at the shared launcher. The stable channel checks for same-major updates on startup at most once per day. Reconnect to load a new build. Fixed commands and imported bundles update separately.
 
 ### Check the managed installation
 

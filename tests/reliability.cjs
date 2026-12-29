@@ -4,6 +4,15 @@ require('./browser/run.cjs')('reliability',async b=>{
  const {render}=await import('../skills/rich-ui/scripts/render.mjs');
   const p=await b.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(3000);
+  const {figures}=await import('../examples/illustrations.mjs');
+  const {aral,photo}=figures('en');
+  for(const width of [320,390,728])for(const doc of [aral,photo]){
+    await p.setViewportSize({width,height:900});
+    await p.goto('about:blank');await p.setContent(render(doc,{target:'t3'}));
+    await p.locator('.illustrations').first().waitFor();
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+      [...document.querySelectorAll('.landmarks')].every(n=>n.scrollWidth<=n.clientWidth+1)));
+  }
   const view={title:'Review',locale:'en',theme:'consulting',blocks:[
    {type:'table',columns:['Region','Growth','Revenue'],rows:[['A','-10%','$1,100'],['B','-2%','($2)'],['C','','—'],['D','1.5%','$3'],['E','1.25%','$0.5']]},
    {type:'waterfall',labels:['Opening','Sales','Fees','Other'],values:[.1,.2,0,-.3]},
@@ -18,8 +27,11 @@ require('./browser/run.cjs')('reliability',async b=>{
    await p.locator('[data-kind=forecast] svg').waitFor();
    const table=p.locator('section[data-kind=table]'),heads=table.locator('thead button');
    const order=()=>table.locator('tbody td:nth-child(2)').allTextContents();
+   assert.deepEqual(await heads.allTextContents(),['Region','Growth','Revenue']);
    await heads.nth(1).click();assert.deepEqual(await order(),['A','B','E','D','C']);
+   assert.deepEqual(await heads.allTextContents(),['Region','Growth ↑','Revenue']);
    await heads.nth(1).click();assert.deepEqual(await order(),['D','E','B','A','C']);
+   assert.deepEqual(await heads.allTextContents(),['Region','Growth ↓','Revenue']);
    await heads.nth(2).click();assert.deepEqual(await order(),['B','E','D','A','C']);
    await table.locator('tbody input').first().check();
    await table.locator('input[type=search]').fill('D');
@@ -40,6 +52,43 @@ require('./browser/run.cjs')('reliability',async b=>{
    });
    assert.equal(report.end,'0');assert.ok(!report.tiny&&report.labels&&Math.abs(report.ratio-10)<.001,JSON.stringify(report));
    assert.doesNotMatch(report.stack,/NaN/);
+  }
+  // A tall inline answer should scroll with the conversation, including its source note.
+  const tableView={title:'開發進度',theme:'consulting',locale:'zh-Hant',footnote:'註：合併數不代表工時或功能數。',blocks:[
+    ...view.blocks.slice(1,3),
+    {type:'table',columns:['成員或帳號','已合併 PR','可核對的進度'],rows:Array.from({length:5},(_,i)=>['帳號 '+i,String(i),'首用、記憶編輯、Windows 發版、Today 後端'])}
+  ]};
+  for(const width of [390,728]){
+    await p.goto('about:blank');
+    await p.setContent('<iframe style="border:0;width:'+width+'px"></iframe>');
+    await p.evaluate(({html,view})=>{
+      const f=document.querySelector('iframe');
+      window.send=payload=>f.contentWindow.postMessage({jsonrpc:'2.0',...payload},'*');
+      onmessage=({data:m})=>{
+        if(m.method==='ui/initialize')send({id:m.id,result:{protocolVersion:m.params.protocolVersion,hostContext:{displayMode:'inline'}}});
+        if(m.method==='ui/notifications/initialized')send({method:'ui/notifications/tool-result',params:{structuredContent:{view}}});
+        if(m.method==='ui/notifications/size-changed')f.height=String(m.params.height);
+      };
+      f.srcdoc=html;
+    },{html:render(),view:tableView});
+    const fits=()=>{
+      const f=document.querySelector('iframe'),d=f.contentDocument,foot=d.querySelector('footer');
+      return foot&&+f.height>780&&foot.getBoundingClientRect().bottom<=+f.height&&d.documentElement.scrollHeight<=+f.height;
+    };
+    await p.waitForFunction(fits);
+    const grid=p.frameLocator('iframe').locator('[data-kind=table]');
+    assert.equal(await grid.locator('tbody tr:visible').count(),5);
+    assert(await grid.locator('.scroll').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    const before=await p.locator('iframe').evaluate(f=>+f.height);
+    await grid.locator('input[type=search]').fill('帳號 2');
+    await p.waitForFunction(h=>+document.querySelector('iframe').height<h,before);
+    await grid.locator('input[type=search]').fill('');
+    await p.waitForFunction(fits);
+    await p.evaluate(()=>send({method:'ui/notifications/host-context-changed',params:{containerDimensions:{maxHeight:420}}}));
+    await p.waitForFunction(()=>+document.querySelector('iframe').height===420);
+    await p.evaluate(()=>send({method:'ui/notifications/host-context-changed',params:{containerDimensions:{}}}));
+    await p.waitForFunction(fits);
+    console.log('PASS inline fit',width,before);
   }
   await p.goto('about:blank');await p.setContent('<iframe></iframe>');
   await p.evaluate(({html,view})=>{

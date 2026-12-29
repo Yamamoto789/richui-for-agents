@@ -21,6 +21,9 @@ if(unknown===undefined || (chosen.length&&args[0].startsWith('--'))){
     if(unknown!==undefined)throw Error('Unknown argument '+unknown);
   }
   await import('../skills/rich-ui/scripts/server.mjs');
+}else if(args[0]==='disconnect'||args[0]==='install'&&(!args[1]||args[1].startsWith('--'))){
+  const {wizard}=await import('./wizard.mjs');
+  try{await wizard(args[0],args.slice(1))}catch(e){console.error('RichUI: '+e.message);process.exitCode=1}
 }else if(args[0]==='prompt'){
   if(unknown!=='prompt'||rest.length!==1||chosen.length>1)throw Error('Expected prompt [--presentation mode]');
   const {presentationGuide,persistentGuide}=await import('../skills/rich-ui/scripts/spec.mjs');

@@ -17,9 +17,6 @@
 #rich-ui .leaders polyline{stroke:var(--ru-ink);stroke-width:1.25;fill:none;filter:drop-shadow(0 0 1px var(--ru-bg)) drop-shadow(0 0 1px var(--ru-bg))}
 #rich-ui .plane.annotated button.pin{transform:translateY(-50%);background:none;box-shadow:none;border:none;border-radius:0;min-width:0;min-height:36px;padding:0 5px;line-height:1.2;font-size:clamp(12px,2vw,15px);font-weight:400;text-decoration:none;color:var(--ru-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:lining-nums tabular-nums}
 #rich-ui .plane.annotated button.pin:is(:hover,[aria-pressed=true]){color:var(--accent);text-decoration:none;background:transparent}
-#rich-ui .landmarks button,#rich-ui .landmarks button[aria-pressed=true]{border:0;font-weight:400;border-radius:0;background:none;padding:6px 10px}
-#rich-ui .landmarks button[aria-pressed=true]{color:var(--accent);background:var(--wash)}
-#rich-ui .landmarks button .ordinal,#rich-ui .landmarks [aria-pressed=true] .ordinal{width:auto;box-shadow:none;background:none;color:inherit;border:0;font:400 12px/1 system-ui;font-variant-numeric:tabular-nums}
 #rich-ui .sourceText{white-space:pre-wrap;line-height:1.65;overflow:auto;max-height:360px;padding:var(--ru-pad-sm);background:var(--ru-fill)}
 #rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck .tile strong{font-family:Arial,system-ui,sans-serif;font-weight:700;line-height:1.22;letter-spacing:-.025em;white-space:nowrap}
 #rich-ui[data-theme=consulting] .tile{min-width:0}
@@ -29,12 +26,6 @@
 #rich-ui[data-theme=consulting] h3{font-weight:700}
 #rich-ui[data-theme=consulting] .numeric{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:480px){#rich-ui[data-theme=consulting] :is(.metrics,.equity) .deck{grid-template-columns:1fr}#rich-ui[data-theme=consulting] :is(.metrics,.equity) .tile{display:flex;align-items:baseline;flex-flow:row wrap;justify-content:space-between;border-left:0;padding:8px 10px}}
-/* Steps are navigation, not image markers. Keep the heading and ordinal together. */
-#rich-ui .timeline .milestone{display:flex;align-items:baseline;justify-content:center;gap:7px;flex-basis:125px;border-radius:0;border:0;font-weight:400;padding:8px 6px}
-#rich-ui .timeline .milestone::before{display:none}
-#rich-ui .timeline .milestone[aria-current]{background:var(--wash)}
-#rich-ui .timeline .milestone .ordinal{display:inline;width:auto;height:auto;border:0;box-shadow:none;background:none;color:inherit;font:400 12px/1.35 system-ui;font-variant-numeric:tabular-nums}
-#rich-ui .timeline .stepName{white-space:normal;text-align:start}
 #rich-ui .versionGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--ru-section);align-items:start}
 #rich-ui .versionText{white-space:pre-wrap;font-variant-numeric:tabular-nums;font-size:var(--ru-text-sm);max-height:22rem;overflow:auto;border-top:1px solid var(--ru-line);padding-top:9px}
 #rich-ui .revisions button{font-size:var(--ru-text-sm);padding:4px 10px}

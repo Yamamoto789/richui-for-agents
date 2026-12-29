@@ -59,6 +59,7 @@ function revise(view,index){
   choose(1);
   latest[index]={holder,next};
   current.blocks[index]=view.blocks[index];
+  mounted.examples.refresh(current);
   const plain=root.querySelector('.readingText');
   plain.replaceChildren();
   if(!plain.hidden)for(const line of summary(current,true).split('\n'))plain.append(el('p','',line));
@@ -79,8 +80,9 @@ function show(view){
     if(view.eyebrow)top.append(el('small','eyebrow',view.eyebrow));
     top.append(el('h2','',view.title));
     if(view.description)top.append(el('p','hint',view.description));
-    root.append(top,playground());
-    mounted={current:view,originals:[],latest:[]};
+    const examples=playground(view);
+    root.append(top,examples);
+    mounted={current:view,examples,originals:[],latest:[]};
     const columns=view.layout==='columns'?box('reportColumns'):null;
     if(columns)root.append(columns);
     view.blocks.forEach((b,i)=>{
@@ -108,8 +110,8 @@ function show(view){
     if(!embedded){
       let last=-1;
       reportHeight=()=>{
-        const cap=doc.dataset.mode==='inline'?Math.min(780,maxHeight):maxHeight;
-        const height=Math.min(cap,Math.ceil(root.getBoundingClientRect().height)+2);
+        // Inline replies grow with their content. Only the host can impose a viewport limit.
+        const height=Math.min(maxHeight,Math.ceil(root.getBoundingClientRect().height)+2);
         if(last!==height){last=height;notify('ui/notifications/size-changed',{height})}
       };
       const observer=new ResizeObserver(reportHeight);
