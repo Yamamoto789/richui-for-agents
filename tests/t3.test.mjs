@@ -217,3 +217,36 @@ test('T3 HTML mode has exactly one route for each chart, other clients retain na
     assert.equal(Number(native)+renders,1);
   }
 });
+
+test('T3 auto delivery never replays an unacknowledged native chart or table',async()=>{
+  const capabilities={extensions:{'io.modelcontextprotocol/ui':{mimeTypes:['text/html;profile=mcp-app']}}};
+  for(const block of [{type:'bar',labels:['A','B','C'],values:[405.6,267.8,225.6],unit:' ms'},
+    {type:'table',columns:['Framework','ms'],rows:[['A','405.6'],['B','267.8'],['C','225.6']]}]){
+    const doc={title:'Benchmark',blocks:[block]};
+    for(const apps of [false,true]){
+      const input=[['initialize',{clientInfo:{name:'T3 Code'},capabilities:apps?capabilities:{}}],
+        ['tools/list',{}],['tools/call',{name:'rich_ui_render',arguments:doc}]]
+        .map(([method,params],i)=>JSON.stringify({jsonrpc:'2.0',id:i,method,params})).join('\n')+'\n';
+      const [init,list,result]=execFileSync(process.execPath,['skills/rich-ui/scripts/server.mjs'],{encoding:'utf8',input,
+        env:{...process.env,RICHUI_T3_DELIVERY:'',RICHUI_PRESENTATION:'rich'}}).trim().split('\n').map(s=>JSON.parse(s).result);
+      assert.equal(list.tools[0].description,init.instructions);
+      assert(Buffer.byteLength(init.instructions)<=2048);
+      const meta=list.tools[0]._meta;
+      assert.equal(!!meta.ui?.resourceUri,apps);
+      assert.equal(!!meta['ui/resourceUri'],apps);
+      assert.deepEqual(result.structuredContent.view,doc);
+      let renders=0,previews=0;
+      const callbacks={html_preview(){previews++;return {contentHeight:280}},
+        html_render(){renders++;return {htmlRender:{attachmentId:'chart'}}}};
+      const outcome=await deliverToHost(result,callbacks);
+      if(apps){
+        assert.equal(outcome.status,'text');
+        assert.equal(outcome.reason,'unconfirmed');
+        assert.equal((await deliverToHost(result,{...callbacks,displayed:true})).status,'already-displayed');
+        assert.equal((await deliverToHost({result,t3McpApp:{tool:'rich_ui_render',attachmentId:'native'}},callbacks)).attachmentId,'native');
+      }else assert.equal(outcome.attachmentId,'chart');
+      assert.equal(previews,Number(!apps));
+      assert.equal(renders+Number(apps),1);
+    }
+  }
+});

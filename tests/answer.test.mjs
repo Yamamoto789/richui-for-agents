@@ -219,3 +219,17 @@ test('short pipeline chains survive a previous table without swallowing prose',a
   }
   assert.equal(found('Settings → Privacy → Location').length,0);
 });
+
+test('unconfirmed native delivery keeps the section and does not issue a second tool call',async()=>{
+  let retries=0;
+  const host=screen({
+    requestViews:items=>Object.fromEntries(items.map(r=>[r.id,{structuredContent:{view:replacements([r])[r.id]},
+      _meta:{'io.github.yamamoto789/t3Delivery':'native'}}])),
+    callTool(){retries++}
+  });
+  const out=await createAdapter().createAnswerPresenter(host)(report,facts);
+  assert.equal(out.body,report);
+  assert.equal(retries,0);
+  assert.equal(host.views.length,0);
+  assert(out.sections.slice(1).every(s=>s.diagrams[0].reason==='unconfirmed'));
+});

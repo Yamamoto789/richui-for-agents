@@ -231,12 +231,14 @@ export function createAdapter({components,delivery='html',target='standalone',ex
     const view=structuredClone(result?.structuredContent ? validate(result.structuredContent.view,schema) : resolveView(result));
     const app=envelope?.t3McpApp;
     const native=result?.structuredContent&&app?.tool===name&&typeof app.attachmentId==='string'&&app.attachmentId.trim();
-    return {view,attachmentId:native?app.attachmentId:null};
+    const nativeOnly=result?.structuredContent&&result._meta?.['io.github.yamamoto789/t3Delivery']==='native';
+    return {view,attachmentId:native?app.attachmentId:null,nativeOnly};
   }
   // Host callbacks are trusted application code. Never obtain them from a model response.
   async function deliverToHost(input,host={},fromTool=false){
-    const {view,attachmentId}=openResult(input,fromTool);
+    const {view,attachmentId,nativeOnly}=openResult(input,fromTool);
     if(attachmentId)return {status:'already-displayed',attachmentId};
+    if(nativeOnly&&host.displayed!==true)return {status:'text',reason:'unconfirmed',text:summary(view)};
     return deliverView(view,host,{extended,target});
   }
   async function send(approved,host){
@@ -347,9 +349,10 @@ export function createAdapter({components,delivery='html',target='standalone',ex
       }
       for(const d of pending)d.outcome={status:'text',reason:'invalid',error:d.error};
     }
-    async function display({view,attachmentId}){
+    async function display({view,attachmentId,nativeOnly}){
       const key=viewKey(view);
       if(attachmentId){views.add(key);return {status:'already-displayed',attachmentId}}
+      if(nativeOnly)return {status:'text',reason:'unconfirmed'};
       // The drawing differs from what that view replaced, so its text stays.
       if(views.has(key))return {status:'duplicate',reason:'identical-view'};
       if(views.size&&host.capabilities?.multipleViews===false)return {status:'skipped',reason:'single-view'};

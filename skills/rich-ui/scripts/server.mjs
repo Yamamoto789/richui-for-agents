@@ -33,10 +33,11 @@ function presentation(){
 }
 // Some hosts proxy their client identity. Allow explicit selection for those sessions.
 // Explicit per-server transport choice for T3 installations with an HTML display surface.
-const htmlOnly=process.env.RICHUI_T3_DELIVERY==='html';
-let t3=htmlOnly||process.env.RICHUI_HOST==='t3';
+const delivery=process.env.RICHUI_T3_DELIVERY;
+let t3=delivery==='html'||delivery==='native'||process.env.RICHUI_HOST==='t3';
+let htmlOnly=delivery==='html';
 const mode=presentation();
-const instructions=describe(inputSchema,mode)+(htmlOnly?' T3 HTML only. Render the returned view once via html_preview and html_render.':'');
+let instructions=describe(inputSchema,mode);
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
@@ -66,10 +67,24 @@ const workspace={
 };
 if(mode==='rich'||mode==='auto')tool._meta['anthropic/alwaysLoad']=true;
 
-if(htmlOnly){
-  delete tool._meta.ui;
-  delete tool._meta['ui/resourceUri'];
+// Negotiate before tools/list. A native route is not proof of display.
+function chooseDelivery(capabilities){
+  if(!t3)return;
+  const types=capabilities?.extensions?.['io.modelcontextprotocol/ui']?.mimeTypes;
+  const apps=Array.isArray(types)&&types.includes('text/html;profile=mcp-app');
+  htmlOnly=delivery==='html'||(delivery!=='native'&&!apps);
+  if(htmlOnly){
+    delete tool._meta.ui;
+    delete tool._meta['ui/resourceUri'];
+  }else{
+    tool._meta.ui={resourceUri:uri,visibility:['model']};
+    tool._meta['ui/resourceUri']=uri;
+  }
+  tool.description=instructions=describe(inputSchema,mode)+(htmlOnly?
+    ' T3 HTML only. Render the returned view once via html_preview and html_render.':
+    ' T3 native only. A hidden receipt is not a failure. Never replay this call via HTML.');
 }
+chooseDelivery();
 const tools=process.argv.includes('--antigravity')?[tool,workspace]:[tool];
 const extensions=modules||flags.includes('--management')
   ?await (await import('./extensions/index.mjs')).loadExtensions(flags,tool,info,true):null;
@@ -147,15 +162,18 @@ async function handle(line){
   if(current && (version!==modern || !record(params._meta?.['io.modelcontextprotocol/clientCapabilities'])))
     return problem(id,-32602,'Expected protocolVersion and clientCapabilities in _meta');
   const done=result=>{
-    if(htmlOnly&&result.structuredContent?.view){
-      result.content.unshift({type:'text',text:'T3 HTML delivery only. Preview and display this view once unless already shown. Do not duplicate it in Markdown.'});
+    if(t3&&method==='tools/call'&&params.name===tool.name&&result.structuredContent?.view){
+      if(!htmlOnly)result._meta={...result._meta,'io.github.yamamoto789/t3Delivery':'native'};
+      result.content.unshift({type:'text',text:htmlOnly?
+        'T3 HTML delivery only. Preview and display this view once unless already shown. Do not duplicate it in Markdown.':
+        'T3 native delivery only. Do not replay via HTML or call again. A missing attachment receipt means display is unconfirmed.'});
     }
     if(t3&&result.structuredContent&&Buffer.byteLength(JSON.stringify(result))>t3Limits.result){
       result={isError:true,content:[{type:'text',text:'RichUI result exceeds the T3 inline budget. Split the view or use richui-for-agents render with the original view JSON to save an HTML file. No rows were silently removed.'}]};
     }
     const old=['tools/call','resources/read'].includes(method)&&replaced();
     if(old){
-      result={...result,_meta:{'io.github.yamamoto789/reconnect':old}};
+      result={...result,_meta:{...result._meta,'io.github.yamamoto789/reconnect':old}};
       if(result.content)result.content=[...result.content,{type:'text',text:reconnect(old)}];
     }
     return {jsonrpc:'2.0',id,result:current?{
@@ -166,9 +184,11 @@ async function handle(line){
   switch(method){
     case 'initialize':
       t3 ||= isT3(params.clientInfo?.name);
+      chooseDelivery(params.capabilities);
       return done({protocolVersion:legacy.includes(params.protocolVersion)?params.protocolVersion:legacy[0],
         capabilities,serverInfo:info,instructions});
     case 'server/discover':
+      chooseDelivery(params._meta['io.modelcontextprotocol/clientCapabilities']);
       return done({supportedVersions:[modern,...legacy],capabilities,instructions});
     case 'ping':return done({});
     case 'tools/list': return done({tools});

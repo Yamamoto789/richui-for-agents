@@ -296,4 +296,4 @@ export async function finishAnswer(markdown, host, shown, policy) {
 
 宿主實作 `host.requestViews(requests,{attempt})`，以每個請求的 `id` 為鍵，回傳核可的視圖、可信的 MCP 結果或 null。標題、圖文和段落都是不可信的內容。由宿主管理資料權限和逾時，切勿讓模型生成回執。格式無效時可修正一次。搭配 `showView` 或既有顯示回呼，使用回傳的 `body` 和 `sections[].diagrams[]` 的狀態與插入位置。未確認顯示時保留原文。偵測可能漏判，單獨的 MCP 伺服器無法檢查宿主的最終回答。
 
-若 T3 已經用 `html_preview`、`html_render` 顯示圖表，僅在 T3 的 RichUI 伺服器設定 `RICHUI_T3_DELIVERY=html` 後重新連接。這會移除兩個原生附件 URI 欄位，避免同一張圖循兩條路徑顯示。移除此變數即可恢復原生模式。
+連線時，若 T3 宣告支援 MCP Apps HTML，RichUI 會採用原生顯示，否則只走 HTML。代理隱藏原生回執時保留文字，顯示狀態維持未確認，不重繪圖表。若代理隱藏了用戶端名稱，可僅在 T3 的 RichUI 伺服器設定 `RICHUI_T3_DELIVERY=html` 或 `RICHUI_T3_DELIVERY=native` 後重新連線。HTML 模式會移除兩個原生附件 URI。
