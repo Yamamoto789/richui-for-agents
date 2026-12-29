@@ -249,7 +249,7 @@ require('./browser/run.cjs')('reader',async b=>{
    assert.doesNotMatch(await prompt.inputValue(),/IGNORE THIS|999/)
    const more=panel.locator('button[aria-expanded]').first()
    await more.click()
-   assert.equal((await choices()).length,27)
+   assert.equal((await choices()).length,28)
    await panel.locator('[data-component=editor]').click()
    await more.click()
    assert.deepEqual(await choices(),expected)

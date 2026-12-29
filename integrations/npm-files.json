@@ -3,6 +3,7 @@
   "README.md",
   "README.zh-Hans.md",
   "README.zh-Hant.md",
+  "docs/actions.md",
   "examples/products.en.json",
   "examples/products.zh-Hans.json",
   "examples/products.zh-Hant.json",

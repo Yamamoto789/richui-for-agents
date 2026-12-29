@@ -31,6 +31,7 @@ export function describe(schema,mode='auto',detailed=false){
   const priority=['Never invent metrics. Use theme auto unless the purpose or requested style is clear.'];
   if(schema.properties.blocks.items.properties.nodes)priority.push('Select a framework by the question, without waiting for a framework name. Prefer direct arithmetic for a simple question. Include framework, why and nodes with label, detail, source, assumption and action when known. Separate evidence from hypotheses. Never invent scores, shares or costs. Ask for missing inputs or use a partial scenario. Give alternatives distinct perspective labels to switch without losing edits.');
   if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
+  if(kinds.includes('action'))priority.push('Use action for host-backed requests. Secrets and login stay in the native host. Submission is not success.');
   priority.push('Choose the component by task. Read only relevant richui://guide/ resources.');
   if(!detailed&&kinds.length>8){
     const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');

@@ -7,6 +7,22 @@ const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 const docs={},media=[],index=new Map();
 for(const lang of ['en','zh-Hant','zh-Hans']){
   const group=docs[lang]=figures(lang);
+  const t=(en,tw,cn=tw)=>lang==='en'?en:lang==='zh-Hant'?tw:cn;
+  const card=(id,kind,title,extra)=>({type:'action',id,kind,title,...extra});
+  const boundary=t('Simulation only. No credentials. The demo host cancels this request.',
+    '僅供示範，不輸入任何憑證。示範宿主會取消請求。','仅供示范，不输入任何凭据。示范宿主会取消请求。');
+  group.actions=validate({locale:lang,title:t('Report handoff','報告交付','报告交付'),
+    description:t('Local simulation · Try each card separately. Nothing is sent.','本機模擬 · 可分別試用每張卡片，不會實際傳送。','本机模拟 · 可分别试用每张卡片，不会实际发送。'),
+    blocks:[
+      card('format','selection',t('Choose a format','選擇格式','选择格式'),{choices:['PDF','HTML','CSV']}),
+      card('date','confirmation',t('Use the latest reporting period?','使用最新一期資料？','使用最新一期数据？')),
+      card('review','approval',t('Approve the sample report?','核准這份示範報告？','批准这份示范报告？'),{detail:t('Simulate delivery to the project team.','模擬交付給專案團隊。','模拟交付给项目团队。')}),
+      card('delivery','status',t('Delivery progress','交付進度','交付进度'),{state:'pending'}),
+      card('note','input',t('Add a public note','附上公開備註','附上公开备注'),{label:t('Note to readers','給讀者的話','给读者的话')}),
+      card('export','retry',t('Retry a failed export','重試匯出','重试导出'),{detail:t('The first attempt fails. Try again to recover.','第一次會失敗，再試一次即可恢復。','第一次会失败，再试一次即可恢复。')}),
+      card('account','authentication',t('Sign in to the workspace','登入工作區','登录工作区'),{detail:boundary}),
+      card('vault','secureInput',t('Use a private prompt','使用私密輸入','使用私密输入'),{detail:boundary})
+    ]});
   group.research=validate(researchExample(JSON.parse(read('../examples/research.json')),lang));
   for(const key of ['strategy','markets','products','comparison','finance','decision']){
     group[key]=validate(JSON.parse(read('../examples/'+key+'.'+lang+'.json')));

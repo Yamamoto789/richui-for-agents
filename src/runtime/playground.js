@@ -6,7 +6,7 @@ function suggestedTypes(blocks){
   const used=[...new Set(blocks.map(b=>b.type))];
   const [first]=blocks;
   const alternatives={
-    process:['table','cards'],cards:['table','editor'],form:['editor','table'],editor:['form','sources'],
+    action:['form','process'],process:['table','cards'],cards:['table','editor'],form:['editor','table'],editor:['form','sources'],
     gallery:['cards','sources'],sources:['table','cards'],map:['table','cards'],
     bar:['table','cards'],line:['table','bar'],waterfall:['bar','table'],
     stacked:['multiples','table'],multiline:['multiples','table'],multiples:['multiline','table'],

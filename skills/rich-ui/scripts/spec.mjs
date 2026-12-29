@@ -53,19 +53,24 @@ equity:{type:'boolean',description:'Line only. Positive USD equity observations,
 formats:list(choice('text','usd','changeUSD','changePct'),16),
 };
 
-const properties={"bar":["labels","values","format","unit"],"line":["labels","values","format","unit","equity"],"table":["columns","rows","formats","columnFormat"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values","format","unit"],"stacked":["labels","series","format","unit"],"multiline":["labels","series","format","unit"],"multiples":["labels","series","format","unit"],"forecast":["labels","values","lower","upper","actualCount","format","unit"],"scatter":["labels","values","xValues","format","sizes","xUnit","unit"],"matrix":["labels","series","baseline","format","unit"],"composite":["labels","values","breakdown","format","unit"],"market":["kind","labels","values","name","unit","format","open","high","low","volume","lower","upper","series","events","sync"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones","frameworkId","framework","why","perspective","reverseX","unit"],"canvas":["nodes","frameworkId","framework","why","perspective","grid"],"relationship":["nodes","center","frameworkId","framework","why","perspective"],"tree":["nodes","frameworkId","framework","why","perspective"],"funnel":["nodes","frameworkId","framework","why","perspective","unit"],"scorecard":["nodes","headings","frameworkId","framework","why","perspective"],"process":["nodes","frameworkId","framework","why","perspective"],"scenario":["nodes","formula","drivers","frameworkId","framework","why","perspective","unit"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
-const required={"bar":["labels","values"],"line":["labels","values"],"table":["columns","rows"],"cards":["items"],"gallery":["items"],"sources":["items"],"map":["items"],"form":["fields"],"editor":["text"],"waterfall":["labels","values"],"stacked":["labels","series"],"multiline":["labels","series"],"multiples":["labels","series"],"forecast":["labels","values","lower","upper","actualCount"],"scatter":["labels","values","xValues"],"matrix":["labels","series","baseline"],"composite":["labels","values","breakdown"],"market":["kind","labels","values"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones"],"canvas":["nodes"],"relationship":["nodes","center"],"tree":["nodes"],"funnel":["nodes"],"scorecard":["nodes","headings"],"process":["nodes"],"scenario":["nodes","formula","drivers"],"comparison":["kind","quotes"],"decision":["criteria","options"]};
-export const coreComponents=Object.freeze(["bar","line","table","cards","gallery","sources","map","form","editor","waterfall","stacked","multiline","multiples","forecast","scatter","matrix","composite","market","correlation","quadrant","canvas","relationship","tree","funnel","scorecard","process","scenario"]);
+const properties={"bar":["labels","values","format","unit"],"line":["labels","values","format","unit","equity"],"table":["columns","rows","formats","columnFormat"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"action":["id","kind","title","detail","choices","label","url","state"],"editor":["text"],"waterfall":["labels","values","format","unit"],"stacked":["labels","series","format","unit"],"multiline":["labels","series","format","unit"],"multiples":["labels","series","format","unit"],"forecast":["labels","values","lower","upper","actualCount","format","unit"],"scatter":["labels","values","xValues","format","sizes","xUnit","unit"],"matrix":["labels","series","baseline","format","unit"],"composite":["labels","values","breakdown","format","unit"],"market":["kind","labels","values","name","unit","format","open","high","low","volume","lower","upper","series","events","sync"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones","frameworkId","framework","why","perspective","reverseX","unit"],"canvas":["nodes","frameworkId","framework","why","perspective","grid"],"relationship":["nodes","center","frameworkId","framework","why","perspective"],"tree":["nodes","frameworkId","framework","why","perspective"],"funnel":["nodes","frameworkId","framework","why","perspective","unit"],"scorecard":["nodes","headings","frameworkId","framework","why","perspective"],"process":["nodes","frameworkId","framework","why","perspective"],"scenario":["nodes","formula","drivers","frameworkId","framework","why","perspective","unit"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
+const required={"bar":["labels","values"],"line":["labels","values"],"table":["columns","rows"],"cards":["items"],"gallery":["items"],"sources":["items"],"map":["items"],"form":["fields"],"action":["id","kind","title"],"editor":["text"],"waterfall":["labels","values"],"stacked":["labels","series"],"multiline":["labels","series"],"multiples":["labels","series"],"forecast":["labels","values","lower","upper","actualCount"],"scatter":["labels","values","xValues"],"matrix":["labels","series","baseline"],"composite":["labels","values","breakdown"],"market":["kind","labels","values"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones"],"canvas":["nodes"],"relationship":["nodes","center"],"tree":["nodes"],"funnel":["nodes"],"scorecard":["nodes","headings"],"process":["nodes"],"scenario":["nodes","formula","drivers"],"comparison":["kind","quotes"],"decision":["criteria","options"]};
+export const coreComponents=Object.freeze(["bar","line","table","cards","gallery","sources","map","form","action","editor","waterfall","stacked","multiline","multiples","forecast","scatter","matrix","composite","market","correlation","quadrant","canvas","relationship","tree","funnel","scorecard","process","scenario"]);
 const financial=record({
 digits:{type:'integer',minimum:0,maximum:8},
 sign:choice('auto','always','accounting'),currency:string(3,'ISO currency code, e.g. USD'),
 suffix:string(12,'Display only, e.g. %, bp or ×. No scaling.')
 });
+const actionKinds=['confirmation','approval','selection','input','authentication','secureInput','status','retry'];
 const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
 const frameworkTypes={"bcg":"quadrant","ansoff":"canvas","swot":"canvas","vrio":"scorecard","porter-five-forces":"relationship","bmc":"canvas","raci":"scorecard","okr":"tree","toc":"process","aarrr":"funnel","ltv-cac":"scenario","break-even":"scenario"};
 const block = record({
 frameworkId:choice(...Object.keys(frameworkTypes)),
 ...domainFields,
+id:string(64,'Unique action ID. Use letters, digits, dot, hyphen or underscore.'),
+detail:string(600),choices:list(string(120),16,2),label:string(90,'Public, non-sensitive input only.'),
+url:string(2048,'Public HTTPS sign-in page only. Never include credentials or one-time links.'),
+state:choice('pending','running','failed','cancelled','succeeded'),
 framework:string(80,'Localized display name. Prefer frameworkId for machine-readable classification.'),
 why:string(400,'Why this lens answers the question, including evidence gaps.'),
 perspective:string(60,'Alternative view button label. Use distinct labels across blocks.'),
@@ -156,8 +161,9 @@ components.some(c=>!supported.includes(c)))throw Error('Invalid RichUI component
 const schema=structuredClone(fullSchema);
 const fields=schema.properties.blocks.items.properties;
 fields.type.enum=[...components];
+fields.kind=choice(...(components.includes('market')?marketKinds:[]),
+...(components.includes('comparison')?domainFields.kind.enum:[]),...(components.includes('action')?actionKinds:[]));
 if(components.includes('market')){
-fields.kind=choice(...marketKinds,...(components.includes('comparison')?domainFields.kind.enum:[]));
 for(const a of [fields.labels,fields.values,fields.lower,fields.upper,fields.series.items.properties.values])a.maxItems=240;
 }
 
@@ -206,6 +212,7 @@ const kinds=schema.properties.blocks.items.properties.type.enum;
 const priority=['Never invent metrics. Use theme auto unless the purpose or requested style is clear.'];
 if(schema.properties.blocks.items.properties.nodes)priority.push('Select a framework by the question, without waiting for a framework name. Prefer direct arithmetic for a simple question. Include framework, why and nodes with label, detail, source, assumption and action when known. Separate evidence from hypotheses. Never invent scores, shares or costs. Ask for missing inputs or use a partial scenario. Give alternatives distinct perspective labels to switch without losing edits.');
 if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
+if(kinds.includes('action'))priority.push('Use action for host-backed requests. Secrets and login stay in the native host. Submission is not success.');
 priority.push('Choose the component by task. Read only relevant richui://guide/ resources.');
 if(!detailed&&kinds.length>8){
 const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
@@ -220,6 +227,7 @@ if(kinds.includes("gallery"))hints.push("Use embedded images. Gallery: use host 
 if(kinds.includes("sources"))hints.push("Cite original sources.");
 if(kinds.includes("map"))hints.push("Include lat and lon for each location.");
 if(kinds.includes("form"))hints.push("Collect structured input.");
+if(kinds.includes("action"))hints.push("Use a unique id. Selection needs choices, input needs label, status needs state. Only authentication allows a public HTTPS URL. Never request secrets as text. Host receipts alone confirm execution.");
 if(kinds.includes("editor"))hints.push("Revise a draft.");
 if(kinds.includes("waterfall"))hints.push("Waterfall starts with an opening value then signed changes. Total is automatic.");
 if(kinds.includes("stacked"))hints.push("Show additive parts.");
@@ -338,7 +346,7 @@ inspect(doc,schema,'view');
 check(new TextEncoder().encode(JSON.stringify(doc)).length<=maxDocumentBytes,'View exceeds 640 KB. Reduce rows, resize images or split the view.');
 const lenses=doc.blocks.filter(b=>b.perspective).map(b=>b.perspective.trim());
 check(new Set(lenses).size===lenses.length,'Use distinct perspective labels');
-const groups=new Map();
+const groups=new Map(),actions=new Set();
 doc.blocks.forEach((b,i)=>{
 const p='blocks['+i+']';
 const allowed=properties[b.type];
@@ -404,6 +412,15 @@ if(b.type==='sources') check(a.url,q+' needs url');
 if(b.type==='map') check(Math.abs(a.lat)<=90 && Math.abs(a.lon)<=180,q+' needs valid lat and lon');
 if(b.type!=='map') check(a.lat===undefined && a.lon===undefined,q+' coordinates require map');
 });
+if(b.type==='action'){
+check(actionKinds.includes(b.kind),p+' unknown action kind');
+check(/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(b.id)&&!actions.has(b.id),p+' needs a unique action id');
+actions.add(b.id);
+for(const [kind,field] of [['selection','choices'],['input','label'],['status','state']])
+check((b.kind===kind)===Object.hasOwn(b,field),p+' '+field+' is required only for '+kind);
+if(b.choices)check(new Set(b.choices.map(v=>v.trim())).size===b.choices.length,p+' duplicate choice');
+if(b.url)check(b.kind==='authentication'&&publicLink(b.url)&&!/[?#]/.test(b.url),p+' use a public HTTPS sign-in page without query or fragment');
+}
 if(b.fields){
 check(new Set(b.fields.map(f=>f.label.trim())).size===b.fields.length,p+' requires unique field labels');
 for(const f of b.fields){
@@ -513,6 +530,16 @@ if(b.items) for(const a of b.items) lines.push([a.title,a.value,a.detail,...(a.p
 }
 if(["form"].includes(b.type)){
 if(b.fields) for(const f of b.fields) lines.push(f.label+(f.required?' *':'')+(f.options?' ('+f.options.join(' / ')+')':''));
+}
+if(["action"].includes(b.type)){
+const actionLabels={
+confirmation:['Confirm','確認','确认'],approval:['Approval','審批','审批'],
+selection:['Selection','選擇','选择'],input:['Non-sensitive input','一般輸入','普通输入'],
+authentication:['Sign in through the host','請透過宿主登入','请通过宿主登录'],
+secureInput:['Use the host’s private prompt only','僅限宿主私密輸入','仅限宿主私密输入'],
+status:['Reported status','回報狀態','报告状态'],retry:['Retry','重試','重试']
+};
+lines.push(actionLabels[b.kind][en?0:view.locale==='zh-Hans'?2:1],b.detail,b.label,b.choices?.join(' / '),b.state,b.url);
 }
 if(["editor"].includes(b.type)){
 if(b.text) lines.push(b.text);

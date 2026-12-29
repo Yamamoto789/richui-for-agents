@@ -83,9 +83,15 @@ async function connect(){
     message.setAttribute('role','alert');
     parent.append(message);
   }
+  const initId=uid+1;
   window.addEventListener('message',e=>{
     const m=e.data;
     if(disposed||e.source!==parent||m?.jsonrpc!=='2.0')return;
+    if(!ready&&!m.method&&m.id===initId&&pending.has(initId))hostOrigin=e.origin;
+    if(ready&&m.method==='richui/receipt'){
+      if(e.origin===hostOrigin)for(const receive of actionListeners)receive(m.params);
+      return;
+    }
     if(!m.method && pending.has(m.id)){pending.get(m.id)(m);pending.delete(m.id);return}
     if(m.method==='ui/resource-teardown'){
       post({id:m.id,result:{}});disposed=true;
@@ -111,7 +117,7 @@ async function connect(){
     if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
   });
   try{
-    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'@VERSION@'},appCapabilities:{availableDisplayModes:['inline','fullscreen']}});
+    const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'@VERSION@'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
     doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
   }catch{
     if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

@@ -12,7 +12,7 @@ For the same latency data, explaining percentiles calls for learning, recommendi
 
 ## Agent interface
 
-When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 27 components** / **試用 27 種元件** / **试用 27 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
+When asked to try RichUI or explore its components, render the example below in the user's language, label it as sample data and point to **Try 28 components** / **試用 28 種元件** / **试用 28 种组件** in the rendered view. Users can switch examples and copy prompts. Demo forms stay local. If inline display is unavailable, offer the [playground](https://yamamoto789.github.io/richui-for-agents/) or the standalone HTML. Never put user data into a link.
 
 For fictional prices, sales or finance demos, use USD. Keep the currency of supplied data. On Antigravity use `rich_ui_render` inline, or `rich_ui_workspace` with `{"view":...}` for an explicitly requested side panel. The full-page menu opens a sample. Claude Code can use the local renderer when the terminal returns text only.
 

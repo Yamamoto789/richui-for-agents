@@ -12,6 +12,7 @@ Generated from `src/components.mjs` · 由元件定義自動生成
 | sources | items | — | core |
 | map | items | — | core |
 | form | fields | — | core |
+| action | id, kind, title | detail, choices, label, url, state | core |
 | editor | text | — | core |
 | waterfall | labels, values | format, unit | core |
 | stacked | labels, series | format, unit | core |
