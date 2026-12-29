@@ -119,7 +119,7 @@ function validateMarket(b,p,groups){
 // Keep business interpretation with the agent. Reject ambiguous or incomplete chart data.
 function validateStrategy(b,p){
   const t=b.type,nodes=b.nodes,seen=new Set();
-  const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck'],scenario:['inputs']};
+  const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells'],funnel:['value'],process:['bottleneck','via','modules'],scenario:['inputs']};
   const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
   if(b.frameworkId){
     check(frameworkTypes[b.frameworkId]===t,p+' incompatible frameworkId and component');
@@ -140,6 +140,8 @@ function validateStrategy(b,p){
     const q=p+'.nodes['+j+']';
     for(const key of Object.keys(n))check(allowed.includes(key),q+'.'+key+' does not apply to '+t);
     check(!seen.has(n.label.trim()),q+' duplicate node label');
+    if(n.via)check(j>0,q+' first step has no incoming connection');
+    if(n.modules)check(new Set(n.modules.map(m=>m.label.trim())).size===n.modules.length,q+' duplicate module label');
     if(t==='quadrant'){
       check(n.x!==undefined&&n.y!==undefined,q+' requires x and y');
       if(bcg)check(n.x>=0&&n.x<=100&&n.rival>0&&n.rival<=100&&n.x+n.rival<=100+1e-9&&Number.isFinite(n.x/n.rival)&&n.y>=-100,q+' BCG needs own share, positive rival share and market growth in percent');

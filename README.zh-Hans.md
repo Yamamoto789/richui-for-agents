@@ -53,6 +53,8 @@ npx -y richui-for-agents@latest
 
 `quadrant` · `canvas` · `relationship` · `tree` · `funnel` · `scorecard` · `process` · `scenario`
 
+数据流可使用 `process`。在接收节点添加 `via` 标明连接，用 `modules` 列出可点选的内部模块。[工程指南](skills/rich-ui/references/engineering.md)
+
 <details><summary>产品组合与战略试算</summary>
 
 ![产品组合与战略试算](https://raw.githubusercontent.com/Yamamoto789/richui-for-agents/main/assets/strategy.zh-Hans.png)

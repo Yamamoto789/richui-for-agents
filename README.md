@@ -53,6 +53,8 @@ Ask which product to invest in, how to expand or what volume covers costs. The a
 
 `quadrant` · `canvas` · `relationship` · `tree` · `funnel` · `scorecard` · `process` · `scenario`
 
+For a data flow, use a `process` block. Put `via` on a receiving stage and `modules` inside a stage to make its parts selectable. [Engineering guide](skills/rich-ui/references/engineering.md)
+
 <details><summary>Business strategy</summary>
 
 ![Business strategy](https://raw.githubusercontent.com/Yamamoto789/richui-for-agents/main/assets/strategy.en.png)

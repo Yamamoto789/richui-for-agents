@@ -32,7 +32,8 @@ export function describe(schema,mode='auto',detailed=false){
   if(schema.properties.blocks.items.properties.nodes)priority.push('Select a framework by intent or use arithmetic. Give framework, why and nodes with label, detail, source, assumption and action. Separate facts from hypotheses. Never invent scores, shares or costs. Ask for missing inputs. Use distinct perspective labels.');
   if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
   if(kinds.includes('action'))priority.push('Use action for host-backed requests. Secrets and login stay in the native host. Submission is not success.');
-  priority.push('Choose the component by task. Read only relevant richui://guide/ resources.');
+  if(kinds.includes('process'))priority.push('Data flow: process nodes with via (incoming link) and modules [{label,detail}].');
+  priority.push('Read relevant richui://guide/ resources.');
   if(!detailed&&kinds.length>8){
     const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
     return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. T3: t3McpApp.attachmentId means already shown. Stop. Only without native display use render.mjs --t3, html_preview then html_render once per part with identical HTML. Use full contentHeight including the last row and footnotes. Split tall reports at independent sections and remeasure. If paths fail, use inline HTML or a file.';

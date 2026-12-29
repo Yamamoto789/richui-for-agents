@@ -44,7 +44,9 @@ const block = record({
   nodes:list(record({
     label:string(90),detail:string(700),source:string(300),assumption:string(400),action:string(400),
     x:number,y:number,rival:number,size:number,value:number,parent:string(90),
-    cells:list(string(180),12),inputs:list(number,4,0),bottleneck:{type:'boolean'}
+    cells:list(string(180),12),inputs:list(number,4,0),bottleneck:{type:'boolean'},
+    via:string(90,'Process only. Label the connection from the previous step.'),
+    modules:list(record({label:string(90),detail:string(400)},'label'),16)
   },'label'),24),
 
   name:string(80),format:financial,columnFormat:list(financial,16),
@@ -135,6 +137,9 @@ export function schemaFor({extended=false,components=extended?block.properties.t
   const allowed=new Set(['type','title',...components.flatMap(c=>properties[c])]);
   for(const key of Object.keys(fields)){
     if(!allowed.has(key)||(!extended&&['equity','formats'].includes(key)))delete fields[key];
+  }
+  if(fields.nodes&&!components.includes('process')){
+    for(const key of ['via','modules','bottleneck'])delete fields.nodes.items.properties[key];
   }
   if(fields.frameworkId)fields.frameworkId.enum=fields.frameworkId.enum.filter(id=>components.includes(frameworkTypes[id]));
   if(fields.items&&!components.includes('gallery'))delete fields.items.items.properties.points;

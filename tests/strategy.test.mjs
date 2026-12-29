@@ -81,3 +81,27 @@ test('framework ID carries the rule across custom names without weakening valida
     assert(describe(inputSchema,mode,true).includes('Quadrant: axes'));
   }
 });
+
+test('data flows preserve incoming connections, containment and text fallback',()=>{
+  const doc=JSON.parse(readFileSync('examples/pipeline.json'));
+  const [b]=doc.blocks;
+  const pipeline=validate(doc,inputSchema);
+  assert.equal(resolveTheme(pipeline),'engineering');
+  for(const full of [true,false]){
+    const text=summary(pipeline,full);
+    assert.doesNotMatch(text,/\[object Object\]/);
+    for(const n of b.nodes){
+      if(n.via)assert(text.includes(n.via));
+      for(const m of n.modules||[])assert(text.includes(m.label)&&text.includes(m.detail));
+    }
+  }
+  assert.ok(schemaFor({components:['process']}).properties.blocks.items.properties.nodes.items.properties.via);
+  assert.ok(!schemaFor({components:['tree']}).properties.blocks.items.properties.nodes.items.properties.modules);
+  const first=extra=>check({type:'process',nodes:[{label:'Input',...extra}]});
+  assert.throws(()=>first({via:'JSON'}),/first step/);
+  assert.throws(()=>first({modules:[{label:'A'},{label:' A'}]}),/duplicate module/);
+  assert.throws(()=>first({modules:[]}),/items/);
+  assert.throws(()=>check({type:'canvas',nodes:[b.nodes[2]]}),/does not apply/);
+  const hostile=first({modules:[{label:'</script><b>unsafe</b>'}]});
+  assert(!render(hostile).includes('</script><b>unsafe</b>'));
+});

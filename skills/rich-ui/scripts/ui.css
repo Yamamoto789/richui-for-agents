@@ -374,6 +374,34 @@ font-family:Arial,"PingFang TC",sans-serif
 #rich-ui .actionCard :is(form,button){display:none}
 #rich-ui .actionCard .actionInfo[hidden]{display:grid!important}
 }
+#rich-ui .pipeline{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:20px;align-items:stretch;--flow-accent:color-mix(in srgb,var(--ru-hue) 69%,var(--ru-ink))}
+#rich-ui .pipeRail{display:flex;flex-direction:column;align-self:start}
+#rich-ui .pipeStop{display:flex;align-items:center;text-align:left;gap:12px;background:var(--ru-fill);padding:12px 14px;min-height:54px;border-radius:8px;font-size:14px}
+#rich-ui .pipeStop svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ru-dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#rich-ui .pipeStop[aria-pressed=true]{border-color:var(--flow-accent)}
+#rich-ui .pipeStop:not([aria-pressed=true]):hover:enabled{background:var(--ru-soft)}
+#rich-ui .pipeStop[aria-pressed=true] svg{stroke:var(--flow-accent)}
+#rich-ui .pipeStop.bottleneck{border-left:3px solid var(--loss)}
+#rich-ui .pipeLink{margin-left:24px;position:relative;border-left:1px solid var(--ru-dim);min-height:32px;display:flex;align-items:center;padding:6px 0 6px 21px;flex:1}
+#rich-ui .pipeLink:after{content:"";position:absolute;bottom:2px;left:-4px;width:6px;height:6px;transform:rotate(45deg);border:solid var(--ru-dim);border-width:0 1px 1px 0}
+#rich-ui .pipeLink small{font:12px ui-monospace,monospace}
+#rich-ui .pipePanel{background:color-mix(in srgb,var(--ru-hue) 5%,var(--ru-fill));padding:16px 18px;border-top:2px solid var(--flow-accent);font-size:13px;line-height:1.65;display:grid;gap:8px;align-content:start;grid-template-columns:minmax(0,1fr)}
+#rich-ui .pipeTitle{font-size:18px;line-height:1.2;font-weight:600}
+#rich-ui .pipePosition,#rich-ui .pipePanel [role=status] span{color:var(--flow-accent);font-weight:550}
+#rich-ui .pipeParts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:4px 0}
+#rich-ui .pipePart{font-size:12.5px;padding:6px 8px;border-radius:5px;text-align:left;min-height:38px;background:color-mix(in srgb,var(--ru-bg) 58%,transparent)}
+#rich-ui .pipePart[aria-pressed=true]{color:var(--flow-accent);background:var(--ru-soft);border-color:currentColor}
+#rich-ui .pipePanel [role=status],#rich-ui .pipeAdjacent{border-top:1px solid var(--ru-line);padding-top:10px;color:var(--ru-ink)}
+#rich-ui .pipePanel [role=status]{min-height:78px}
+#rich-ui .pipePanel >button:last-child{justify-self:start}
+#rich-ui .pipeline+.contextDrafts:empty{display:none}
+@container (max-width:570px){
+#rich-ui .pipeline{grid-template-columns:minmax(0,1fr);gap:12px}
+#rich-ui .pipeStop{min-height:40px;padding-block:8px}
+#rich-ui .pipeLink{min-height:20px;padding-block:3px}
+#rich-ui .pipePanel{padding:12px}
+}
+@container (max-width:270px){#rich-ui .pipeParts{grid-template-columns:minmax(0,1fr)}}
 #rich-ui:is([data-density=compact],[data-compact]){--ru-flow:8px;--ru-section:8px;--ru-pad:10px;--ru-pad-sm:8px;--ru-gap:5px;--ru-gap-sm:6px;--ru-cell:4px;--ru-input:5px;--ru-control:28px}
 #rich-ui[data-density=comfortable]{--ru-text-xs:13px;--ru-text-sm:14px;--ru-text-md:15px;--ru-flow:24px;--ru-section:20px;--ru-pad:20px;--ru-pad-sm:16px;--ru-gap:14px;--ru-gap-sm:10px;--ru-cell:12px;--ru-input:10px;--ru-control:40px}
 #rich-ui[data-monochrome] .chart svg{filter:grayscale(1)}
