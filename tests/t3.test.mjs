@@ -196,3 +196,24 @@ test('native T3 app receipts suppress HTML for the same call, including the proa
   assert.deepEqual(calls,Array(4).fill(['preview','render']).flat());
   assert.match(describe(inputSchema,'rich'),/t3McpApp\.attachmentId/);
 });
+
+test('T3 HTML mode has exactly one route for each chart, other clients retain native Apps',async()=>{
+  const view={title:'Example',blocks:[{type:'bar',labels:['A','B','C'],values:[405.6,267.8,225.6],unit:' ms'}]};
+  for(const mode of ['html','native']){
+    const input=[['initialize',{clientInfo:{name:'T3 Code'}}],['tools/list',{}],['tools/call',{name:'rich_ui_render',arguments:view}]]
+      .map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n')+'\n';
+    const [init,tools,result]=execFileSync(process.execPath,['skills/rich-ui/scripts/server.mjs'],{encoding:'utf8',input,
+      env:{...process.env,RICHUI_T3_DELIVERY:mode,RICHUI_PRESENTATION:'rich'}}).trim().split('\n').map(s=>JSON.parse(s).result);
+    const tool=tools.tools[0],native=mode==='native';
+    assert.equal(tool.description,init.instructions);
+    assert(Buffer.byteLength(tool.description)<=2048);
+    for(const uri of [tool._meta.ui?.resourceUri,tool._meta['ui/resourceUri']])assert.equal(!!uri,native);
+    assert.deepEqual(result.structuredContent.view,view);
+    const output=native?{result,t3McpApp:{tool:tool.name,attachmentId:'first'}}:{result};
+    let previews=0,renders=0;
+    await deliverToHost({output},{html_preview(){previews++;return {contentHeight:400}},
+      html_render(){renders++;return {htmlRender:{attachmentId:'second'}}}});
+    assert.equal(previews,Number(!native));
+    assert.equal(Number(native)+renders,1);
+  }
+});

@@ -126,6 +126,17 @@ function validateStrategy(b,p){
     if(b.frameworkId==='break-even')check(b.formula==='breakEven',p+' break-even needs breakEven');
     if(b.frameworkId==='ltv-cac')check(b.formula==='ratio',p+' ltv-cac needs ratio');
   }
+  if(b.edges){
+    const labels=new Set(nodes.map(n=>n.label)),links=new Set();
+    check(nodes.every(n=>!n.via),p+' use edge labels instead of via with edges');
+    for(const {from,to,label} of b.edges){
+      check(labels.has(from)&&labels.has(to),p+' edge must reference exact node labels');
+      check(from!==to,p+' self link');
+      const id=JSON.stringify([from,to,label]);
+      check(!links.has(id),p+' duplicate edge');
+      links.add(id);
+    }
+  }
   const bcg=isBCG(b);
   if(bcg)check(t==='quadrant'&&b.cuts[0]===1&&b.reverseX!==false,p+' BCG needs a relative share cut of 1, high on the left');
   if(b.grid)check(nodes.length===4,p+' a labeled grid needs four cells');

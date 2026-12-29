@@ -105,3 +105,29 @@ test('data flows preserve incoming connections, containment and text fallback',(
   const hostile=first({modules:[{label:'</script><b>unsafe</b>'}]});
   assert(!render(hostile).includes('</script><b>unsafe</b>'));
 });
+
+test('explicit process links preserve branches, loops, conditions and nested groups',()=>{
+  const doc=JSON.parse(readFileSync('examples/network.json'));
+  const [b]=doc.blocks;
+  assert.equal(resolveTheme(check(b)),'engineering');
+  for(const full of [true,false]){
+    const text=summary(doc,full);
+    for(const {from,to,label} of b.edges){
+      assert(text.includes(from+' → '+to));
+      if(label)assert(text.includes(label));
+    }
+    assert(text.includes('Validate time'));
+  }
+  assert(!schemaFor({components:['tree']}).properties.blocks.items.properties.edges);
+  assert.throws(()=>check({...b,type:'relationship',center:'X'}),/does not apply/);
+  for(const e of [{from:'Unknown',to:'Gateway'},{from:'Devices',to:'Devices'},b.edges[0]])
+    assert.throws(()=>check({...b,edges:[...b.edges,e]}),/edge|link/);
+  check({...b,edges:[...b.edges,{from:'Display',to:'Gateway',label:'Retry'}]});
+  assert.throws(()=>check({...b,nodes:b.nodes.map((n,i)=>i===1?{...n,via:'wrong'}:n)}),/via/);
+  assert.throws(()=>check({...b,edges:Array(73).fill(b.edges[0])}),/items/);
+  for(const mode of ['auto','rich']){
+    const desc=describe(inputSchema,mode);
+    assert.match(desc,/each section.*ASCII/);
+    assert.match(desc,/edges.*from,to/);
+  }
+});

@@ -32,13 +32,15 @@ function presentation(){
   }
 }
 // Some hosts proxy their client identity. Allow explicit selection for those sessions.
-let t3=process.env.RICHUI_HOST==='t3';
+// Explicit per-server transport choice for T3 installations with an HTML display surface.
+const htmlOnly=process.env.RICHUI_T3_DELIVERY==='html';
+let t3=htmlOnly||process.env.RICHUI_HOST==='t3';
 const mode=presentation();
-const instructions=describe(inputSchema,mode);
+const instructions=describe(inputSchema,mode)+(htmlOnly?' T3 HTML only. Render the returned view once via html_preview and html_render.':'');
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'2.14.0'};
+const info={name:'rich-ui',title:'RichUI',version:'2.15.0'};
 const capabilities={tools:{},resources:{}};
 // Hosts may cache an MCP App by URI across process restarts and local rebuilds.
 const html=render(undefined,{extended});
@@ -64,6 +66,10 @@ const workspace={
 };
 if(mode==='rich'||mode==='auto')tool._meta['anthropic/alwaysLoad']=true;
 
+if(htmlOnly){
+  delete tool._meta.ui;
+  delete tool._meta['ui/resourceUri'];
+}
 const tools=process.argv.includes('--antigravity')?[tool,workspace]:[tool];
 const extensions=modules||flags.includes('--management')
   ?await (await import('./extensions/index.mjs')).loadExtensions(flags,tool,info,true):null;
@@ -141,6 +147,9 @@ async function handle(line){
   if(current && (version!==modern || !record(params._meta?.['io.modelcontextprotocol/clientCapabilities'])))
     return problem(id,-32602,'Expected protocolVersion and clientCapabilities in _meta');
   const done=result=>{
+    if(htmlOnly&&result.structuredContent?.view){
+      result.content.unshift({type:'text',text:'T3 HTML delivery only. Preview and display this view once unless already shown. Do not duplicate it in Markdown.'});
+    }
     if(t3&&result.structuredContent&&Buffer.byteLength(JSON.stringify(result))>t3Limits.result){
       result={isError:true,content:[{type:'text',text:'RichUI result exceeds the T3 inline budget. Split the view or use richui-for-agents render with the original view JSON to save an HTML file. No rows were silently removed.'}]};
     }

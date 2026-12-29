@@ -1,0 +1,91 @@
+{
+  "title": "How sensor readings reach the dashboard",
+  "locale": "en",
+  "blocks": [
+    {
+      "type": "process",
+      "nodes": [
+        {
+          "label": "Devices"
+        },
+        {
+          "label": "Gateway"
+        },
+        {
+          "label": "Processor",
+          "modules": [
+            {
+              "label": "Quality checks",
+              "detail": "Check the observation before routing.",
+              "parts": [
+                "Check units",
+                "Validate time"
+              ]
+            },
+            {
+              "label": "Routing",
+              "detail": "Select the matching destinations."
+            }
+          ]
+        },
+        {
+          "label": "Alerts"
+        },
+        {
+          "label": "Trends"
+        },
+        {
+          "label": "History"
+        },
+        {
+          "label": "Dashboard"
+        },
+        {
+          "label": "Display"
+        }
+      ],
+      "edges": [
+        {
+          "from": "Devices",
+          "to": "Gateway",
+          "label": "MQTT"
+        },
+        {
+          "from": "Gateway",
+          "to": "Processor"
+        },
+        {
+          "from": "Processor",
+          "to": "Alerts",
+          "label": "Outside limits"
+        },
+        {
+          "from": "Processor",
+          "to": "Trends",
+          "label": "Valid"
+        },
+        {
+          "from": "Processor",
+          "to": "History",
+          "label": "All"
+        },
+        {
+          "from": "Alerts",
+          "to": "Dashboard"
+        },
+        {
+          "from": "Trends",
+          "to": "Dashboard"
+        },
+        {
+          "from": "History",
+          "to": "Dashboard"
+        },
+        {
+          "from": "Dashboard",
+          "to": "Display"
+        }
+      ]
+    }
+  ]
+}

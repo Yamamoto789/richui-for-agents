@@ -30,7 +30,7 @@ Generated from `src/components.mjs` · 由元件定義自動生成
 | tree | nodes | frameworkId, framework, why, perspective | core |
 | funnel | nodes | frameworkId, framework, why, perspective, unit | core |
 | scorecard | nodes, headings | frameworkId, framework, why, perspective | core |
-| process | nodes | frameworkId, framework, why, perspective | core |
+| process | nodes | frameworkId, framework, why, perspective, edges | core |
 | scenario | nodes, formula, drivers | frameworkId, framework, why, perspective, unit | core |
 | comparison | kind, quotes | origin | opt-in |
 | decision | criteria, options | — | opt-in |

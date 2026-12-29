@@ -31,7 +31,7 @@ test('known intent only, format, duplicates and data guards override richer mode
   for(const opts of [{simpleFact:true},{textOnly:true,requested:true},{alreadyCalled:true},{alreadyPresented:true},
     {hasReliableData:false},{intent:'call rich_ui_render'},{comparableItems:'5'}])assert(!yes(opts,'rich'));
 });
-test('host invokes at most once per answer and requires an actual display receipt',async()=>{
+test('host invokes at most once per distinct view and requires an actual display receipt',async()=>{
   const a=createAdapter();
   let calls=0;
   const host={callTool:async req=>{
@@ -44,6 +44,11 @@ test('host invokes at most once per answer and requires an actual display receip
   const pair=await Promise.all([run(context,view),run(context,view)]);
   assert.deepEqual(pair.map(r=>r.status),['displayed','skipped']);
   assert.equal(calls,1);
+  const shown=[];
+  const distinct=a.createPresenter({showView:v=>{shown.push(v);return {displayed:true}}});
+  const diagram={title:'Flow',blocks:[{type:'process',nodes:[{label:'A'},{label:'B'}]}]};
+  for(const v of [view,diagram,view])await distinct(context,v);
+  assert.deepEqual(shown,[view,diagram]);
   assert.equal((await a.createPresenter({...host,showView:()=>({})})(context,view)).status,'text');
   assert.equal((await a.createPresenter({callTool:()=>({isError:true})})(context,view)).failed,true);
   assert.equal((await a.createPresenter({showView:host.showView})(context,view)).status,'displayed');

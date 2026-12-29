@@ -137,8 +137,8 @@ export const components={
       sample:({tr})=>[tr('評估矩陣','Scorecard','评估矩阵'),{type:'scorecard',framework:'RACI',headings:['PM','Dev','QA'],nodes:[{label:'Build',cells:['A','R','C']},{label:'Test',cells:['A','C','R']}]}]
     },
     process: {
-      ...strategy(),
-      hint:'Process: ordered nodes, optional bottleneck. For data flows use via for incoming links after the first node and modules:[{label,detail}] for parts inside a node.',
+      ...strategy([],['edges']),
+      hint:'Process: ordered nodes, optional bottleneck. Use via on ordered steps OR edges [{from,to,label?}] between exact node labels for forks, joins and decisions. Group internals in modules [{label,detail,parts?}].',
       sample:({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:tr('製作','Build','制作')},{label:tr('審核','Review','审核'),bottleneck:true},{label:tr('發布','Ship','发布')}]},tr('以流程圖呈現製作、審核與發布，標出審核瓶頸。','Show Build, Review and Ship as a process with Review as the bottleneck.','以流程图呈现制作、审核与发布，标出审核瓶颈。')]
     },
     scenario: {

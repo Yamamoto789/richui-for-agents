@@ -134,6 +134,39 @@ require('./browser/run.cjs')('strategy', async browser=>{
  }
  await load({title:'System',theme:'engineering',blocks:[{type:'process',nodes:[{label:'In'},{label:'Out'}]}]})
  assert.equal(await q('.pipeStop').count(),2)
+ const network=JSON.parse(readFileSync('examples/network.json'))
+ for(const [width,colorScheme] of [[320,'dark'],[390,'light'],[728,'dark'],[960,'light']]){
+   await page.setViewportSize({width,height:940})
+   await page.emulateMedia({colorScheme})
+   await load(network)
+   const paths=q('.network>svg>path[d]'),stops=q('.netRow button')
+   await paths.first().waitFor({state:'attached'})
+   assert.equal(await paths.count(),9)
+   assert.equal(await q('.network path.connected').count(),4)
+   assert.equal(await q('.pipePanel li').count(),2)
+   assert.equal(await q('.netRow').nth(3).locator('button').count(),3)
+   assert(await stops.evaluateAll(btns=>btns.every(b=>b.scrollWidth<=b.clientWidth+1&&b.offsetHeight>=44)))
+   assert.equal(await q('.pipeAdjacent button').count(),4)
+   await q('.pipeAdjacent button').nth(2).click()
+   assert.equal(await q('.pipeTitle').innerText(),'Trends')
+   assert.equal(await q('.network path.connected').count(),2)
+   await stops.nth(4).press('End')
+   assert.equal(await q('.pipeTitle').innerText(),'Display')
+   await stops.last().press('Home')
+   assert.equal(await q('.pipeTitle').innerText(),'Devices')
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ }
+ const dense={type:'process',nodes:['A','B','C','D','E','F','Long'.repeat(20)].map(label=>({label})),
+   edges:['AC','AD','BC','BD','CE','DE','EF','FA','AE'].map(s=>({from:s[0],to:s[1]}))}
+ dense.edges.push({from:'A',to:dense.nodes.at(-1).label,label:'測'.repeat(90)})
+ await load({title:'Multiple inputs and loops',blocks:[dense]})
+ for(const width of [728,320,390]){
+   await page.setViewportSize({width,height:940})
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+   assert.equal(await q('.network path[d]').count(),dense.edges.length)
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   assert(await q('.network path').evaluateAll(paths=>paths.every(n=>!n.getAttribute('d').includes('NaN'))))
+ }
  for(const f of ['agent','viewer']){
    await page.goto(pathToFileURL(f+'.html').href+'#en-strategy')
    const frame=page.frameLocator('iframe').first()
