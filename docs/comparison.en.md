@@ -7,8 +7,8 @@ The eleventh component is `comparison`. It works in the default renderer and the
 ## Enable only the tools you need
 
 ```sh
-npx -y richui-for-agents@2.15.2 --compare
-npx -y richui-for-agents@2.15.2 --offers --routes --library
+npx -y richui-for-agents@2.15.3 --compare
+npx -y richui-for-agents@2.15.3 --offers --routes --library
 node ~/.richui/launcher.mjs serve --offers --routes --library
 ```
 

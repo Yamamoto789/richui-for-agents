@@ -1,4 +1,4 @@
-function revisionControls(read,apply,describe){
+function revisionControls(read,apply,describe,reserve=false){
   const entries=[],bar=box('row revisions'),comparison=box('versionGrid');
   let cursor=-1,replaying=false,prior=null,lastTime=0;
   const undo=button(tr('撤銷','Undo','撤销'),()=>go(cursor-1));
@@ -10,7 +10,9 @@ function revisionControls(read,apply,describe){
   comparison.hidden=true;
   bar.append(undo,redo,compare);
   function refresh(){
-    bar.hidden=entries.length<2;
+    // Fixed frames measure only once. Keep the controls in the initial layout.
+    bar.hidden=!reserve&&entries.length<2;
+    compare.disabled=entries.length<2;
     undo.disabled=cursor<1;redo.disabled=cursor===entries.length-1;
     compare.setAttribute('aria-expanded',String(!comparison.hidden));
     if(comparison.hidden)return;

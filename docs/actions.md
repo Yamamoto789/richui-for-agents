@@ -57,7 +57,7 @@ window.addEventListener('message', receive)
 // On navigation, teardown or view replacement, remove the listener and call actions.dispose().
 ```
 
-A handler receives id, kind, intent, requestId, optional public value, signal and running(). Return exactly succeeded, failed or cancelled. Errors, timeouts and unexpected values yield unknown. Decline invokes no execution handler. Only retry can start again after a definitive failure. Each session rejects duplicate request IDs. Dedupe across reloads in the host. Keep outstanding action cards out of block revisions. See [the example host](https://github.com/Yamamoto789/richui-for-agents/blob/v2.15.2/agent/app.js).
+A handler receives id, kind, intent, requestId, optional public value, signal and running(). Return exactly succeeded, failed or cancelled. Errors, timeouts and unexpected values yield unknown. Decline invokes no execution handler. Only retry can start again after a definitive failure. Each session rejects duplicate request IDs. Dedupe across reloads in the host. Keep outstanding action cards out of block revisions. See [the example host](https://github.com/Yamamoto789/richui-for-agents/blob/v2.15.3/agent/app.js).
 
 For authentication, check the actual provider session before reporting success. For secureInput, use the native secure prompt and consume any private reference entirely inside the host. Never put credentials, tokens, transient sign-in URLs or references in a block, callback result, log or ordinary form. If the client only exposes an agent tool such as T3 request_secret, the agent must invoke the native tool separately and verify the result. A saved input is not a completed sign-in.
 

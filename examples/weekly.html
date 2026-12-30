@@ -956,7 +956,7 @@ tidy();select(at);
 following=false;
 return node;
 }
-function revisionControls(read,apply,describe){
+function revisionControls(read,apply,describe,reserve=false){
 const entries=[],bar=box('row revisions'),comparison=box('versionGrid');
 let cursor=-1,replaying=false,prior=null,lastTime=0;
 const undo=button(tr('撤銷','Undo','撤销'),()=>go(cursor-1));
@@ -968,7 +968,8 @@ refresh();
 comparison.hidden=true;
 bar.append(undo,redo,compare);
 function refresh(){
-bar.hidden=entries.length<2;
+bar.hidden=!reserve&&entries.length<2;
+compare.disabled=entries.length<2;
 undo.disabled=cursor<1;redo.disabled=cursor===entries.length-1;
 compare.setAttribute('aria-expanded',String(!comparison.hidden));
 if(comparison.hidden)return;
@@ -1203,7 +1204,7 @@ body.append(line);
 }
 mark();
 report.textContent=rows.length? (start+1)+'–'+Math.min(rows.length,start+limit)+' / '+rows.length :tr('找不到符合的資料','No matches','没有匹配结果');
-counts.hidden=!query&&rows.length>0&&rows.length<=limit;
+counts.hidden=(!query||full&&rows.length===b.rows.length)&&rows.length>0&&rows.length<=limit;
 pager.node.hidden=rows.length<=limit;
 pager.update(page,Math.max(1,Math.ceil(rows.length/limit)));
 }
@@ -1221,7 +1222,7 @@ if(selectable&&!demo){
 const history=revisionControls(()=>({sort,dir,page,filter:input.value,rows:chosen.value}),state=>{
 ({sort,dir,page}=state);input.value=state.filter;chosen.value=state.rows;chosen.onchange();draw();
 },()=>[input.value,sort<0?'':b.columns[sort]+(dir>0?' ↑':' ↓'),report.textContent,picks.textContent,
-...[...picked].slice(0,5).map(row=>row.join(' · '))].filter(Boolean).join('\n'));
+...[...picked].slice(0,5).map(row=>row.join(' · '))].filter(Boolean).join('\n'),full);
 node.append(history.node);
 history.record();
 chosen.addEventListener('change',history.record);
@@ -2053,7 +2054,7 @@ if(active)layer.append(path);
 }};
 }
 function pipelineView(b,demo,out){
-const nodes=b.nodes,rail=box('pipeRail'),panel=box('pipePanel'),detail=status();
+const nodes=b.nodes,rail=box('pipeRail'),panel=box('pipePanel');
 const icons={
 start:'M3 13h4l3-9 4 16 3-9h4',
 group:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -2107,26 +2108,44 @@ return [b.framework||b.frameworkId,b.why,n.label,n.detail,m?.label,m?.detail,m?.
 tr('請解釋這一段的輸入、處理與輸出。','Explain the inputs, processing and outputs here.','请解释这一段的输入、处理与输出。')];
 },demo);
 function choose(i){
-const n=nodes[i];
 selected=i;
 network?.highlight(i);
 stops.forEach((s,j)=>s.setAttribute('aria-pressed',String(i===j)));
+paint(panel,i);
+}
+function paint(panel,i,measuring=false){
+const n=nodes[i];
 const head=box('row apart',el('small','pipePosition',tr('節點','Stage','节点')+' '+(network?network.ranks.indexOf(i)+1:i+1)+' / '+nodes.length));
 if(n.modules)head.append(el('small','',n.modules.length+tr(' 個模組',' modules',' 个模块')));
 panel.replaceChildren(head,el('div','pipeTitle',n.label));
 if(n.detail)panel.append(el('p','',n.detail));
 if(n.modules){
-const list=box('pipeParts');
+const list=box('pipeParts'),detail=status();
+const describe=(target,m)=>{
+target.replaceChildren(el('span','',m.label));
+if(m.detail)target.append(el('p','',m.detail));
+if(m.parts)target.append(append(el('ul'),...m.parts.map(s=>el('li','',s))));
+};
 const pick=m=>{
 current.set(n,m);
 [...list.children].forEach((s,j)=>s.setAttribute('aria-pressed',String(n.modules[j]===m)));
-detail.replaceChildren(el('span','',m.label));
-if(m.detail)detail.append(el('p','',m.detail));
-if(m.parts)detail.append(append(el('ul'),...m.parts.map(s=>el('li','',s))));
+describe(detail,m);
 };
 for(const m of n.modules)list.append(button(m.label,()=>pick(m),'pipePart'));
-panel.append(list,detail);
+panel.append(list);
+if(measuring){
+const alternatives=box('stack');
+for(const m of n.modules){
+const sample=status();
+sample.style.gridArea='1 / 1';
+describe(sample,m);
+alternatives.append(sample);
+}
+panel.append(alternatives);
+}else{
+panel.append(detail);
 pick(current.get(n)||n.modules[0]);
+}
 }
 if(edges||!n.modules)neighbors(i).forEach((pairs,d)=>{
 if(!pairs.length)return;
@@ -2139,12 +2158,39 @@ panel.append(group);
 });
 for(const [key,name] of [['source',tr('依據','Evidence','依据')],['assumption',tr('假設','Assumption','假设')],['action',tr('下一步','Next step')]])
 if(n[key])panel.append(el('p','hint',name+' · '+n[key]));
-if(!demo&&root.dataset.interaction!=='minimal')panel.append(ask);
+if(!demo&&root.dataset.interaction!=='minimal')panel.append(measuring?ask.cloneNode(true):ask);
 }
 panel.setAttribute('aria-live','polite');
 const first=edges?network.ranks.find(i=>neighbors(i)[1].length>1)??network.ranks[0]:nodes.findIndex(n=>n.modules);
 choose(first<0?0:first);
 const layout=box(network?'pipeline networkLayout':'pipeline',rail,panel);
+if(!demo&&root.hasAttribute('data-fixed-frame')){
+let lastWidth=0;
+function reserve(force=false){
+const width=panel.getBoundingClientRect().width;
+if(!width||!force&&width===lastWidth)return;
+lastWidth=width;
+const samples=box('stack');
+samples.inert=true;
+samples.style.cssText='position:absolute;visibility:hidden;width:'+width+'px';
+nodes.forEach((_,i)=>{
+const sample=box('pipePanel');
+sample.style.gridArea='1 / 1';
+paint(sample,i,true);
+samples.append(sample);
+});
+layout.append(samples);
+const height=Math.ceil(samples.getBoundingClientRect().height);
+samples.remove();
+panel.style.minHeight=height+'px';
+}
+queueMicrotask(()=>reserve());
+const observer=new ResizeObserver(()=>reserve());
+observer.observe(rail);
+const fonts=()=>reserve(true);
+document.fonts?.addEventListener('loadingdone',fonts);
+cleanups.add(()=>{observer.disconnect();document.fonts?.removeEventListener('loadingdone',fonts)});
+}
 return append(out,layout,drafts);
 }
 function strategyView(b,demo){
@@ -3313,7 +3359,7 @@ show(content?.view??initial);
 if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
 });
 try{
-const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.15.2'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
+const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.15.3'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
 doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
 }catch{
 if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

@@ -134,6 +134,24 @@ require('./browser/run.cjs')('strategy', async browser=>{
  }
  await load({title:'System',theme:'engineering',blocks:[{type:'process',nodes:[{label:'In'},{label:'Out'}]}]})
  assert.equal(await q('.pipeStop').count(),2)
+ // A fixed T3 frame must include the tallest module, even on an unselected stage.
+ await load({title:'Dispatch',theme:'engineering',blocks:[{type:'process',nodes:[
+   {label:'Start',modules:[{label:'Input'}]},
+   {label:'Pack',modules:[{label:'Check'},{label:'Checklist',detail:'Check the shipping label. '.repeat(8),parts:['Address','Postcode','Contact']}]},
+   {label:'Ship'}
+ ]}]})
+ for(const width of [390,728,320]){
+   await page.setViewportSize({width,height:900})
+   await q('.pipeStop').first().click()
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))))
+   const height=async()=>q('.pipeline').evaluate(n=>n.getBoundingClientRect().height)
+   const before=await height()
+   await q('.pipeStop').nth(1).click()
+   await q('.pipePart').last().click()
+   assert.equal(await q('.pipePanel li').count(),3)
+   assert.equal(await height(),before,'Module selection changed frame height at '+width)
+   assert.equal(await q('.pipePanel').count(),1)
+ }
  const network=JSON.parse(readFileSync('examples/network.json'))
  for(const [width,colorScheme] of [[320,'dark'],[390,'light'],[728,'dark'],[960,'light']]){
    await page.setViewportSize({width,height:940})
