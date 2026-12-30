@@ -15,5 +15,5 @@ tag="v$(jq -r .version package.json)"
 main=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
 latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
 if [[ "$main" == "$GITHUB_SHA" && "$latest" == "$tag" ]]; then
-  echo "tag=$tag" >> "$GITHUB_OUTPUT"
+  echo "tag=$tag"
 fi

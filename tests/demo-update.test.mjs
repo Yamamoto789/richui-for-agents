@@ -36,7 +36,7 @@ test('demo gate checks the full pushed range, tag, tested head and diff errors',
     }
     source integrations/demo-update.sh
   `],{encoding:'utf8',env:{PATH:process.env.PATH,DIFF:String(diff),MAIN:main,LATEST:latest,
-    BEFORE:before,GITHUB_REPOSITORY:'owner/repo',GITHUB_SHA:sha,GITHUB_OUTPUT:'/dev/stdout'}});
+    BEFORE:before,GITHUB_REPOSITORY:'owner/repo',GITHUB_SHA:sha}});
   assert.equal(run(1),'tag='+tag+'\n');
   assert.equal(run(0),'');
   assert.equal(run(1,'v0.1.0'),'');

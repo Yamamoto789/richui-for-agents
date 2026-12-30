@@ -186,7 +186,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
-        run: bash integrations/demo-update.sh
+        run: bash integrations/demo-update.sh >> "$GITHUB_OUTPUT"
 
   live-demo:
     needs: demo-check
