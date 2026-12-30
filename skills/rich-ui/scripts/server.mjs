@@ -41,7 +41,7 @@ const baseInstructions=describe(inputSchema,mode);
 const legacy=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
 const modern='2026-07-28';
 const cacheable=new Set(['server/discover','tools/list','resources/list','resources/templates/list','resources/read']);
-const info={name:'rich-ui',title:'RichUI',version:'2.15.1'};
+const info={name:'rich-ui',title:'RichUI',version:'2.15.2'};
 const capabilities={tools:{},resources:{}};
 // Hosts may cache an MCP App by URI across process restarts and local rebuilds.
 const html=render(undefined,{extended});
@@ -165,7 +165,7 @@ async function handle(line){
     params._meta['io.modelcontextprotocol/clientCapabilities']):sessionRoute;
   const htmlOnly=route==='html';
   const instructions=baseInstructions+(!route?'':htmlOnly?
-    ' T3 HTML only. Render the returned view once via html_preview and html_render.':
+    ' T3 HTML only. Preview at reply width (default 320px). Show full height once. Never clamp.':
     ' T3 native only. A hidden receipt is not a failure. Never replay this call via HTML.');
   const done=result=>{
     if(route&&method==='tools/call'&&params.name===tool.name&&result.structuredContent?.view){

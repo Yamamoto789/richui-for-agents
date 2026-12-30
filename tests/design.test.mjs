@@ -21,7 +21,7 @@ function atLeast(limit,colors,on){
     assert.ok(got>=limit,[name,v,'on',where,['light','dark'][scheme],got.toFixed(2)].join(' '));
   }
 }
-const pick=(set,re)=>Object.fromEntries(Object.entries(set).filter(([k,v])=>re.test(k)&&(Array.isArray(v)||v[0]==='#')));
+const pick=(set,re)=>Object.fromEntries(Object.entries(set).filter(([k,v])=>re.test(k)&&pair(v).every(c=>c.startsWith('#'))));
 
 test('ui.css is the current build and stays small',()=>{
   assert.equal(css,buildCSS(),'Run node design/build.mjs');
@@ -51,14 +51,14 @@ test('default colours stay readable in light and dark',()=>{
 });
 test('high contrast reaches 7:1 for text and 4.5:1 for marks',()=>{
   atLeast(7,pick(contrast,/ink|dim|hue|up|down/));
-  atLeast(4.5,pick({...contrast,'--rank1':presets.consulting['--rank1']},/rank|tone-\d|sky|gain|loss|line/));
+  atLeast(4.5,pick(contrast,/rank|tone-\d|sky|gain|loss|line/));
   for(const n of [1,2,3,4,5,6])for(const scheme of [0,1]){
     const label=ratio(shade(charts['--ru-on-tone'],scheme),shade(contrast['--ru-tone-'+n],scheme));
     assert.ok(label>=4.5,'label on tone '+n+' '+label);
   }
   // A colour added to a preset or chart needs a high contrast value too.
-  const covered=k=>k in contrast||['--rank1','--ru-on-tone','--ru-bg','--ru-fill','--ru-soft'].includes(k);
-  for(const set of [...Object.values(presets),exhibit,charts])for(const [name,v] of Object.entries(set))if(Array.isArray(v))assert.ok(covered(name),name);
+  const covered=k=>k in contrast||['--ru-on-tone','--ru-bg','--ru-fill','--ru-soft'].includes(k);
+  for(const set of [...Object.values(presets),exhibit,charts])for(const name of Object.keys(pick(set,/.*/)))assert.ok(covered(name),name);
 });
 test('density changes known tokens in one direction',()=>{
   const normal={...type,...space},px=v=>Number(v.match(/^([\d.]+)px$/)[1]);

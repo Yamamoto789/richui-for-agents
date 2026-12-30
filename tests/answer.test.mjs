@@ -270,3 +270,18 @@ for(const receipt of ['visible','hidden','lost','attached-first','attached-last'
     else assert.equal(out.body,markdown);
   });
 }
+
+test('a prepared HTML-only answer uses measured delivery once without a second MCP call',async()=>{
+  const log=[];
+  const host=screen({
+    requestViews:items=>Object.fromEntries(items.map(r=>[r.id,{structuredContent:{view:replacements([r])[r.id]},
+      _meta:{'io.github.yamamoto789/t3Delivery':'html'}}])),
+    callTool(){log.push('MCP')},
+    html_preview(){log.push('preview');return {contentHeight:780}},
+    html_render(){log.push('render');return {htmlRender:{attachmentId:'one',height:780}}}
+  });
+  const result=await createAdapter().createAnswerPresenter(host)(fence(boxes),facts);
+  assert.equal(result.sections[0].status,'displayed');
+  assert.deepEqual(log,['preview','render']);
+  assert.equal(host.views.length,0);
+});

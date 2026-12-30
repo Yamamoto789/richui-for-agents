@@ -504,7 +504,8 @@ return range;
 }
 function paintTable(b,demo=false){
 const node=box('stack'),wrap=box('scroll'),table=el('table'),header=el('tr'),body=el('tbody');
-const input=el('input'),report=status(),limit=8;
+const full=!demo&&b.type==='table'&&root.hasAttribute('data-full-tables');
+const input=el('input'),report=status(),limit=full?Math.max(1,b.rows.length):8;
 const order=new Intl.Collator(lang,{numeric:true,sensitivity:'base'});
 const blank=v=>/^(?:|[-—–]|n\/a|null)$/i.test(v.trim());
 const number=v=>Number(v.trim().replace(/^\((.*)\)$/,'-$1').replace(/[$,%]/g,''));
@@ -2604,7 +2605,7 @@ reportHeight?.();
 if(['light','dark'].includes(ctx?.theme))hostScheme=ctx.theme;
 else if(ctx?.theme==='auto')hostScheme=null;
 for(const [name,value] of Object.entries(ctx?.styles?.variables||{})){
-if(!/^--color-(background-primary|text-(primary|info)|border-tertiary)$/.test(name))continue;
+if(!/^--(primary|accent|chart-1|color-(background-primary|text-(primary|info|link)|border-tertiary))$/.test(name))continue;
 if(value===null||value==='')doc.style.removeProperty(name);
 else if(typeof value==='string'&&CSS.supports('color',value))doc.style.setProperty(name,value);
 }
@@ -2655,7 +2656,7 @@ show(content?.view??initial);
 if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
 });
 try{
-const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.15.1'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
+const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'2.15.2'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
 doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
 }catch{
 if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

@@ -21,7 +21,8 @@ export function render(view,{target='standalone',scheme,extended=view?.blocks?.s
     .replace(/\/\* SAMPLES \*\/[^]*?\/\* END_SAMPLES \*\//,'')
     .replace(/\/\* PLAYGROUND \*\/[^]*?\/\* END_PLAYGROUND \*\//,
       "function playground(){const p=el('div','playground');p.hidden=true;p.refresh=()=>{};return p}");
-  return viewHtml(view,css+targetCSS(target)+override,code,license);
+  const html=viewHtml(view,css+targetCSS(target)+override,code,license);
+  return target==='t3'&&view?html.replace('<main id="rich-ui">','<main id="rich-ui" data-full-tables>'):html;
 }
 
 // Local CLI only. MCP requests can never select files or pass a directory.

@@ -240,14 +240,15 @@ export function createAdapter({components,delivery='html',target='standalone',ex
     const stripped=t3&&Array.isArray(parts)&&!route;
     const htmlNotice=parts?.length>=2&&parts[0]?.type==='text'&&parts[0].text===t3HTMLNotice;
     const nativeOnly=result?.structuredContent&&(route==='native'||(stripped&&!htmlNotice));
-    return {view,attachmentId:native?app.attachmentId:null,nativeOnly};
+    const htmlOnly=!!result?.structuredContent&&(route==='html'||(stripped&&htmlNotice));
+    return {view,attachmentId:native?app.attachmentId:null,nativeOnly,htmlOnly};
   }
   // Host callbacks are trusted application code. Never obtain them from a model response.
   async function deliverToHost(input,host={},fromTool=false){
-    const {view,attachmentId,nativeOnly}=openResult(input,fromTool,host);
+    const {view,attachmentId,nativeOnly,htmlOnly}=openResult(input,fromTool,host);
     if(attachmentId)return {status:'already-displayed',attachmentId};
     if(nativeOnly&&host.displayed!==true)return {status:'text',reason:'unconfirmed',text:summary(view)};
-    return deliverView(view,host,{extended,target});
+    return deliverView(view,host,{extended,target,htmlOnly});
   }
   async function send(approved,host){
     if(!host.callTool)return deliverView(approved,host,{extended,target});
@@ -363,7 +364,7 @@ export function createAdapter({components,delivery='html',target='standalone',ex
       }
       for(const d of pending)d.outcome={status:'text',reason:'invalid',error:d.error};
     }
-    async function display({view,attachmentId}){
+    async function display({view,attachmentId,htmlOnly}){
       if(attachmentId)return {status:'already-displayed',attachmentId};
       const key=viewKey(view);
       // The drawing differs from what that view replaced, so its text stays.
@@ -373,7 +374,7 @@ export function createAdapter({components,delivery='html',target='standalone',ex
       if(views.size&&host.capabilities?.multipleViews===false)return {status:'skipped',reason:'single-view'};
       attempted.add(key);
       try{
-        const {text,...result}=await send(view,screen);
+        const {text,...result}=await (htmlOnly?deliverView(view,screen,{extended,target,htmlOnly}):send(view,screen));
         if(['displayed','already-displayed'].includes(result.status))views.add(key);
         return result.status==='text'?{...result,reason:'unconfirmed'}:result;
       }catch{

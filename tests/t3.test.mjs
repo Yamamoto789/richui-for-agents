@@ -28,7 +28,7 @@ test('T3 delivery uses content height and preserves the complete validated view'
 const view={title:'Sample',locale:'en',blocks:[{type:'line',labels:['One','Two'],values:[1,2]}]};
 const {deliverToHost}=createAdapter();
 test('T3 measures and renders identical HTML, requiring a real receipt',async()=>{
-  for(const [contentHeight,expected] of [[37,80],[327.2,328],[3500,2000]]){
+  for(const [contentHeight,expected] of [[37,80],[327.2,328],[1999.2,2000],[2000,2000]]){
     const calls=[];
     const result=await deliverToHost({structuredContent:{view}},{
       html_preview({html}){
@@ -119,7 +119,7 @@ test('T3 measures the actual panel width and passes the entire report height to 
     const result=await deliverToHost(view,{
       capabilities:{width},
       html_preview(options){
-        assert.equal(options.width,width>0?width:undefined);
+        assert.equal(options.width,width>0?width:320);
         return {contentHeight:1250.5};
       },
       html_render({height}){
@@ -161,14 +161,15 @@ test('T3 keeps linked charts and perspective switches together, respecting a sin
   for(const [file,count,multipleViews] of [['markets',4,true],['strategy',3,true],['research',8,false]]){
     const doc=JSON.parse(readFileSync(new URL('../examples/'+file+(file==='research'?'':'.en')+'.json',import.meta.url)));
     doc.blocks=doc.blocks.slice(0,count);
-    let previews=0;
+    let previews=0,renders=0;
     const result=await deliverAny(doc,{
       capabilities:{multipleViews},
       html_preview(){previews++;return {contentHeight:2400}},
-      html_render(){return {htmlRender:{attachmentId:'one'}}}
+      html_render(){renders++;return {htmlRender:{attachmentId:'one'}}}
     });
-    assert.equal(previews,1);
-    assert.equal(result.attachmentId,'one');
+    assert.equal(previews,1);assert.equal(renders,0);
+    assert.equal(result.status,'text');
+    assert.equal(result.attachmentId,undefined);
   }
 });
 
@@ -290,4 +291,56 @@ test('T3 proxy hides the native receipt and all metadata, never infer that a sec
   assert.equal(calls,0);
   assert.equal((await adapter.deliverToHost(view,host)).status,'displayed');
   assert.equal(calls,2);
+});
+
+test('explicit HTML delivery stays measured when both native and HTML callbacks exist',async()=>{
+  const calls=[];
+  const host={
+    showView(){calls.push('native');return {displayed:true}},
+    html_preview({width}){calls.push(width);return {contentHeight:927.2}},
+    html_render({height}){calls.push(height);return {htmlRender:{attachmentId:'measured',height}}}
+  };
+  const input={_meta:{'io.github.yamamoto789/t3Delivery':'html'},structuredContent:{view}};
+  assert.equal((await deliverToHost(input,host)).route,'t3');
+  assert.equal((await deliverToHost(input,{...host,displayed:true})).status,'already-displayed');
+  assert.equal((await deliverToHost(input,{...host,capabilities:{inlineHtml:false}})).status,'text');
+  assert.equal((await deliverToHost(input,{...host,html_preview:undefined,showHtml:host.showView})).status,'text');
+  assert.deepEqual(calls,[320,928]);
+});
+
+test('the full table is measured in order before displaying any of its row ranges',async()=>{
+  const rows=Array.from({length:17},(_,i)=>[String(i+1)]);
+  const doc={title:'List',footnote:'Source',blocks:[{type:'table',columns:['ID'],rows}]};
+  const parts=[],previews=[];
+  const host={
+    html_preview({html}){
+      assert.equal(parts.length,0);
+      const data=JSON.parse(html.match(/id="rich-data">([^<]+)/)[1]);
+      assert.match(html,/data-full-tables/);
+      assert.equal(data.footnote,'Source');
+      previews.push(html);
+      return {contentHeight:data.blocks[0].rows.length*250};
+    },
+    html_render({html,height}){
+      assert(previews.includes(html));
+      assert(height<=2000);
+      parts.push(JSON.parse(html.match(/id="rich-data">([^<]+)/)[1]).blocks[0]);
+      return {htmlRender:{attachmentId:'part-'+parts.length,height}};
+    }
+  };
+  const result=await deliverToHost(doc,host);
+  assert.equal(result.status,'displayed');
+  assert.deepEqual(parts.map(b=>b.title),['List · 1–5','List · 6–9','List · 10–17']);
+  assert.deepEqual(parts.flatMap(b=>b.rows),rows);
+  assert.deepEqual(doc.blocks[0].rows,rows);
+});
+
+test('oversize or shortened frames do not count as fully displayed and never get replayed',async()=>{
+  let sent=0;
+  const host={html_preview:()=>({contentHeight:3500}),html_render(){sent++;return {htmlRender:{attachmentId:'one',height:420}}}};
+  assert.equal((await deliverToHost(view,host)).status,'text');
+  assert.equal(sent,0);
+  host.html_preview=()=>({contentHeight:900});
+  assert.equal((await deliverToHost(view,host)).status,'text');
+  assert.equal(sent,1);
 });

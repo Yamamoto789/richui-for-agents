@@ -63,8 +63,58 @@ require('./browser/run.cjs')('appearance',async b=>{
    await page.close()
  }
  console.log('PASS mobile and desktop category labels and single visible chart after switching')
+ await hostColours(b,render,html,view)
  await preferences(b)
 })
+
+async function hostColours(browser,render,html,view){
+ const p=await browser.newPage({viewport:{width:390,height:844}})
+ p.setDefaultTimeout(3500)
+ for(const colorScheme of ['light','dark']){
+  await p.emulateMedia({colorScheme})
+  for(const theme of ['plain','learning','engineering','research','consulting','auto']){
+   await p.goto('about:blank')
+   await p.setContent(render({...view,theme,eyebrow:'Sample'},{target:'t3'}))
+   await p.locator('.chart svg').first().waitFor()
+   const accent=()=>p.locator('.eyebrow').first().evaluate(n=>getComputedStyle(n).color)
+   const fallback=await accent()
+   const set=(key,value)=>p.evaluate(([k,v])=>document.documentElement.style.setProperty(k,v),[key,value])
+   await set('--chart-1','#136281')
+   assert.equal(await accent(),'rgb(19, 98, 129)')
+   await set('--primary','#137658')
+   assert.equal(await accent(),'rgb(19, 118, 88)')
+   const section=p.locator('[data-kind=bar]').first()
+   assert.equal(await section.evaluate(n=>getComputedStyle(n).getPropertyValue('--ru-hue').trim()),'#137658')
+   if(['consulting','auto'].includes(theme)){
+    const stops=await section.locator('.chart stop:first-child').evaluateAll(ns=>ns.map(n=>getComputedStyle(n).stopColor))
+    assert.equal(new Set(stops).size,5)
+   }else assert.equal(await section.locator('.chart rect').first().evaluate(n=>getComputedStyle(n).fill),await accent())
+   await set('--primary','')
+   await set('--chart-1','')
+   assert.equal(await accent(),fallback)
+  }
+ }
+ await p.goto('about:blank')
+ await p.setContent('<iframe></iframe>')
+ await p.evaluate(({html,view})=>{
+  const f=document.querySelector('iframe')
+  window.send=m=>f.contentWindow.postMessage({jsonrpc:'2.0',...m},'*')
+  onmessage=({data:m})=>{
+   if(m.method==='ui/initialize')send({id:m.id,result:{hostContext:{theme:'dark',styles:{variables:{'--color-text-info':'#88ccee'}}}}})
+   if(m.method==='ui/notifications/initialized')send({method:'ui/notifications/tool-result',params:{structuredContent:{view}}})
+  }
+  f.srcdoc=html
+ },{html,view:{...view,theme:'engineering'}})
+ const heading=p.frameLocator('iframe').locator('h2')
+ const hue=()=>heading.evaluate(n=>getComputedStyle(n,'::before').color)
+ assert.equal(await hue(),'rgb(136, 204, 238)')
+ for(const [variables,expected] of [[{'--primary':'#70e0c2'},'rgb(112, 224, 194)'],[{'--primary':null,'--color-text-info':null},'rgb(175, 183, 255)']]){
+  await p.evaluate(variables=>send({method:'ui/notifications/host-context-changed',params:{styles:{variables}}}),variables)
+  await p.waitForFunction(c=>getComputedStyle(document.querySelector('iframe').contentDocument.querySelector('h2'),'::before').color===c,expected)
+ }
+ await p.close()
+ console.log('PASS host colours, preset fallbacks, live CSS and MCP theme updates')
+}
 
 async function preferences(browser){
  const {render}=await import(process.cwd()+'/skills/rich-ui/scripts/render.mjs')

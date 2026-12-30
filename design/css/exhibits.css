@@ -30,7 +30,7 @@
 #rich-ui[data-theme=research] h2{line-height:1.35}
 #rich-ui[data-theme=research] section{border-top:1px solid var(--ru-line);padding:var(--ru-section) 0;margin-top:var(--ru-pad-sm)}
 #rich-ui[data-theme=research] h3{line-height:1.45}
-#rich-ui[data-theme=research] thead th,#rich-ui .matrix thead th{background:#114982;color:white}
+#rich-ui[data-theme=research] thead th,#rich-ui .matrix thead th{background:var(--ru-soft);color:var(--ru-ink)}
 #rich-ui[data-theme=research] thead button{color:inherit}
 #rich-ui .matrix{overflow:auto;container-type:inline-size}
 @container (max-width:450px){
