@@ -59,3 +59,22 @@ test('localized research conversations preserve all eight exhibits and their dat
     if(locale==='en')assert.doesNotMatch(JSON.stringify(doc),/\p{Script=Han}/u);
   }
 });
+
+import {fulfillment} from '../examples/fulfillment.mjs';
+test('warehouse examples keep both joins and derive elapsed time from the same tasks',()=>{
+  for(const lang of ['en','zh-Hant','zh-Hans']){
+    const {flow,timing}=fulfillment(lang);
+    const [network]=validate(flow).blocks;
+    assert.equal(network.nodes[1].modules.length,2);
+    const connections=network.nodes.map(({label})=>[
+      network.edges.filter(e=>e.to===label).length,network.edges.filter(e=>e.from===label).length
+    ]);
+    assert.deepEqual(connections,[[0,1],[1,2],[1,1],[1,1],[2,2],[1,1],[1,1],[2,0]]);
+    const [tasks,parallel,chart]=validate(timing).blocks;
+    assert.deepEqual(tasks.rows.map(r=>r[0]),parallel.nodes.map(n=>n.label));
+    const [check,pick,print,pack]=tasks.rows.map(r=>Number(r[1]));
+    assert.deepEqual(chart.values,[check+pick+print+pack,check+Math.max(pick,print)+pack]);
+    assert.deepEqual(chart.values,[17,14]);
+    if(lang==='en')assert.doesNotMatch(JSON.stringify([flow,timing]),/\p{Script=Han}/u);
+  }
+});

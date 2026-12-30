@@ -1,3 +1,4 @@
+import {fulfillment} from '../examples/fulfillment.mjs';
 import {researchExample} from './research.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {render} from '../skills/rich-ui/scripts/render.mjs';
@@ -11,6 +12,7 @@ for(const lang of ['en','zh-Hant','zh-Hans']){
   const card=(id,kind,title,extra)=>({type:'action',id,kind,title,...extra});
   const boundary=t('Simulation only. No credentials. The demo host cancels this request.',
     '僅供示範，不輸入任何憑證。示範宿主會取消請求。','仅供示范，不输入任何凭据。示范宿主会取消请求。');
+  for(const [key,view] of Object.entries(fulfillment(lang)))group[key]=validate(view);
   group.actions=validate({locale:lang,title:t('Report handoff','報告交付','报告交付'),
     description:t('Local simulation · Try each card separately. Nothing is sent.','本機模擬 · 可分別試用每張卡片，不會實際傳送。','本机模拟 · 可分别试用每张卡片，不会实际发送。'),
     blocks:[

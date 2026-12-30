@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {assemble,verify,tarball,examples,tag,checkPublished} from '../integrations/release-assets.mjs';
+import {assemble,verify,tarball,examples,tag,checkPublished,verifyPages} from '../integrations/release-assets.mjs';
 
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'richui-release-'));
@@ -44,10 +44,30 @@ test('release gate requires exact npm version, name and integrity',t=>{
 test('Pages deploys only verified HTML and needs no branch write access',()=>{
   const workflow=readFileSync('.github/workflows/release.yml','utf8');
   const job=workflow.split('\n  pages:\n')[1].split('\n  verify:\n')[0];
-  assert.match(job,/needs.gate.result == 'success' &&\s+\(inputs.operation == 'pages' \|\| needs.publish.result == 'success'\)/);
+  assert.match(job,/needs.gate.result == 'success' &&\s+\(inputs.operation == 'pages' \|\| inputs.operation == 'demo' \|\| needs.publish.result == 'success'\)/);
   assert.match(job,/contents: read\s+pages: write\s+id-token: write/);
   assert.doesNotMatch(job,/git push|gh-pages|contents: write|pages\/builds/);
-  assert.match(job,/releases\/latest[\s\S]*fetch-release.sh public[\s\S]*release-assets.mjs downloaded npm[\s\S]*mkdir _site/);
+  assert.match(job,/check-public.sh[\s\S]*commits\/main[\s\S]*mkdir _site/);
+  assert.match(job,/if .* == demo[\s\S]*node agent\/build.mjs[\s\S]*node viewer\/build.mjs[\s\S]*git diff --exit-code -- agent.html viewer.html/);
+  assert.match(job,/cp agent.html _site\/index.html\s+cp viewer.html _site\/\s+cp downloaded\/compare.html _site\//);
   assert.match(job,/cp downloaded\/agent.html _site\/index.html\s+cp downloaded\/\{viewer,compare\}.html _site\//);
   assert.match(job,/upload-pages-artifact@[a-f0-9]{40}[\s\S]*path: _site[\s\S]*deploy-pages@[a-f0-9]{40}/);
+});
+
+test('a live demo must match one complete deployment, and demo dispatch rejects a stale release',t=>{
+  const dir=fixture(t);
+  const live=new Map();
+  for(const file of ['agent.html','viewer.html','compare.html']){
+    writeFileSync(join(dir,file),'released-'+file);
+    live.set(file,readFileSync(join(dir,file)));
+  }
+  assert.match(verifyPages(dir,live,'all',true),/Release/);
+  assert.throws(()=>verifyPages(dir,live,'demo',true),/Stale/);
+  live.set('agent.html',readFileSync('agent.html'));
+  assert.throws(()=>verifyPages(dir,live,'all',true),/mixed/);
+  live.set('viewer.html',readFileSync('viewer.html'));
+  assert.match(verifyPages(dir,live,'demo',true),/main demo/);
+  assert.throws(()=>verifyPages(dir,live,'all',false),/Stale/);
+  live.delete('compare.html');
+  assert.throws(()=>verifyPages(dir,live,'demo',true),/Stale/);
 });
