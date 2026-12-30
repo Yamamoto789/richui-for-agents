@@ -56,7 +56,7 @@ require('./browser/run.cjs')('reliability',async b=>{
   // A measured T3 frame must fit every row, the fork and join, and the final note.
   const {deliverToHost}=await import('../provider-tools.mjs');
   const shipment={title:'出貨驗收',locale:'zh-Hant',theme:'engineering',footnote:'以上為模擬資料。',blocks:[
-    {type:'table',columns:['批次','品項','件數'],rows:Array.from({length:11},(_,i)=>[String(i+1),'樣品',String(i+2)])},
+    {type:'table',columns:['批次','品項','件數'],rows:Array.from({length:11},(_,i)=>['B'+(i+1),'樣品',String(i+2)])},
     {type:'process',nodes:['訂單','備貨','核對','合併','包裝','出貨'].map(label=>({label})),
       edges:[['訂單','備貨'],['訂單','核對'],['備貨','合併'],['核對','合併'],['合併','包裝'],['包裝','出貨']].map(([from,to])=>({from,to}))}
   ]};
@@ -85,12 +85,30 @@ require('./browser/run.cjs')('reliability',async b=>{
     assert.equal(await frame.locator('.pipeStop:visible').count(),6);
     assert.equal(await frame.locator('.playground:visible').count(),0);
     assert(await frame.locator('[data-kind=table] .scroll').evaluate(n=>n.scrollHeight<=n.clientHeight+1));
-    assert(await p.locator('iframe').evaluate(f=>{
+    const fits=()=>p.locator('iframe').evaluate(f=>{
       const d=f.contentDocument;
       return d.documentElement.scrollWidth<=f.clientWidth&&d.documentElement.scrollHeight<=f.clientHeight&&
         d.querySelector('footer').getBoundingClientRect().bottom<=f.clientHeight&&
         f.nextElementSibling.getBoundingClientRect().top>=f.getBoundingClientRect().bottom;
-    }),'Frame overflow at '+width);
+    });
+    assert(await fits(),'Frame overflow at '+width);
+    const stops=frame.locator('.pipeStop'),search=frame.locator('input[type=search]');
+    for(const i of [2,1,3,4,5,0]){
+      await stops.nth(i).click();
+      assert.equal(await frame.locator('.pipeTitle').innerText(),shipment.blocks[1].nodes[i].label);
+      assert(await fits(),'Clipped after selecting node '+i+' at '+width);
+    }
+    await search.fill('B11');
+    assert.equal(await frame.locator('tbody tr:visible').count(),1);
+    await search.fill('');
+    await stops.nth(3).click();
+    assert.equal(await frame.locator('tbody tr:visible').count(),11);
+    assert(await fits(),'Clipped after clearing search and selecting the join at '+width);
+    await frame.locator('.revisions button').first().click();
+    assert(await fits(),'Clipped after undo at '+width);
+    await frame.locator('.revisions button').nth(1).click();
+    assert.equal(await search.inputValue(),'');
+    assert(await fits(),'Clipped after redo at '+width);
     console.log('PASS full T3 frame',width,await p.locator('iframe').getAttribute('height'));
   }
   // A tall inline answer should scroll with the conversation, including its source note.

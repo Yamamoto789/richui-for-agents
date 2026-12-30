@@ -139,7 +139,7 @@ function paintTable(b,demo=false){
     mark();
     report.textContent=rows.length? (start+1)+'–'+Math.min(rows.length,start+limit)+' / '+rows.length :tr('找不到符合的資料','No matches','没有匹配结果');
     // A short, unfiltered table is already fully visible. Keep search feedback and paging.
-    counts.hidden=!query&&rows.length>0&&rows.length<=limit;
+    counts.hidden=(!query||full&&rows.length===b.rows.length)&&rows.length>0&&rows.length<=limit;
     pager.node.hidden=rows.length<=limit;
     pager.update(page,Math.max(1,Math.ceil(rows.length/limit)));
   }
@@ -157,7 +157,7 @@ function paintTable(b,demo=false){
     const history=revisionControls(()=>({sort,dir,page,filter:input.value,rows:chosen.value}),state=>{
       ({sort,dir,page}=state);input.value=state.filter;chosen.value=state.rows;chosen.onchange();draw();
     },()=>[input.value,sort<0?'':b.columns[sort]+(dir>0?' ↑':' ↓'),report.textContent,picks.textContent,
-      ...[...picked].slice(0,5).map(row=>row.join(' · '))].filter(Boolean).join('\n'));
+      ...[...picked].slice(0,5).map(row=>row.join(' · '))].filter(Boolean).join('\n'),full);
     node.append(history.node);
     history.record();
     chosen.addEventListener('change',history.record);
