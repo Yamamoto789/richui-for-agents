@@ -55,7 +55,7 @@ export function buildViewer(){
   const inline=module.replace(/<\/script/gi,'<\\/script');
   const license=read('../LICENSE');
   if(/[<>]/.test(license)||license.includes('--')) throw Error('License must be safe in HTML comments and template text');
-  return read('template.html')
+  return read('template.html').replace('{{VERSION}}',JSON.parse(read('../package.json')).version)
     .replace('<!-- LICENSE -->',()=>license.replaceAll('&','&amp;'))
     .replace('/* VIEWER_MODULE */',()=>inline);
 }

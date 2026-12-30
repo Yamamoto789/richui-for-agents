@@ -28,9 +28,28 @@ test('wait for visibility across transient failures, no upload or deployment ret
   assert.deepEqual(delays,[2000,4000,8000,12000]);
 });
 
+test('retry inconsistent Pages metadata, log only safe diagnostics and require an exact receipt',async()=>{
+  const sequence=[
+    Response.json({total_count:1,artifacts:[]}),
+    Response.json({total_count:0,artifacts:[file]}),
+    list(file,file),list({...file,name:'untrusted-name',id:91,expired:true}),
+    list({...file,size_in_bytes:'128'}),list(file)
+  ];
+  const logs=[],delays=[];
+  const result=await waitForPages(env,async()=>sequence.shift(),async ms=>delays.push(ms),s=>logs.push(s));
+  assert.equal(result,'27');
+  assert.equal(sequence.length,0);
+  assert.deepEqual(delays,[2000,4000,8000,12000,12000]);
+  assert.match(logs[0],/count=1 rows=0/);
+  assert.match(logs[3],/nameMatch=false idMatch=false expired=true/);
+  assert.doesNotMatch(logs.join(' '),/untrusted-name|example|Bearer/);
+});
+
 test('wrong attempt, ambiguous receipt, wrong id, expired artifact or denied request never deploy',async()=>{
   for(const artifacts of [[file,file],[{...file,id:28}],[{...file,expired:true}],[{...file,name:'old'}]]){
-    await assert.rejects(waitForPages(env,async()=>list(...artifacts),pause),/ambiguous/);
+    let reads=0;
+    await assert.rejects(waitForPages(env,async()=>{reads++;return list(...artifacts)},pause),/ambiguous/);
+    assert.equal(reads,7);
   }
   await assert.rejects(waitForPages({...env,GITHUB_RUN_ATTEMPT:'3'},assert.fail,pause),/Invalid/);
   await assert.rejects(waitForPages(env,async()=>new Response(null,{status:403}),pause),/403/);
@@ -40,6 +59,7 @@ test('wrong attempt, ambiguous receipt, wrong id, expired artifact or denied req
 });
 
 test('upload and deploy share the same attempt-specific identity and require a receipt',()=>{
+  const workflow=readFileSync('.github/workflows/pages.yml','utf8');
   assert.ok(workflow.includes('PAGES_NAME: richui-pages-${{ github.run_id }}-${{ github.run_attempt }}'));
   assert.match(workflow,/name: \$\{\{ env.PAGES_NAME \}\}[\s\S]*steps.upload.outputs.artifact_id[\s\S]*pages-artifact.mjs[\s\S]*artifact_name: \$\{\{ env.PAGES_NAME \}\}/);
 });
