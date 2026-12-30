@@ -84,7 +84,7 @@ RichUI 按下列顺序采用第一个可用的显示方式。
 
 将完整的 T3 工具输出传给 `deliverToHost`。若 MCP `result` 旁有 `rich_ui_render` 的 `t3McpApp.attachmentId`，适配器会返回 `already-displayed`，跳过 HTML 工具。若宿主在显示后移除回执，请设置 `host.displayed` 为 `true`。仅在需要 HTML 备用方案时，以原名传入两个工具，先用 `html_preview` 测量，再确认 `html_render` 返回 `htmlRender.attachmentId`。
 
-长报告会按独立区段分开预览。成功显示后，适配器会依次返回 `attachmentIds`，并保留第一个 `attachmentId`。联动图表与切换视角会保留在同一画面，小屏幕仍可能需要滚动。若宿主只能显示一个画面，请设置 `host.capabilities.multipleViews` 为 `false`。
+适配器按 `host.capabilities.width` 测量，宽度未知时采用 320 CSS 像素。指定 HTML 显示时，即使宿主也提供原生界面，仍走 HTML 路径。主表格会直接展开全部数据行。超过 2,000 像素时，会先将独立区段或表格连续行分开测量，再依次发送。每段各自搜索、排序和选择。联动图表与切换视角保持在一起。无法完整放入时，改用文件或文本。若宿主只支持单个画面，请设置 `host.capabilities.multipleViews=false`。多段成功时会返回按顺序排列的 `attachmentIds` 和首个 `attachmentId`。
 
 ```js
 // mcpResult: rich_ui_render 的响应

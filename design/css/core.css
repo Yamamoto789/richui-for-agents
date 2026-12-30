@@ -1,7 +1,8 @@
-:root{/* @tokens base type space motion charts */}
+:root{/* @tokens type space motion charts */}
 :root:not([data-embedded]){color-scheme:light dark}
 body{margin:0}
 #rich-ui {
+  /* @tokens base */
   color:var(--ru-ink);font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC",sans-serif);
   font-size:var(--ru-text-md);line-height:1.55;overflow-wrap:anywhere;min-width:0;
 }

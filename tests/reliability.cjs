@@ -53,6 +53,46 @@ require('./browser/run.cjs')('reliability',async b=>{
    assert.equal(report.end,'0');assert.ok(!report.tiny&&report.labels&&Math.abs(report.ratio-10)<.001,JSON.stringify(report));
    assert.doesNotMatch(report.stack,/NaN/);
   }
+  // A measured T3 frame must fit every row, the fork and join, and the final note.
+  const {deliverToHost}=await import('../provider-tools.mjs');
+  const shipment={title:'出貨驗收',locale:'zh-Hant',theme:'engineering',footnote:'以上為模擬資料。',blocks:[
+    {type:'table',columns:['批次','品項','件數'],rows:Array.from({length:11},(_,i)=>[String(i+1),'樣品',String(i+2)])},
+    {type:'process',nodes:['訂單','備貨','核對','合併','包裝','出貨'].map(label=>({label})),
+      edges:[['訂單','備貨'],['訂單','核對'],['備貨','合併'],['核對','合併'],['合併','包裝'],['包裝','出貨']].map(([from,to])=>({from,to}))}
+  ]};
+  for(const width of [320,360,390,430,728]){
+    await p.setViewportSize({width,height:844});
+    let frames=0;
+    const result=await deliverToHost(shipment,{
+      capabilities:{width,supportsFollowUp:false},
+      async html_preview({html}){
+        await p.goto('about:blank');await p.setContent(html);
+        await p.locator('footer').waitFor();
+        return {contentHeight:await p.evaluate(()=>document.documentElement.scrollHeight)};
+      },
+      async html_render({html,height}){
+        frames++;
+        await p.goto('about:blank');
+        await p.setContent('<body style="margin:0"><iframe style="display:block;border:0;width:100%" height="'+height+'"></iframe><p>After</p>');
+        await p.locator('iframe').evaluate((f,html)=>{f.srcdoc=html},html);
+        return {htmlRender:{attachmentId:'test',height}};
+      }
+    });
+    assert.equal(result.status,'displayed');assert.equal(frames,1);
+    const frame=p.frameLocator('iframe');
+    await frame.locator('footer').waitFor();
+    assert.equal(await frame.locator('[data-kind=table] tbody tr:visible').count(),11);
+    assert.equal(await frame.locator('.pipeStop:visible').count(),6);
+    assert.equal(await frame.locator('.playground:visible').count(),0);
+    assert(await frame.locator('[data-kind=table] .scroll').evaluate(n=>n.scrollHeight<=n.clientHeight+1));
+    assert(await p.locator('iframe').evaluate(f=>{
+      const d=f.contentDocument;
+      return d.documentElement.scrollWidth<=f.clientWidth&&d.documentElement.scrollHeight<=f.clientHeight&&
+        d.querySelector('footer').getBoundingClientRect().bottom<=f.clientHeight&&
+        f.nextElementSibling.getBoundingClientRect().top>=f.getBoundingClientRect().bottom;
+    }),'Frame overflow at '+width);
+    console.log('PASS full T3 frame',width,await p.locator('iframe').getAttribute('height'));
+  }
   // A tall inline answer should scroll with the conversation, including its source note.
   const tableView={title:'開發進度',theme:'consulting',locale:'zh-Hant',footnote:'註：合併數不代表工時或功能數。',blocks:[
     ...view.blocks.slice(1,3),

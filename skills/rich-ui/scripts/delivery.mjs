@@ -28,30 +28,46 @@ function splitIndex(blocks){
 }
 
 async function t3Pages(view,host,page){
-  const width=host.capabilities?.width;
+  const supplied=host.capabilities?.width;
+  const width=Number.isInteger(supplied)&&supplied>=240&&supplied<=1600?supplied:t3Limits.previewWidth;
   const theme=resolveTheme(view);
-  async function measure(doc){
+  // Bound the work before rendering anything, including pathological one-row pages.
+  let remaining=31;
+  async function measure(doc,offset=0,baseTitle){
+    if(remaining--<=0)throw Error('Too many inline sections');
     const {html,title}=page('t3',false,doc);
     if(new TextEncoder().encode(html).length>t3Limits.html)throw Error('T3 size limit');
-    const preview=await host.html_preview(Number.isInteger(width)&&width>=240&&width<=1600?{html,width}:{html});
+    const preview=await host.html_preview({html,width});
     if(receipt(preview,'consoleMessages')?.some(m=>m.level==='error'))throw Error('Preview error');
     const height=receipt(preview,'contentHeight');
     if(!Number.isFinite(height)||height<=0)throw Error('Invalid preview');
-    if(height>t3Limits.maxHeight&&host.capabilities?.multipleViews!==false){
+    if(height>t3Limits.maxHeight){
+      if(host.capabilities?.multipleViews===false)throw Error('Single frame too short');
       const i=splitIndex(doc.blocks);
       if(i){
         const first=await measure({...doc,theme,blocks:doc.blocks.slice(0,i)});
         const rest=await measure({...doc,theme,blocks:doc.blocks.slice(i)});
         return first.concat(rest);
       }
+      // Keep linked charts together. Only a standalone table can be divided by rows.
+      const [table]=doc.blocks;
+      if(doc.blocks.length!==1||table.type!=='table'||table.rows.length<2)throw Error('Cannot fit complete view');
+      const mid=Math.ceil(table.rows.length/2);
+      const label=baseTitle??table.title??doc.title;
+      const part=(rows,start)=>{
+        const title=label.slice(0,96)+' · '+(start+1)+'–'+(start+rows.length);
+        return measure({...doc,theme,blocks:[{...table,title,rows}]},start,label);
+      };
+      const first=await part(table.rows.slice(0,mid),offset);
+      return first.concat(await part(table.rows.slice(mid),offset+mid));
     }
-    return [{html,title,height:Math.max(t3Limits.minHeight,Math.min(t3Limits.maxHeight,Math.ceil(height)))}];
+    return [{html,title,height:Math.max(t3Limits.minHeight,Math.ceil(height))}];
   }
   return measure(view);
 }
 
-export async function deliverView(view,host,{extended,target}){
-  const plan=hostCapabilities(host);
+export async function deliverView(view,host,{extended,target,htmlOnly=false}){
+  const plan=hostCapabilities(host,htmlOnly);
   if(plan.route==='existing')return {status:'already-displayed'};
   const page=(target,file=false,source=view)=>{
     const doc=file||plan.followUp?source:{...source,interaction:'minimal'};
@@ -69,8 +85,11 @@ export async function deliverView(view,host,{extended,target}){
       const pages=await t3Pages(view,host,page);
       const ids=[];
       for(const part of pages){
-        const id=receipt(await host.html_render(part),'htmlRender')?.attachmentId;
+        const rendered=receipt(await host.html_render(part),'htmlRender');
+        const id=rendered?.attachmentId;
         if(typeof id!=='string'||!id.trim())throw Error('Unconfirmed attachment');
+        if(rendered.height!==undefined&&(!Number.isFinite(rendered.height)||rendered.height<part.height))
+          throw Error('Incomplete frame');
         ids.push(id);
       }
       return {status:'displayed',route,attachmentId:ids[0],...(ids.length>1&&{attachmentIds:ids})};

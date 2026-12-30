@@ -84,7 +84,7 @@ RichUI uses the first display option available in this order.
 
 Pass the complete T3 tool output to `deliverToHost`. A `t3McpApp.attachmentId` for `rich_ui_render` beside the MCP `result` returns `already-displayed` without invoking HTML tools. If the host strips the receipt after displaying the app, set `host.displayed` to `true`. For the HTML fallback, pass both T3 tools under their original names. The adapter previews the HTML and requires `htmlRender.attachmentId` from the renderer.
 
-For a tall report, the adapter previews independent sections separately and returns ordered `attachmentIds` plus the first `attachmentId`. Linked charts and perspective tabs stay together and may still scroll on a small screen. Set `host.capabilities.multipleViews` to `false` for a single frame.
+The adapter measures at `host.capabilities.width` or 320 CSS pixels if unknown. The HTML-only route bypasses native display even if both are available. Primary tables start with all rows visible. Beyond 2,000 px the adapter measures independent sections or consecutive table ranges before sending anything. Search, sort and selections apply to each range separately. Linked charts and perspectives stay together. If no complete layout fits, delivery falls back to a file or text. Use `host.capabilities.multipleViews=false` for a single frame. Successful multi-part results include ordered `attachmentIds` and the first `attachmentId`.
 
 ```js
 // mcpResult: the rich_ui_render response

@@ -1,5 +1,5 @@
 /* Figure navigation and linked annotations */
-#rich-ui .illustrations{--accent:light-dark(#086b59,#78debf);--wash:color-mix(in srgb,var(--accent) 9%,var(--ru-bg));container-type:inline-size}
+#rich-ui .illustrations{--accent:var(--ru-hue);--wash:color-mix(in srgb,var(--accent) 9%,var(--ru-bg));container-type:inline-size}
 #rich-ui .viewModes{width:fit-content;max-width:100%;padding:3px;background:var(--ru-fill);border-radius:12px;gap:2px}
 #rich-ui .viewModes button{background:transparent;border:0;font-weight:550;color:var(--ru-dim);padding:6px 10px}
 #rich-ui .viewModes button[aria-pressed=true]{background:var(--ru-bg);color:var(--accent);box-shadow:0 1px 4px #0002}

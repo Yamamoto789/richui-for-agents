@@ -66,7 +66,7 @@ function theme(ctx){
   if(['light','dark'].includes(ctx?.theme))hostScheme=ctx.theme;
   else if(ctx?.theme==='auto')hostScheme=null;
   for(const [name,value] of Object.entries(ctx?.styles?.variables||{})){
-    if(!/^--color-(background-primary|text-(primary|info)|border-tertiary)$/.test(name))continue;
+    if(!/^--(primary|accent|chart-1|color-(background-primary|text-(primary|info|link)|border-tertiary))$/.test(name))continue;
     if(value===null||value==='')doc.style.removeProperty(name);
     else if(typeof value==='string'&&CSS.supports('color',value))doc.style.setProperty(name,value);
   }

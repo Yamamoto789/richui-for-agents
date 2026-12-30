@@ -1,6 +1,8 @@
 function paintTable(b,demo=false){
   const node=box('stack'),wrap=box('scroll'),table=el('table'),header=el('tr'),body=el('tbody');
-  const input=el('input'),report=status(),limit=8;
+  // The host measures a T3 document before displaying it. Include every primary row.
+  const full=!demo&&b.type==='table'&&root.hasAttribute('data-full-tables');
+  const input=el('input'),report=status(),limit=full?Math.max(1,b.rows.length):8;
   const order=new Intl.Collator(lang,{numeric:true,sensitivity:'base'});
   // Missing values sort last in both directions. Do not mix amounts and percentages.
   const blank=v=>/^(?:|[-—–]|n\/a|null)$/i.test(v.trim());
