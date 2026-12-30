@@ -1,5 +1,6 @@
 // Explicit allowlist. Never upload dist/*, which can contain earlier releases.
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {copyFileSync, lstatSync, mkdtempSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -27,7 +28,9 @@ export function assemble(dist='dist'){
   return dir;
 }
 
-export function verify(dir){
+const demoFiles=['agent.html','viewer.html'];
+export function verify(dir,publicSha){
+  if(publicSha)assert.match(publicSha,/^[a-f0-9]{40}$/);
   assert.deepEqual(readdirSync(dir).sort(),[...files,'SHA256SUMS'].sort(),'Unexpected release file set');
   for(const name of [...files,'SHA256SUMS']){
     const stat=lstatSync(join(dir,name));
@@ -35,7 +38,11 @@ export function verify(dir){
   }
   assert.equal(readFileSync(join(dir,'SHA256SUMS'),'utf8'),sums(dir),'Checksum mismatch');
   for(const [file,path] of Object.entries(sources)){
-    assert.equal(hash(join(dir,file)),hash(path),'Release differs from checkout: '+file);
+    // Pages may advance independently. Verify the immutable downloads against their tagged blobs.
+    if(publicSha&&demoFiles.includes(file)){
+      const blob=execFileSync('git',['rev-parse',publicSha+':'+path],{encoding:'utf8'}).trim();
+      assert.equal(execFileSync('git',['hash-object',join(dir,file)],{encoding:'utf8'}).trim(),blob,'Release differs from tag: '+file);
+    }else assert.equal(hash(join(dir,file)),hash(path),'Release differs from checkout: '+file);
   }
   const descriptor=JSON.parse(readFileSync('server.json'));
   assert.equal(descriptor.name,'io.github.Yamamoto789/richui-for-agents');
@@ -53,12 +60,21 @@ export function checkPublished(doc,integrity){
   assert.equal(doc.dist.integrity,integrity,'npm tarball differs from release');
 }
 
+// A rollback and a demo refresh are both valid for manual verification, never a mixture.
+export function verifyPages(dir,liveFiles,mode,allowDemo){
+  const matches=demo=>['agent.html','viewer.html','compare.html'].every(file=>
+    liveFiles.get(file)?.equals(readFileSync(demo&&demoFiles.includes(file)?sources[file]:join(dir,file))));
+  const demo=mode==='demo'||(allowDemo&&!matches(false));
+  assert(matches(demo),'Stale or mixed Pages files');
+  return demo?'Tested main demo verified':'Release Pages verified';
+}
+
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const [, ,dir,mode]=process.argv;
   assert.match(tag,/^v\d+\.\d+\.\d+$/);
   assert.equal(process.env.TAG,tag);
-  assert([undefined,'npm','all'].includes(mode));
-  const integrity=verify(dir);
+  assert([undefined,'npm','all','demo'].includes(mode));
+  const integrity=verify(dir,process.env.RICHUI_PUBLIC_SHA);
   console.log(tag,tarball,integrity);
   async function get(url){
     const res=await fetch(url,{signal:AbortSignal.timeout(15000),headers:{'cache-control':'no-cache'}});
@@ -71,7 +87,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
     assert(Buffer.from(await response.arrayBuffer()).equals(readFileSync(join(dir,tarball))),'Public npm bytes differ from release');
     console.log('npm latest and public bytes verified');
   }
-  if(mode==='all'){
+  if(mode==='all'||mode==='demo'){
     const {server}=await (await get('https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest')).json();
     const expected=JSON.parse(readFileSync(join(dir,'registry-bundle.json')));
     assert.equal(server.name,expected.name);
@@ -79,10 +95,11 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
     assert.equal(server.packages.length,1);
     for(const key of ['identifier','registryType','fileSha256'])assert.equal(server.packages[0][key],expected.packages[0][key]);
     console.log('MCP Registry verified');
+    const liveFiles=new Map();
     for(const [page,file] of [['','agent.html'],['viewer.html','viewer.html'],['compare.html','compare.html']]){
       const live=await get('https://yamamoto789.github.io/richui-for-agents/'+page);
-      assert(Buffer.from(await live.arrayBuffer()).equals(readFileSync(join(dir,file))),'Stale Pages file: '+file);
+      liveFiles.set(file,Buffer.from(await live.arrayBuffer()));
     }
-    console.log('Pages verified');
+    console.log(verifyPages(dir,liveFiles,mode,!!process.env.RICHUI_PUBLIC_SHA));
   }
 }

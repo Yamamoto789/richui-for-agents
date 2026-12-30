@@ -6,13 +6,13 @@ const license=byId('license').content.textContent;
 let snapshot='', active=null;
 let lang=window.navigator?.language?.toLowerCase().startsWith('zh')?'zh-Hant':'en';
 const route=window.location?.hash?.slice(1)||'';
-let strategy=route.endsWith('-strategy');
-let comparing=route.endsWith('-comparison');
-let deciding=route.endsWith('-decision');
-let financeSelected=route.endsWith('-finance');
-const locale=route.replace(/-(finance|decision|comparison|strategy)$/,'');
+const exampleIds=['samples','flow','timing','network','comparison','decision','strategy','finance'];
+const suffix=exampleIds.find(id=>route.endsWith('-'+id));
+const locale=suffix?route.slice(0,-suffix.length-1):route;
 if(['en','zh-Hant','zh-Hans'].includes(locale))lang=locale;
-const examples=()=>strategy?assets.strategy:comparing?assets.comparison:deciding?assets.decision:financeSelected?assets.finance:assets.samples;
+let selected=suffix||'samples';
+const examples=()=>assets[selected];
+const picker=byId('example');
 const local=(zh,en,cn=zh)=>lang==='en'?en:lang==='zh-Hans'?cn:zh;
 function translate(){
   document.documentElement.lang=lang;
@@ -20,10 +20,14 @@ function translate(){
     lang:local('English','繁體中文'),
     hans:lang==='zh-Hans'?'繁體中文':'简体中文',
     subtitle:local('離線檢視器 · 資料在瀏覽器內處理','Offline viewer · Runs in your browser','离线查看器 · 数据在浏览器内处理'),
-    strategy:strategy?local('銷售範例','Sales demo','销售示例'):local('產品策略','Product strategy','产品战略'),
-    comparison:comparing?local('銷售範例','Sales demo','销售示例'):local('跨平台比價','Compare offers','跨平台比价'),
-    decision:deciding?local('銷售範例','Sales demo','销售示例'):local('比較方案','Compare options','比较方案'),
-    finance:financeSelected?local('銷售範例','Sales demo','销售示例'):local('美元投資組合','USD portfolio','美元投资组合'),
+    samples:local('銷售範例','Sales demo','销售示例'),
+    flow:local('訂單流程','Order flow','订单流程'),
+    timing:local('出貨時間分析','Dispatch time','发货时间分析'),
+    network:local('感測系統架構','Sensor architecture','传感系统架构'),
+    strategy:local('產品策略','Product strategy','产品战略'),
+    comparison:local('跨平台比價','Compare offers','跨平台比价'),
+    decision:local('比較方案','Compare options','比较方案'),
+    finance:local('美元投資組合','USD portfolio','美元投资组合'),
     save:local('匯出互動 HTML','Export HTML','导出互动 HTML'),
     editorTitle:local('查看 JSON 或換成自己的資料','View JSON or use your own data','查看 JSON 或换成自己的数据'),
     copy:local('複製給模型的提示詞','Copy prompt for AI','复制给模型的提示词'),
@@ -33,6 +37,8 @@ function translate(){
     footer:local('匯出時會包含套用的完整資料。搜尋、排序與表單輸入不會存入檔案。','Exports contain the full applied dataset. Searches, sorting and form entries stay out of the file.','导出时会包含应用的完整数据。搜索、排序与表单输入不会存入文件。')
   };
   for (const [id,text] of Object.entries(labels)) byId(id).textContent=text;
+  picker.value=selected;
+  picker.ariaLabel=local('選擇範例','Choose an example','选择示例');
   input.placeholder=local('在此貼上 JSON','Paste JSON here','在此粘贴 JSON');
   instructionsBox.hidden=true;
   byId('notice').textContent='';
@@ -105,20 +111,23 @@ function showExample(){
 }
 function switchLanguage(next){
   const example=active===examples()[lang] && !!snapshot;
-  lang=next;
+  lang=next;updateRoute();
   translate();
   // Do not discard an edited prompt or replace a user-provided document.
   if(example)showExample();
   else if(snapshot)state.textContent=local('目前顯示「'+active.title+'」','Showing “'+active.title+'”','目前显示「'+active.title+'」');
   else if(!issue.textContent)changed();
 }
-for(const id of ['strategy','decision','finance','comparison'])byId(id).addEventListener('click',()=>{
-  if((!snapshot || active!==examples()[lang]) && !window.confirm(local('取代目前資料？','Replace current data?','替换当前数据？')))return;
-  strategy=id==='strategy'&&!strategy;
-  comparing=id==='comparison'&&!comparing;
-  financeSelected=id==='finance'&&!financeSelected;
-  deciding=id==='decision'&&!deciding;translate();showExample();
+picker.addEventListener('change',()=>{
+  if((!snapshot || active!==examples()[lang]) && !window.confirm(local('取代目前資料？','Replace current data?','替换当前数据？'))){
+    picker.value=selected;return;
+  }
+  selected=picker.value;showExample();
+  updateRoute();
 });
+function updateRoute(){
+  window.history?.replaceState(null,'','#'+lang+(selected==='samples'?'':'-'+selected));
+}
 byId('lang').addEventListener('click',()=>switchLanguage(lang==='en'?'zh-Hant':'en'));
 byId('hans').addEventListener('click',()=>switchLanguage(lang==='zh-Hans'?'zh-Hant':'zh-Hans'));
 translate();

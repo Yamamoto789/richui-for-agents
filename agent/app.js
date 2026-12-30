@@ -2,6 +2,8 @@
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const paths={
+ flow:'M12 2v4m0 0L5 12l7 6 7-6-7-6M5 12H2v9h20v-9h-3M12 18v3',
+ timing:'M3 4h18v4H3z M3 12h7v8H3z M14 20v-4m4 4v-8m4 8v-6',
  actions:'M5 3h14v18H5z M8 8h8 M8 12l3 3 5-5',
  strategy:'M3 3h18v18H3z M12 3v18 M3 12h18',
  logo:'M3 7l9-5 9 5-9 5z M3 12l9 5 9-5 M3 17l9 5 9-5',
@@ -37,6 +39,20 @@ function storybook(){
    t('Why not rank by revenue?','為什麼不能只看營收？','为什么不能只看营收？'),
    t('Revenue omits costs. Market growth also differs from product growth.','營收沒有扣除成本。市場整體成長也不等於個別產品成長。','营收没有扣除成本。市场整体增长也不等于单个产品增长。'),
    /BCG|Ansoff|product strategy|product line|產品策略|产品战略|產品線|产品线|安索夫/i],
+ flow:[
+   t('Order flow','訂單流程','订单流程'),
+   t('How does an order reach dispatch if the warehouse runs short?','倉庫現貨不夠，一筆訂單要怎麼走到出貨？','仓库现货不够，一笔订单要怎么走到发货？'),
+   t('A shortfall adds a transfer. Both routes meet when stock is ready, then two people can pick items and print the label in parallel.','缺貨時要先跨倉調貨。兩條路徑會在「備貨完成」匯合，接著就能分頭揀貨和印單。','缺货时要先跨仓调货。两条路径会在「备货完成」汇合，接着就能分头拣货和打单。'),
+   t('What if I order five units?','如果我訂 5 件呢？','如果我订 5 件呢？'),
+   t('Only 3 units are free. Reserve those 3, transfer 2 more, then release all 5 for picking.','本倉可以預留 3 件，還要調 2 件。等 5 件都到齊，倉庫就能開始揀貨。','本仓可以预留 3 件，还要调 2 件。等 5 件都到齐，仓库就能开始拣货。'),
+   /order flow|fulfillment|stock check|流程|調貨|调货/i],
+ timing:[
+   t('Dispatch time','出貨時間分析','发货时间分析'),
+   t('We have two workers. Can we ship an in-stock order within 15 minutes?','倉庫有兩個人，現貨訂單能在 15 分鐘內出貨嗎？','仓库有两个人，现货订单能在 15 分钟内发货吗？'),
+   t('Yes, with a minute to spare. Print the label while the other person picks the items. The order takes 14 minutes instead of 17.','可以，還有 1 分鐘餘裕。一人揀貨時，另一人就能印單，整筆訂單從 17 分鐘縮短到 14 分鐘。','可以，还剩 1 分钟。一人拣货时，另一人就能打单，整笔订单从 17 分钟缩短到 14 分钟。'),
+   t('Would a faster printer help?','換更快的印表機有用嗎？','换更快的打印机有用吗？'),
+   t('Printing already finishes 5 minutes before picking. Saving a minute on picking would bring dispatch down to 13 minutes.','印單本來就比揀貨早 5 分鐘完成。若能把揀貨時間縮短 1 分鐘，才可以在 13 分鐘內出貨。','打单本来就比拣货早 5 分钟完成。若能把拣货时间缩短 1 分钟，就可以在 13 分钟内发货。'),
+   /dispatch time|15 min|出貨時間|发货时间|15 分鐘|15 分钟/i],
  actions:[
    t('Action cards','互動請求','交互请求'),
    t('Can I review a report before it goes out?','報告交付前可以先讓我審閱嗎？','报告交付前可以先让我审阅吗？'),
@@ -107,8 +123,8 @@ function start(key,question,existing,route=null){
    view.eyebrow=report.caption;view.footnote=report.source;
    panel.classList.add('report');
  }
- if(key==='research'||key==='markets')panel.classList.add('report');
- view.theme=key==='research'||key==='markets'?'research':key==='network'?'engineering':report||key==='strategy'?'consulting':'learning';
+ if(key==='research'||key==='markets'||key==='flow'||key==='timing')panel.classList.add('report');
+ view.theme=key==='research'||key==='markets'?'research':key==='network'||key==='flow'?'engineering':report||key==='strategy'?'consulting':'learning';
  const prefs=preference();
  const chosen=styles.includes(route?.[4])?route[4]:prefs.style;
  active=existing||{key,query:question||query,intro,locale:lang,defaultStyle:view.theme,style:styles.includes(chosen)?chosen:view.theme,turns:[],summary:view.title};
@@ -173,14 +189,22 @@ function start(key,question,existing,route=null){
  };
  const styleRow=el('label','styles',t('Answer style','回答風格','回答风格'));
  styleRow.append(picker);panel.append(styleRow);
- if(key==='research'){
+ if(key==='research'||key==='timing'){
    const jump=el('div','next exhibits');
-   const names=t(['Mix','Waterfall','Scenarios','Stacks','Lines','Panels','Bubbles','Forecast'],['構成','瀑布','情境','堆疊','多線','分面','氣泡','預測'],['构成','瀑布','情景','堆叠','多线','分面','气泡','预测']);
+   const names=key==='timing'
+     ?t(['Tasks','Workflow','Time saved'],['工時','分工','成效'],['工时','分工','成效'])
+     :t(['Mix','Waterfall','Scenarios','Stacks','Lines','Panels','Bubbles','Forecast'],['構成','瀑布','情境','堆疊','多線','分面','氣泡','預測'],['构成','瀑布','情景','堆叠','多线','分面','气泡','预测']);
    names.forEach((name,index)=>{
      const btn=action((index+1)+' '+name,()=>app.contentWindow.postMessage({type:'jump-exhibit',index},'*'));
      btn.title=view.blocks[index].title;jump.append(btn);
    });
    panel.append(jump);
+ }
+ if(key==='flow'||key==='timing'){
+   const edit=el('a','editSample',t('Edit JSON ↗','編輯 JSON ↗','编辑 JSON ↗'));
+   edit.href=$('lab').href;edit.target='_blank';edit.rel='noopener noreferrer';
+   const tools=el('div','sampleTools');
+   styleRow.before(tools);tools.append(edit,styleRow);
  }
  panel.append(app);
  reply.append(panel);
@@ -318,7 +342,7 @@ function translate(){
  prompt.placeholder=t('Try “network” or choose an example…','試著輸入「網路」或選擇範例…','试着输入「网络」或选择示例…');
  prompt.setAttribute('aria-label',prompt.placeholder);
  $('send').setAttribute('aria-label',t('Send','送出','发送'));$('menu').setAttribute('aria-label',t('Open menu','選單','菜单'));
- $('lab').href='viewer.html#'+lang;
+ $('lab').href='viewer.html#'+lang+(['flow','timing'].includes(current)?'-'+current:'');
 
 }
 function withDecisions(page){

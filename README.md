@@ -9,6 +9,8 @@
 
 **[Open the Agent demo](https://yamamoto789.github.io/richui-for-agents/#en-research)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Agent setup](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.en.md) · [All clients](#clients)
 
+[Order flow](https://yamamoto789.github.io/richui-for-agents/#en-flow) · [Dispatch time in three steps](https://yamamoto789.github.io/richui-for-agents/#en-timing) · [Edit the flow JSON](https://yamamoto789.github.io/richui-for-agents/viewer.html#en-flow) · [Sensor architecture](https://yamamoto789.github.io/richui-for-agents/viewer.html#en-network)
+
 **Your agent supplies the data and chooses the view.** RichUI validates one JSON document and turns it into charts, sortable tables and forms. The same answer can appear inside a compatible host or travel as a standalone HTML file.
 
 **Guided install · Node.js 20+ and npm**

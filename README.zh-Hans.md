@@ -9,6 +9,8 @@
 
 **[打开 Agent 对话演示](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research)** · [English](README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [各平台安装指南](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/agents.zh-Hans.md) · [完整相容性表](#clients)
 
+[订单分支流程](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-flow) · [发货时间三段分析](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-timing) · [编辑流程图 JSON](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hans-flow) · [传感系统架构](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hans-network)
+
 **让模型把回答呈现为交互界面。** Agent 获取并核对数据，模型选择组件。RichUI 验证一份 JSON，将它转换为图表、可排序的表格和表单。兼容的客户端可在对话中显示，收件人也能用浏览器打开独立 HTML。
 
 **引导安装 · Node.js 20+ 与 npm**

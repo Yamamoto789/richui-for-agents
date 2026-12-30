@@ -22,7 +22,7 @@ export function report(operation,results){
     const state=results[job]?.result;
     if(!state||state==='skipped')continue;
     lines.push('| '+job+' | '+state+' |');
-    if(state!=='success')problems.push(help);
+    if(state!=='success')problems.push(job==='pages'&&operation==='demo'?'Retry only `demo` on tested main.':help);
   }
   lines.push('');
   if(problems.length)lines.push(...problems.map(x=>'- '+x));
