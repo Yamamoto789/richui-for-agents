@@ -278,55 +278,10 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    env:
-      PAGES_NAME: richui-pages-${{ github.run_id }}-${{ github.run_attempt }}
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Stage only the three verified public HTML files
-        env:
-          GH_TOKEN: ${{ github.token }}
-          OPERATION: ${{ inputs.operation }}
-        run: |
-          set -euo pipefail
-          bash integrations/check-public.sh
-          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          mkdir _site
-          if [[ "$OPERATION" == demo ]]; then
-            node agent/build.mjs
-            node viewer/build.mjs
-            git diff --exit-code -- agent.html viewer.html
-            cp agent.html _site/index.html
-            cp viewer.html _site/
-            cp downloaded/compare.html _site/
-          else
-            if [[ "$OPERATION" != pages ]]; then
-              test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
-            fi
-            cp downloaded/agent.html _site/index.html
-            cp downloaded/{viewer,compare}.html _site/
-          fi
-      - id: upload
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: _site
-          name: ${{ env.PAGES_NAME }}
-      - name: Wait for this attempt's artifact to be visible
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
-        run: node integrations/pages-artifact.mjs
-      - id: deploy
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-        with:
-          artifact_name: ${{ env.PAGES_NAME }}
+    uses: ./.github/workflows/pages.yml
+    with:
+      tag: ${{ inputs.tag }}
+      operation: ${{ inputs.operation }}
 
   verify:
     needs: [gate, pages, registry]

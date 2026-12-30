@@ -113,3 +113,11 @@ Do not hand-edit generated `spec.mjs`, `ui.js` or `extensions/views.js`. They st
 `hostCapabilities(host)` in `provider-tools.mjs` reports the inline route and whether a file can be saved. Supply callbacks on the trusted host only. Set `host.capabilities` to restrict `inlineHtml`, `javascript`, `viewportHeightUnits` or `supportsFollowUp`, or to request a light or dark `theme`. Only an explicit receipt confirms display. After an uncertain inline attempt the adapter tries a standalone file or text without displaying another copy.
 
 宿主用 `host.capabilities` 限制內嵌 HTML、JavaScript、視窗高度單位或追問工具，也可指定亮暗色。只有收到顯示回執才回報成功。未能確認時，改為獨立檔案或文字，避免重複顯示。檔案保留原始回答的偏好。
+
+### Automatic Live Demo updates · 展示頁自動更新 · 演示页自动更新
+
+Releases deploy the three verified HTML files. For a same-version push to main that changes agent.html or viewer.html, the Test RichUI workflow waits for ci-ok, checks the current main commit and latest public tag, then uses the shared Pages workflow. It rebuilds both pages and retains the released comparison. The CI probe and deployment use distinct artifact names. Receipt checks retry reads up to seven times and require one matching, unexpired, nonempty upload. The workflow verifies all three live files after deployment. A new package version waits for publication.
+
+**繁體中文**　正式發布時同步三個已驗證的展示頁。同版本的首頁或檢視器變更合併到 main 並通過測試後，會自動重建及部署，保留正式版比較頁。部署前再次核對主線提交、公開標籤與唯一有效的上傳回執。部署後逐一比對線上檔案。尚未發布的新版本不會提前上線。
+
+**简体中文**　正式发布时同步三个已验证的演示页。同版本的首页或查看器变更合并到 main 并通过测试后，会自动重建和部署，保留正式版比较页。部署前再次核对主线提交、公开标签和唯一有效的上传回执。部署后逐一比对线上文件。尚未发布的新版本不会提前上线。

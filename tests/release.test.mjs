@@ -43,8 +43,10 @@ test('release gate requires exact npm version, name and integrity',t=>{
 
 test('Pages deploys only verified HTML and needs no branch write access',()=>{
   const workflow=readFileSync('.github/workflows/release.yml','utf8');
-  const job=workflow.split('\n  pages:\n')[1].split('\n  verify:\n')[0];
-  assert.match(job,/needs.gate.result == 'success' &&\s+\(inputs.operation == 'pages' \|\| inputs.operation == 'demo' \|\| needs.publish.result == 'success'\)/);
+  const caller=workflow.split('\n  pages:\n')[1].split('\n  verify:\n')[0];
+  const job=readFileSync('.github/workflows/pages.yml','utf8');
+  assert.match(caller,/uses: \.\/\.github\/workflows\/pages.yml/);
+  assert.match(caller,/needs.gate.result == 'success' &&\s+\(inputs.operation == 'pages' \|\| inputs.operation == 'demo' \|\| needs.publish.result == 'success'\)/);
   assert.match(job,/contents: read\s+pages: write\s+id-token: write/);
   assert.doesNotMatch(job,/git push|gh-pages|contents: write|pages\/builds/);
   assert.match(job,/check-public.sh[\s\S]*commits\/main[\s\S]*mkdir _site/);

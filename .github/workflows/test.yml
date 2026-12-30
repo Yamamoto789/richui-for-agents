@@ -70,13 +70,13 @@ jobs:
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: ${{ runner.temp }}/pages-probe
-          name: richui-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          name: richui-probe-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 1
       - name: Check the actual Pages receipt without Pages write permission
         if: matrix.node == 24
         env:
           GH_TOKEN: ${{ github.token }}
-          PAGES_NAME: richui-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          PAGES_NAME: richui-probe-${{ github.run_id }}-${{ github.run_attempt }}
           ARTIFACT_ID: ${{ steps.probe.outputs.artifact_id }}
         run: node integrations/pages-artifact.mjs
   portability:
@@ -167,3 +167,36 @@ jobs:
         run: |
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
           jq -e 'length == 4 and all(.[]; .result == "success")' <<< "$NEEDS"
+
+  demo-check:
+    needs: ci-ok
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Yamamoto789/richui-for-agents'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: bash integrations/demo-update.sh
+
+  live-demo:
+    needs: demo-check
+    if: needs.demo-check.outputs.tag != ''
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      tag: ${{ needs.demo-check.outputs.tag }}
+      operation: demo
