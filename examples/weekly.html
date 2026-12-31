@@ -429,7 +429,16 @@ font-family:Arial,"PingFang TC",sans-serif
 #rich-ui .strategy table{width:100%;border-collapse:collapse}
 #rich-ui .strategy :is(th,td){min-width:88px;text-align:start;white-space:normal;padding:7px;border-bottom:1px solid var(--ru-line);font-size:13px}
 #rich-ui .strategy td input{min-width:82px;text-align:right}
-#rich-ui .strategy output{font-weight:600;color:var(--ru-hue)}
+#rich-ui .strategy output{font-weight:600;color:var(--ru-hue);text-align:right;padding:7px;white-space:nowrap}
+#rich-ui .scenarioTable label span{display:none}
+@container(max-width:620px){
+#rich-ui .scenarioTable,#rich-ui .scenarioTable tbody,#rich-ui .scenarioTable label span{display:block}
+#rich-ui .scenarioTable thead{display:none}
+#rich-ui .scenarioTable tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;padding:10px 3px;border-bottom:1px solid var(--ru-line)}
+#rich-ui .strategy .scroll .scenarioTable tbody tr td{min-width:0;padding:0;border:0}
+#rich-ui .scenarioTable td:last-child{grid-area:1/2;align-self:center}
+#rich-ui .scenarioTable output{white-space:normal}
+}
 #rich-ui .portfolioPlot{height:300px;position:relative;background:linear-gradient(90deg,var(--ru-soft) 50%,var(--ru-fill) 50%);isolation:isolate}
 #rich-ui .portfolioPlot:before,#rich-ui .portfolioPlot:after{content:"";position:absolute;inset:0 0 50%;border-bottom:1px dashed var(--ru-dim);background:color-mix(in srgb,var(--ru-hue) 6%,transparent);pointer-events:none}
 #rich-ui .portfolioPlot:after{inset:0 50% 0 0;border:0;border-right:1px dashed var(--ru-dim);background:none}
@@ -2408,12 +2417,21 @@ f.oninput=()=>{update();history.record()};return f;
 const baseline=()=>nodes.map(n=>b.drivers.map((_,k)=>String(n.inputs[k]??'')));
 const read=()=>inputs.map(row=>row.map(f=>f.value));
 const restore=values=>{inputs.forEach((row,i)=>row.forEach((f,k)=>f.value=values[i][k]));update()};
-const results=nodes.map(()=>el('output')),total=status();
-const table=el('table'),head=el('tr');
-for(const h of ['…',...b.drivers.map((s,k)=>'ABCD'[k]+' · '+s),tr('結果','Result','结果')])head.append(el('th','',h));
+const resultLabel=tr('結果','Result','结果'),total=status();
+const results=nodes.map(n=>{
+const result=el('output');
+result.setAttribute('aria-label',n.label+' · '+resultLabel);
+return result;
+});
+const table=el('table','scenarioTable'),head=el('tr');
+const headings=b.drivers.map((s,k)=>'ABCD'[k]+' · '+s);
+for(const h of ['…',...headings,resultLabel])head.append(el('th','',h));
 table.append(append(el('thead'),head));
 const body=el('tbody');table.append(body);
-inputs.forEach((row,i)=>body.append(append(el('tr'),...[buttons[i],...row,results[i]].map(child=>append(el('td'),child)))));
+inputs.forEach((row,i)=>{
+const cells=row.map((input,k)=>append(el('td'),append(el('label'),el('span','hint',headings[k]),input)));
+body.append(append(el('tr'),append(el('td'),buttons[i]),...cells,append(el('td'),results[i])));
+});
 metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' · '+tr('結果','Result','结果')+' '+results[i].textContent;
 extra=()=>[labels[formula],total.textContent];
 function update(){
@@ -3927,7 +3945,7 @@ show(content?.view??initial);
 if(m.method==='ui/notifications/tool-cancelled')notice(tr('已取消','Cancelled'));
 });
 try{
-const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'3.0.1'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
+const result=await call('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'rich-ui',version:'3.0.2'},appCapabilities:{experimental:{[actionKey]:{version:1}},availableDisplayModes:['inline','fullscreen']}});
 doc.dataset.mode="inline";capabilities=result.hostCapabilities||{};theme(result.hostContext);ready=true;notify('ui/notifications/initialized');
 }catch{
 if(!disposed)root.replaceChildren(el('p','hint','RichUI · 無法連線，請參閱文字摘要。 / See text summary.'));

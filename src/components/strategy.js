@@ -152,12 +152,21 @@ function strategyView(b,demo){
     const baseline=()=>nodes.map(n=>b.drivers.map((_,k)=>String(n.inputs[k]??'')));
     const read=()=>inputs.map(row=>row.map(f=>f.value));
     const restore=values=>{inputs.forEach((row,i)=>row.forEach((f,k)=>f.value=values[i][k]));update()};
-    const results=nodes.map(()=>el('output')),total=status();
-    const table=el('table'),head=el('tr');
-    for(const h of ['…',...b.drivers.map((s,k)=>'ABCD'[k]+' · '+s),tr('結果','Result','结果')])head.append(el('th','',h));
+    const resultLabel=tr('結果','Result','结果'),total=status();
+    const results=nodes.map(n=>{
+      const result=el('output');
+      result.setAttribute('aria-label',n.label+' · '+resultLabel);
+      return result;
+    });
+    const table=el('table','scenarioTable'),head=el('tr');
+    const headings=b.drivers.map((s,k)=>'ABCD'[k]+' · '+s);
+    for(const h of ['…',...headings,resultLabel])head.append(el('th','',h));
     table.append(append(el('thead'),head));
     const body=el('tbody');table.append(body);
-    inputs.forEach((row,i)=>body.append(append(el('tr'),...[buttons[i],...row,results[i]].map(child=>append(el('td'),child)))));
+    inputs.forEach((row,i)=>{
+      const cells=row.map((input,k)=>append(el('td'),append(el('label'),el('span','hint',headings[k]),input)));
+      body.append(append(el('tr'),append(el('td'),buttons[i]),...cells,append(el('td'),results[i])));
+    });
     metrics=i=>b.drivers.map((s,k)=>s+' '+(inputs[i][k].value||'—')).join(' · ')+' · '+tr('結果','Result','结果')+' '+results[i].textContent;
     extra=()=>[labels[formula],total.textContent];
     function update(){

@@ -404,6 +404,18 @@ test('monthly stress inputs stay in the optional brief and retain one shared bas
   }
 });
 
+test('cash lows include opening outlay, earliest ties and deficits hidden by a positive close',()=>{
+  const x={price:10,variableCost:0,fixedCost:4,opening:3,reserve:2,delay:1,months:3,
+    customers:1,capacity:1,leads:0,cac:0,conversion:0,churn:0,elasticity:0};
+  const r=spec.stressReview(x,{},'en');
+  assert.deepEqual([r.plan.endCash,r.plan.minCash,r.lowMonth,r.gap],[11,-1,1,3]);
+  assert.equal(spec.stressReview(x,{fixedCost:10}).lowMonth,1);
+  assert.equal(spec.stressReview({...x,outlay:5},{fixedCost:0}).lowMonth,0);
+  const text=summary(validate(stressExample('en')),true);
+  assert.match(text,/Low USD -6019\.00 \(M6\)/);
+  assert.match(text,/Low USD 8500\.00 \(T0\)/);
+});
+
 test('reverse stress thresholds are the first failing cent and shortest lag, including opening shortfalls',()=>{
   const b=stressExample('en').blocks[0],x=spec.briefReport(b,'en').stress;
   for(const changes of [{},...x.cases.map(c=>c.changes),{capacity:0,fixedCost:0}]){

@@ -192,7 +192,7 @@ function briefReport(input,locale,pages){
       findings.unshift(t('基準期末現金','Baseline closing cash','基准期末现金')+' · '+money(baseline.endCash));
       const risks=[{label:t('基準','Baseline','基准'),changes:{}},...stress.cases].flatMap(c=>{
         const m=stressPlan(stress,c.changes).firstDeficit;
-        return m===null?[]:[c.label+' · M'+m];
+        return m===null?[]:[c.label+' · '+(m?'M'+m:'T0')];
       });
       if(risks.length)findings.unshift(t('現金首次轉負','Cash first negative','现金首次转负')+' · '+risks.join(' / '));
     }

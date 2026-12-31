@@ -12,6 +12,38 @@ require('./browser/run.cjs')('strategy', async browser=>{
    await page.setContent(render(view,{target:'t3'}))
  }
  const q=s=>page.locator(s)
+ // #74: measure the text itself. A full-height frame can still stack the digits vertically.
+ const scenario={type:'scenario',formula:'difference',drivers:['收入','支出'],nodes:[
+   {label:'方案甲',inputs:[34567,20000]},{label:'方案乙',inputs:[12000,20000]}
+ ]}
+ const checkResults=async expected=>{
+   const results=q('.strategy output')
+   assert.deepEqual(await results.allTextContents(),expected)
+   const lines=await results.evaluateAll(els=>els.map(el=>{
+     const range=document.createRange()
+     range.selectNodeContents(el)
+     return new Set(Array.from(range.getClientRects(),r=>r.top)).size
+   }))
+   assert.deepEqual(lines,expected.map(()=>1),'scenario results should fit on one line')
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+     [...document.querySelectorAll('.strategy .scroll, .strategy td, .strategy output')].every(el=>el.scrollWidth<=el.clientWidth+1)))
+ }
+ for(const width of [320,375,390,728]){
+   await page.setViewportSize({width,height:840})
+   await load({title:'測試',locale:'zh-Hant',blocks:[scenario]})
+   await checkResults(['14,567','-8,000'])
+   await q('.strategy input').first().fill('1000')
+   await checkResults(['-19,000','-8,000'])
+   await q('.strategy button').filter({hasText:'還原輸入'}).click()
+   await checkResults(['14,567','-8,000'])
+   await load({title:'試算',locale:'zh-Hant',blocks:[
+     {...scenario,formula:'breakEven',drivers:['固定成本','價格','成本'],nodes:[{label:'損平',inputs:[36000,8,5]}]},
+     {...scenario,formula:'profit',unit:' 元',drivers:['售價','成本','銷量','固定支出'],nodes:[{label:'利潤',inputs:[20,12,1500,25000]}]}
+   ]})
+   await checkResults(['12,000','-13,000 元'])
+   assert.equal(await q('.strategy label span:visible').count(),width===728?0:7)
+   assert.equal(await q('.strategy thead:visible').count(),width===728?2:0)
+ }
  for(const [width,colorScheme,locale,reverse] of [[320,'light','en',true],[390,'dark','zh-Hant'],[430,'light','zh-Hans'],[840,'dark','en']]){
    await page.setViewportSize({width,height:420})
    await page.emulateMedia({colorScheme})
