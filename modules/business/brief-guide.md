@@ -38,6 +38,10 @@ When a user asks about churn, runway or a combined demand and payment shock, che
 
 Fractional losses and acquisitions carry over each month. A linked case deducts the initial investment once at T0. Separate direct DCF inputs do not change the stress opening balance.
 
+When reviewing liquidity, give the closing balance, first deficit, lowest balance and its earliest period, and the amount needed to protect the reserve. A positive close can hide an earlier shortfall. Check whether acquisition and setup costs are already in overhead before adding them. When coverage is uncertain, show the extra cost as a separate assumption. Keep targets separate from paid results.
+
+判斷周轉能力時，同時列出期末餘額、首次轉負時間、最低餘額與首次出現的時間，以及守住準備金需要補足的金額。期末為正仍可能中途缺錢。先確認固定開支是否已涵蓋獲客與接入費，無法確認時把另付成本列為獨立假設。目標與實際收款分開呈現。
+
 Optional `stress.cases` accepts up to four distinct labels with `changes` to price, variableCost, fixedCost, cac, leads, capacity, conversion, churn or delay. Supply replacement values, not increments. Each case starts from the baseline. Use `field` for shared cited inputs and `stressField` for a nested input. Its units are months, customers, leads, orders (capacity), the case currency (cac), % (conversion and churn) and ratio (elasticity). Mark assumptions explicitly. The simulation omits disputed or missing inputs and reports no result until the required inputs are available.
 
 在宿主支援 brief.stress 時，用同一份月度基準比較各情境。假設每名活躍客戶每月一單。新增與流失人數的小數餘額逐月累積。聯動情境在期初扣一次投資額，獨立折現試算另計。期初現金、準備金、收款月數與單價、成本放在 brief。模擬期間、期初客戶、每月潛客、產能、獲客成本、轉換率、月流失率與價格彈性放在 stress。情境填調整後的值。缺少假設就先追問，禁止把未提供的比率當成零。臨界值限於所選期間，未發生現金缺口不代表永久安全。

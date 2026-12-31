@@ -6,9 +6,9 @@
         const money=n=>x.currency+' '+n.toLocaleString('en',{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
         lines.push(t('現金壓力測試','Cash stress test','现金压力测试')+' · '+x.months+t(' 個月',' months',' 个月'));
         for(const c of [{label:t('基準','Baseline','基准'),changes:{}},...x.cases]){
-          const {plan,limits,drivers}=stressReview(x,c.changes,view.locale);
-          const month=n=>n===null?t('期內未發生','None in horizon','期内未发生'):'M'+n;
-          lines.push([c.label,t('期末','Close')+' '+money(plan.endCash),t('最低','Low')+' '+money(plan.minCash),
+          const {plan,limits,drivers,lowMonth}=stressReview(x,c.changes,view.locale);
+          const month=n=>n===null?t('期內未發生','None in horizon','期内未发生'):n===0?'T0':'M'+n;
+          lines.push([c.label,t('期末','Close')+' '+money(plan.endCash),t('最低','Low')+' '+money(plan.minCash)+' ('+month(lowMonth)+')',
             t('應收','Receivables','应收')+' '+money(plan.receivables),t('首次虧損','First loss','首次亏损')+' '+month(plan.firstLoss),
             t('低於準備金','Below reserve','低于准备金')+' '+month(plan.firstBreach),
             t('現金轉負','Negative cash','现金转负')+' '+month(plan.firstDeficit)].join(' · '),

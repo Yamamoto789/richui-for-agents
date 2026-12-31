@@ -16,7 +16,7 @@
 **引导安装 · Node.js 20+ 与 npm**
 
 ```sh
-npx -y richui-for-agents@3.0.1 install
+npx -y richui-for-agents@3.0.2 install
 ```
 
 选择 Agent，预览文件再确认。跨项目常驻指令默认关闭，选用后也不用手改配置文件。
@@ -25,7 +25,7 @@ npx -y richui-for-agents@3.0.1 install
 
 > 请为 Codex 和 Claude Code 安装 RichUI。先执行下方的 --dry-run 命令，列出路径，等我确认后再把 --dry-run 换成 --yes。保留原有指令，有冲突就停下。完成后验证工具列表与渲染。
 >
-> `npx -y richui-for-agents@3.0.1 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
+> `npx -y richui-for-agents@3.0.2 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
 
 使用 Node.js 20+ 和 npm 启动 MCP 服务。首次下载需要网络，启动后会等待客户端通过 stdio 连接。
 
@@ -49,7 +49,7 @@ npx -y richui-for-agents@latest
 
 [跨模型评估](https://github.com/Yamamoto789/richui-for-agents/tree/main/evals/README.zh-Hans.md)提供 100 道多语言题目，可离线评估已保存的回复。示例数据仅用于验证工具。
 
-**[商业战略](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-strategy)** · [框架指南](skills/rich-ui/frameworks.md) · [示例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/strategy.zh-Hans.html)
+**[商业战略](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-strategy)** · [框架指南](skills/rich-ui/frameworks.md) · [示例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.2/strategy.zh-Hans.html)
 
 测算在本地进行，数据和假设由 Agent 提供并标明。
 
@@ -57,15 +57,17 @@ npx -y richui-for-agents@latest
 
 [现金压力测试](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-stress) · [跨文档核对](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-challenge) · [商业计划审查](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-review)
 
-在现金折线图上左右拖动可查看各月余额，上下滑动可继续阅读报告。
+在现金折线图上左右拖动可查看各月余额，上下滑动可继续阅读报告。现金摘要会列出最低余额、首次出现的时间和准备金缺口。T0 表示扣除初始投资后的期初余额。
 
-[选配商业 Skill](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/richui-business.zip) 提供 `linked`、`strategy` 和 `brief`。解压到独立目录，在该目录执行 `node skills/rich-ui/scripts/server.mjs`。[使用说明](https://github.com/Yamamoto789/richui-for-agents/blob/v3.0.1/docs/walkthrough.zh-Hans.md)。
+[选配商业 Skill](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.2/richui-business.zip) 提供 `linked`、`strategy` 和 `brief`。解压到独立目录，在该目录执行 `node skills/rich-ui/scripts/server.mjs`。[使用说明](https://github.com/Yamamoto789/richui-for-agents/blob/v3.0.2/docs/walkthrough.zh-Hans.md)。
 
 `quadrant` · `canvas` · `relationship` · `tree` · `funnel` · `scorecard` · `process` · `scenario`
 
-**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/markets.zh-Hans.html)
+在窄屏上，`scenario` 将试算结果放在方案名称旁，输入框和标签排在下方。
 
-**[RichUI v3.0.1](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v3.0.1)** · [八种交互图表](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.2/markets.zh-Hans.html)
+
+**[RichUI v3.0.2](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v3.0.2)** · [八种交互图表](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 [![毛利变化瀑布图](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/research.zh-Hans.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research)
 
@@ -75,15 +77,15 @@ npx -y richui-for-agents@latest
 
 | 用途 | 指令 |
 | --- | --- |
-| 检测客户端 | `npx -y richui-for-agents@3.0.1 detect` |
-| Claude Code | `npx -y richui-for-agents@3.0.1 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/richui.mcpb) | `npx -y richui-for-agents@3.0.1 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/richui-antigravity.zip) | `npx -y richui-for-agents@3.0.1 install antigravity` |
-| 启动 MCP 服务 | `npx -y richui-for-agents@3.0.1` |
+| 检测客户端 | `npx -y richui-for-agents@3.0.2 detect` |
+| Claude Code | `npx -y richui-for-agents@3.0.2 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.2/richui.mcpb) | `npx -y richui-for-agents@3.0.2 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.2/richui-antigravity.zip) | `npx -y richui-for-agents@3.0.2 install antigravity` |
+| 启动 MCP 服务 | `npx -y richui-for-agents@3.0.2` |
 
 Claude Code 需要 claude CLI，注册范围为目前使用者。Claude Desktop 指令在 macOS 开启未签名的 MCPB，需手动确认。其他系统可点表格中的下载链接。Antigravity 需要 agy CLI。
 
-**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@3.0.1` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
+**T3 Code 与其他 stdio 客户端** · 命令填 `npx`，将 `-y` 和 `richui-for-agents@3.0.2` 分别填入两个参数栏。重新连接后确认工具清单有 `rich_ui_render`。
 
 [npm 软件包](https://www.npmjs.com/package/richui-for-agents) 可启动服务。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收录 MCPB 安装包，识别名称为 `io.github.Yamamoto789/richui-for-agents`.
 

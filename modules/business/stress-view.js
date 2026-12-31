@@ -27,8 +27,10 @@ function stressView(x){
   end.dataset.stressEnd='';
   delta.dataset.stressDelta='';
   warning.dataset.stressError='';
+  const liquidity=el('small');
+  liquidity.dataset.stressLow='';
   const summary=box('brStressSummary',el('small','',tr('期末現金','Ending cash','期末现金')+' · '+unit),
-    box('row',end,delta),reference,warning);
+    box('row',end,delta),reference,liquidity,warning);
   summary.setAttribute('role','status');
   summary.setAttribute('aria-atomic','true');
 
@@ -303,7 +305,9 @@ function stressView(x){
     reference.textContent=baseline+' '+amount(base?.endCash);
     if(p)reference.textContent+=' · '+(p.firstDeficit===null?
       tr('期內現金未轉負','No deficit in horizon','期内现金未转负'):
-      tr('現金轉負','First deficit','现金转负')+' M'+p.firstDeficit);
+      tr('現金轉負','First deficit','现金转负')+' '+(p.firstDeficit?'M'+p.firstDeficit:'T0'));
+    liquidity.textContent=p?tr('最低現金','Lowest cash','最低现金')+' '+amount(p.minCash)+' ('+
+      (review.lowMonth?'M'+review.lowMonth:'T0')+') · '+tr('準備金缺口','Reserve gap','准备金缺口')+' '+amount(review.gap):'';
     warning.textContent=p?'':invalid||tr('請核對假設值及模型限制。','Check inputs and model limits.','请核对假设值及模型限制。');
     effective.textContent=p?tr('調整後轉換率','Effective conversion','调整后转化率')+' '+count.format(p.conversion)+'% · '+
       tr('留存率','Retention')+' '+count.format(p.retention)+'%':'';

@@ -334,7 +334,16 @@ font-family:Arial,"PingFang TC",sans-serif
 #rich-ui .strategy table{width:100%;border-collapse:collapse}
 #rich-ui .strategy :is(th,td){min-width:88px;text-align:start;white-space:normal;padding:7px;border-bottom:1px solid var(--ru-line);font-size:13px}
 #rich-ui .strategy td input{min-width:82px;text-align:right}
-#rich-ui .strategy output{font-weight:600;color:var(--ru-hue)}
+#rich-ui .strategy output{font-weight:600;color:var(--ru-hue);text-align:right;padding:7px;white-space:nowrap}
+#rich-ui .scenarioTable label span{display:none}
+@container(max-width:620px){
+#rich-ui .scenarioTable,#rich-ui .scenarioTable tbody,#rich-ui .scenarioTable label span{display:block}
+#rich-ui .scenarioTable thead{display:none}
+#rich-ui .scenarioTable tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;padding:10px 3px;border-bottom:1px solid var(--ru-line)}
+#rich-ui .strategy .scroll .scenarioTable tbody tr td{min-width:0;padding:0;border:0}
+#rich-ui .scenarioTable td:last-child{grid-area:1/2;align-self:center}
+#rich-ui .scenarioTable output{white-space:normal}
+}
 #rich-ui .portfolioPlot{height:300px;position:relative;background:linear-gradient(90deg,var(--ru-soft) 50%,var(--ru-fill) 50%);isolation:isolate}
 #rich-ui .portfolioPlot:before,#rich-ui .portfolioPlot:after{content:"";position:absolute;inset:0 0 50%;border-bottom:1px dashed var(--ru-dim);background:color-mix(in srgb,var(--ru-hue) 6%,transparent);pointer-events:none}
 #rich-ui .portfolioPlot:after{inset:0 50% 0 0;border:0;border-right:1px dashed var(--ru-dim);background:none}

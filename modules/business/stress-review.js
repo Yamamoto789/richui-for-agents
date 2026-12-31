@@ -35,6 +35,9 @@ function stressReview(x,changes={},locale){
     if(stressPlan(input,{...changes,delay}).firstBreach!==null){breachDelay=delay;break}
   }
   const gap=Math.max(0,cents(x.reserve)-cents(plan.minCash))/100;
+  // Include the post-investment opening balance and keep the first occurrence on ties.
+  const lowMonth=cents(x.opening)-cents(x.outlay??0)===cents(plan.minCash)
+    ?0:plan.rows.find(r=>r.cash===plan.minCash).month;
   const limits=[
     t('期內任一月虧損的最低月固定成本','Min. monthly fixed cost for any loss','期内任一月亏损的最低月固定成本')+' · '+threshold(firstLossCost),
     t('期內現金轉負的最低月固定成本','Min. monthly fixed cost for negative cash','期内现金转负的最低月固定成本')+' · '+threshold(firstDeficitCost),
@@ -43,7 +46,7 @@ function stressReview(x,changes={},locale){
         plan.firstBreach===0?t('期初已不足','Already below at opening','期初已不足'):breachDelay+t(' 個月',' mo',' 个月')),
     t('守住準備金需補足','Cash needed to protect reserve','守住准备金需补足')+' · '+currency+gap.toFixed(2)
   ];
-  return {base,plan,drivers,limits,firstLossCost,firstDeficitCost,breachDelay,gap};
+  return {base,plan,drivers,limits,firstLossCost,firstDeficitCost,breachDelay,gap,lowMonth};
 }
 
 function stressInput(b){
