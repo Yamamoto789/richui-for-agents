@@ -305,6 +305,33 @@ require('./browser/run.cjs')('business',async browser=>{
       assert.equal(await q('[data-stress-chart]:visible').count(),1)
       assert.equal(await ending.innerText(),'-4,404.00')
       assert.equal(await q('[data-stress-row=profit]').innerText(),'743.00')
+      const plot=q('[data-stress-chart]'),period=q('[data-stress-month]')
+      await plot.scrollIntoViewIfNeeded()
+      const rect=await plot.boundingBox()
+      const atMonth=m=>[rect.x+rect.width*m/12,rect.y+rect.height/2]
+      if(width<600){
+        await page.touchscreen.tap(...atMonth(4))
+        assert.equal(await period.inputValue(),'4')
+      }else{
+        const svg=await plot.locator('svg').elementHandle()
+        const hover=async m=>{
+          await page.mouse.move(...atMonth(m))
+          await page.evaluate(()=>new Promise(requestAnimationFrame))
+          const cursor=await q('.brStressMarker').boundingBox()
+          assert(Math.abs(cursor.x+cursor.width/2-atMonth(m)[0])<2)
+        }
+        await hover(4)
+        await hover(4.3)
+        assert.equal(await period.inputValue(),'4')
+        assert.equal(await q('[data-stress-row=cash]').innerText(),'-5,473.00')
+        await hover(4.7)
+        assert.equal(await period.inputValue(),'5')
+        await hover(2.2)
+        await page.mouse.move(0,0)
+        assert.equal(await period.inputValue(),'2')
+        assert(await svg.evaluate(node=>node.isConnected))
+        await fitsStress()
+      }
       await q('[data-stress-month]').selectOption('2')
       assert.equal(await q('[data-stress-row=receipts]').innerText(),'0.00')
       assert((await q('[data-stress-row=cash]').innerText()).startsWith('-'))

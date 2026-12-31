@@ -105,9 +105,9 @@ node evals/documents.mjs "$dir/challenge.en.json" \
 
 ### Monthly cash stress test · 訂閱與現金壓力測試
 
-Run `npm run build:business` and open `stress.en.html` or `stress.zh-Hant.html` in the printed directory. The [synthetic subscription example](stress-example.mjs) starts on the first stress case. Select a month on the plot or use the month picker, then switch between inputs, monthly detail, drivers and limits. Reset restores the baseline. The overview and text fallback always retain the original inputs. See [the input guide](brief-guide.md) for field names, units and citation bindings.
+Run `npm run build:business` and open `stress.en.html` or `stress.zh-Hant.html` in the printed directory. The [synthetic subscription example](stress-example.mjs) starts on the first stress case. Move the pointer across the line to inspect the nearest month. Tap the plot or use the month picker, then switch between inputs, monthly detail, drivers and limits. Reset restores the baseline. The overview and text fallback always retain the original inputs. See [the input guide](brief-guide.md) for field names, units and citation bindings.
 
-建置後打開 `stress.zh-Hant.html`，預設比較基準和「收款放慢與成本上升」。點選走勢圖或月份選單查看實收、利潤與期末現金。用「調整」同時修改九項條件，用「敏感度」查看各項影響，用「臨界值」檢查資金缺口。重設回到基準。純文字與總覽保留原始試算。
+建置後打開 `stress.zh-Hant.html`，預設比較基準和「收款放慢與成本上升」。左右移動游標查看最近月份的數值。也可點選走勢圖或使用月份選單查看實收、利潤與期末現金。用「調整」同時修改九項條件，用「敏感度」查看各項影響，用「臨界值」檢查資金缺口。重設回到基準。純文字與總覽保留原始試算。
 
 - Monthly churn removes the whole number of customers implied by the rate, rounded down. Returning customers fill capacity first. Additional demand beyond capacity is lost. Only newly accepted customers incur CAC. Conversion is the case conversion rate multiplied by one minus elasticity times the relative price change, bounded to 0–100%. Fractional losses and new buyers carry forward each month. Linked cases deduct initial investment before month one. Direct DCF flows are independent.
 - Each active customer places one monthly order. Revenue accrues at delivery. Costs are paid immediately. Collections arrive after the specified whole-month lag, with no opening receivables. Cash can fall below zero to quantify unmet funding needs. No financing is assumed. Burn is the positive part of average monthly net outflow. The first negative closing balance is the runway warning, with no forecast beyond the selected months.
