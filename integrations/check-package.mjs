@@ -52,7 +52,7 @@ try{
   const input=JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{
     name:'rich_ui_render',arguments:JSON.parse(readFileSync(join(cwd,'examples/report.json')))}});
   const entries=[join(home,'.agents/skills/rich-ui/scripts/server.mjs')];
-  for(const [bundle,entry] of [['richui.mcpb','server'],['richui-antigravity.zip','skills/rich-ui']]){
+  for(const [bundle,entry] of [['richui.mcpb','server'],['richui-antigravity.zip','skills/rich-ui'],['richui-business.zip','skills/rich-ui']]){
     const dir=join(home,bundle);
     run('unzip',['-q','dist/'+bundle,'-d',dir]);
     for(const path of ['LICENSE',join(entry,'LICENSE')])assert.deepEqual(readFileSync(join(dir,path)),license);
@@ -66,6 +66,8 @@ try{
     const discover=JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/list'});
     const probe=JSON.parse(run(process.execPath,[entry,'--presentation','rich'],{cwd:home,env:{...env,PATH:''},input:discover}));
     assert.match(probe.result.tools[0].description,/^RichUI presentation: rich/);
+    const types=probe.result.tools[0].inputSchema.properties.blocks.items.properties.type.enum;
+    assert.equal(types.includes('brief'),entry.includes('richui-business.zip'));
     const result=JSON.parse(run(process.execPath,[entry],{cwd:home,env:{...env,PATH:''},input})).result;
     assert.deepEqual(result.structuredContent.view,JSON.parse(input).params.arguments);
   }

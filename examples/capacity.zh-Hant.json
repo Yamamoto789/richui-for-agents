@@ -1,0 +1,77 @@
+{
+  "locale": "zh-Hant",
+  "title": "訂單損平後，現金夠用嗎？",
+  "description": "把收款延遲改為 1 個月，再把固定成本調到 600。",
+  "blocks": [
+    {
+      "type": "capacity",
+      "perspective": "經營試算",
+      "fixedCost": 480,
+      "price": 2,
+      "variableCost": 0.8,
+      "ordersPerStore": 100,
+      "currentStores": 4,
+      "currency": "USD",
+      "assumption": "每店每月 100 單。現金預算每月維持 400 單，與市場估算分開。",
+      "source": "試點月報與成本預算（模擬資料）",
+      "demand": {
+        "base": 100,
+        "steps": [
+          {
+            "label": "可配送",
+            "rate": 40,
+            "assumption": "按配送半徑篩選"
+          },
+          {
+            "label": "願意接單",
+            "rate": 10,
+            "assumption": "以可配送門市為母群"
+          }
+        ]
+      },
+      "cash": {
+        "opening": 1000,
+        "reserve": 300,
+        "delay": 0,
+        "months": [
+          {
+            "label": "一月",
+            "orders": 400
+          },
+          {
+            "label": "二月",
+            "orders": 400
+          },
+          {
+            "label": "三月",
+            "orders": 400
+          }
+        ]
+      }
+    },
+    {
+      "type": "funnel",
+      "perspective": "試點紀錄",
+      "why": "同一批 32 家受邀烘焙坊中，有 4 家在首月接到訂單。",
+      "nodes": [
+        {
+          "label": "受邀",
+          "value": 32
+        },
+        {
+          "label": "回覆",
+          "value": 16
+        },
+        {
+          "label": "試用",
+          "value": 10
+        },
+        {
+          "label": "接單",
+          "value": 4
+        }
+      ]
+    }
+  ],
+  "footnote": "金額以 USD 計。試算只在本頁生效，試點紀錄保持原值。"
+}

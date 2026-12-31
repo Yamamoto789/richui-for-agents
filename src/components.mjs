@@ -141,6 +141,22 @@ export const components={
       hint:'Process: ordered nodes, optional bottleneck. Use via on ordered steps OR edges [{from,to,label?}] between exact node labels for forks, joins and decisions. Group internals in modules [{label,detail,parts?}].',
       sample:({tr})=>[tr('流程','Process'),{type:'process',nodes:[{label:tr('製作','Build','制作')},{label:tr('審核','Review','审核'),bottleneck:true},{label:tr('發布','Ship','发布')}]},tr('以流程圖呈現製作、審核與發布，標出審核瓶頸。','Show Build, Review and Ship as a process with Review as the bottleneck.','以流程图呈现制作、审核与发布，标出审核瓶颈。')]
     },
+    venture: {
+      renderer:'ventureView',summary:['venture'],required:['checks'],optional:['why','perspective'],
+      hint:'Venture: selected evidence checks. Cite source for supported or blocked. State next test in action. See richui://guide/business.',
+      sample:({tr})=>[tr('機會審查','Venture review','机会审查'),{type:'venture',checks:[{method:'five-anchors',label:tr('付費意願','Willingness to pay','付费意愿'),status:'unknown',detail:tr('只有試用','Trial only','仅有试用'),action:tr('測試付費續約','Test paid renewal','测试付费续约')}]}]
+    },
+    investment: {
+      renderer:'investmentView',summary:['investment'],required:['initial','rate','period','source'],optional:['flows','operating','currency','assumption','why','perspective'],
+      hint:'Investment: positive initial outlay, discount rate in percent per period, signed period-end flows OR operating forecast. Label assumptions. No terminal value added.',
+      sample:({tr})=>[tr('投資試算','Investment','投资测算'),{type:'investment',initial:1000,rate:10,period:tr('年','Year'),flows:[300,450,650],source:tr('模擬','Synthetic','模拟')}]
+    },
+    capacity: {
+      summary:['capacity'],renderer:'capacityView',required:['fixedCost','price','variableCost'],
+      optional:['ordersPerStore','currentStores','demand','cash','currency','source','assumption','perspective'],
+      hint:'Capacity: link break-even orders to stores needed. Use fixedCost and ordersPerStore for one period, price and variableCost per order, up to four decimals. Currency defaults to USD. Omit unknown counts. Optional demand chains conditional store percentages. Optional cash uses monthly orders and a collection delay in months. See richui://guide/business.',
+      sample:({tr})=>[tr('門市損平','Store break-even','门店盈亏平衡'),{type:'capacity',fixedCost:480,price:2,variableCost:0.8,ordersPerStore:100,currentStores:4,currency:'USD'}]
+    },
     scenario: {
       ...strategy(['formula','drivers'],['unit']),
       hint:'Scenario: name drivers and supply node inputs in order, omit missing trailing values. difference A-B, ratio A/B, breakEven fixed/(price-variable), profit (price-variable)*volume-fixed, roi (gain-cost)/cost in %, product A*B. No executable expressions.',

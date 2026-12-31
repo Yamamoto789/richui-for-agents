@@ -142,7 +142,7 @@ jobs:
         run: |
           mkdir -p "$BROWSER_ARTIFACTS"
           failed=0
-          for suite in reader appearance reliability design markets strategy actions; do
+          for suite in reader appearance reliability design markets strategy business actions; do
             echo "== $suite"
             node "tests/$suite.cjs" 2>&1 | tee "$BROWSER_ARTIFACTS/$suite.log" || failed=1
           done

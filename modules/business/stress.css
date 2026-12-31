@@ -1,0 +1,65 @@
+#rich-ui :is(.brStress,.brStressPage,.brStressPages,.brStressForecast){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--ru-gap)}
+#rich-ui .brStress{container-type:inline-size;font-size:var(--ru-text-sm);line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#rich-ui .brStressBar,#rich-ui .brStress .brStressMonth{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--ru-gap)}
+#rich-ui .brStress :is(select,button,input[type=number]){min-height:38px;max-width:100%;padding:5px 8px}
+#rich-ui .brStress select{text-overflow:ellipsis}
+#rich-ui .brStressSummary{display:grid;align-content:center;gap:2px;background:var(--ru-soft);border-radius:var(--ru-round);padding:var(--ru-pad-sm)}
+#rich-ui .brStressSummary strong{font-size:clamp(20px,6cqi,26px);letter-spacing:-.02em;line-height:1.25}
+#rich-ui .brStressSummary .row{align-items:baseline}
+#rich-ui .brStressSummary span{color:var(--ru-down)}
+#rich-ui .brStressSummary span:empty{display:none}
+#rich-ui .brStressForecast{gap:var(--ru-gap-sm)}
+#rich-ui .brStressAxis{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#rich-ui .brStressAxis small:nth-child(2)::before{content:"";display:inline-block;width:16px;border-top:2px dotted var(--ru-down);vertical-align:middle;margin-right:4px}
+#rich-ui .brStressChart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--ru-gap);padding-right:6px}
+#rich-ui .brStressScale{display:flex;flex-direction:column;justify-content:space-between;text-align:right}
+#rich-ui .brStressPlot{position:relative;cursor:crosshair;height:clamp(134px,33cqi,200px);background:linear-gradient(var(--ru-line) 1px,transparent 1px) 0 50% / 100% 30%}
+#rich-ui .brStressPlot polyline{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:2px}
+#rich-ui .brStressPlot polygon{fill:var(--ru-hue);opacity:.09}
+#rich-ui .brStressPlot .brStressReserve{stroke:var(--ru-down);stroke-dasharray:2 4}
+#rich-ui .brStressPlot .brStressPlan{stroke:var(--ru-hue);stroke-width:3px}
+#rich-ui .brStressPlot .brStressBase{stroke:var(--ru-ink);stroke-dasharray:6 5}
+#rich-ui .brStressPointer{position:absolute;inset-block:0;border-left:1px solid var(--ru-dim)}
+#rich-ui .brStressMarker{position:absolute;left:-1px;width:10px;height:10px;transform:translate(-50%,-50%);background:var(--ru-hue);border:2px solid var(--ru-bg);border-radius:50%}
+#rich-ui .brStress :is(.brStressReadout,.brStressFields,.brStressRisk){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ru-gap-sm)}
+#rich-ui .brStressReadout>div,#rich-ui .brStressRisk>div{background:var(--ru-fill);border-radius:var(--ru-round);padding:var(--ru-gap-sm)}
+#rich-ui :is(.brStressReadout,.brStressRisk) b{display:block}
+#rich-ui .brStressReadout small::before{content:"";display:inline-block;vertical-align:middle;margin-right:5px;width:20px;border-top:3px solid var(--ru-hue)}
+#rich-ui .brStressBase small::before{border-top:2px dashed var(--ru-ink)}
+#rich-ui .brStressNav button{flex:1 1 auto;min-height:36px;padding:5px 3px}
+#rich-ui .brStress .brStressPage{min-width:0;align-self:start}
+#rich-ui:not([data-fixed-frame]) .brStressPage[aria-hidden=true]{display:none}
+/* Keep every tab in the initial T3 measurement, including room for a full driver list. */
+#rich-ui[data-fixed-frame] .brStressPages{min-height:40em}
+#rich-ui[data-fixed-frame] .brStressPage{grid-area:1/1}
+#rich-ui[data-fixed-frame] .brStressPage[aria-hidden=true]{visibility:hidden;pointer-events:none}
+#rich-ui[data-fixed-frame] .brStressSummary{min-height:9.5em}
+#rich-ui[data-fixed-frame] .brStressReadout{min-height:5.5em}
+#rich-ui .brStressDetail{table-layout:fixed}
+#rich-ui .brStressDetail :is(td,th){min-width:0;padding:5px 3px;text-align:end;vertical-align:middle}
+#rich-ui .brStressDetail th:first-child{text-align:start;width:32%}
+#rich-ui .brStressDetail :is(td,th):last-child{background:var(--ru-soft)}
+#rich-ui .brStressDetail tbody tr:last-child>*{font-weight:650}
+#rich-ui .brStressFields label{min-width:0;gap:3px;font-size:var(--ru-text-xs);justify-content:end}
+#rich-ui .brStressFields input[data-changed=true]{border-color:var(--ru-hue);background:var(--ru-soft)}
+#rich-ui .brStressFields input[aria-invalid=true]{border-color:var(--ru-down)}
+#rich-ui :is(.brStressRanking,.brStressLimits){margin:0;padding-inline-start:1.5em}
+#rich-ui :is(.brStressRanking,.brStressLimits) li+li{margin-top:var(--ru-gap)}
+#rich-ui .brStressRanking li::marker{font-weight:600;color:var(--ru-dim)}
+#rich-ui .brStressTrack{height:8px;background:var(--ru-fill);position:relative;border-radius:4px;margin-top:4px}
+#rich-ui .brStressTrack::before{content:"";position:absolute;left:50%;inset-block:-2px;border-left:1px solid var(--ru-dim)}
+#rich-ui .brStressTrack i{position:absolute;left:50%;height:100%;background:currentColor;border-radius:4px}
+#rich-ui .brStressTrack i.loss{left:auto;right:50%}
+@container (min-width:460px){
+  #rich-ui .brStress .brStressFields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #rich-ui .brStress .brStressRisk{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (pointer:coarse){
+  #rich-ui .brStress :is(input[type=number],select,button),#rich-ui .brStress .brStressNav button{min-height:44px}
+  #rich-ui .brStress :is(input[type=number],select){font-size:16px}
+}
+@media (forced-colors:active){
+  #rich-ui .brStressPlot polyline{stroke:CanvasText}
+  #rich-ui .brStressTrack i{background:CanvasText}
+}
+#rich-ui .brStressPlot .brStressZero{stroke:var(--ru-dim);stroke-width:1px}

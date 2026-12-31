@@ -3,7 +3,7 @@ export function resolveTheme(view){
   if(view.theme && view.theme!=='auto')return view.theme;
   const blocks=view.blocks;
   if(blocks.some(b=>b.type==='process'&&(b.edges||b.nodes?.some(n=>n.modules||n.via))))return 'engineering';
-  if(blocks.some(b=>b.nodes))return 'consulting';
+  if(blocks.some(b=>b.nodes||['capacity','venture','investment'/* MODULE_THEMES */].includes(b.type)))return 'consulting';
   if(blocks.some(b=>['market','correlation','matrix','waterfall','forecast'].includes(b.type)))return 'research';
   if(blocks.some(b=>['stacked','multiples','multiline','scatter','composite'].includes(b.type)))return 'consulting';
   if(blocks.some(b=>b.type==='decision'||b.type==='comparison'||b.equity))return 'consulting';

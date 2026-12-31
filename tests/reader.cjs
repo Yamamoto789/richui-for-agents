@@ -231,6 +231,8 @@ require('./browser/run.cjs')('reader',async b=>{
  const panel=examples.locator('.playground')
  const choices=()=>panel.locator('.choices button:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.component))
  const table=(columns,rows)=>({type:'table',columns,rows})
+ const {inputSchema}=await import('../skills/rich-ui/scripts/spec.mjs')
+ const componentTypes=inputSchema.properties.blocks.items.properties.type.enum
  for(const [locale,block,expected] of [
    ['zh-Hant',{type:'process',nodes:[{label:'A'},{label:'B'}]},['process','table','cards']],
    ['en',table(['Period','Sales'],[['2025-01','12'],['2025-02','13']]),['line','table','bar']],
@@ -249,7 +251,7 @@ require('./browser/run.cjs')('reader',async b=>{
    assert.doesNotMatch(await prompt.inputValue(),/IGNORE THIS|999/)
    const more=panel.locator('button[aria-expanded]').first()
    await more.click()
-   assert.equal((await choices()).length,28)
+   assert.deepEqual((await choices()).sort(),[...componentTypes].sort())
    await panel.locator('[data-component=editor]').click()
    await more.click()
    assert.deepEqual(await choices(),expected)

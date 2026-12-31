@@ -1,0 +1,10 @@
+#rich-ui .venture .node{padding:8px 12px;display:grid;align-content:space-between;gap:3px}
+#rich-ui .venture .tile strong{font-size:clamp(16px,7cqi,21px)}
+#rich-ui .venture .tile{font-variant-numeric:tabular-nums}
+#rich-ui .venture [data-status=blocked],#rich-ui [data-decision=stop] strong{color:var(--ru-down)}
+#rich-ui .venture label{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;min-width:min(100%,215px)}
+#rich-ui .venture select{max-width:210px}
+#rich-ui .vPanels{display:grid;grid-template-columns:minmax(0,1fr)}
+#rich-ui .vPanels>div{grid-area:1/1;align-content:start;gap:5px}
+#rich-ui .vPanels [aria-hidden=true]{display:none}
+#rich-ui[data-fixed-frame] .vPanels [aria-hidden=true]{display:grid;visibility:hidden}

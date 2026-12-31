@@ -28,15 +28,19 @@ test('ui.css is the current build and stays small',()=>{
   assert.doesNotMatch(css,/@tokens|@contrast|undefined|\[object/);
   assert.equal(css.split('{').length,css.split('}').length);
   // 2.3.2 was 6848 bytes. The design system may add up to 2 KB.
-  const baseline=gzipSync(buildCSS({actions:false,pipeline:false}),{level:9}).length;
+  const baseline=gzipSync(buildCSS({actions:false,pipeline:false,capacity:false}),{level:9}).length;
   assert.ok(baseline<=6848+2048);
   // Allow up to 640 incremental compressed bytes for the eight action variants.
-  const withActions=gzipSync(buildCSS({pipeline:false}),{level:9}).length;
+  const withActions=gzipSync(buildCSS({pipeline:false,capacity:false}),{level:9}).length;
   assert.ok(withActions<=baseline+640);
   // Keep the pipeline controls within a separate 640 compressed bytes.
-  const withPipeline=gzipSync(buildCSS({network:false}),{level:9}).length;
+  const withPipeline=gzipSync(buildCSS({network:false,capacity:false}),{level:9}).length;
   assert.ok(withPipeline<=withActions+640);
-  assert.ok(gzipSync(css,{level:9}).length<=withPipeline+576);
+  const withNetwork=gzipSync(buildCSS({capacity:false}),{level:9}).length;
+  assert.ok(withNetwork<=withPipeline+576);
+  const withCapacity=gzipSync(buildCSS({review:false}),{level:9}).length;
+  assert.ok(withCapacity<=withNetwork+1024);
+  assert.ok(gzipSync(css,{level:9}).length<=withCapacity+640);
 });
 test('default colours stay readable in light and dark',()=>{
   const hues=Object.fromEntries(Object.entries(presets).map(([name,set])=>[name+' hue',set['--ru-hue']]));

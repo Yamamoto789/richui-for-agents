@@ -26,8 +26,30 @@ const financial=record({
 });
 const actionKinds=['confirmation','approval','selection','input','authentication','secureInput','status','retry'];
 const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
-const frameworkTypes={"bcg":"quadrant","ansoff":"canvas","swot":"canvas","vrio":"scorecard","porter-five-forces":"relationship","bmc":"canvas","raci":"scorecard","okr":"tree","toc":"process","aarrr":"funnel","ltv-cac":"scenario","break-even":"scenario"};
+const frameworkTypes={"bcg":"quadrant","ansoff":"canvas","swot":"canvas","vrio":"scorecard","porter-five-forces":"relationship","bmc":"canvas","raci":"scorecard","okr":"tree","toc":"process","aarrr":"funnel","ltv-cac":"scenario","break-even":"scenario","seven-domains":"scorecard","five-anchors":"scorecard","timmons":"canvas","value-net":"relationship","vrin":"scorecard","pestel":"canvas"};
+const money={type:'number',minimum:0,maximum:1e9};
+const amount={type:'number',minimum:0,maximum:1e6};
 const block = record({
+  checks:list(record({method:choice('seven-domains','five-anchors','timmons','quick-screen'),label:string(90),detail:string(500),
+    status:choice('supported','unknown','blocked'),critical:{type:'boolean'},source:string(300),assumption:string(400),action:string(300)},
+    'method','label','detail','status','action'),16),
+  initial:{...money,minimum:0.01},rate:{type:'number',minimum:0,maximum:100},period:string(24),
+  flows:list({...money,minimum:-1e9},24),
+  operating:record({revenue:money,growth:{type:'number',minimum:-100,maximum:100},margin:{type:'number',minimum:0,maximum:100},
+    overhead:money,periods:{type:'integer',minimum:1,maximum:24}},'revenue','growth','margin','overhead','periods'),
+  demand:record({
+    base:{type:'integer',minimum:0,maximum:1e9},
+    steps:list(record({label:string(60),rate:{type:'number',minimum:0,maximum:100,description:'Conditional percent of preceding estimate. Omit unknowns.'},
+      source:string(300),assumption:string(400)},'label'),6)
+  },'base','steps'),
+  cash:record({
+    opening:amount,reserve:amount,delay:{type:'integer',minimum:0,maximum:12,description:'Full months from order to collection'},
+    months:list(record({label:string(30),orders:{type:'integer',minimum:0,maximum:1e6},extraIn:amount,extraOut:amount},'label','orders'),12)
+  },'opening','reserve','delay','months'),
+  fixedCost:money,price:money,variableCost:money,
+  ordersPerStore:{type:'integer',minimum:1,maximum:1e9},
+  currentStores:{type:'integer',minimum:0,maximum:1e9},
+  currency:string(3),source:string(300),assumption:string(400),
   frameworkId:choice(...Object.keys(frameworkTypes)),
   ...domainFields,
   id:string(64,'Unique action ID. Use letters, digits, dot, hyphen or underscore.'),
@@ -63,7 +85,7 @@ const block = record({
   rows:list(list({type:'string',maxLength:600},16),500),
   mode:choice('steps','split','wipe','layers'),items:list(item,36), fields:list(field,16), text:string(16000)
 },'type');
-const fullSchema=record({
+/* MODULE_SCHEMA */const fullSchema=record({
   layout:choice('single','columns'),
   density:choice('normal','compact','comfortable'),
   contrast:choice('auto','normal','high'),
@@ -145,6 +167,6 @@ export function schemaFor({extended=false,components=extended?block.properties.t
   if(fields.frameworkId)fields.frameworkId.enum=fields.frameworkId.enum.filter(id=>components.includes(frameworkTypes[id]));
   if(fields.items&&!components.includes('gallery'))delete fields.items.items.properties.points;
   if(fields.items&&!components.includes('cards'))delete fields.items.items.properties.emphasis;
-  return schema;
+/* MODULE_FILTER */  return schema;
 }
 export const inputSchema=schemaFor();

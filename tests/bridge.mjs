@@ -6,12 +6,13 @@ const server=process.argv[2]||fileURLToPath(new URL('../skills/rich-ui/scripts/s
 const input=JSON.parse(readFileSync(new URL('../examples/report.json',import.meta.url)));
 const requests=[
   ['initialize',{protocolVersion:'2025-11-25'}],
+  ['tools/list',{}],
   ['resources/read',{uri:'ui://rich-ui/view-v1.html'}],
   ['tools/call',{name:'rich_ui_render',arguments:input}]
 ].map(([method,params],id)=>JSON.stringify({jsonrpc:'2.0',id,method,params})).join('\n');
 const run=spawnSync(process.execPath,[server],{input:requests+'\n',encoding:'utf8'});
 if(run.status!==0) throw Error(run.stderr);
-const [,page,call]=run.stdout.trim().split('\n').map(line=>JSON.parse(line).result);
+const [,catalog,page,call]=run.stdout.trim().split('\n').map(line=>JSON.parse(line).result);
 // Shorten only the simulated host timeout in this fixture.
 const frame=page.contents[0].text.replace('},12000);','},300);');
 const esc=data=>JSON.stringify(data).replaceAll('<','\\u003c');
@@ -20,6 +21,7 @@ console.log(`<!doctype html><html><head><meta charset="utf-8"></head><body>
 <script>
 const frame=document.querySelector('iframe'),statusMsg=document.getElementById('status');
 const result=${esc(call)};
+const types=${esc(catalog.tools.find(t=>t.name==='rich_ui_render').inputSchema.properties.blocks.items.properties.type.enum)};
 let state=0;
 const say=message=>{statusMsg.textContent=message;console.log(message)};
 const post=(payload)=>frame.contentWindow.postMessage({jsonrpc:'2.0',...payload},'*');
@@ -52,7 +54,7 @@ addEventListener('message',e=>{
     if(dom.documentElement.style.getPropertyValue('--color-background-primary'))return say('FAIL stale background');
     if(!form || !dom.querySelector('svg')||!dom.querySelector('h2').textContent.includes('退貨'))return say('FAIL render');
     const choices=dom.querySelectorAll('.choices button');
-    if(choices.length!==28)return say('FAIL component count');
+    if(choices.length!==types.length||types.some(type=>![...choices].some(b=>b.dataset.component===type)))return say('FAIL component count');
     for(const choice of choices){
       choice.click();
       if(!dom.querySelector('.stage')?.firstChild || !dom.querySelector('.playground textarea.sample-prompt[readonly]').value.includes('RichUI'))return say('FAIL component');

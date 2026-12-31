@@ -1,0 +1,9 @@
+#rich-ui .investment{container-type:inline-size;font-variant-numeric:tabular-nums}
+#rich-ui .investment .capLead strong{font-size:clamp(18px,6cqi,29px);overflow-wrap:anywhere}
+#rich-ui .investment .negative{color:var(--ru-down)}
+#rich-ui .ivForm{display:grid;gap:var(--ru-gap);grid-template-columns:repeat(2,minmax(0,1fr))}
+#rich-ui .investment input[aria-invalid=true]{border-color:var(--ru-down)}
+#rich-ui .investment td input{text-align:right}
+@container (min-width:600px){
+  #rich-ui .ivForm:has(:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}

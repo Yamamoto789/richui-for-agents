@@ -15,7 +15,7 @@ function suggestedTypes(blocks){
     composite:['multiline','table'],market:['line','table'],correlation:['scatter','table'],
     quadrant:['scorecard','table'],canvas:['cards','table'],relationship:['tree','table'],
     tree:['relationship','table'],funnel:['bar','table'],scorecard:['table','cards'],
-    scenario:['matrix','table'],comparison:['table','cards'],decision:['scorecard','table']
+    venture:['investment','capacity'],investment:['capacity','venture'],capacity:['investment','venture'],scenario:['matrix','table'],comparison:['table','cards'],decision:['scorecard','table']
   };
   if(first.type==='table'&&used.length===1){
     const numeric=s=>/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?%?$/.test(s.trim());

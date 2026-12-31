@@ -1,0 +1,12 @@
+#rich-ui .stTrace,#rich-ui .stRecord,#rich-ui .stDestination{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+#rich-ui .stTrace{border-block-start:1px solid var(--ru-line);padding-block-start:6px;gap:3px;font-size:var(--ru-text-sm)}
+#rich-ui .stTrace .stIssues{color:var(--ru-hue);font-weight:600}
+#rich-ui .stRecord{background:var(--ru-bg);padding:6px;border-radius:var(--ru-round);gap:2px;overflow-wrap:anywhere}
+#rich-ui .stReference{display:flex;flex-wrap:wrap;gap:2px var(--ru-pad-sm)}
+#rich-ui .stRecord .stStance{font-size:calc(var(--ru-text-xs) + .5px)}
+#rich-ui .stDestination{grid-template-columns:minmax(0,1fr) auto}
+#rich-ui .stTrace select{max-width:100%;min-height:var(--ru-control);padding:5px 7px;text-overflow:ellipsis}
+#rich-ui .stTrace .stJump{padding-inline:8px;color:var(--ru-hue)}
+@media (pointer:coarse){
+  #rich-ui .stTrace select{min-height:44px;font-size:16px}
+}

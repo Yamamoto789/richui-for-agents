@@ -17,7 +17,7 @@ run('npm',['test'],{stdio:'inherit'});
 assert.equal(run('git',['status','--porcelain']).trim(),'','Generated files differ');
 const tar=JSON.parse(run(process.execPath,['integrations/check-package.mjs'],{stdio:['ignore','pipe','inherit']}));
 for(const name of ['viewer.html','examples/sales.html'])writeFileSync('dist/'+name.split('/').pop(),readFileSync(name));
-for(const name of ['dist/richui-antigravity.zip','agent.html','examples/illustrations.mjs','assets/figures/earth.jpg'])assert(readFileSync(name).length);
+for(const name of ['dist/richui-antigravity.zip','dist/richui-business.zip','agent.html','examples/illustrations.mjs','assets/figures/earth.jpg'])assert(readFileSync(name).length);
 const bundle='richui.mcpb',fileSha256=createHash('sha256').update(readFileSync('dist/'+bundle)).digest('hex');
 server.packages=[{registryType:'mcpb',identifier:server.repository.url+'/releases/download/'+tag+'/'+bundle,fileSha256,transport:{type:'stdio'}}];
 writeFileSync('dist/registry-bundle.json',JSON.stringify(server,null,2)+'\n');

@@ -1,6 +1,6 @@
 // The server, local CLI and offline viewer share the same HTML serialization.
 export function viewHtml(view,css,script,license){
-  script=script.replace('/* READING_SUMMARY */',()=>decimalSum.toString()+'\n'+summary.toString());
+  script=script.replace('/* READING_SUMMARY */',()=>[isBCG,capacityPlan,projectionPlan,investmentPlan,appraise,investmentLabels,venturePlan,/* MODULE_HELPERS */decimalSum,summary].join('\n'));
   const lang=view?.locale||'zh-Hant';
   const json=view!==undefined?JSON.stringify(validate(view)).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'):'null';
   return `<!doctype html>

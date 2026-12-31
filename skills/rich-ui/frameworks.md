@@ -77,3 +77,52 @@ Use frameworkId for the rule and framework for the translated display name. 舊�
 - aarrr → funnel
 - ltv-cac → scenario (ratio)
 - break-even → scenario (breakEven)
+
+## Break-even and store capacity · 損平與門市需求 · 盈亏平衡与门店需求
+
+Use `capacity` for "How many stores do we need to cover costs?" Supply fixed cost for one period, selling price per order and variable cost per order. Use the same period for orders per store. Amounts support four decimal places and default to USD. Omit unknown counts. A missing count is different from zero current stores. Show a separately labelled historical cohort in a second perspective when it helps explain the baseline.
+
+固定成本與每店單量須採同一期間。售價扣除每單變動成本後，先以固定成本除以每單貢獻，再按每店單量換算門市數，兩步都向上取整。每單貢獻非正時停止推算。缺少每店單量時保留訂單門檻，缺少現有門市數時只顯示所需總數。用 source 記錄資料來源，assumption 標明假設。
+
+```json
+{"type":"capacity","fixedCost":480,"price":2,"variableCost":0.8,"ordersPerStore":100,"currentStores":4,"currency":"USD","source":"Synthetic monthly pilot","assumption":"100 orders per store each month"}
+```
+
+## Linked projections · 市場推估與現金預算 · 市场估算与现金预算
+
+Extend the same `capacity` block only when inputs exist. Use the user's language. Explain the method in `why` on strategy blocks or in the document description. Identify the evidence, observation date, unit and population. A textbook supports a method. It cannot substantiate the user's rates, costs or orders.
+
+- `demand` estimates the **total** reachable store population, including current stores. Give `base` and 1–6 `steps` with distinct labels. For each `rate` (0–100 percent, two decimals), supply a `source` or `assumption`. Use the previous group as denominator. Never multiply percentages that all refer to the entire market. Omit unknown rates to stop downstream inference. Each displayed count floors the cumulative product once. Compare the last estimate with stores required, separately from the current store gap. These are estimates, never observed orders.
+- `cash` needs opening cash, a reserve floor, whole-month `delay` (0–12) and 1–12 consecutive `months` in order. Enter whole `orders` per month independently. Sales receipts arrive after the delay. Monthly fixed costs and per-order variable costs are paid immediately. Include earlier receivables or other dated cash movements as `extraIn` and `extraOut` once, with a note. They never shift. Each input amount and monthly orders must be at most 1 million. Costs repeat monthly. Ending cash carries forward. The reserve gap is the largest month-end shortfall, not the sum of deficits. Uncollected sales after the horizon stay separate. No automatic borrowing, taxes or intra-month timing.
+- 逐層寫明分母、假設與來源。保留現有門市和預估市場兩種缺口。按月末餘額檢查備用金，另列期末未收款。沒有月訂單資料就省略現金預算。
+
+```json
+{"type":"capacity","fixedCost":480,"price":2,"variableCost":0.8,"ordersPerStore":100,"currentStores":4,"source":"Synthetic monthly plan","demand":{"base":100,"steps":[{"label":"In range","rate":40,"assumption":"Delivery radius"},{"label":"Likely to join","rate":10,"assumption":"Of reachable stores"}]},"cash":{"opening":1000,"reserve":300,"delay":1,"months":[{"label":"Jan","orders":400},{"label":"Feb","orders":400}]}}
+```
+
+## Choosing an evidence lens · 模型選擇與依據
+
+These are structural contracts. Localize the labels and state unknowns. Use each node's source, assumption and action for evidence and the next test. Keep unsupported qualitative judgments with the agent. Do not average away a missing prerequisite.
+
+- `seven-domains` → scorecard with seven rows. Examine the buyer market, industry, segment benefit, durable edge, team ambition and risk, execution capability and relationships. Use evidence and missing tests as columns.
+- `five-anchors` → scorecard with five rows. Check value to the buyer, concrete pain, urgency and willingness to pay, verifiable economics, and team experience.
+- `timmons` → canvas with three nodes for opportunity, resources and team. Identify a mismatch and a test.
+- `value-net` → relationship around one organization with four role groups for customers, suppliers, competitors and complementors. A partner can have several roles.
+- `vrin` → scorecard with one row per resource and four columns for value, rarity, resistance to imitation and non-substitutability. VRIO instead tests organization in the fourth column.
+- `pestel` → canvas with six nodes covering political, economic, social, technological, environmental and legal factors. Name jurisdiction, date and mechanism.
+
+Method references by edition and printed page
+
+- Walker & Mullins, Marketing Strategy, 8th ed., Exhibit 4.1 (p. 90) and Exhibit 5.3 (p. 122) for seven domains and chain ratios.
+- Spinelli & Adams, New Venture Creation, 9th ed., Exhibit 3.5 (p. 96), p. 131 and ch. 8, section XII D–E (p. 265) for venture fit, anchors, projected cash and break-even sensitivity.
+- Thompson et al., Crafting & Executing Strategy, 22nd ed., Figures 3.2 and 3.9 (pp. 51, 70) and pp. 99–100 for PESTEL, the value net and VRIN.
+
+Whole-store rounding, the reserve floor, fixed monthly lag and form limits are RichUI conventions. Disclose these assumptions when they affect a decision.
+
+## Review or invest? · 機會與投資 · 机会与投资
+
+Use `venture` for selected questions across methods. For each check supply a unique label, method (seven-domains, five-anchors, timmons or quick-screen), detail, status and next test in action. Mark critical constraints explicitly. A supported or blocked status requires a source. Mark gaps unknown. Separate assumptions from observations. QuickScreen comes from Spinelli & Adams, 9th ed., pp. 166–167. The pause rule is a local screening convention. Readiness applies to the next test only.
+
+Use `investment` for equally spaced flows. Supply positive initial cost at time zero, period label, discount rate in percent per period, source and either 1–24 signed net flows or operating inputs. Currency defaults to USD. Amounts use up to two decimals. Operating inputs are first-period revenue, growth (−100 to 100%), cash margin (0 to 100%), fixed overhead and periods. State assumptions explicitly. First-period revenue grows from period two. Apply margin and deduct overhead. Include any tax, reinvestment and exit proceeds explicitly via net flows. DCF follows New Venture Creation, 9th ed., p. 438. No terminal value is assumed. Peak funding is the largest cumulative deficit starting at zero cash. Simple payback interpolates the first crossing. IRR is withheld for repeated sign changes, no crossing or rates outside −99.99% to 1,000,000%.
+
+Use separate perspective labels for evidence and valuation. A positive NPV never clears an evidence gap.

@@ -9,7 +9,7 @@ import {assemble,verify,tarball,examples,tag,checkPublished,verifyPages} from '.
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'richui-release-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  for(const file of ['stale.tgz',tarball,'richui.mcpb','richui-antigravity.zip',...examples.map(id=>id+'.html')]){
+  for(const file of ['stale.tgz',tarball,'richui.mcpb','richui-antigravity.zip','richui-business.zip',...examples.map(id=>id+'.html')]){
     writeFileSync(join(dir,file),'test-'+file);
   }
   const server=JSON.parse(readFileSync('server.json'));

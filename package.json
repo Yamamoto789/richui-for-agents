@@ -1,6 +1,6 @@
 {
   "name": "richui-for-agents",
-  "version": "2.15.3",
+  "version": "3.0.0",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -11,6 +11,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "build:business": "node modules/business/build.mjs",
     "build": "node design/build.mjs && node src/build.mjs && node viewer/build.mjs && node agent/build.mjs && node skills/rich-ui/scripts/render.mjs < examples/weekly.json > examples/weekly.html",
     "test": "node --test tests/*.test.mjs evals/*.test.mjs",
     "interop": "node tests/interop.mjs",
@@ -39,6 +40,7 @@
     "integrations/manage.mjs",
     "docs/actions.md",
     "examples/report.json",
+    "examples/capacity.*.json",
     "examples/products.*.json",
     "integrations/runtime-files.mjs",
     "integrations/connections.mjs",
