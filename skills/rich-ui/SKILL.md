@@ -32,7 +32,9 @@ Choose the best component yourself. Use process for a workflow. In Auto and Rich
 
 ## Business questions
 
-Use frameworkId for stable rules and framework for localized display. For a business question use the user's goal and previous turns to choose one lens. Read [the framework guide](frameworks.md) on demand. Use BCG for portfolio position, Ansoff for expansion, VRIO for defensibility, RACI for ownership, Five Forces for industry pressure, a funnel for cohort conversion or direct calculations for profit. Never force a framework into plain discussion. Explain why it fits. Cite evidence and mark assumptions separately. Missing costs, market shares and personal performance are never inferred from revenue or activity. Only use supported components. Give alternatives distinct perspective labels to preserve the original data and local edits. New qualitative reasoning stays in the agent.
+When the host advertises brief, use one brief for plan review, cross-document checks or monthly stress tests. See frameworks.md. Never supply invented inputs to unlock a projection.
+
+For break-even, chain-ratio market estimates and monthly cash budgets use capacity (optional demand and cash, see frameworks.md) with costs and throughput for the same period. Omit unknown counts. Use frameworkId for stable rules and framework for localized display. For a business question use the user's goal and previous turns to choose one lens. Read [the framework guide](frameworks.md) on demand. Use BCG for portfolio position, Ansoff for expansion, VRIO for defensibility, RACI for ownership, Five Forces for industry pressure, a funnel for cohort conversion or direct calculations for profit. Never force a framework into plain discussion. Explain why it fits. Cite evidence and mark assumptions separately. Missing costs, market shares and personal performance are never inferred from revenue or activity. Only use supported components. Give alternatives distinct perspective labels to preserve the original data and local edits. New qualitative reasoning stays in the agent.
 
 
 ## Read only what this answer needs

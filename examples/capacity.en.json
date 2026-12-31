@@ -1,0 +1,77 @@
+{
+  "locale": "en",
+  "title": "Will cash last at break-even?",
+  "description": "Delay collections by one month, then raise monthly fixed costs to 600.",
+  "blocks": [
+    {
+      "type": "capacity",
+      "perspective": "Forecast",
+      "fixedCost": 480,
+      "price": 2,
+      "variableCost": 0.8,
+      "ordersPerStore": 100,
+      "currentStores": 4,
+      "currency": "USD",
+      "assumption": "100 orders per store per month. Cash assumes 400 monthly orders regardless of the market estimate.",
+      "source": "Pilot report and budget (synthetic data)",
+      "demand": {
+        "base": 100,
+        "steps": [
+          {
+            "label": "Within reach",
+            "rate": 40,
+            "assumption": "Within delivery radius"
+          },
+          {
+            "label": "Willing to join",
+            "rate": 10,
+            "assumption": "Of stores within reach"
+          }
+        ]
+      },
+      "cash": {
+        "opening": 1000,
+        "reserve": 300,
+        "delay": 0,
+        "months": [
+          {
+            "label": "Jan",
+            "orders": 400
+          },
+          {
+            "label": "Feb",
+            "orders": 400
+          },
+          {
+            "label": "Mar",
+            "orders": 400
+          }
+        ]
+      }
+    },
+    {
+      "type": "funnel",
+      "perspective": "Pilot records",
+      "why": "Of 32 bakeries invited to the pilot, four received an order in month one.",
+      "nodes": [
+        {
+          "label": "Invited",
+          "value": 32
+        },
+        {
+          "label": "Replied",
+          "value": 16
+        },
+        {
+          "label": "Started trial",
+          "value": 10
+        },
+        {
+          "label": "Received orders",
+          "value": 4
+        }
+      ]
+    }
+  ],
+  "footnote": "All amounts in USD. Edits stay on this page and leave pilot records unchanged."
+}

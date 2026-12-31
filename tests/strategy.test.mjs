@@ -71,7 +71,7 @@ test('framework ID carries the rule across custom names without weakening valida
   assert.throws(()=>check({...scenario,frameworkId:'break-even'}),/breakEven/);
   assert.throws(()=>check({...scenario,frameworkId:'ltv-cac'}),/ratio/);
   const ids=inputSchema.properties.blocks.items.properties.frameworkId.enum;
-  assert.equal(ids.length,12);
+  assert.equal(ids.length,18);
   assert.deepEqual(schemaFor({components:['quadrant']}).properties.blocks.items.properties.frameworkId.enum,['bcg']);
   assert(!schemaFor({components:['line']}).properties.blocks.items.properties.frameworkId);
   for(const mode of ['auto','rich','minimal','explicit']){

@@ -15,7 +15,7 @@ const sources={
   'LICENSE':'LICENSE','server.json':'server.json','compare.html':'examples/compare.html',
   'sales.html':'examples/sales.html','viewer.html':'viewer.html','agent.html':'agent.html'
 };
-const files=[...Object.keys(sources),tarball,'richui.mcpb','richui-antigravity.zip',
+const files=[...Object.keys(sources),tarball,'richui.mcpb','richui-antigravity.zip','richui-business.zip',
   'registry-bundle.json',...examples.map(id=>id+'.html')].sort();
 const hash=(file,algorithm='sha256',format='hex')=>createHash(algorithm).update(readFileSync(file)).digest(format);
 const sums=dir=>files.map(name=>hash(join(dir,name))+'  '+name+'\n').join('');

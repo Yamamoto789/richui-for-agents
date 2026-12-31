@@ -1,0 +1,25 @@
+#rich-ui .brSources,#rich-ui .brSourceLayers,#rich-ui .brSourceCard{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:var(--ru-gap)}
+#rich-ui .brSources{container-type:inline-size;line-height:1.5;font-size:var(--ru-text-sm);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#rich-ui .brSourceSummary,#rich-ui .brSourceTitle,#rich-ui .brSourceLocator{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px var(--ru-gap)}
+#rich-ui .brSourceSummary,#rich-ui .brSourceTitle{justify-content:space-between}
+#rich-ui .brSourceNav{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--ru-gap-sm)}
+#rich-ui .brSourceNav select{min-height:38px;max-width:100%;padding:5px 8px;text-overflow:ellipsis}
+#rich-ui .brSourceCard{min-width:0;gap:var(--ru-gap-sm)}
+#rich-ui .brSourceCard[aria-hidden=true]{display:none}
+/* Let the tallest citation size the fixed host, including cards outside the filter. */
+#rich-ui[data-fixed-frame] .brSourceCard{grid-area:1/1}
+#rich-ui[data-fixed-frame] .brSourceCard[aria-hidden=true]{display:grid;visibility:hidden;pointer-events:none}
+#rich-ui .brSourceTitle h4{font-size:var(--ru-heading);margin:0;font-weight:650}
+#rich-ui .brSourceBasis{color:var(--ru-hue);font-weight:600}
+#rich-ui .brSourceLocator,#rich-ui .brSourceOrigin{color:var(--ru-dim)}
+#rich-ui .brSourceQuote{white-space:pre-wrap;margin:0;padding:var(--ru-pad-sm);border-inline-start:3px solid var(--ru-hue);background:var(--ru-soft);border-radius:var(--ru-round);font-size:var(--ru-text-md)}
+#rich-ui .brSourceValues{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:var(--ru-gap);font-variant-numeric:tabular-nums}
+#rich-ui .brSourceValues b{display:block}
+#rich-ui .brSourceStatus{border-top:1px solid var(--ru-line);padding-top:var(--ru-gap-sm)}
+#rich-ui .brSourceIssues{color:var(--ru-down);font-weight:600}
+@container (max-width:380px){
+  #rich-ui .brSourceNav{grid-template-columns:minmax(0,1fr)}
+}
+@media (pointer:coarse){
+  #rich-ui .brSourceNav select{min-height:44px;font-size:16px}
+}

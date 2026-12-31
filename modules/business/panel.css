@@ -1,0 +1,74 @@
+#rich-ui .linked{container-type:inline-size;font-variant-numeric:tabular-nums;line-height:1.35}
+#rich-ui .linked :is(.lnSummary,.lnNotes,.lnForecast,.lnPanels,.lnCompare,.lnEvidence){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:5px}
+#rich-ui .linked .lnSummary{padding:var(--ru-pad-sm);border-radius:var(--ru-round);background:var(--ru-soft);gap:3px}
+#rich-ui .lnSummary strong{font-size:clamp(19px,5.8cqi,25px);letter-spacing:-.02em;line-height:1.2}
+#rich-ui .lnSummary[data-decision=ready] strong{color:var(--ru-up)}
+#rich-ui .lnSummary[data-decision=stop] strong{color:var(--ru-down)}
+#rich-ui .lnSummary :is(span,p){font-size:var(--ru-text-sm)}
+#rich-ui .lnSummary span:empty{display:none}
+#rich-ui .linked .lnCompare{gap:var(--ru-gap);align-items:start}
+#rich-ui .linked .lnTable{table-layout:fixed;font-size:var(--ru-text-xs)}
+#rich-ui .linked .lnTable :is(td,th){min-width:0;padding:3px 2px;text-align:right;vertical-align:middle;line-height:1.3}
+#rich-ui .linked .lnTable th:first-child{width:38%;text-align:left;padding-left:0}
+#rich-ui .linked .lnTable thead th{font-weight:650;color:var(--ru-ink);padding-block:5px}
+#rich-ui .linked .lnTable tbody :is(th,td:nth-child(2)){color:var(--ru-dim);font-weight:400}
+#rich-ui .lnTable :is(td,th):last-child{background:var(--ru-soft);padding-right:5px}
+#rich-ui .lnTable [data-changed=true]{color:color-mix(in srgb,var(--ru-hue) 75%,var(--ru-ink));text-decoration:underline;text-underline-offset:2px}
+#rich-ui .linked .lnForecast{padding:10px;background:var(--ru-fill);border-radius:var(--ru-round)}
+#rich-ui .linked .lnForecast select{width:auto;max-width:100%;font-size:var(--ru-text-sm);padding:5px 7px;min-height:var(--ru-control)}
+#rich-ui .lnChart{position:relative;display:flex;height:80px;margin:3px 0 19px;gap:2px}
+#rich-ui .lnRule{position:absolute;inset-inline:0;border-top:1px dashed var(--ru-dim)}
+#rich-ui .lnColumn{position:relative;flex:1;min-width:0}
+#rich-ui .lnColumn i{position:absolute;inset-inline:0;width:min(70%,36px);margin:auto;min-height:2px;background:var(--ru-hue);border-radius:3px 3px 0 0}
+#rich-ui .lnColumn i[data-below=true]{background:var(--ru-down);border-radius:0 0 3px 3px}
+#rich-ui .lnColumn small{position:absolute;top:calc(100% + 2px);width:100%;text-align:center;font-size:11px;white-space:nowrap}
+#rich-ui .lnColumn[data-active=true]{background:var(--ru-soft);border-radius:4px}
+#rich-ui .lnColumn[data-active=true] small{font-weight:700;color:var(--ru-ink);text-decoration:underline}
+#rich-ui .linked :is(.lnDetail,.lnFields){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px var(--ru-gap-sm)}
+#rich-ui .lnDetail>div{display:grid;align-content:end;font-size:var(--ru-text-sm)}
+#rich-ui .lnFields label{gap:3px;justify-content:end;min-width:0;font-size:var(--ru-text-xs)}
+#rich-ui .lnFields input[type=number]{min-height:var(--ru-control);font-size:var(--ru-text-md);padding:5px 7px}
+#rich-ui .lnFields input[data-changed=true]{background:var(--ru-soft);border-color:var(--ru-hue)}
+#rich-ui .lnFields input[aria-invalid=true]{border-color:var(--ru-down)}
+#rich-ui .linked .lnEvidence{border-top:1px solid var(--ru-line);padding-top:var(--ru-gap);gap:var(--ru-gap);align-items:start}
+#rich-ui .lnList{display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
+#rich-ui .lnList button{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;text-align:left}
+#rich-ui .lnList button[aria-pressed=true]{border-color:var(--ru-hue);background:var(--ru-soft)}
+#rich-ui .lnList button small{flex:none;max-width:50%;text-align:right}
+#rich-ui .lnList button:is([data-status=blocked],[data-recheck=true]) small{color:var(--ru-down);font-weight:600}
+#rich-ui .lnPanels .lnNotes{grid-area:1/1;padding:var(--ru-gap-sm);background:var(--ru-fill);border-radius:var(--ru-round);font-size:var(--ru-text-sm)}
+#rich-ui .lnPanels [aria-hidden=true]{display:none}
+/* T3 measures the attachment once. Reserve the tallest check and space for issue changes. */
+#rich-ui[data-fixed-frame] .lnPanels [aria-hidden=true]{display:grid;visibility:hidden}
+#rich-ui[data-fixed-frame] .lnSummary span{display:block;min-height:4.05em}
+#rich-ui[data-fixed-frame] .lensPanels:has(.linked){display:grid;grid-template-columns:minmax(0,1fr)}
+#rich-ui[data-fixed-frame] .lensPanels:has(.linked)>.lensPanel{grid-area:1/1}
+#rich-ui[data-fixed-frame] .lensPanels:has(.linked)>.lensPanel[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+@container (min-width:450px){
+  #rich-ui .linked .lnFields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #rich-ui .linked .lnDetail{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #rich-ui .linked .lnTable{font-size:var(--ru-text-sm)}
+  #rich-ui[data-fixed-frame] .lnSummary span{min-height:2.7em}
+}
+@container (min-width:600px){
+  #rich-ui .linked :is(.lnCompare,.lnEvidence){grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ru-pad)}
+  #rich-ui .linked .lnFields{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #rich-ui .linked .lnTable :is(th,td){padding-block:5px}
+}
+@media (pointer:coarse){
+  #rich-ui .lnFields input[type=number],#rich-ui .linked .lnForecast select{font-size:16px;min-height:44px}
+}
+@media (forced-colors:active){
+  #rich-ui .lnColumn i{forced-color-adjust:none;background:Highlight}
+  #rich-ui .lnColumn i[data-below=true]{background:CanvasText}
+}
+/* Keep controls touch-sized while fitting the full example into a measured mobile frame. */
+@container (min-width:300px) and (max-width:599px){
+  #rich-ui .linked .lnFields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #rich-ui .linked .lnList{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+  #rich-ui .linked .lnList button{flex-direction:column;justify-content:center;gap:2px;padding:4px;text-align:center}
+  #rich-ui .linked .lnList button small{max-width:100%;text-align:center}
+  #rich-ui .linked .lnDetail{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #rich-ui .linked .lnTable :is(td,th){padding-block:2px}
+}
+#rich-ui .linked [data-alternative][aria-pressed=true]{background:var(--ru-soft);border-color:var(--ru-hue)}

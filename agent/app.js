@@ -2,6 +2,9 @@
 const $=id=>document.getElementById(id);
 const el=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const paths={
+ stress:'M3 3v18h18M5 12l5-5 5 10 6-8',
+ challenge:'M3 4h8v15H3z M15 4h6v7h-6z M14 17l3 3 5-6',
+ review:'M4 3h16v18H4z M8 8h8M8 12h5M8 16h6',
  flow:'M12 2v4m0 0L5 12l7 6 7-6-7-6M5 12H2v9h20v-9h-3M12 18v3',
  timing:'M3 4h18v4H3z M3 12h7v8H3z M14 20v-4m4 4v-8m4 8v-6',
  actions:'M5 3h14v18H5z M8 8h8 M8 12l3 3 5-5',
@@ -39,6 +42,27 @@ function storybook(){
    t('Why not rank by revenue?','為什麼不能只看營收？','为什么不能只看营收？'),
    t('Revenue omits costs. Market growth also differs from product growth.','營收沒有扣除成本。市場整體成長也不等於個別產品成長。','营收没有扣除成本。市场整体增长也不等于单个产品增长。'),
    /BCG|Ansoff|product strategy|product line|產品策略|产品战略|產品線|产品线|安索夫/i],
+ stress:[
+   t('Cash stress test','現金壓力測試','现金压力测试'),
+   t('What happens if customers pay two months late?','客戶晚兩個月付款，現金撐得住嗎？','客户晚两个月付款，现金撑得住吗？'),
+   t('The combined shock turns cash negative in month 2. Change the lag or inspect the drivers.','收款延遲、成本與流失率一起上升時，第 2 個月現金轉負。試著調整帳期或查看敏感度。','收款延迟、成本与流失率一起上升时，第 2 个月现金转负。试着调整账期或查看敏感度。'),
+   t('Why can profit be positive while cash is negative?','為什麼有利潤卻沒有現金？','为什么有利润却没有现金？'),
+   t('Revenue is booked at delivery. Costs are paid now, while receipts may arrive later.','出貨時認列營收，成本當月支付，貨款可能數月後才收到。','出货时确认营收，成本当月支付，货款可能数月后才收到。'),
+   /cash stress|runway|churn|壓力測試|压力测试|流失率/i],
+ challenge:[
+   t('Check the evidence','跨文件核對','跨文档核对'),
+   t('Did the bakery sell 180 or 210 orders?','烘焙坊實收 180 單還是 210 單？','烘焙坊实收 180 单还是 210 单？'),
+   t('The ledger and slides disagree. Open Cross-check and targets to inspect both records.','帳本和簡報有出入。選「交叉核對與目標逆推」對照兩份紀錄。','账本和简报有出入。选「交叉核对与目标反推」对照两份记录。'),
+   t('Which price is supported?','單價有依據嗎？','单价有依据吗？'),
+   t('Both records report USD 12 per order. The order count still needs reconciliation.','兩份紀錄的單價都是 USD 12，訂單數仍須對帳。','两份记录的单价都是 USD 12，订单数仍须对账。'),
+   /cross.check|evidence|跨文件|跨文档|核對|核对/i],
+ review:[
+   t('Business plan review','商業計畫審查','商业计划审查'),
+   t('What should we verify before expanding?','擴張前該先查證什麼？','扩张前该先查证什么？'),
+   t('Inspect the baseline, then test a scenario. Return to the overview to check the original figures.','先看基準，再選情境試算。回到總覽即可對照原始數據。','先看基准，再选情景测算。回到总览即可对照原始数据。'),
+   t('Does a positive NPV settle the decision?','淨現值為正就能擴張嗎？','净现值为正就能扩张吗？'),
+   t('Review cash timing and the evidence supporting demand first.','還要核對收款時間和需求依據。','还要核对收款时间和需求依据。'),
+   /business plan|商業計畫|商业计划|BP審查|BP审查/i],
  flow:[
    t('Order flow','訂單流程','订单流程'),
    t('How does an order reach dispatch if the warehouse runs short?','倉庫現貨不夠，一筆訂單要怎麼走到出貨？','仓库现货不够，一笔订单要怎么走到发货？'),
@@ -123,8 +147,9 @@ function start(key,question,existing,route=null){
    view.eyebrow=report.caption;view.footnote=report.source;
    panel.classList.add('report');
  }
- if(key==='research'||key==='markets'||key==='flow'||key==='timing')panel.classList.add('report');
- view.theme=key==='research'||key==='markets'?'research':key==='network'||key==='flow'?'engineering':report||key==='strategy'?'consulting':'learning';
+ const business=['stress','challenge','review'].includes(key);
+ if(business||key==='research'||key==='markets'||key==='flow'||key==='timing')panel.classList.add('report');
+ view.theme=key==='research'||key==='markets'?'research':key==='network'||key==='flow'?'engineering':report||business||key==='strategy'?'consulting':'learning';
  const prefs=preference();
  const chosen=styles.includes(route?.[4])?route[4]:prefs.style;
  active=existing||{key,query:question||query,intro,locale:lang,defaultStyle:view.theme,style:styles.includes(chosen)?chosen:view.theme,turns:[],summary:view.title};

@@ -1,0 +1,61 @@
+#rich-ui .stView{font-size:var(--ru-text-sm)}
+#rich-ui .stView .stSummary{border-inline-start:3px solid var(--ru-hue)}
+#rich-ui .stSummary[data-decision=stop]{border-color:var(--ru-down)}
+#rich-ui .stSummary[data-decision=ready]{border-color:var(--ru-up)}
+#rich-ui .stLayout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:var(--ru-pad)}
+#rich-ui .stView :is(.stSim,.stAudit){gap:var(--ru-gap-sm)}
+#rich-ui .stView .stFields{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#rich-ui .stView .stFields input[type=number]{padding-inline:5px}
+#rich-ui .stPresets button{max-width:100%;padding-inline:8px;overflow-wrap:anywhere}
+#rich-ui .stPresets [data-reset]{margin-inline-start:auto}
+#rich-ui .stView .stTable tbody tr:last-child{border-top:2px solid var(--ru-line)}
+#rich-ui .stView .stTable :is(th,td){overflow-wrap:anywhere}
+#rich-ui .stAudit{border-block-start:1px solid var(--ru-line);padding-block-start:var(--ru-gap-sm)}
+#rich-ui .stQueue{gap:4px}
+#rich-ui .stQueue .hint{min-width:6ch;text-align:center}
+#rich-ui .stPickers{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#rich-ui .stPickers label{min-width:0;gap:3px}
+#rich-ui .stPickers select{max-width:100%;min-height:var(--ru-control);padding:5px 7px}
+#rich-ui .stView .stLayer{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+#rich-ui .stLayer>*{grid-area:1/1;min-width:0}
+#rich-ui .stLayer:empty,#rich-ui .stLayer>[aria-hidden=true]{display:none}
+#rich-ui .stView .stCard{padding:var(--ru-pad-sm);background:var(--ru-fill);border-radius:var(--ru-round);gap:var(--ru-gap-sm)}
+#rich-ui .stCard>strong{font-size:var(--ru-text-md)}
+#rich-ui .stCard .row{gap:3px var(--ru-gap-sm)}
+#rich-ui .stState{font-size:var(--ru-text-xs)}
+#rich-ui .stCard[data-state=supported] .stState,#rich-ui .stMetric[data-metric=met] b+small{color:var(--ru-up)}
+#rich-ui .stCard:is([data-state=blocked],[data-state=missed]) .stState,
+#rich-ui .stMetric[data-metric=missed] b+small,#rich-ui .stProof[data-recheck=true] b+small{color:var(--ru-down);font-weight:650}
+#rich-ui .stView .stMetric{padding:var(--ru-gap-sm);background:var(--ru-bg);border-radius:var(--ru-round)}
+#rich-ui .stMetric .lnDetail>div+div{border-inline-start:1px solid var(--ru-line);padding-inline-start:var(--ru-gap-sm)}
+#rich-ui .stMetric strong{font-size:var(--ru-text-md)}
+#rich-ui .stView .stAction{padding-block-start:var(--ru-gap-sm);border-block-start:1px solid var(--ru-line)}
+/* Fixed T3 attachments measure once. Reserve the largest card, source, and scenario note. */
+#rich-ui[data-fixed-frame] .stView .stLayer>[aria-hidden=true]{display:grid;visibility:hidden;pointer-events:none}
+#rich-ui[data-fixed-frame] .stView .stSummary span{min-height:4.05em}
+#rich-ui[data-fixed-frame] .stView .stSummary strong{min-height:1.2em}
+#rich-ui[data-fixed-frame] .stProof .row{align-content:start;min-height:2.7em}
+@container (max-width:420px){
+  #rich-ui[data-fixed-frame] .stTable [data-result]{display:grid;align-content:center;min-height:2.6em}
+}
+@container (min-width:470px){
+  #rich-ui .stPickers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #rich-ui[data-fixed-frame] .stView .stSummary span{min-height:2.7em}
+}
+@container (min-width:700px){
+  #rich-ui .stLayout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  #rich-ui .stAudit{border-block-start:0;padding-block-start:0;border-inline-start:1px solid var(--ru-line);padding-inline-start:var(--ru-pad)}
+  #rich-ui .stPickers{grid-template-columns:minmax(0,1fr)}
+}
+@container (min-width:970px){
+  #rich-ui .stPickers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (pointer:coarse){
+  #rich-ui .stView .stPickers select{min-height:44px;font-size:16px}
+}
+#rich-ui .stTraceHeader select{max-width:62%;min-width:0;padding:4px 6px;text-overflow:ellipsis}
+#rich-ui .stInspectors{padding:0 var(--ru-pad-sm) var(--ru-pad-sm);background:var(--ru-soft);border-radius:var(--ru-round)}
+#rich-ui .stCard:focus-visible{outline:2px solid var(--ru-hue);outline-offset:2px}
+@media (pointer:coarse){
+  #rich-ui .stTraceHeader select{min-height:44px;font-size:16px}
+}

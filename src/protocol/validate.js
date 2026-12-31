@@ -25,6 +25,23 @@ export function validate(doc,schema=extendedSchema){
         });
       }
     }
+/* MODULE_VALIDATE */    if(b.type==='venture'){
+      check(new Set(b.checks.map(c=>c.label.trim())).size===b.checks.length,p+' use distinct check labels');
+      for(const c of b.checks)check(c.status==='unknown'||c.source,p+' evidence requires a source');
+    }
+    if(b.type==='investment'){
+      check(!!b.flows!==!!b.operating,p+' supply either flows or operating');
+      check(appraise(b),p+' invalid investment terms, use cents, percentages and bounded flows');
+    }
+    if(b.currency)check(/^[A-Z]{3}$/.test(b.currency),p+' expected a three-letter currency');
+    if(b.type==='capacity'){
+      for(const rows of [b.demand?.steps,b.cash?.months])if(rows)
+        check(new Set(rows.map(m=>m.label.trim())).size===rows.length,p+' use distinct stage and month labels');
+      for(const {rate} of b.demand?.steps||[])if(rate!==undefined)
+        check(rate>=0&&rate<=100&&Math.round(rate*100)/100===rate,p+' expected conditional percentages from 0 to 100 with at most two decimals');
+      if(b.cash)check(projectionPlan(b).cash,p+' cash requires nonnegative amounts up to 1e6 with at most four decimals, including costs and price');
+      check(capacityPlan(b).issue!=='costs',p+' expected nonnegative costs and price up to 1e9 with at most four decimals');
+    }
     if(b.nodes)validateStrategy(b,p);
     if(b.type==='market')validateMarket(b,p,groups);
     if(b.series){
@@ -123,6 +140,9 @@ function validateStrategy(b,p){
   const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
   if(b.frameworkId){
     check(frameworkTypes[b.frameworkId]===t,p+' incompatible frameworkId and component');
+    const count={'seven-domains':7,'five-anchors':5,timmons:3,'value-net':4,pestel:6}[b.frameworkId];
+    if(count)check(nodes.length===count,p+' '+b.frameworkId+' requires '+count+' named dimensions');
+    if(b.frameworkId==='vrin')check(b.headings.length===4,p+' VRIN needs four criteria');
     if(b.frameworkId==='break-even')check(b.formula==='breakEven',p+' break-even needs breakEven');
     if(b.frameworkId==='ltv-cac')check(b.formula==='ratio',p+' ltv-cac needs ratio');
   }

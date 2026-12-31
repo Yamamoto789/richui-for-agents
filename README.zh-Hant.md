@@ -16,7 +16,7 @@
 **引導安裝 · Node.js 20+ 與 npm**
 
 ```sh
-npx -y richui-for-agents@2.15.3 install
+npx -y richui-for-agents@3.0.0 install
 ```
 
 選擇 Agent，預覽檔案再確認。跨專案常駐指令預設關閉，選用後也不用手改設定檔。
@@ -25,7 +25,7 @@ npx -y richui-for-agents@2.15.3 install
 
 > 請為 Codex 和 Claude Code 安裝 RichUI。先執行下方的 --dry-run 指令，列出路徑，等我確認後再把 --dry-run 換成 --yes。保留原有指令，有衝突就停下。完成後驗證工具清單與渲染。
 >
-> `npx -y richui-for-agents@2.15.3 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
+> `npx -y richui-for-agents@3.0.0 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
 
 使用 Node.js 20+ 和 npm 啟動 MCP 服務。首次下載需要網路，啟動後會靜候客戶端透過 stdio 連線。
 
@@ -41,7 +41,7 @@ npx -y richui-for-agents@latest
 
 [試用八種操作](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-actions) · [宿主接入指南](docs/actions.md)
 
-先選格式，再核准草稿，另看交付進度。操作完成後卡片會收成一行，點「詳細內容」可回看。確認、審批、選擇、一般輸入、登入、私密輸入、狀態與重試共用 `action` 元件。範例由本機模擬，不會實際傳送資料。
+`action` 由宿主處理請求，示範不會送出資料。
 
 實際操作需要宿主接入並授權。登入與機密由宿主處理，開啟連結或送出請求都不代表成功。獨立 HTML 可複製非敏感回覆。安裝 MCP 本身不會授予執行權限。
 
@@ -49,29 +49,21 @@ npx -y richui-for-agents@latest
 
 [跨模型評估](https://github.com/Yamamoto789/richui-for-agents/tree/main/evals/README.zh-Hant.md)提供 100 道多語題目，可離線評估已擷取的回應。範例資料僅供驗證工具。
 
-**[商業策略](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-strategy)** · [框架指南](skills/rich-ui/frameworks.md) · [範例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hant.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.15.3/strategy.zh-Hant.html)
+**[商業策略](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-strategy)** · [框架指南](skills/rich-ui/frameworks.md) · [範例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hant.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/strategy.zh-Hant.html)
 
-直接問「該投哪條產品線」「怎麼擴張」或「賣多少能回本」。Agent 根據問題與證據選擇分析框架。可以切換已提供的視角、查看依據與假設、在本機試算。缺失成本會保留空值。離線示範採用虛構美元資料與預設問題，新的定性分析需交給 Agent。
+試算在本機進行，資料和假設由 Agent 提供並標明。
+
+**3.0** 新增 `capacity`、`venture`、`investment`。用[烘焙坊範例](examples/capacity.zh-Hant.json)試算損平與延遲收款。標準套件共 **31 種核心元件**，啟用擴充後共 **33 種元件**。
+
+[現金壓力測試](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-stress) · [跨文件核對](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-challenge) · [商業計畫審查](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-review)
+
+[選配商業 Skill](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/richui-business.zip) 提供 `linked`、`strategy` 與 `brief`。解壓到獨立目錄，在該目錄執行 `node skills/rich-ui/scripts/server.mjs`。[使用說明](https://github.com/Yamamoto789/richui-for-agents/blob/v3.0.0/docs/walkthrough.zh-Hant.md)。
 
 `quadrant` · `canvas` · `relationship` · `tree` · `funnel` · `scorecard` · `process` · `scenario`
 
-資料流可使用 `process`。在接收節點加上 `via` 標示連線，用 `modules` 列出可點選的內部模組。[工程指南](skills/rich-ui/references/engineering.md)
+**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hant.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/markets.zh-Hant.html)
 
-**[分支流程圖](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/network.json)** 使用 `edges` 表達條件、並行路徑和匯合，點選節點可查看上下游。Auto 和 Rich 會提示模型逐段檢查圖解需求。若要在送出前由程式檢查，宿主需接入檢查介面。
-
-<details><summary>產品組合與策略試算</summary>
-
-![產品組合與策略試算](https://raw.githubusercontent.com/Yamamoto789/richui-for-agents/main/assets/strategy.zh-Hant.png)
-
-</details>
-
-**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hant.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.15.3/markets.zh-Hant.html)
-
-用十字游標對照 K 線、成交量與事件，聯動檢視回撤和滾動波動率，再比較殖利率曲線、估值區間與資產相關性。範例使用模擬資料。
-
-**[RichUI v2.15.3](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v2.15.3)** · [八種互動圖表](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
-
-為什麼營收成長，毛利卻沒跟上？點開瀑布圖，逐項查看各通路對毛利的貢獻。示範使用預先編寫的回答與模擬美元資料。
+**[RichUI v3.0.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v3.0.0)** · [八種互動圖表](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 [![毛利變化瀑布圖](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/research.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/#zh-Hant-research)
 
@@ -81,15 +73,15 @@ npx -y richui-for-agents@latest
 
 | 用途 | 指令 |
 | --- | --- |
-| 偵測客戶端 | `npx -y richui-for-agents@2.15.3 detect` |
-| Claude Code | `npx -y richui-for-agents@2.15.3 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.15.3/richui.mcpb) | `npx -y richui-for-agents@2.15.3 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v2.15.3/richui-antigravity.zip) | `npx -y richui-for-agents@2.15.3 install antigravity` |
-| 啟動 MCP 服務 | `npx -y richui-for-agents@2.15.3` |
+| 偵測客戶端 | `npx -y richui-for-agents@3.0.0 detect` |
+| Claude Code | `npx -y richui-for-agents@3.0.0 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/richui.mcpb) | `npx -y richui-for-agents@3.0.0 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@3.0.0 install antigravity` |
+| 啟動 MCP 服務 | `npx -y richui-for-agents@3.0.0` |
 
 Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 指令在 macOS 開啟未簽章的 MCPB，需手動確認。其他系統可點表格中的下載連結。Antigravity 需要 agy CLI。
 
-**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@2.15.3` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
+**T3 Code 與其他 stdio 客戶端** · 命令填 `npx`，將 `-y` 和 `richui-for-agents@3.0.0` 分別填入兩個參數欄。重新連線後確認工具清單有 `rich_ui_render`。
 
 [npm 套件](https://www.npmjs.com/package/richui-for-agents) 可啟動服務。[MCP 官方 Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) 收錄 MCPB 安裝包，識別名稱為 `io.github.Yamamoto789/richui-for-agents`.
 
@@ -97,19 +89,7 @@ Claude Code 需要 claude CLI，註冊範圍為目前使用者。Claude Desktop 
 
 ## 30 秒快速上手
 
-開啟 [JSON 體驗頁](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hant)，展開 **推薦試用**，再選 **全部 30 種元件**。選「表單」，挑一天並預覽，再選「表格」按訂單排序。按「複製提示詞」就能貼到 Agent 裡試用。示範使用本機範例，不會改動原回答。
-
-### 試用銷售報表示範
-
-下載 [viewer.html](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html)，或從本機專案開啟[同名檔案](https://github.com/Yamamoto789/richui-for-agents/blob/main/viewer.html)。使用支援 JavaScript 的瀏覽器，即可在頁首切換繁中、簡中或英文，不需要安裝套件、啟動伺服器或輸入 API 金鑰。
-
-1. **哪款商品賣得最好？** 範例彙整了 163 筆虛構訂單。看銷售額，亞麻襯衫以 US$3,927 排第一。
-2. 在下方表格按兩次 **訂單數**。帆布提袋以 41 筆排到第一。搜尋「提袋」就只會留下這一列。切換檢視、搜尋與排序都在本機完成，不必再問模型。
-3. 展開 **查看 JSON 或換成自己的資料**。直接修改範例，或複製提示詞給模型，再貼回模型產生的 JSON。按 **套用資料**，就能 **匯出互動 HTML**。
-
-![範例先顯示銷售額最高的襯衫，按兩次訂單數後提袋排到第一，接著搜尋提袋。](https://github.com/Yamamoto789/richui-for-agents/blob/main/assets/demo.zh-Hant.gif)
-
-另可下載[進階銷售報表](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/sales.html)，收錄 42 天共 [307 筆虛構訂單](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/sales-sample.csv)，預設顯示相同的 21 天。這份[客製範例](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/sales.html)另寫了跨區塊篩選、前期比較、點商品看訂單及匯出 CSV 的程式。離線檢視器示範的是通用元件。
+[銷售、策略與財務操作教學](https://github.com/Yamamoto789/richui-for-agents/blob/main/docs/walkthrough.zh-Hant.md) · [下載離線檢視器](https://github.com/Yamamoto789/richui-for-agents/releases/latest/download/viewer.html)
 
 ## 安裝選配 Skill
 
@@ -130,15 +110,7 @@ node install-skill.mjs --install
 
 ## 在 Agent 裡操作
 
-展開 **推薦試用**，RichUI 會依元件類型與表格結構，在本機推薦三種呈現方式。例如，工作流程會推薦流程、表格和資訊卡，含日期與數值的表格會優先推薦趨勢圖。可用示範資料預覽，複製提示詞請 Agent 套用到原回答，或選 **全部 28 種元件** 查看範例提示詞。選取元件不會自動傳送訊息。
-
 [![長條圖、折線圖、表格、資訊卡、圖片輪播、來源、位置圖、表單與草稿](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/components.zh-Hant.png)](https://yamamoto789.github.io/richui-for-agents/viewer.html#zh-Hant)
-
-## 為什麼需要 RichUI？
-
-同一段對話裡，你可能先討論觀點，再核對證據，最後比較方案。底層能力可以共用，互動方式應該隨目的改變。文字已經說得清楚時，直接回答。當圖解能幫助理解、表格能讓人自行驗證時，再加入互動。
-
-例如，請 Codex 說明測試為什麼失敗。它可以讀取日誌，用圖表顯示失敗分布、用可搜尋的表格列出測試名稱，再附上一份可編輯的問題回報。同一組元件也能呈現銷售報表，兩者都不需要另寫應用程式或資料連接器。
 
 ## 模型如何選擇呈現方式
 

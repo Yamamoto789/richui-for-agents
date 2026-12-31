@@ -1,0 +1,77 @@
+{
+  "locale": "zh-Hans",
+  "title": "订单达到盈亏平衡后，现金够用吗？",
+  "description": "把收款延迟改为 1 个月，再把固定成本调到 600。",
+  "blocks": [
+    {
+      "type": "capacity",
+      "perspective": "经营测算",
+      "fixedCost": 480,
+      "price": 2,
+      "variableCost": 0.8,
+      "ordersPerStore": 100,
+      "currentStores": 4,
+      "currency": "USD",
+      "assumption": "每店每月 100 单。现金预算每月维持 400 单，与市场估算分开。",
+      "source": "试点月报与成本预算（模拟数据）",
+      "demand": {
+        "base": 100,
+        "steps": [
+          {
+            "label": "可配送",
+            "rate": 40,
+            "assumption": "按配送半径筛选"
+          },
+          {
+            "label": "愿意接单",
+            "rate": 10,
+            "assumption": "以可配送门店为基数"
+          }
+        ]
+      },
+      "cash": {
+        "opening": 1000,
+        "reserve": 300,
+        "delay": 0,
+        "months": [
+          {
+            "label": "一月",
+            "orders": 400
+          },
+          {
+            "label": "二月",
+            "orders": 400
+          },
+          {
+            "label": "三月",
+            "orders": 400
+          }
+        ]
+      }
+    },
+    {
+      "type": "funnel",
+      "perspective": "试点记录",
+      "why": "同一批 32 家受邀烘焙坊中，有 4 家在首月接到订单。",
+      "nodes": [
+        {
+          "label": "受邀",
+          "value": 32
+        },
+        {
+          "label": "回复",
+          "value": 16
+        },
+        {
+          "label": "试用",
+          "value": 10
+        },
+        {
+          "label": "接单",
+          "value": 4
+        }
+      ]
+    }
+  ],
+  "footnote": "金额以 USD 计。测算只在本页生效，试点记录保持原值。"
+}

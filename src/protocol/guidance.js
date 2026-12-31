@@ -33,10 +33,12 @@ export function describe(schema,mode='auto',detailed=false){
   if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
   if(kinds.includes('action'))priority.push('Use action for host-backed requests. Secrets and login stay in the native host. Submission is not success.');
   if(kinds.includes('process'))priority.push('process: nodes [{label,modules?}], via for linear flow OR edges [{from,to,label?}] using node labels for forks and joins.');
-  priority.push('Read relevant richui://guide/ resources.');
-  if(!detailed&&kinds.length>8){
-    const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
-    return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. T3: t3McpApp.attachmentId confirms this view only. Missing receipt alone never warrants replay. Only for confirmed HTML delivery use render.mjs --t3, html_preview then html_render once per part with identical HTML. Use full contentHeight. Split tall reports and remeasure.';
+  if(kinds.includes('capacity'))priority.push('capacity: break-even, demand, cash.');
+  if(kinds.includes('venture'))priority.push('venture: evidence review.');
+  if(kinds.includes('investment'))priority.push('investment: NPV, IRR.');
+/* MODULE_GUIDANCE */  if(!detailed&&kinds.length>8){
+    const header=presentationGuide(mode)+' Use supplied data, sources, units and the user’s language. No secrets or executable code. '+priority.join(' ');
+    return header+' Bar: {type:"bar",labels:[],values:[]}. See richui://guide/components. Fix validation errors once. T3: t3McpApp.attachmentId confirms this view only. Missing receipt alone never warrants replay. For confirmed HTML use render.mjs --t3, html_preview then html_render once per part with identical HTML. Use full contentHeight. Split tall reports and remeasure.';
   }
   const hints=[themeHint];
   /* HINTS */

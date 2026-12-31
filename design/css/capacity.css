@@ -1,0 +1,53 @@
+#rich-ui .capacity{container-type:inline-size;font-variant-numeric:tabular-nums;line-height:1.4}
+#rich-ui .capSummary{display:grid;align-items:center;gap:var(--ru-pad-sm);padding:var(--ru-pad-sm);background:var(--ru-soft);border-radius:var(--ru-round)}
+#rich-ui .capLead{display:grid;align-content:center;gap:3px;font-weight:550;text-wrap:balance}
+#rich-ui .capLead strong{font-size:32px;line-height:36px;letter-spacing:-.025em;color:color-mix(in srgb,var(--ru-hue) 60%,var(--ru-ink))}
+#rich-ui .capLead .capLong{font-size:clamp(16px,6cqi,21px)}
+#rich-ui[data-fixed-frame] .capLead span{min-height:2.8em;display:grid;align-content:end}
+#rich-ui .capBars{display:grid;gap:var(--ru-gap-sm);font-size:var(--ru-text-sm)}
+#rich-ui .capBars .row{flex-wrap:nowrap}
+#rich-ui .capBars b{text-align:right;font-size:var(--ru-text-xs)}
+#rich-ui .capTrack{height:7px;margin-top:4px;background:var(--ru-line);border-radius:3px}
+#rich-ui .capTrack i{display:block;height:100%;background:var(--ru-hue);border-radius:inherit}
+#rich-ui .capBars>div:first-child i{background:var(--ru-dim)}
+#rich-ui .capTrack.unknown{background:none;border:1px dashed var(--ru-dim)}
+#rich-ui .capSteps{display:grid;border-bottom:1px solid var(--ru-line)}
+#rich-ui .capStep{display:grid;align-items:center;grid-template-columns:55% 45%;padding:7px 0;font-size:var(--ru-text-sm)}
+#rich-ui .capStep+.capStep{border-top:1px solid var(--ru-line)}
+#rich-ui .capStep strong{grid-area:1 / 2 / 3;justify-self:end;text-align:right;font-size:18px;line-height:1.25}
+#rich-ui .capStep .capLong{font-size:14px}
+#rich-ui .capFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ru-gap)}
+#rich-ui .capFields label{justify-content:end;gap:4px}
+#rich-ui .capFields label:first-child{grid-column:1 / -1}
+#rich-ui .capacity input[aria-invalid=true]{border-color:var(--ru-down)}
+#rich-ui .capNotes{display:grid;gap:4px}
+#rich-ui .capRate{display:grid;grid-template-columns:36% 1fr;align-items:center;gap:var(--ru-gap);font-size:var(--ru-text-sm)}
+#rich-ui .capacity>.stack,#rich-ui .capRate{border-top:1px solid var(--ru-line);padding-top:var(--ru-gap)}
+#rich-ui .capCash{table-layout:fixed}
+#rich-ui .capCash :is(th,td){min-width:0;padding-inline:4px}
+#rich-ui .capCash :is(td,th:not(:first-child)){text-align:right}
+#rich-ui .capCash td:last-child{font-weight:600}
+@container (max-width:519px){
+  #rich-ui .capCash{font-size:12px}
+  #rich-ui .capCash :is(th,td){padding-inline:2px;overflow-wrap:anywhere}
+}
+@container (min-width:520px){
+  #rich-ui .capSummary{grid-template-columns:1fr 1fr;gap:var(--ru-pad);padding:var(--ru-pad)}
+  #rich-ui .capSteps{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:4px var(--ru-pad-sm)}
+  #rich-ui .capStep{grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;padding:0 var(--ru-pad-sm)}
+  #rich-ui .capStep:first-child{padding-left:0}
+  #rich-ui .capStep:last-child{padding-right:0}
+  #rich-ui .capStep+.capStep{border-top:0;border-left:1px solid var(--ru-line)}
+  #rich-ui .capStep strong{grid-area:auto;justify-self:start;font-size:21px;line-height:27px}
+}
+@container (min-width:640px){
+  #rich-ui .capFields{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #rich-ui .capFields label:first-child{grid-column:auto}
+}
+@media (forced-colors:active){
+  #rich-ui .capTrack i{forced-color-adjust:none;background:Highlight!important}
+}
+/* A fixed-height host measures once. Keep the tallest lens in layout, regardless of tab order. */
+#rich-ui[data-fixed-frame] .lensPanels:has(.capacity,.venture,.investment){display:grid;grid-template-columns:minmax(0,1fr)}
+#rich-ui[data-fixed-frame] .lensPanels:has(.capacity,.venture,.investment)>.lensPanel{grid-area:1 / 1}
+#rich-ui[data-fixed-frame] .lensPanels:has(.capacity,.venture,.investment)>.lensPanel[hidden]{display:block!important;visibility:hidden;pointer-events:none}

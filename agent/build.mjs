@@ -1,9 +1,24 @@
 import {fulfillment} from '../examples/fulfillment.mjs';
 import {researchExample} from './research.mjs';
-import {readFileSync,writeFileSync} from 'node:fs';
-import {render} from '../skills/rich-ui/scripts/render.mjs';
+import {readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {buildBusiness} from '../modules/business/build.mjs';
+import {stressExample} from '../modules/business/stress-example.mjs';
+import {challengeExample} from '../modules/business/challenge-example.mjs';
+import {briefExample} from '../modules/business/brief-example.mjs';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
 import {figures} from '../examples/illustrations.mjs';
-import {validate,resolveTheme} from '../skills/rich-ui/scripts/spec.mjs';
+// One compiled renderer serves the entire offline demo, including optional business views.
+const {validate,resolveTheme,html}=await demoRuntime();
+async function demoRuntime(){
+  const sample=buildBusiness(tmpdir());
+  try{
+    const scripts=pathToFileURL(sample+'/skills/rich-ui/scripts/');
+    const {validate,resolveTheme}=await import(new URL('spec.mjs',scripts));
+    const {render}=await import(new URL('render.mjs',scripts));
+    return {validate,resolveTheme,html:render(undefined,{extended:true})};
+  }finally{rmSync(sample,{recursive:true,force:true})}
+}
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 const docs={},media=[],index=new Map();
 for(const lang of ['en','zh-Hant','zh-Hans']){
@@ -25,6 +40,9 @@ for(const lang of ['en','zh-Hant','zh-Hans']){
       card('account','authentication',t('Sign in to the workspace','登入工作區','登录工作区'),{detail:boundary}),
       card('vault','secureInput',t('Use a private prompt','使用私密輸入','使用私密输入'),{detail:boundary})
     ]});
+  group.stress=validate(stressExample(lang));
+  group.challenge=validate(challengeExample(lang));
+  group.review=validate(briefExample(lang));
   group.research=validate(researchExample(JSON.parse(read('../examples/research.json')),lang));
   for(const key of ['strategy','markets','products','comparison','finance','decision']){
     group[key]=validate(JSON.parse(read('../examples/'+key+'.'+lang+'.json')));
@@ -35,6 +53,6 @@ for(const lang of ['en','zh-Hant','zh-Hans']){
     item.image=index.get(item.image);
   }
 }
-const frame=render(undefined,{extended:true}).replace('</style>','#rich-ui>.playground{display:none}#rich-ui>section:first-of-type{margin-top:0}.wipe{max-width:480px}#rich-ui .viewport{max-height:520px}</style>');
+const frame=html.replace('</style>','#rich-ui>.playground{display:none}#rich-ui>section:first-of-type{margin-top:0}.wipe{max-width:480px}#rich-ui .viewport{max-height:520px}</style>');
 const code='const {docs,media,frame}='+JSON.stringify({docs,media,frame})+';\n'+resolveTheme.toString()+'\n'+read('brief.js')+'\n'+read('../skills/rich-ui/scripts/host.mjs')+'\n'+'\n'+read('app.js').replace('/* READER */',()=>read('reader.js'));
 writeFileSync(new URL('../agent.html',import.meta.url),read('template.html').replace('{{VERSION}}',JSON.parse(read('../package.json')).version).replace('/* APP */',()=>code.replace(/<\/script/gi,'<\\/script')));

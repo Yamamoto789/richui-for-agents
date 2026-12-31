@@ -5,3 +5,6 @@ skills/rich-ui/scripts/*.css text eol=lf
 skills/rich-ui/scripts/*.js text eol=lf
 skills/rich-ui/scripts/extensions/*.js text eol=lf
 LICENSE text eol=lf
+
+# Preserve PDF cross-reference byte offsets across checkouts.
+output/pdf/*.pdf binary

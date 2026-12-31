@@ -4,7 +4,7 @@ export function resolveTheme(view){
 if(view.theme && view.theme!=='auto')return view.theme;
 const blocks=view.blocks;
 if(blocks.some(b=>b.type==='process'&&(b.edges||b.nodes?.some(n=>n.modules||n.via))))return 'engineering';
-if(blocks.some(b=>b.nodes))return 'consulting';
+if(blocks.some(b=>b.nodes||['capacity','venture','investment'].includes(b.type)))return 'consulting';
 if(blocks.some(b=>['market','correlation','matrix','waterfall','forecast'].includes(b.type)))return 'research';
 if(blocks.some(b=>['stacked','multiples','multiline','scatter','composite'].includes(b.type)))return 'consulting';
 if(blocks.some(b=>b.type==='decision'||b.type==='comparison'||b.equity))return 'consulting';
@@ -54,9 +54,9 @@ equity:{type:'boolean',description:'Line only. Positive USD equity observations,
 formats:list(choice('text','usd','changeUSD','changePct'),16),
 };
 
-const properties={"bar":["labels","values","format","unit"],"line":["labels","values","format","unit","equity"],"table":["columns","rows","formats","columnFormat"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"action":["id","kind","title","detail","choices","label","url","state"],"editor":["text"],"waterfall":["labels","values","format","unit"],"stacked":["labels","series","format","unit"],"multiline":["labels","series","format","unit"],"multiples":["labels","series","format","unit"],"forecast":["labels","values","lower","upper","actualCount","format","unit"],"scatter":["labels","values","xValues","format","sizes","xUnit","unit"],"matrix":["labels","series","baseline","format","unit"],"composite":["labels","values","breakdown","format","unit"],"market":["kind","labels","values","name","unit","format","open","high","low","volume","lower","upper","series","events","sync"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones","frameworkId","framework","why","perspective","reverseX","unit"],"canvas":["nodes","frameworkId","framework","why","perspective","grid"],"relationship":["nodes","center","frameworkId","framework","why","perspective"],"tree":["nodes","frameworkId","framework","why","perspective"],"funnel":["nodes","frameworkId","framework","why","perspective","unit"],"scorecard":["nodes","headings","frameworkId","framework","why","perspective"],"process":["nodes","frameworkId","framework","why","perspective","edges"],"scenario":["nodes","formula","drivers","frameworkId","framework","why","perspective","unit"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
-const required={"bar":["labels","values"],"line":["labels","values"],"table":["columns","rows"],"cards":["items"],"gallery":["items"],"sources":["items"],"map":["items"],"form":["fields"],"action":["id","kind","title"],"editor":["text"],"waterfall":["labels","values"],"stacked":["labels","series"],"multiline":["labels","series"],"multiples":["labels","series"],"forecast":["labels","values","lower","upper","actualCount"],"scatter":["labels","values","xValues"],"matrix":["labels","series","baseline"],"composite":["labels","values","breakdown"],"market":["kind","labels","values"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones"],"canvas":["nodes"],"relationship":["nodes","center"],"tree":["nodes"],"funnel":["nodes"],"scorecard":["nodes","headings"],"process":["nodes"],"scenario":["nodes","formula","drivers"],"comparison":["kind","quotes"],"decision":["criteria","options"]};
-export const coreComponents=Object.freeze(["bar","line","table","cards","gallery","sources","map","form","action","editor","waterfall","stacked","multiline","multiples","forecast","scatter","matrix","composite","market","correlation","quadrant","canvas","relationship","tree","funnel","scorecard","process","scenario"]);
+const properties={"bar":["labels","values","format","unit"],"line":["labels","values","format","unit","equity"],"table":["columns","rows","formats","columnFormat"],"cards":["items"],"gallery":["items","mode"],"sources":["items"],"map":["items"],"form":["fields"],"action":["id","kind","title","detail","choices","label","url","state"],"editor":["text"],"waterfall":["labels","values","format","unit"],"stacked":["labels","series","format","unit"],"multiline":["labels","series","format","unit"],"multiples":["labels","series","format","unit"],"forecast":["labels","values","lower","upper","actualCount","format","unit"],"scatter":["labels","values","xValues","format","sizes","xUnit","unit"],"matrix":["labels","series","baseline","format","unit"],"composite":["labels","values","breakdown","format","unit"],"market":["kind","labels","values","name","unit","format","open","high","low","volume","lower","upper","series","events","sync"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones","frameworkId","framework","why","perspective","reverseX","unit"],"canvas":["nodes","frameworkId","framework","why","perspective","grid"],"relationship":["nodes","center","frameworkId","framework","why","perspective"],"tree":["nodes","frameworkId","framework","why","perspective"],"funnel":["nodes","frameworkId","framework","why","perspective","unit"],"scorecard":["nodes","headings","frameworkId","framework","why","perspective"],"process":["nodes","frameworkId","framework","why","perspective","edges"],"venture":["checks","why","perspective"],"investment":["initial","rate","period","source","flows","operating","currency","assumption","why","perspective"],"capacity":["fixedCost","price","variableCost","ordersPerStore","currentStores","demand","cash","currency","source","assumption","perspective"],"scenario":["nodes","formula","drivers","frameworkId","framework","why","perspective","unit"],"comparison":["kind","quotes","origin"],"decision":["criteria","options"]};
+const required={"bar":["labels","values"],"line":["labels","values"],"table":["columns","rows"],"cards":["items"],"gallery":["items"],"sources":["items"],"map":["items"],"form":["fields"],"action":["id","kind","title"],"editor":["text"],"waterfall":["labels","values"],"stacked":["labels","series"],"multiline":["labels","series"],"multiples":["labels","series"],"forecast":["labels","values","lower","upper","actualCount"],"scatter":["labels","values","xValues"],"matrix":["labels","series","baseline"],"composite":["labels","values","breakdown"],"market":["kind","labels","values"],"correlation":["labels","series"],"quadrant":["nodes","axes","cuts","zones"],"canvas":["nodes"],"relationship":["nodes","center"],"tree":["nodes"],"funnel":["nodes"],"scorecard":["nodes","headings"],"process":["nodes"],"venture":["checks"],"investment":["initial","rate","period","source"],"capacity":["fixedCost","price","variableCost"],"scenario":["nodes","formula","drivers"],"comparison":["kind","quotes"],"decision":["criteria","options"]};
+export const coreComponents=Object.freeze(["bar","line","table","cards","gallery","sources","map","form","action","editor","waterfall","stacked","multiline","multiples","forecast","scatter","matrix","composite","market","correlation","quadrant","canvas","relationship","tree","funnel","scorecard","process","venture","investment","capacity","scenario"]);
 const financial=record({
 digits:{type:'integer',minimum:0,maximum:8},
 sign:choice('auto','always','accounting'),currency:string(3,'ISO currency code, e.g. USD'),
@@ -64,8 +64,30 @@ suffix:string(12,'Display only, e.g. %, bp or ×. No scaling.')
 });
 const actionKinds=['confirmation','approval','selection','input','authentication','secureInput','status','retry'];
 const marketKinds=['candlestick','price','valuation','yieldCurve','drawdown','volatility'];
-const frameworkTypes={"bcg":"quadrant","ansoff":"canvas","swot":"canvas","vrio":"scorecard","porter-five-forces":"relationship","bmc":"canvas","raci":"scorecard","okr":"tree","toc":"process","aarrr":"funnel","ltv-cac":"scenario","break-even":"scenario"};
+const frameworkTypes={"bcg":"quadrant","ansoff":"canvas","swot":"canvas","vrio":"scorecard","porter-five-forces":"relationship","bmc":"canvas","raci":"scorecard","okr":"tree","toc":"process","aarrr":"funnel","ltv-cac":"scenario","break-even":"scenario","seven-domains":"scorecard","five-anchors":"scorecard","timmons":"canvas","value-net":"relationship","vrin":"scorecard","pestel":"canvas"};
+const money={type:'number',minimum:0,maximum:1e9};
+const amount={type:'number',minimum:0,maximum:1e6};
 const block = record({
+checks:list(record({method:choice('seven-domains','five-anchors','timmons','quick-screen'),label:string(90),detail:string(500),
+status:choice('supported','unknown','blocked'),critical:{type:'boolean'},source:string(300),assumption:string(400),action:string(300)},
+'method','label','detail','status','action'),16),
+initial:{...money,minimum:0.01},rate:{type:'number',minimum:0,maximum:100},period:string(24),
+flows:list({...money,minimum:-1e9},24),
+operating:record({revenue:money,growth:{type:'number',minimum:-100,maximum:100},margin:{type:'number',minimum:0,maximum:100},
+overhead:money,periods:{type:'integer',minimum:1,maximum:24}},'revenue','growth','margin','overhead','periods'),
+demand:record({
+base:{type:'integer',minimum:0,maximum:1e9},
+steps:list(record({label:string(60),rate:{type:'number',minimum:0,maximum:100,description:'Conditional percent of preceding estimate. Omit unknowns.'},
+source:string(300),assumption:string(400)},'label'),6)
+},'base','steps'),
+cash:record({
+opening:amount,reserve:amount,delay:{type:'integer',minimum:0,maximum:12,description:'Full months from order to collection'},
+months:list(record({label:string(30),orders:{type:'integer',minimum:0,maximum:1e6},extraIn:amount,extraOut:amount},'label','orders'),12)
+},'opening','reserve','delay','months'),
+fixedCost:money,price:money,variableCost:money,
+ordersPerStore:{type:'integer',minimum:1,maximum:1e9},
+currentStores:{type:'integer',minimum:0,maximum:1e9},
+currency:string(3),source:string(300),assumption:string(400),
 frameworkId:choice(...Object.keys(frameworkTypes)),
 ...domainFields,
 id:string(64,'Unique action ID. Use letters, digits, dot, hyphen or underscore.'),
@@ -221,10 +243,12 @@ if(schema.properties.blocks.items.properties.nodes)priority.push('Select a frame
 if(kinds.includes('quadrant'))priority.push('For BCG use frameworkId "bcg", raw own share x and top competitor share rival in percent. Ask for both shares if missing.');
 if(kinds.includes('action'))priority.push('Use action for host-backed requests. Secrets and login stay in the native host. Submission is not success.');
 if(kinds.includes('process'))priority.push('process: nodes [{label,modules?}], via for linear flow OR edges [{from,to,label?}] using node labels for forks and joins.');
-priority.push('Read relevant richui://guide/ resources.');
+if(kinds.includes('capacity'))priority.push('capacity: break-even, demand, cash.');
+if(kinds.includes('venture'))priority.push('venture: evidence review.');
+if(kinds.includes('investment'))priority.push('investment: NPV, IRR.');
 if(!detailed&&kinds.length>8){
-const header=presentationGuide(mode)+' Use supplied data and the user’s language. Preserve sources and units. No secrets or executable code. '+priority.join(' ');
-return header+' Use richui://guide/components for block fields. For bars use {type:"bar",labels:[...],values:[...]}. Fix validation errors once. T3: t3McpApp.attachmentId confirms this view only. Missing receipt alone never warrants replay. Only for confirmed HTML delivery use render.mjs --t3, html_preview then html_render once per part with identical HTML. Use full contentHeight. Split tall reports and remeasure.';
+const header=presentationGuide(mode)+' Use supplied data, sources, units and the user’s language. No secrets or executable code. '+priority.join(' ');
+return header+' Bar: {type:"bar",labels:[],values:[]}. See richui://guide/components. Fix validation errors once. T3: t3McpApp.attachmentId confirms this view only. Missing receipt alone never warrants replay. For confirmed HTML use render.mjs --t3, html_preview then html_render once per part with identical HTML. Use full contentHeight. Split tall reports and remeasure.';
 }
 const hints=[themeHint];
 if(kinds.includes("bar"))hints.push("Match labels to numeric values. Use bars for categories and rankings.");
@@ -254,6 +278,9 @@ if(kinds.includes("tree"))hints.push("Tree: one root, then each node names its e
 if(kinds.includes("funnel"))hints.push("Funnel: non-increasing node value counts from the same cohort, in stage order.");
 if(kinds.includes("scorecard"))hints.push("Scorecard: headings and matching string cells on each node. Use for VRIO, RACI. Mark unknowns explicitly.");
 if(kinds.includes("process"))hints.push("Process: ordered nodes, optional bottleneck. Use via on ordered steps OR edges [{from,to,label?}] between exact node labels for forks, joins and decisions. Group internals in modules [{label,detail,parts?}].");
+if(kinds.includes("venture"))hints.push("Venture: selected evidence checks. Cite source for supported or blocked. State next test in action. See richui://guide/business.");
+if(kinds.includes("investment"))hints.push("Investment: positive initial outlay, discount rate in percent per period, signed period-end flows OR operating forecast. Label assumptions. No terminal value added.");
+if(kinds.includes("capacity"))hints.push("Capacity: link break-even orders to stores needed. Use fixedCost and ordersPerStore for one period, price and variableCost per order, up to four decimals. Currency defaults to USD. Omit unknown counts. Optional demand chains conditional store percentages. Optional cash uses monthly orders and a collection delay in months. See richui://guide/business.");
 if(kinds.includes("scenario"))hints.push("Scenario: name drivers and supply node inputs in order, omit missing trailing values. difference A-B, ratio A/B, breakEven fixed/(price-variable), profit (price-variable)*volume-fixed, roi (gain-cost)/cost in %, product A*B. No executable expressions.");
 if(kinds.includes("comparison"))hints.push("Compare quotes on matching terms.");
 if(kinds.includes("decision"))hints.push("Evaluate weighted criteria.");
@@ -349,6 +376,158 @@ const name=block.framework?.normalize('NFKC').trim()||'';
 return /^bcg$/i.test(name)||block.type==='quadrant'&&
 /\bbcg\b|波士[頓顿].*矩[陣阵]|\bboston(?: consulting group)?(?: growth[-– ]share)? matrix\b/i.test(name);
 }
+
+
+function capacityPlan(b){
+const units=n=>{
+const u=Number.isFinite(n)&&n>=0&&n<=1e9?Math.round(n*1e4)+0:null;
+return u!==null&&u/1e4===n?u:null;
+};
+const count=(n,min)=>Number.isInteger(n)&&n>=min&&n<=1e9;
+const result={margin:null,orders:null,stores:null,gap:null,issue:null};
+const stop=issue=>{result.issue=issue;return result};
+const fixed=units(b.fixedCost),price=units(b.price),variable=units(b.variableCost);
+const margin=price===null||variable===null?null:price-variable;
+if(margin!==null)result.margin=margin/1e4;
+if(fixed===null||margin===null)return stop('costs');
+if(margin<=0)return stop('margin');
+result.orders=Math.ceil(fixed/margin);
+if(!count(b.ordersPerStore,1))return stop('volume');
+result.stores=Math.ceil(result.orders/b.ordersPerStore);
+if(!count(b.currentStores,0))return stop('stores');
+result.gap=Math.max(0,result.stores-b.currentStores);
+return result;
+}
+
+
+function projectionPlan(b){
+const units=(n,max,scale=1)=>{
+const u=Number.isFinite(n)&&n>=0&&n<=max?Math.round(n*scale):null;
+return u!==null&&u/scale===n?BigInt(u):null;
+};
+const money=n=>units(n,1e6,1e4);
+const extra=n=>n==null?0n:money(n);
+
+const number=u=>Number(u+'e-4');
+const list=(a,max)=>Array.isArray(a)&&a.length>0&&a.length<=max;
+
+function demandPlan(d){
+let product=units(d?.base,1e9),scale=1n;
+if(product===null||!list(d.steps,6))return null;
+
+const counts=d.steps.map(step=>{
+const rate=units(step?.rate,100,100);
+product=product===null||rate===null?null:product*rate;
+scale*=10000n;
+return product===null?null:Number(product/scale);
+});
+const stores=capacityPlan(b).stores,last=counts[counts.length-1];
+return {counts,shortfall:stores===null||last===null?null:Math.max(0,stores-last)};
+}
+
+function cashPlan(c){
+if(units(c?.delay,12)===null||!list(c.months,12))return null;
+const amounts=[b.fixedCost,b.price,b.variableCost,c.opening,c.reserve].map(n=>money(n));
+const months=c.months.map(m=>[units(m?.orders,1e6),extra(m?.extraIn),extra(m?.extraOut)]);
+if([amounts,...months].some(a=>a.includes(null)))return null;
+const [fixed,price,variable,opening,reserve]=amounts;
+let balance=opening,low=null,first=null,pending=0n;
+const rows=months.map(([orders,extraIn,extraOut],i)=>{
+const receipts=(i<c.delay?0n:price*months[i-c.delay][0])+extraIn;
+const payments=fixed+variable*orders+extraOut;
+balance+=receipts-payments;
+if(low===null||balance<low)low=balance;
+if(first===null&&balance<reserve)first=i;
+if(i+c.delay>=months.length)pending+=price*orders;
+return {receipts:number(receipts),payments:number(payments),balance:number(balance)};
+});
+return {rows,low:number(low),gap:number(low<reserve?reserve-low:0n),first,pending:number(pending)};
+}
+
+return {demand:demandPlan(b.demand),cash:cashPlan(b.cash)};
+}
+
+
+function investmentPlan(b){
+const cents=n=>{
+const u=Number.isFinite(n)&&Math.abs(n)<=1e9?Math.round(n*100)+0:null;
+return u!==null&&u/100===n?u:null;
+};
+const initial=cents(b?.initial),rate=b?.rate,list=b?.flows;
+if(!(initial>0)||!Number.isFinite(rate)||rate<0||rate>100)return null;
+if(!Array.isArray(list)||!list.length||list.length>24)return null;
+const flows=Array.from(list,n=>cents(n));
+if(flows.includes(null))return null;
+
+const discount=growth=>flows.map((flow,i)=>flow/growth**(i+1));
+const net=values=>values.reduce((sum,n)=>sum+n,-initial);
+
+let balance=-initial,deficit=initial,payback=null,sign=-1,changes=0;
+flows.forEach((flow,i)=>{
+if(flow*sign<0){sign=-sign;changes++}
+if(payback===null&&balance+flow>=0)payback=(i*flow-balance)/flow;
+balance+=flow;
+deficit=Math.max(deficit,-balance);
+});
+
+let irr=null,irrIssue=changes>1?'multiple':changes?null:'none';
+if(!irrIssue){
+
+let low=1e-5,high=1e5;
+for(let i=0;i<64;i++){
+const mid=Math.sqrt(low*high);
+if(net(discount(mid))>0)low=mid;else high=mid;
+}
+irr=Number(((high-1)*100).toFixed(9))+0;
+if(irr<-99.99||irr>1e6){irr=null;irrIssue='range'}
+}
+
+const values=discount((100+rate)/100),npv=net(values);
+
+const noise=1e-14*values.reduce((sum,n)=>sum+Math.abs(n),initial);
+return {npv:Math.abs(npv)<noise?0:npv/100,irr,irrIssue,payback,funding:deficit/100,discounted:values.map(n=>n/100)};
+}
+
+function appraise(b){
+let flows=b.flows;
+if(b.operating){
+if(flows)return null;
+const {periods,revenue,growth,margin,overhead}=b.operating;
+const valid=(v,max,min=0)=>Number.isFinite(v)&&v>=min&&v<=max&&Math.round(v*100)/100===v;
+if(!Number.isInteger(periods)||periods<1||periods>24||!valid(revenue,1e9)||!valid(overhead,1e9)||!valid(growth,100,-100)||!valid(margin,100))return null;
+const units=n=>BigInt(Math.round(n*100));
+let gross=units(revenue)*units(margin),scale=10000n;
+flows=Array.from({length:periods},()=>{
+const net=(gross+scale/2n)/scale-units(overhead);
+gross*=10000n+units(growth);
+scale*=10000n;
+return Number(net)/100;
+});
+}
+const plan=investmentPlan({...b,flows});
+return plan&&{...plan,flows};
+}
+function investmentLabels(tr){
+return {initial:tr('初始投資','Initial outlay','初始投资'),rate:tr('每期折現率','Discount rate','每期折现率')+' %',
+revenue:tr('首期營收','First sales','首期营收'),growth:tr('每期成長','Growth','每期增长')+' %',
+margin:tr('現金貢獻率','Cash margin','现金贡献率')+' %',overhead:tr('每期固定支出','Fixed payments'),
+flow:tr('淨現金流','Net cash','净现金流'),pv:tr('現值','Present value','现值'),
+payback:tr('首次回收期','First payback'),funding:tr('最大資金需求','Peak funding','最大资金需求'),
+multiple:tr('可能不唯一','May be ambiguous','可能不唯一'),none:tr('無解','No root','无解'),
+range:tr('超出範圍','Out of range','超出范围'),unpaid:tr('期內未回收','Not recovered','期内未回收'),
+source:tr('原始來源','Original source','原始来源'),assumption:tr('假設','Assumption','假设')};
+}
+function venturePlan(b){
+let gaps=0,blocked=0,stop=false;
+for(const c of b.checks){
+if(c.status!=='supported'||typeof c.source!=='string'||!c.source.trim())gaps++;
+if(c.status==='blocked'){
+blocked++;
+if(c.critical)stop=true;
+}
+}
+return {decision:stop?'stop':gaps||!b.checks.length?'verify':'ready',gaps,blocked};
+}
 export function validate(doc,schema=extendedSchema){
 inspect(doc,schema,'view');
 check(new TextEncoder().encode(JSON.stringify(doc)).length<=maxDocumentBytes,'View exceeds 640 KB. Reduce rows, resize images or split the view.');
@@ -375,6 +554,23 @@ for(const row of b.rows)b.columnFormat.forEach((f,j)=>{
 if(Object.keys(f).length)check(/^[+-]?\d+(?:\.\d+)?$/.test(row[j])&&Math.abs(Number(row[j]))<=1e18,p+' requires plain decimals');
 });
 }
+}
+if(b.type==='venture'){
+check(new Set(b.checks.map(c=>c.label.trim())).size===b.checks.length,p+' use distinct check labels');
+for(const c of b.checks)check(c.status==='unknown'||c.source,p+' evidence requires a source');
+}
+if(b.type==='investment'){
+check(!!b.flows!==!!b.operating,p+' supply either flows or operating');
+check(appraise(b),p+' invalid investment terms, use cents, percentages and bounded flows');
+}
+if(b.currency)check(/^[A-Z]{3}$/.test(b.currency),p+' expected a three-letter currency');
+if(b.type==='capacity'){
+for(const rows of [b.demand?.steps,b.cash?.months])if(rows)
+check(new Set(rows.map(m=>m.label.trim())).size===rows.length,p+' use distinct stage and month labels');
+for(const {rate} of b.demand?.steps||[])if(rate!==undefined)
+check(rate>=0&&rate<=100&&Math.round(rate*100)/100===rate,p+' expected conditional percentages from 0 to 100 with at most two decimals');
+if(b.cash)check(projectionPlan(b).cash,p+' cash requires nonnegative amounts up to 1e6 with at most four decimals, including costs and price');
+check(capacityPlan(b).issue!=='costs',p+' expected nonnegative costs and price up to 1e9 with at most four decimals');
 }
 if(b.nodes)validateStrategy(b,p);
 if(b.type==='market')validateMarket(b,p,groups);
@@ -474,6 +670,9 @@ const attrs={quadrant:['x','y','size','rival'],tree:['parent'],scorecard:['cells
 const allowed=['label','detail','source','assumption','action',...(attrs[t]||[])];
 if(b.frameworkId){
 check(frameworkTypes[b.frameworkId]===t,p+' incompatible frameworkId and component');
+const count={'seven-domains':7,'five-anchors':5,timmons:3,'value-net':4,pestel:6}[b.frameworkId];
+if(count)check(nodes.length===count,p+' '+b.frameworkId+' requires '+count+' named dimensions');
+if(b.frameworkId==='vrin')check(b.headings.length===4,p+' VRIN needs four criteria');
 if(b.frameworkId==='break-even')check(b.formula==='breakEven',p+' break-even needs breakEven');
 if(b.frameworkId==='ltv-cac')check(b.formula==='ratio',p+' ltv-cac needs ratio');
 }
@@ -597,6 +796,67 @@ lines.push([n.label,...fields].join(' · ')+(b.unit?' '+b.unit:''));
 for(const m of n.modules||[])lines.push('    • '+[m.label,m.detail,m.parts?.join(' / ')].filter(Boolean).join(' · '));
 }
 }
+if(["venture"].includes(b.type)){
+const tr=(tw,eng,cn=tw)=>en?eng:view.locale==='zh-Hans'?cn:tw;
+const v=venturePlan(b),state={stop:tr('暫停推進','Pause','暂停推进'),verify:tr('先補證據','Verify gaps','先补证据'),
+ready:tr('可進行下一項測試','Ready to test','可进行下一项测试'),supported:tr('有佐證','Supported','有佐证'),unknown:tr('待確認','Unknown','待确认'),blocked:tr('受阻','Blocked')};
+lines.push([b.perspective,state[v.decision],tr('缺口','Gaps')+' '+v.gaps+'/'+b.checks.length,b.why].filter(Boolean).join(' · '));
+for(const c of b.checks)lines.push([c.method,c.label,c.critical&&tr('關鍵','Critical','关键'),state[c.status],c.detail,
+c.source&&tr('來源','Source','来源')+' · '+c.source,c.assumption&&tr('假設','Assumption','假设')+' · '+c.assumption,
+tr('下一項測試','Next test','下一项测试')+' · '+c.action].filter(Boolean).join(' · '));
+}
+if(["investment"].includes(b.type)){
+const l=investmentLabels((tw,eng,cn=tw)=>en?eng:view.locale==='zh-Hans'?cn:tw),p=appraise(b);
+const fmt=v=>Number(v.toLocaleString('en',{useGrouping:false,maximumFractionDigits:2}));
+lines.push([b.perspective,'DCF',b.currency||'USD',b.period,b.why].filter(Boolean).join(' · '),
+['initial','rate',...b.operating?['revenue','growth','margin','overhead']:[]].map(k=>l[k]+' '+(b[k]??b.operating[k])).join(' · '),
+'NPV '+fmt(p.npv)+' · IRR '+(p.irrIssue?l[p.irrIssue]:fmt(p.irr)+'%'),
+l.payback+' '+(p.payback===null?l.unpaid:fmt(p.payback))+' · '+l.funding+' '+p.funding,
+[b.period,l.flow,l.pv].join(' / '));
+p.flows.forEach((f,i)=>lines.push([i+1,f,fmt(p.discounted[i])].join(' / ')));
+lines.push(l.source+' · '+b.source,b.assumption&&l.assumption+' · '+b.assumption);
+}
+if(["capacity"].includes(b.type)){
+const r=capacityPlan(b),unit=b.currency||'USD';
+const label=(tw,english,cn=tw)=>en?english:view.locale==='zh-Hans'?cn:tw;
+const field=(name,n)=>name+' '+(n??'—');
+lines.push([b.perspective,label('損益兩平','Break-even','盈亏平衡'),unit].filter(Boolean).join(' · '),
+[field(label('固定成本','Fixed cost'),b.fixedCost),field(label('每單售價','Price per order','每单售价'),b.price),
+field(label('每單變動成本','Variable cost per order','每单变动成本'),b.variableCost),
+field(label('每單貢獻','Margin per order','每单贡献'),r.margin)].join(' · '),
+[field(label('每店單量','Orders per store','每店单量'),b.ordersPerStore),field(label('現有門市','Current stores','现有门店'),b.currentStores)].join(' · '),
+[field(label('損平訂單量','Break-even orders','盈亏平衡订单量'),r.orders),field(label('所需門市','Required stores','所需门店'),r.stores),
+field(label('需新增','Additional stores','需新增'),r.gap)].join(' · '));
+if(r.issue==='margin')lines.push(label('售價須高於每單變動成本','Price must exceed variable cost','售价须高于每单变动成本'));
+if(r.issue==='volume')lines.push(label('缺少每店單量','Orders per store missing','缺少每店单量'));
+if(r.issue==='stores')lines.push(label('缺少現有門市數','Current store count missing','缺少现有门店数'));
+if(b.source)lines.push(label('來源','Source','来源')+' · '+b.source);
+if(b.assumption)lines.push(label('假設','Assumption','假设')+' · '+b.assumption);
+if(b.demand||b.cash){
+const {demand:d,cash:c}=projectionPlan(b);
+if(d){
+lines.push(field(label('市場推估 · 起始家數','Market estimate · Starting stores','市场预估 · 初始门店数'),b.demand.base));
+b.demand.steps.forEach((s,i)=>lines.push([s.label,(s.rate??'—')+'%',d.counts[i]??'—',
+s.source&&field(label('來源','Source','来源'),s.source),s.assumption&&field(label('假設','Assumption','假设'),s.assumption)].filter(v=>v!=null).join(' · ')));
+lines.push(field(label('預估損平門市缺口','Estimated store shortfall','预计盈亏平衡门店缺口'),d.shortfall));
+}
+if(c){
+const {opening,reserve,delay,months}=b.cash;
+lines.push([field(label('期初','Opening'),opening),field(label('準備金','Reserve','准备金'),reserve),
+field(label('收款延遲（月）','Collection delay (months)','收款延迟（月）'),delay)].join(' · '),
+label('月份 / 訂單 / 收款 / 付款 / 月末餘額','Month / Orders / Receipts / Payments / Closing balance','月份 / 订单 / 收款 / 付款 / 月末余额'));
+c.rows.forEach((r,i)=>{
+const m=months[i];
+lines.push([m.label,m.orders,r.receipts,r.payments,r.balance].join(' / '));
+if(m.extraIn||m.extraOut)lines.push(field(label('其他收款','Other receipts'),m.extraIn??0)+' · '+field(label('其他付款','Other payments'),m.extraOut??0));
+});
+lines.push([field(label('最低月末餘額','Lowest closing balance','最低月末余额'),c.low),
+field(label('準備金缺口','Reserve shortfall','准备金缺口'),c.gap),
+field(label('首次低於準備金','First month below reserve','首次低于准备金'),months[c.first]?.label??label('無','None','无')),
+field(label('期末未收款','Uncollected','期末未收款'),c.pending)].join(' · '));
+}
+}
+}
 if(["comparison"].includes(b.type)){
 if(b.quotes)for(const q of normalizeQuotes(b))lines.push([q.title,q.source,q.currency,q.total===null?'listed '+q.listed+' (fees unknown)':'total '+q.total,q.rating10===null?'':q.rating10+'/10',q.distance===null?'':q.distance+' km',q.policy,q.asOf,q.url].filter(Boolean).join(' | '));
 }
@@ -610,7 +870,7 @@ return !full&&result.length>6000?result.slice(0,5960)+(en?'\n… (summary trunca
 }
 
 export function viewHtml(view,css,script,license){
-  script=script.replace('/* READING_SUMMARY */',()=>decimalSum.toString()+'\n'+summary.toString());
+  script=script.replace('/* READING_SUMMARY */',()=>[isBCG,capacityPlan,projectionPlan,investmentPlan,appraise,investmentLabels,venturePlan,decimalSum,summary].join('\n'));
   const lang=view?.locale||'zh-Hant';
   const json=view!==undefined?JSON.stringify(validate(view)).replaceAll('<','\\u003c').replaceAll('>','\\u003e').replaceAll('&','\\u0026'):'null';
   return `<!doctype html>

@@ -31,6 +31,9 @@ Generated from `src/components.mjs` · 由元件定義自動生成
 | funnel | nodes | frameworkId, framework, why, perspective, unit | core |
 | scorecard | nodes, headings | frameworkId, framework, why, perspective | core |
 | process | nodes | frameworkId, framework, why, perspective, edges | core |
+| venture | checks | why, perspective | core |
+| investment | initial, rate, period, source | flows, operating, currency, assumption, why, perspective | core |
+| capacity | fixedCost, price, variableCost | ordersPerStore, currentStores, demand, cash, currency, source, assumption, perspective | core |
 | scenario | nodes, formula, drivers | frameworkId, framework, why, perspective, unit | core |
 | comparison | kind, quotes | origin | opt-in |
 | decision | criteria, options | — | opt-in |
