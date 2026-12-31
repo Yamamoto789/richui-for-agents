@@ -131,24 +131,55 @@ function stressView(x){
     el('b','',tr('逆向壓力測試','Reverse stress test','逆向压力测试')+' · '+unit),limits);
   activate('monthly');
 
-  let review,positions=[];
-  function inspect(){
+  let review,positions=[],frame=0,clientX;
+  function point(at){
+    // Interpolate only the visual marker. All amounts come from actual monthly rows.
+    const left=Math.floor(at),right=Math.ceil(at);
+    pointer.style.left=100*at/x.months+'%';
+    marker.style.top=(positions[left]+(positions[right]-positions[left])*(at-left))+'%';
+  }
+  function readMonth(){
     const index=Number(period.value)-1,a=review?.base.rows[index],b=review?.plan.rows[index];
     caption.textContent=month(index+1);
     detail.setAttribute('aria-label',caption.textContent+' · '+unit);
     baseCash.textContent=amount(a?.cash);
     planCash.textContent=amount(b?.cash);
-    pointer.style.left=100*(index+1)/x.months+'%';
-    if(b)marker.style.top=positions[index]+'%';
     rows.forEach(update=>update(a,b));
   }
-  period.addEventListener('change',inspect);
-  plot.addEventListener('click',event=>{
+  function settle(){
+    cancelAnimationFrame(frame);
+    frame=0;
+    if(review)point(Number(period.value));
+  }
+  function inspect(){
+    settle();
+    readMonth();
+  }
+  function follow(){
+    frame=0;
     if(!review)return;
     const rect=plot.getBoundingClientRect();
-    const i=Math.round((event.clientX-rect.left)*x.months/rect.width);
-    period.value=String(Math.max(1,Math.min(i,x.months)));
-    inspect();
+    if(!rect.width)return;
+    const at=Math.max(0,Math.min(x.months,(clientX-rect.left)*x.months/rect.width));
+    point(at);
+    const selected=String(Math.max(1,Math.round(at)));
+    if(period.value===selected)return;
+    period.value=selected;
+    readMonth();
+  }
+  period.addEventListener('change',inspect);
+  plot.addEventListener('pointermove',event=>{
+    if(!review||event.pointerType==='touch'||!event.isPrimary)return;
+    clientX=event.clientX;
+    if(!frame)frame=requestAnimationFrame(follow);
+  });
+  plot.addEventListener('pointerleave',settle);
+  plot.addEventListener('pointercancel',settle);
+  plot.addEventListener('click',event=>{
+    cancelAnimationFrame(frame);
+    clientX=event.clientX;
+    follow();
+    settle();
   });
   function renderChart(){
     plot.replaceChildren();
@@ -161,7 +192,7 @@ function stressView(x){
     high.textContent=scale.format(max);
     low.textContent=scale.format(min);
     const y=n=>max===min?50:5+90*(max-n)/(max-min);
-    positions=b.slice(1).map(y);
+    positions=b.map(y);
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 300 100');
     svg.setAttribute('preserveAspectRatio','none');
