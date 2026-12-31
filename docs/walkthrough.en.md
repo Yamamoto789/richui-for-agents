@@ -8,7 +8,7 @@ T3 · [Phone layout (390 px)](../assets/stress.zh-Hant.390.png) · [Desktop layo
 
 Start with the cash stress test. Select month 2 and compare revenue with receipts. In Inputs, set collection lag to zero. Use Drivers to isolate each change and Limits to inspect the first cash shortfall. Reset restores the baseline. In the evidence example, inspect the conflicting order counts and switch between management and investor perspectives.
 
-The live demo uses synthetic records and an offline renderer. To use the advanced examples in a host, extract the [business Skill](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/richui-business.zip) into its own directory. Configure one stdio server with Node 20+ and the absolute path to the extracted `skills/rich-ui/scripts/server.mjs`. Check that `rich_ui_render` advertises `brief`. The agent reads authorized documents. The renderer receives structured data only.
+The live demo uses synthetic records and an offline renderer. To use the advanced examples in a host, extract the [business Skill](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/richui-business.zip) into its own directory. Configure one stdio server with Node 20+ and the absolute path to the extracted `skills/rich-ui/scripts/server.mjs`. Check that `rich_ui_render` advertises `brief`. The agent reads authorized documents. The renderer receives structured data only.
 
 ## 30-second quick start
 
@@ -46,7 +46,7 @@ Choose a format, approve a draft, and watch delivery update separately. A comple
 
 Live actions require an opted-in host. Only the host handles passwords and authorization. Opening a link or submitting a request never proves success. Plain HTML offers copyable non-sensitive replies. Standard MCP installation alone does not grant permission to run actions.
 
-**[Business strategy](https://yamamoto789.github.io/richui-for-agents/#en-strategy)** · [Framework guide](../skills/rich-ui/frameworks.md) · [Example JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/strategy.en.html)
+**[Business strategy](https://yamamoto789.github.io/richui-for-agents/#en-strategy)** · [Framework guide](../skills/rich-ui/frameworks.md) · [Example JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/strategy.en.html)
 
 Ask which product to invest in, how to expand or what volume covers costs. The agent selects a lens from your question and evidence. Switch supplied perspectives, inspect assumptions and edit inputs locally. Missing costs stay blank. The offline demo uses fictional USD data and preset questions. New qualitative analysis requires your agent.
 
@@ -56,11 +56,11 @@ Ask which product to invest in, how to expand or what volume covers costs. The a
 
 </details>
 
-**[Financial research](https://yamamoto789.github.io/richui-for-agents/#en-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/markets.en.html)
+**[Financial research](https://yamamoto789.github.io/richui-for-agents/#en-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/markets.en.html)
 
 Drag across candles to inspect price, volume, events and rolling risk together. Compare yields, valuation bands and correlations. All data is simulated.
 
-**[RichUI v3.0.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v3.0.0)** · [Eight interactive charts](https://yamamoto789.github.io/richui-for-agents/#en-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+**[RichUI v3.0.1](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v3.0.1)** · [Eight interactive charts](https://yamamoto789.github.io/richui-for-agents/#en-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 Why did gross profit grow more slowly than sales? Open the waterfall to inspect each channel’s contribution. The demo uses scripted replies and simulated USD figures.
 

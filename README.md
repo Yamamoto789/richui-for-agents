@@ -16,7 +16,7 @@
 **Guided install · Node.js 20+ and npm**
 
 ```sh
-npx -y richui-for-agents@3.0.0 install
+npx -y richui-for-agents@3.0.1 install
 ```
 
 Choose your agents, preview the files and confirm once. Cross-project instructions are optional and off by default. No manual edits required.
@@ -25,7 +25,7 @@ Choose your agents, preview the files and confirm once. Cross-project instructio
 
 > Install RichUI for Codex and Claude Code. Preview the command below with --dry-run. Show me the paths and ask before replacing --dry-run with --yes. Keep my existing instructions, stop on conflicts, then check tool discovery and rendering.
 >
-> `npx -y richui-for-agents@3.0.0 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
+> `npx -y richui-for-agents@3.0.1 install --agents=codex,claude --presentation rich --proactive --updates=stable --dry-run`
 
 Start the MCP server with Node.js 20+ and npm. It waits for a client on stdio. The first download needs internet access.
 
@@ -49,7 +49,7 @@ Live actions require an opted-in host. Only the host handles passwords and autho
 
 [Evaluate a host](https://github.com/Yamamoto789/richui-for-agents/tree/main/evals) with 100 multilingual prompts. The offline scorer checks saved responses. The fixtures do not measure any model.
 
-**[Business strategy](https://yamamoto789.github.io/richui-for-agents/#en-strategy)** · [Framework guide](skills/rich-ui/frameworks.md) · [Example JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/strategy.en.html)
+**[Business strategy](https://yamamoto789.github.io/richui-for-agents/#en-strategy)** · [Framework guide](skills/rich-ui/frameworks.md) · [Example JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/strategy.en.html)
 
 Adjust inputs locally. The agent supplies evidence and labels any assumptions.
 
@@ -57,13 +57,15 @@ Adjust inputs locally. The agent supplies evidence and labels any assumptions.
 
 [Cash stress test](https://yamamoto789.github.io/richui-for-agents/#en-stress) · [Cross-check evidence](https://yamamoto789.github.io/richui-for-agents/#en-challenge) · [Plan review](https://yamamoto789.github.io/richui-for-agents/#en-review)
 
-[Optional business Skill](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/richui-business.zip) adds `linked`, `strategy` and `brief`. Extract separately and run `node skills/rich-ui/scripts/server.mjs` from its root. [Walkthrough](https://github.com/Yamamoto789/richui-for-agents/blob/v3.0.0/docs/walkthrough.en.md).
+On touchscreens, drag across the cash chart to inspect each month. Swipe vertically to scroll the report.
+
+[Optional business Skill](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/richui-business.zip) adds `linked`, `strategy` and `brief`. Extract separately and run `node skills/rich-ui/scripts/server.mjs` from its root. [Walkthrough](https://github.com/Yamamoto789/richui-for-agents/blob/v3.0.1/docs/walkthrough.en.md).
 
 `quadrant` · `canvas` · `relationship` · `tree` · `funnel` · `scorecard` · `process` · `scenario`
 
-**[Financial research](https://yamamoto789.github.io/richui-for-agents/#en-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/markets.en.html)
+**[Financial research](https://yamamoto789.github.io/richui-for-agents/#en-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.en.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/markets.en.html)
 
-**[RichUI v3.0.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v3.0.0)** · [Eight interactive charts](https://yamamoto789.github.io/richui-for-agents/#en-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+**[RichUI v3.0.1](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v3.0.1)** · [Eight interactive charts](https://yamamoto789.github.io/richui-for-agents/#en-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 [![Gross profit waterfall](https://github.com/Yamamoto789/richui-for-agents/raw/main/assets/research.en.png)](https://yamamoto789.github.io/richui-for-agents/#en-research)
 
@@ -73,15 +75,15 @@ Use `@latest` for the current npm release. The commands below pin the version fo
 
 | Target | Command |
 | --- | --- |
-| Detect clients | `npx -y richui-for-agents@3.0.0 detect` |
-| Claude Code | `npx -y richui-for-agents@3.0.0 install claude-code` |
-| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/richui.mcpb) | `npx -y richui-for-agents@3.0.0 install claude-desktop` |
-| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/richui-antigravity.zip) | `npx -y richui-for-agents@3.0.0 install antigravity` |
-| Start MCP over stdio | `npx -y richui-for-agents@3.0.0` |
+| Detect clients | `npx -y richui-for-agents@3.0.1 detect` |
+| Claude Code | `npx -y richui-for-agents@3.0.1 install claude-code` |
+| [Claude Desktop](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/richui.mcpb) | `npx -y richui-for-agents@3.0.1 install claude-desktop` |
+| [Google Antigravity](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/richui-antigravity.zip) | `npx -y richui-for-agents@3.0.1 install antigravity` |
+| Start MCP over stdio | `npx -y richui-for-agents@3.0.1` |
 
 Claude Code requires the claude CLI and registers at user scope. On macOS the desktop command opens the unsigned MCPB for confirmation. On other platforms use the download link. Antigravity needs the agy CLI.
 
-**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@3.0.0` as separate arguments. Check for `rich_ui_render` after reconnecting.
+**T3 Code and other stdio hosts** · Set the command to `npx` and pass `-y` and `richui-for-agents@3.0.1` as separate arguments. Check for `rich_ui_render` after reconnecting.
 
 The [npm package](https://www.npmjs.com/package/richui-for-agents) starts the server. The [official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Yamamoto789%2Frichui-for-agents/versions/latest) distributes the MCPB under `io.github.Yamamoto789/richui-for-agents`.
 

@@ -13,7 +13,7 @@
 #rich-ui .brStressAxis small:nth-child(2)::before{content:"";display:inline-block;width:16px;border-top:2px dotted var(--ru-down);vertical-align:middle;margin-right:4px}
 #rich-ui .brStressChart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--ru-gap);padding-right:6px}
 #rich-ui .brStressScale{display:flex;flex-direction:column;justify-content:space-between;text-align:right}
-#rich-ui .brStressPlot{position:relative;cursor:crosshair;height:clamp(134px,33cqi,200px);background:linear-gradient(var(--ru-line) 1px,transparent 1px) 0 50% / 100% 30%}
+#rich-ui .brStressPlot{position:relative;cursor:crosshair;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;height:clamp(134px,33cqi,200px);background:linear-gradient(var(--ru-line) 1px,transparent 1px) 0 50% / 100% 30%}
 #rich-ui .brStressPlot polyline{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:2px}
 #rich-ui .brStressPlot polygon{fill:var(--ru-hue);opacity:.09}
 #rich-ui .brStressPlot .brStressReserve{stroke:var(--ru-down);stroke-dasharray:2 4}
