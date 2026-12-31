@@ -312,6 +312,38 @@ require('./browser/run.cjs')('business',async browser=>{
       if(width<600){
         await page.touchscreen.tap(...atMonth(4))
         assert.equal(await period.inputValue(),'4')
+        // Use native touch dispatch so Chromium arbitrates scrolling and pointer capture.
+        const session=await page.context().newCDPSession(page)
+        const touch=async(type,m,dy=0)=>{
+          const [x,y]=atMonth(m)
+          await session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:y+dy}]})
+          await page.evaluate(()=>new Promise(requestAnimationFrame))
+        }
+        const svg=await plot.locator('svg').elementHandle()
+        await touch('touchStart',3)
+        await touch('touchMove',8.3)
+        assert.equal(await period.inputValue(),'8')
+        const mark=await q('.brStressMarker').boundingBox()
+        assert(Math.abs(mark.x+mark.width/2-atMonth(8.3)[0])<2)
+        await touch('touchMove',4.3)
+        assert.equal(await period.inputValue(),'4')
+        assert.equal(await q('[data-stress-row=cash]').innerText(),'-5,473.00')
+        await touch('touchMove',-1)
+        assert.equal(await period.inputValue(),'1')
+        await touch('touchMove',5)
+        await touch('touchEnd',5)
+        assert.equal(await period.inputValue(),'5')
+        assert.equal(await q('.brStressReadout b').last().innerText(),'-5,833.00')
+        assert(await svg.evaluate(node=>node.isConnected))
+        await fitsStress()
+        const before=await page.evaluate(()=>scrollY)
+        await touch('touchStart',8)
+        await touch('touchMove',8,-48)
+        await touch('touchMove',8,-90)
+        await touch('touchEnd',8)
+        await page.waitForFunction(y=>scrollY>y,before)
+        assert.equal(await period.inputValue(),'5')
+        await session.detach()
       }else{
         const svg=await plot.locator('svg').elementHandle()
         const hover=async m=>{

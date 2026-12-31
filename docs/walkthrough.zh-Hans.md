@@ -8,7 +8,7 @@ T3 · [手机版画面 (390 px)](../assets/stress.zh-Hant.390.png) · [桌面版
 
 从现金压力测试开始，选第 2 个月，比较营收与收款。在「调整」把收款延迟改为零，再看「敏感度」与「临界值」。重置回到基准。跨文档示例可以核对两笔矛盾的订单量，并切换管理层与投资人视角。
 
-演示使用合成数据和离线渲染器。将[商业 Skill](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/richui-business.zip) 解压到独立目录，宿主以 Node 20 以上版本启动一个 stdio 服务器，参数为解压后 `skills/rich-ui/scripts/server.mjs` 的绝对路径。确认 `rich_ui_render` 支持 `brief`。由 Agent 读取授权文档，渲染器只接收结构化数据。
+演示使用合成数据和离线渲染器。将[商业 Skill](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/richui-business.zip) 解压到独立目录，宿主以 Node 20 以上版本启动一个 stdio 服务器，参数为解压后 `skills/rich-ui/scripts/server.mjs` 的绝对路径。确认 `rich_ui_render` 支持 `brief`。由 Agent 读取授权文档，渲染器只接收结构化数据。
 
 ## 30 秒快速上手
 
@@ -46,7 +46,7 @@ T3 · [手机版画面 (390 px)](../assets/stress.zh-Hant.390.png) · [桌面版
 
 实际操作需要宿主接入并授权。登录与机密由宿主处理，打开链接或提交请求都不代表成功。独立 HTML 可复制非敏感回复。安装 MCP 本身不会授予执行权限。
 
-**[商业战略](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-strategy)** · [框架指南](../skills/rich-ui/frameworks.md) · [示例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/strategy.zh-Hans.html)
+**[商业战略](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-strategy)** · [框架指南](../skills/rich-ui/frameworks.md) · [示例 JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/strategy.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/strategy.zh-Hans.html)
 
 直接问“该投哪条产品线”“怎么扩张”或“卖多少能回本”。Agent 根据问题与证据选择分析框架。可以切换已提供的视角、查看依据与假设、在本机试算。缺失成本会保留空值。离线演示使用虚构美元数据与预设问题，新的定性分析需交给 Agent。
 
@@ -56,11 +56,11 @@ T3 · [手机版画面 (390 px)](../assets/stress.zh-Hant.390.png) · [桌面版
 
 </details>
 
-**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.0/markets.zh-Hans.html)
+**[金融研究](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-markets)** · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/markets.zh-Hans.json) · [HTML](https://github.com/Yamamoto789/richui-for-agents/releases/download/v3.0.1/markets.zh-Hans.html)
 
 用十字光标对照 K 线、成交量与事件，联动查看回撤和滚动波动率，再比较收益率曲线、估值区间与资产相关性。示例使用模拟数据。
 
-**[RichUI v3.0.0](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v3.0.0)** · [八种交互图表](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
+**[RichUI v3.0.1](https://github.com/Yamamoto789/richui-for-agents/releases/tag/v3.0.1)** · [八种交互图表](https://yamamoto789.github.io/richui-for-agents/#zh-Hans-research) · [JSON](https://github.com/Yamamoto789/richui-for-agents/blob/main/examples/research.json)
 
 为什么营收增长，毛利却没跟上？点开瀑布图，逐项查看各渠道对毛利的贡献。演示使用预先编写的回答与模拟美元数据。
 

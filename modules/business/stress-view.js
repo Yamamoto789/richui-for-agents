@@ -168,19 +168,46 @@ function stressView(x){
     readMonth();
   }
   period.addEventListener('change',inspect);
+  // Let the browser own vertical scrolling and pinch zoom. A tap still uses click.
+  let touch=null;
+  plot.addEventListener('pointerdown',event=>{
+    if(!review||event.pointerType!=='touch'||!event.isPrimary)return;
+    touch={id:event.pointerId,x:event.clientX,y:event.clientY,dragging:false};
+    plot.setPointerCapture(event.pointerId);
+  });
   plot.addEventListener('pointermove',event=>{
-    if(!review||event.pointerType==='touch'||!event.isPrimary)return;
+    if(!review||!event.isPrimary)return;
+    if(event.pointerType==='touch'){
+      if(touch?.id!==event.pointerId)return;
+      if(!touch.dragging){
+        const dx=Math.abs(event.clientX-touch.x);
+        if(dx<4||dx<=Math.abs(event.clientY-touch.y))return;
+        touch.dragging=true;
+      }
+    }else if(touch)return;
     clientX=event.clientX;
     if(!frame)frame=requestAnimationFrame(follow);
   });
-  plot.addEventListener('pointerleave',settle);
-  plot.addEventListener('pointercancel',settle);
-  plot.addEventListener('click',event=>{
+  function choose(event){
     cancelAnimationFrame(frame);
     clientX=event.clientX;
     follow();
     settle();
+  }
+  plot.addEventListener('pointerup',event=>{
+    if(touch?.id!==event.pointerId)return;
+    if(touch.dragging)choose(event);
+    touch=null;
   });
+  function stop(event){
+    if(!event.isPrimary||touch&&touch.id!==event.pointerId)return;
+    touch=null;
+    settle();
+  }
+  plot.addEventListener('pointerleave',stop);
+  plot.addEventListener('pointercancel',stop);
+  plot.addEventListener('lostpointercapture',stop);
+  plot.addEventListener('click',choose);
   function renderChart(){
     plot.replaceChildren();
     high.textContent=low.textContent='—';
